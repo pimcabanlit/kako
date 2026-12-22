@@ -1137,3 +1137,22 @@ it led to.
   task 6). Their requests differ now, so demo mode reports them and replays them by key. Session 4's
   reply still says "keeping the bonus for the trip", which was Session 3's old story.
 - **Spent on the plan so far:** US$2.05 of the US$15 approved.
+
+### 21. Dreaming over Session 3 looks for a habit (Dec 22, 2026)
+
+- **Why** (Phase 5b, task 4): the finder and the checker now run inside dreaming, when the household has
+  made a choice no run has read. Session 3's run is the first with three choices to read.
+- **What runs:** `kako demo record learning`, on an empty database with Sessions 1 to 3 replayed: the one
+  extraction call as before, then the finder and two or three blind readings. The prompts are the ones
+  that passed the trial (entry 19), unchanged. The choices are Jun's (the roof), Mara's (Lia's school)
+  and Jun's again (the family trip).
+- **Prediction (written before any run):**
+  - One habit, about keeping cash when a family cost is coming, seen in all three choices, so it is
+    proposed. The wording will differ from mine.
+  - The likeliest miss is a habit without its reason, such as "when there is money left, the household
+    splits it": it would pass the count, and it would be the weaker habit. The next likeliest is one
+    refused for a name ("Lia's school") or a number.
+  - The preference from the tags is proposed as before (code, so certain).
+  - Four or five calls, US$0.05 to US$0.10.
+- **Decided before running:** what it finds first is kept, whatever its wording, if it is proposed. If
+  nothing is, the log says why before anything changes, and the story isn't changed to help it.

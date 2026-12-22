@@ -18,12 +18,14 @@ habit. A habit that passes is still only a proposal; a person decides.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Hashable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import Any, Final, Literal, cast, get_args
 
 from kako.dreaming.patterns import MIN_CHOICES, MIN_SESSIONS
+from kako.facts.attributes import habit_sentence
+from kako.facts.reading import scan
 
 MAX_HABITS: Final = 3  # habits one run proposes
 MAX_WHEN: Final = 160
@@ -70,7 +72,7 @@ class Habit:
     @property
     def statement(self) -> str:
         """The habit as one sentence, always the same way."""
-        return f"When {self.when.rstrip('.')}, the household {self.does.rstrip('.')}."
+        return habit_sentence(self.when, self.does)
 
 
 @dataclass(frozen=True)
@@ -196,13 +198,27 @@ def _flat(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
-def problems(habit: Habit, choices: Sequence[PastChoice]) -> str | None:
-    """Why the finder's habit can't go to the checker, or None."""
+def worth_a_look(choices: Sequence[PastChoice]) -> bool:
+    """Whether there are enough choices for a habit to hold: with fewer, no model is asked."""
+    return len(choices) >= MIN_CHOICES and len({c.sitting for c in choices}) >= MIN_SESSIONS
+
+
+def mostly_the_same(one: Collection[Hashable], two: Collection[Hashable]) -> bool:
+    """Whether two habits rest on mostly the same choices: more than half of the shorter list. The
+    finder words a habit a little differently each time, so its choices say which one it is."""
+    return 2 * len(set(one) & set(two)) > min(len(set(one)), len(set(two)))
+
+
+def problems(
+    habit: Habit, choices: Sequence[PastChoice], people: Collection[str] = ()
+) -> str | None:
+    """Why the finder's habit can't go to the checker, or None. `people` are the household's
+    names, besides those of who decided."""
     by_ref = {c.ref: c for c in choices}
     said = f"{habit.when} {habit.does}"
-    if re.search(r"\d|[₱$%]", said):
+    if re.search(r"\d|[₱$%]", said) or scan(said):  # "three months" is a number too
         return "it holds a number"
-    named = {c.decided_by for c in choices}
+    named = {c.decided_by for c in choices} | set(people)
     if any(re.search(rf"\b{re.escape(n)}\b", said, re.IGNORECASE) for n in sorted(named) if n):
         return "it names a person: a habit is the household's"
     for shown in habit.evidence:

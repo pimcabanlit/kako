@@ -6,7 +6,7 @@ import type { DocPage } from "../types.ts";
 export const DREAMING: DocPage = {
   slug: "dreaming",
   title: "Dreaming",
-  lead: "After a session ends, Kako rereads it and proposes what the household said that Kako doesn't hold yet, and the patterns in their decisions. Nothing is learned until a person says yes.",
+  lead: "After a session ends, Kako rereads it and proposes what the household said that Kako doesn't hold yet, and the habits in their choices. Nothing is learned until a person says yes.",
   sections: [
     {
       id: "when",
@@ -42,6 +42,10 @@ export const DREAMING: DocPage = {
               text: "With what Kako holds on that day: the same (dropped), new, a replacement, a correction, or a conflict (nothing proposed; Kako asks).",
             },
             {
+              title: "Habits",
+              text: "When the household has made a new choice, one AI step reads all of them, with the reasons given, and suggests habits: a situation and what the household does then. A second AI step reads the same choices without being told which ones showed the habit. Code counts: at least three choices for it, across two sessions, none against. No number or name may be in it.",
+            },
+            {
               title: "Patterns",
               text: "Code counts the household's decisions by what the chosen option leans to. Three the same way, across at least two sessions, with none the other way, make a preference to propose.",
             },
@@ -56,7 +60,7 @@ export const DREAMING: DocPage = {
         {
           kind: "story",
           when: "Oct 20",
-          text: "Session 1 (keep a bigger buffer), Session 2 (the split) and Session 3 (keep the split, for the trip) each chose the option that keeps cash on hand. Dreaming proposes the preference for flexibility; **Mara approves** it; **Jun confirms** sharing it, and Session 1's decision record. In Session 4 the debt specialist cites it though nobody mentions it.",
+          text: "In Session 1 (cash for the roof), Session 2 (Lia's school) and Session 3 (the family trip) the household chose the option that keeps cash on hand. Dreaming proposes the preference for flexibility; **Mara approves** it; **Jun confirms** sharing it, and Session 1's decision record. In Session 4 the debt specialist cites it though nobody mentions it.",
         },
         {
           kind: "story",
@@ -76,6 +80,10 @@ export const DREAMING: DocPage = {
       id: "tested",
       title: "How it's tested",
       blocks: [
+        {
+          kind: "p",
+          text: "Habits have a test of their own: twenty made-up households, ten with a hidden habit and ten traps. On the ten kept aside until the end, Kako found all five habits and accepted none of the traps, in each of three runs.",
+        },
         {
           kind: "p",
           text: "A labelled set of scripted sessions, with the proposals a person would expect, scored in code for what dreaming found, missed and wrongly proposed. It passes at 90% found, with no number that isn't in its quote.",

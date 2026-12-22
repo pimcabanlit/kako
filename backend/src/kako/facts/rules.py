@@ -87,10 +87,10 @@ def validate(
             rule = "V-07" if "(V-07)" in problem else "V-01"
             add(rule, fact, problem)
 
-    # V-02: no overlapping windows for one entity and attribute.
+    # V-02: no overlapping windows for one entity and attribute (for a habit, one situation).
     groups: dict[tuple[uuid.UUID, uuid.UUID | None, str], list[FactRow]] = defaultdict(list)
     for fact in live:
-        groups[(fact.household_id, fact.entity_id, fact.attribute)].append(fact)
+        groups[(fact.household_id, fact.entity_id, fact.slot)].append(fact)
     for group in groups.values():
         group.sort(key=lambda f: (f.valid_from, f.id))
         for i, a in enumerate(group):

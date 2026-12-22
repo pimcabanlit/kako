@@ -37,7 +37,7 @@ from kako.upkeep.sync import AGENT, keep_up, keep_up_with, session_key
 from tests.conftest import MakeSettings
 from tests.integration.test_meko_adapter import throwaway_datapack
 from tests.integration.test_proposals_api import _api
-from tests.support.models import ScriptedBackend
+from tests.support.models import ScriptedBackend, calls
 
 pytestmark = pytest.mark.integration
 
@@ -126,12 +126,15 @@ async def test_dreaming_proposes_the_preference_and_upkeep_shares_what_was_appro
     settings = make_settings(model_strong="kako-strong", model_fast="kako-fast")
 
     # Session 3 ends: its run reads no turns (the demo's session has no Meko conversation), and
-    # makes steps 4 and 5 with no model and no Meko call.
+    # makes steps 4 and 5 with no Meko call. The one model call looks for habits; none here.
     run_id = await end_session(migrated, sessions["Session 3"], DREAMT)
     meko = FakeMeko()
-    report = await run_dream(migrated, meko, settings, ScriptedBackend({}), run_id, now=DREAMT)
+    nothing = ScriptedBackend(
+        {"habits:2026-10-18/find/1": calls(("submit_habits", {"habits": []}))}
+    )
+    report = await run_dream(migrated, meko, settings, nothing, run_id, now=DREAMT)
     assert report.status == "done"
-    assert (report.model_calls, meko.calls) == (0, [])
+    assert (report.model_calls, meko.calls) == (1, [])
     (found,) = report.patterns
     assert (found.status, found.pattern.attribute, found.pattern.value) == (
         "proposed",

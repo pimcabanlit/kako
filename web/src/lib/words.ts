@@ -26,6 +26,7 @@ const ATTRIBUTES: Record<string, string> = {
   "preference.debt_strategy": "debt strategy",
   "preference.note": "preference",
   "constraint.note": "constraint",
+  "preference.habit": "habit",
 };
 
 export function attributeWords(key: string): string {

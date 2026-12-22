@@ -213,7 +213,7 @@ def _to_revisit(
                 raise ValueError(
                     f"decision {decision_id} rests on fact {fact_id}, which isn't given"
                 )
-            now = current.get(fact.entity_id, fact.attribute)
+            now = current.get(fact.entity_id, fact.slot)
             if now is not None and now.id == fact.id:
                 continue  # still what the household's life rests on
             if _retracted_by(fact, new.known_at):

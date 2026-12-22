@@ -1,4 +1,4 @@
-# Kako data model v0.23
+# Kako data model v0.24
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -70,7 +70,9 @@ the Claude model or the Foundry deployment that answered, its input counts what 
 written to the prompt cache, and its cost prices cache writes at their own rate. No schema change. v0.23 (Dec 22) is Sessions 1 to 3
 as real conversations (Phase 5b, task 3): a session's `accept` and `ends`, changes 19 and 20, demo mode
 in time order, `learning.toml`'s recording, and `revises` naming several decisions, each one whose
-amounts the new one changes. No schema change.
+amounts the new one changes. No schema change. v0.24 (Dec 22) is habits in dreaming (Phase 5b,
+task 4): the `preference.habit` attribute, several at once, one for each situation (V-02), and
+`dream_run.counts.habits`. No schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -261,6 +263,7 @@ same change.
 | `preference.debt_strategy` | (household) | text | `avalanche` (highest rate first) or `snowball` (smallest balance first). Required once the household has two open debts; the engine reports a missing strategy instead of assuming one |
 | `preference.note` | (household) | text | Any other stated preference, in the household's words |
 | `constraint.note` | (household) | text | A limit the plan must respect, such as "₱5,000 a month goes to Jun's parents" |
+| `preference.habit` | (household) | text | A habit dreaming noticed in the household's choices and a person approved, as one sentence: "When <situation>, the household <behaviour>." It holds no number and no name. A household may hold several at once, one for each situation: the situation is part of what names it (`preference.habit:a-family-cost-is-coming`). Only dreaming proposes one; no agent can state it |
 
 ### `life_event`
 
@@ -598,7 +601,7 @@ decision back to the household, and a new job does.
 | `status` | TEXT | `queued`, `running`, `done`, `failed`. A done run never runs again; a failed one may, and what it proposed the first time is found under its keys |
 | `started_at` | TIMESTAMPTZ, null | Null while queued |
 | `finished_at` | TIMESTAMPTZ, null | |
-| `counts` | JSONB | Empty by default. A done run: `claims` (what extraction handed in), `model_calls`, `proposals` (made, by kind), `outcomes` (by outcome: `new`, `replace`, `retract`, `same`, `conflict`, `refused`, `deferred`, `already`) `findings` (up to 40: the claim, the turn, the outcome, what it is and why) and `memories` (each memory Meko extracted from the session: its ref, id, the agent that wrote it, its words, its fate `waiting` or `delete`, why, the proposals it waits on (each showing its words), and its `state` as settling carries it out: `linked` with its `links`, `deleted`, or `undeletable` when an agent that isn't Kako's wrote it). A failed run: `error` |
+| `counts` | JSONB | Empty by default. A done run: `claims` (what extraction handed in), `model_calls`, `proposals` (made, by kind), `outcomes` (by outcome: `new`, `replace`, `retract`, `same`, `conflict`, `refused`, `deferred`, `already`) `findings` (up to 40: the claim, the turn, the outcome, what it is and why) and `memories` (each memory Meko extracted from the session: its ref, id, the agent that wrote it, its words, its fate `waiting` or `delete`, why, the proposals it waits on (each showing its words), and its `state` as settling carries it out: `linked` with its `links`, `deleted`, or `undeletable` when an agent that isn't Kako's wrote it) and `habits`, when it looked for them (each habit handed in, its status `proposed`, `already` or `refused`, why, the decisions behind it and its proposal; the calls it took; and `read`, the decisions read, or `error` when a step failed). A failed run: `error` |
 
 ### `proposal`
 
@@ -933,7 +936,7 @@ Checked by code before a write, and as a suite over the whole database in CI.
 | Rule | Check |
 | --- | --- |
 | V-01 | Exactly one `value_*` column is set on a fact, and it matches the attribute's type |
-| V-02 | For one entity and attribute, the validity windows of `active` and `replaced` facts never overlap |
+| V-02 | For one entity and attribute, the validity windows of `active` and `replaced` facts never overlap. For `preference.habit`, the same for one situation |
 | V-03 | A replacement chain has no gaps: `replaced_by.valid_from` equals the old fact's `valid_to` |
 | V-04 | `replaced_by` and `replaces` agree in both directions |
 | V-05 | A retracted fact has `retracted_at` and a reason, and no snapshot after `retracted_at` includes it |

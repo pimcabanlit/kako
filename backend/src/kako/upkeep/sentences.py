@@ -14,6 +14,7 @@ from datetime import timedelta
 from typing import Final
 
 from kako.agents.present import day, fact_value
+from kako.facts.attributes import HABIT
 from kako.facts.model import EntityRow, FactRow
 
 # What each attribute is, in plain words, after the thing it describes.
@@ -42,6 +43,7 @@ PHRASES: Final[dict[str, str]] = {
     "preference.debt_strategy": "debt payoff strategy",
     "preference.note": "preference, in its own words",
     "constraint.note": "constraint, in its own words",
+    "preference.habit": "habit, found by dreaming",
 }
 
 
@@ -51,6 +53,17 @@ def subject(fact: FactRow, entity: EntityRow | None) -> str:
     return f"{entity.name} ({phrase})" if entity is not None else f"the household's {phrase}"
 
 
+def _habit_sentence(fact: FactRow, household: str, habit: str) -> str:
+    """A habit is a sentence already: it is kept whole, with whose it is and since when."""
+    if fact.status == "replaced" and fact.valid_to is not None:
+        until = fact.valid_to - timedelta(days=1)
+        return (
+            f"In the {household}, from {day(fact.valid_from)} until {day(until)}, "
+            f"this habit held: {habit}"
+        )
+    return f"In the {household}, from {day(fact.valid_from)}, this habit holds: {habit}"
+
+
 def fact_sentence(fact: FactRow, household: str, entity: EntityRow | None) -> str | None:
     """The fact as one sentence, or None for a retracted fact (Meko must not find it again).
     A preference shared in collective memory is its sentence while in force, kept as it was."""
@@ -58,6 +71,8 @@ def fact_sentence(fact: FactRow, household: str, entity: EntityRow | None) -> st
         return None
     subject_ = subject(fact, entity)
     value = fact_value(fact)
+    if fact.attribute == HABIT:
+        return _habit_sentence(fact, household, value)
     if fact.status == "replaced" and fact.valid_to is not None:
         until = fact.valid_to - timedelta(days=1)  # valid_to is the replacement's first day
         return (

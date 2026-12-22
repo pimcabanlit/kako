@@ -7,6 +7,8 @@ for text, the values it allows. A new attribute is added here and in the data mo
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Final, Literal
 
@@ -34,6 +36,8 @@ class Attribute:
     # For int: the smallest value allowed.
     minimum: int | None = None
     maximum: int | None = None
+    # Whether several may hold at once, each about its own situation (`slot_of`).
+    several: bool = False
 
     @property
     def household_wide(self) -> bool:
@@ -48,6 +52,7 @@ def _a(
     choices: tuple[str, ...] | None = None,
     minimum: int | None = None,
     maximum: int | None = None,
+    several: bool = False,
 ) -> Attribute:
     return Attribute(
         key,
@@ -56,6 +61,7 @@ def _a(
         frozenset(choices) if choices is not None else None,
         minimum,
         maximum,
+        several,
     )
 
 
@@ -91,6 +97,7 @@ CATALOG: Final[dict[str, Attribute]] = {
         _a("preference.debt_strategy", (), "text", choices=("avalanche", "snowball")),
         _a("preference.note", (), "text"),
         _a("constraint.note", (), "text"),
+        _a("preference.habit", (), "text", several=True),
     )
 }
 
@@ -101,3 +108,36 @@ def attribute(key: str) -> Attribute:
         return CATALOG[key]
     except KeyError:
         raise KeyError(f"{key!r} is not in the attribute catalog") from None
+
+
+# --- Habits ------------------------------------------------------------------------------------
+# A habit dreaming found and a person approved: always this one sentence, so its situation can be
+# read back out of it. A household can have several, one for each situation.
+
+HABIT: Final = "preference.habit"
+HABIT_FORM: Final = re.compile(r"When (?P<when>[^\n]+?), the household (?P<does>[^\n]+)\.")
+SITUATION_WORDS: Final = 10  # how much of a habit's situation names it in a ref
+
+
+def habit_sentence(when: str, does: str) -> str:
+    """A habit as it is kept: "When <situation>, the household <behaviour>."."""
+    return f"When {when.strip().rstrip('.')}, the household {does.strip().rstrip('.')}."
+
+
+def slot_of(key: str, value: object) -> str:
+    """What holds one value at a time (V-02), and what names the fact in a ref: the attribute, or
+    for one that may hold several, the attribute with its situation, such as
+    `preference.habit:a-family-cost-is-coming`."""
+    attr = CATALOG.get(key)
+    if attr is None or not attr.several:
+        return key
+    match = HABIT_FORM.fullmatch(str(value))
+    situation = match["when"] if match else str(value)
+    plain = unicodedata.normalize("NFKD", situation).encode("ascii", "ignore").decode().lower()
+    words = re.findall(r"[a-z0-9]+", plain.replace("'", ""))
+    return f"{key}:{'-'.join(words[:SITUATION_WORDS]) or 'unnamed'}"
+
+
+def attribute_of(slot: str) -> str:
+    """The attribute a slot is of."""
+    return slot.partition(":")[0]

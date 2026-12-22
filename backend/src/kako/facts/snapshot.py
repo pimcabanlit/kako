@@ -32,11 +32,12 @@ class Snapshot:
     facts: tuple[FactRow, ...]  # sorted by id
     hash: str
 
-    def get(self, entity_id: uuid.UUID | None, attribute: str) -> FactRow | None:
-        """The one fact for an entity (None: the household) and attribute, if any."""
-        matches = [f for f in self.facts if f.entity_id == entity_id and f.attribute == attribute]
+    def get(self, entity_id: uuid.UUID | None, slot: str) -> FactRow | None:
+        """The one fact for an entity (None: the household) and attribute (for a habit, its slot:
+        the attribute with its situation), if any."""
+        matches = [f for f in self.facts if f.entity_id == entity_id and f.slot == slot]
         if len(matches) > 1:
-            raise ValueError(f"two facts for {attribute} on {self.on}: the windows overlap (V-02)")
+            raise ValueError(f"two facts for {slot} on {self.on}: the windows overlap (V-02)")
         return matches[0] if matches else None
 
 

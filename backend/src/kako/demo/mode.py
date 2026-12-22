@@ -450,6 +450,8 @@ class Learned:
     promoted: int = 0  # promotions approved with their second confirmation
     shared: int = 0  # of them, shared in Meko
     drifted: tuple[str, ...] = ()  # model calls replayed whose request differed
+    habits: tuple[str, ...] = ()  # habits noticed by the AI steps, each waiting for a yes
+    habit_error: str | None = None  # why they weren't looked for
 
 
 class _NoModel:
@@ -580,4 +582,13 @@ async def learn(
                 now=learning.promote.at,
             )
     drifted = tuple(backend.drifted) if isinstance(backend, ReplayBackend) else ()
-    return Learned(False, pattern, len(offered), len(owed), drifted)
+    look = report.habits
+    return Learned(
+        False,
+        pattern,
+        len(offered),
+        len(owed),
+        drifted,
+        tuple(h.habit for h in look.outcomes if h.proposal_id) if look is not None else (),
+        look.error if look is not None else None,
+    )
