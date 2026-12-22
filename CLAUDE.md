@@ -625,7 +625,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   and the shared classes: panel, edge, chip, btn), `layout.tsx` (the fonts, the theme set before the
   first paint, the app shell), `page.tsx` (a new session), `sessions/[id]/page.tsx` (a session),
   `plans/page.tsx` (the newest plan), `plans/[id]/page.tsx` (one version), `timeline/page.tsx`,
-  `decisions/page.tsx`, `metrics/page.tsx`, `money/page.tsx`, `system/page.tsx` (the system check), `docs/page.tsx` (to the first page) and `docs/[slug]/page.tsx` (one documentation page). `src/components/`: `app-shell.tsx` (the frame, and what every
+  `decisions/page.tsx`, `noticed/page.tsx`, `metrics/page.tsx`, `money/page.tsx`, `system/page.tsx` (the system check), `docs/page.tsx` (to the first page) and `docs/[slug]/page.tsx` (one documentation page). `src/components/`: `app-shell.tsx` (the frame, and what every
   screen shares: the household, who is writing, the sessions, the one turn that can run),
   `sidebar.tsx` (with the household menu in its footer: System check, Documentation, the people; and
   `SidebarRail`, the sidebar collapsed to icons), `sidebar-toggle.tsx` (collapse and open again: `data-sidebar`
@@ -644,6 +644,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   as books on a shelf, each opened at three bookmarks: the decision, what to revisit, the facts it
   rests on; the open book in the address, `?book=<id>&mark=`; docs/architecture.md, "The timeline
   and decisions screens"),
+  `noticed-view.tsx` (what dreaming proposed, each with the household's words behind it, for an
+  adult's yes or no; sharing asks twice; docs/architecture.md, "The noticed screen"),
   `metrics-view.tsx` (what Kako measured; docs/architecture.md, "The metrics screen"),
   `money-view.tsx` (where the money stands: overview with the donut, the monthly plan, each debt's
   amortization table, big moments, net worth; the view in the address, `?view=`;
@@ -662,6 +664,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   each book's cover and picture, the pattern across the shelf, the bookmarks, the facts by kind),
   `metrics.ts` (the metrics screen's words and formats), `money.ts` (the money screen's views, signed
   amounts, months and the donut's arcs), `compare.ts` (a change's chip, an option's card rows), `accept.ts` (whether an option can be accepted, or was), `turns.ts` (whether a turn whose request ended with no answer was kept after all),
+  `noticed.ts` (what the Noticed screen shows, each in one plain line, and the words behind it),
   `text.ts`, `words.ts`, `sidebar.ts` (open or collapsed) and `hosts.ts` (the loopback Host check,
   and the pictures in `public/` it lets through, since Next.js's image optimizer asks for them with no Host),
   each with a `*.test.ts`; `docs/` the documentation's pages as data (`types.ts` the

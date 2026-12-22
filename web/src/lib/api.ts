@@ -130,12 +130,17 @@ export const api = {
     action: "approve" | "reject",
     proposalIds: string[],
     personId: string,
+    confirmPromotion = false, // the second yes sharing needs: it can't be undone
   ) =>
     call<{ id: string; status: string; already: boolean }[]>(
       `/proposals/${action}`,
       {
         method: "POST",
-        json: { proposal_ids: proposalIds, person_id: personId },
+        json: {
+          proposal_ids: proposalIds,
+          person_id: personId,
+          ...(confirmPromotion ? { confirm_promotion: true } : {}),
+        },
       },
     ),
 };

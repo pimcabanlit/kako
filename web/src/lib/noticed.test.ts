@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { decidedDay, kindLabel, noticed, noticedKind, said, statement } from "./noticed.ts";
+import type { Proposal } from "./types.ts";
+
+const HABIT = "When a family cost is coming, the household keeps cash for it.";
+
+function proposal(over: Partial<Proposal>): Proposal {
+  return {
+    id: "p", kind: "preference_pattern", status: "pending", shown: "shown", change: null,
+    explanation: "", payload: {}, from_dreaming: true, created_at: "2026-10-20T12:30:00Z",
+    decided_by: null, decided_at: null, evidence: [], written: [], ...over,
+  };
+}
+
+function change(attribute: string, after: string | null, before: string | null = null) {
+  return { subject: "Household", attribute, before, after, from_day: "Oct 18, 2026" };
+}
+
+const habit = proposal({ id: "habit", change: change("preference.habit", HABIT) });
+const side = proposal({ id: "side", change: change("preference.debt_vs_flexibility", "flexibility") });
+const note = proposal({ id: "note", kind: "new_fact", change: change("preference.note", "keeping cash free") });
+const share = proposal({ id: "share", kind: "promote", from_dreaming: false, payload: { fact_id: "f1" } });
+
+test("each kind is named and said in one plain line", () => {
+  assert.deepEqual([habit, side, note, share].map(noticedKind), ["habit", "preference", "note", "share"]);
+  assert.equal(kindLabel(habit), "A habit");
+  assert.equal(statement(habit), HABIT);
+  assert.equal(statement(side), "The household would rather keep cash on hand than pay debt off faster.");
+  assert.equal(statement(note), "Keeping cash free");
+  const pay = proposal({ kind: "replace_fact", change: { ...change("income.monthly_net", "₱68,000.00", "₱52,000.00"), subject: "Mara's salary" } });
+  assert.equal(noticedKind(pay), "change");
+  assert.equal(statement(pay), "Mara's salary: take-home pay a month, ₱52,000.00 → ₱68,000.00");
+});
+
+test("a share says what it shares", () => {
+  const kept = { ...habit, status: "approved", written: [{ table: "fact", id: "f1" }] };
+  assert.equal(statement(share, [share, kept]), HABIT);
+  assert.equal(statement(share, [share]), "shown");
+  const decision = proposal({
+    kind: "promote", payload: { decision_id: "d1" },
+    evidence: [{ kind: "decision", ref: "d1", quote: "Lia starts school.", said_by: "Mara", session: null }],
+  });
+  assert.equal(statement(decision), "Lia starts school.");
+});
+
+test("only what dreaming noticed is shown, habits first and sharing last", () => {
+  const turn = proposal({ id: "turn", kind: "replace_fact", from_dreaming: false });
+  const no = proposal({ id: "no", status: "rejected", decided_at: "2026-10-21T00:00:00Z" });
+  const yes = proposal({ id: "yes", status: "approved", decided_at: "2026-10-22T00:00:00Z" });
+  const { waiting, decided } = noticed([share, turn, note, no, habit, yes, side]);
+  assert.deepEqual(waiting.map((p) => p.id), ["habit", "side", "note", "share"]);
+  assert.deepEqual(decided.map((p) => p.id), ["yes", "no"]);
+});
+
+test("the household's words link to where they were said", () => {
+  const session = { id: "s1", title: "Session 1", on: "2026-08-15" };
+  const p = proposal({
+    evidence: [
+      { kind: "decision", ref: "d1", quote: "The roof first.", said_by: "Jun", session },
+      { kind: "turn", ref: "conv:s1:t1", quote: "Keep it free.", said_by: "Mara", session },
+      { kind: "fact", ref: "f1", quote: "₱4,000.00", said_by: null, session: null },
+    ],
+  });
+  assert.deepEqual(said(p).map((s) => [s.by, s.where, s.href]), [
+    ["Jun", "Session 1", "/decisions?book=d1"],
+    ["Mara", "Session 1", "/sessions/s1"],
+  ]);
+});
+
+test("a decision's day is the day in Manila", () => {
+  assert.equal(decidedDay("2026-10-20T17:00:00Z"), "Oct 21, 2026");
+  assert.equal(decidedDay("soon"), "soon");
+});

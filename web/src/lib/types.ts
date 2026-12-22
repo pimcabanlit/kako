@@ -206,7 +206,13 @@ export type Proposal = {
   created_at: string;
   decided_by: string | null;
   decided_at: string | null;
-  evidence: { kind: string; ref: string; quote: string; said_by: string | null }[];
+  evidence: {
+    kind: string;
+    ref: string;
+    quote: string;
+    said_by: string | null;
+    session: { id: string; title: string; on: string } | null; // where a decision or turn was
+  }[];
   written: { table: string; id: string }[];
 };
 

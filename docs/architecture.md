@@ -669,6 +669,24 @@ and `decisions/revisit.py` (what moved under a decision), both pure, from the ro
 screen. The API is `GET /timeline` and `GET /decisions`. Both screens have loading, empty and error
 states.
 
+## The noticed screen
+
+`/noticed` ("What Kako noticed", in the sidebar with a gold count of what waits) is where an adult
+answers dreaming without the command line. It shows what dreaming proposed, and the sharing that
+follows from it; the changes a turn proposed stay in their conversation, on the approval card.
+
+- **Waiting for your yes**: a card each, habits first and sharing last. A card says it in one
+  sentence, with the household's own words behind it, the earliest first: who said each, in which
+  session, and a link to the decision or the session. "Deciding as" picks the adult, the same person
+  as "Writing as" in a session. A yes writes exactly what the proposal names; a no writes nothing.
+- **Sharing** with every agent asks twice, because it can't be undone: "Share it", then "Yes, share it
+  for good" (`confirm_promotion`). It is offered as soon as a habit or a preference is approved.
+- **Already decided**: what was kept, turned down or shared, by whom and when.
+
+It reads `GET /proposals`, where each decision or turn quoted as evidence names its session, and
+decides through the same approve and reject routes as the approval card. The words are in
+`web/src/lib/noticed.ts`.
+
 ## The metrics screen
 
 What the judges asked to see measured, on one screen in the sidebar after Plan, Timeline and Decisions (`/metrics`). Every

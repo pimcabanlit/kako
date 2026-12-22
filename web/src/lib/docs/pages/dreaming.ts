@@ -51,7 +51,7 @@ export const DREAMING: DocPage = {
             },
             {
               title: "Promotion",
-              text: "An approved preference, or a decision still in force two sessions later, is offered for sharing with every agent, once, and asked twice because it can't be undone.",
+              text: "An approved preference, or a decision still in force two sessions later, is offered for sharing with every agent, once, and asked twice because it can't be undone. All of it waits on the [Noticed](/noticed) screen.",
             },
             { title: "Propose", text: "Everything goes to the household with its evidence: the quote, the turn, who said it." },
             { title: "Settle Meko's candidates", text: "Each ends linked to a fact a person approved, or deleted." },

@@ -9,7 +9,7 @@ import { pageMarkdown, tableOfContents } from "./markdown.ts";
 import type { Block, DocPage, Section } from "./types.ts";
 
 // The app's own screens a page may link to (src/app/).
-const SCREENS = new Set(["/", "/money", "/plans", "/timeline", "/decisions", "/metrics", "/system"]);
+const SCREENS = new Set(["/", "/money", "/plans", "/timeline", "/decisions", "/noticed", "/metrics", "/system"]);
 
 function sectionsOf(page: DocPage): Section[] {
   return page.sections.flatMap((s) => [s, ...(s.children ?? [])]);
