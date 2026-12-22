@@ -554,7 +554,9 @@ assumptions in the same transaction. Afterwards it changes only by being revised
 (`status`, `valid_to` and `replaced_by` together, when a later decision names it in `revises`) or by
 its `outcome` being written once; options and assumptions never change and are never deleted
 (migration 0005). A decision that accepts a plan (`plan_id` in its payload) marks the plan `accepted`
-and the household's earlier accepted plan `replaced`.
+and the household's earlier accepted plan `replaced`. Accepting an option in the app
+(`db/accept_store.py`) writes that decision together with the option's `plan.allocation` facts, so
+the plan in force and the reason for it are never out of step.
 
 ### `decision_option`
 
@@ -565,7 +567,7 @@ and the household's earlier accepted plan `replaced`.
 | `label` | TEXT | "A: all extra on the card" |
 | `calc_run_id` | UUID FK, null | The figures that described the option |
 | `rejected_reason` | TEXT, null | Null for the chosen option |
-| `tags` | TEXT[] | Empty by default. From a fixed list in `kako/decisions/tags.py`: `favours_flexibility`, `favours_speed` (the two sides of `preference.debt_vs_flexibility`). The orchestrator tags an option when it proposes it; code rejects a tag that is not on the list, and a database check holds the same list (V-15). Dreaming counts chosen options by tag. A new tag is added to all three in the same change |
+| `tags` | TEXT[] | Empty by default. From a fixed list in `kako/decisions/tags.py`: `favours_flexibility`, `favours_speed` (the two sides of `preference.debt_vs_flexibility`). When an option of a plan is accepted, code tags every option from what it does with the money (`kako/decisions/sides.py`): the most on debts is `favours_speed`; the least on debts, with more kept in savings and goals, is `favours_flexibility`; anything between has none. Code rejects a tag that is not on the list, and a database check holds the same list (V-15). Dreaming counts chosen options by tag. A new tag is added to all three in the same change |
 
 ### `decision_assumption`
 

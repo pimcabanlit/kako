@@ -9,7 +9,7 @@
 - A turn that offers options, or found a conflict, proposes a `plan` (`save_answer`): the reply is
   its summary, each option's allocations are its `recommendation` rows with the option's cited
   sources, and each conflict is a `reconciliation` row. The plan stays `proposed` until the
-  household accepts one option (Phase 4).
+  household accepts one option (`kako.db.accept_store`).
 
 Every write here is one transaction: a plan is never left half written.
 """

@@ -30,6 +30,7 @@ from kako.agents.answers import DOCUMENT, FILE
 from kako.agents.present import Refs as EntityRefs
 from kako.agents.present import day, fact_value, figure_value, money
 from kako.agents.replan_store import last_decision
+from kako.db.accept_store import AcceptedOption, accepted_options
 from kako.db.calc_store import load_run
 from kako.db.fact_store import load_entities, load_facts
 from kako.db.models import (
@@ -105,6 +106,7 @@ class PlanRow:
     as_of: date
     recommended_option: str | None
     options: int
+    accepted: AcceptedOption | None = None  # the option the household chose, once it did
 
 
 @dataclass(frozen=True)
@@ -300,7 +302,8 @@ async def list_plans(conn: AsyncConnection, household_id: uuid.UUID) -> list[Pla
     rows = await conn.execute(
         _plan_query().where(PLAN.c.household_id == household_id).order_by(PLAN.c.version.desc())
     )
-    return [PlanRow(**dict(r._mapping)) for r in rows]
+    accepted = await accepted_options(conn, household_id)
+    return [PlanRow(**dict(r._mapping), accepted=accepted.get(r.id)) for r in rows]
 
 
 # --- One plan -------------------------------------------------------------------------------------
@@ -325,7 +328,10 @@ async def read_plan(
     if head is None:
         return None
     m = head._mapping
-    plan = PlanRow(**{k: m[k] for k in PlanRow.__dataclass_fields__})
+    accepted = (await accepted_options(conn, household_id)).get(plan_id)
+    plan = PlanRow(
+        **{k: m[k] for k in PlanRow.__dataclass_fields__ if k != "accepted"}, accepted=accepted
+    )
     entities = await load_entities(conn, household_id)
     by_entity = {e.id: e for e in entities}
     facts = await load_facts(conn, household_id)

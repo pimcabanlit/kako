@@ -13,21 +13,29 @@
   own snapshot): what each reaches and what each changes, and its months one by one
   (`planning.compare`; docs/data-model.md, "Before and after an option"). 409 when the turn's
   snapshot can't be taken again exactly.
+- `POST /api/v1/plans/{id}/accept` keeps the option an adult picked as the household's decision,
+  with their reason in their own words, and writes its amounts (`db.accept_store`). Accepting the
+  same option again changes nothing (`already`); 409 says why an option can't be accepted. Then, as
+  after any approval, what is ready to share is offered and Meko upkeep runs.
 
-Read-only, and only the household's rows (`db.plan_read`). Every value is the engine's or a fact's,
-written out by code. Kako has no sign-in yet: the app answers only on loopback (see `api.app`).
+The reads are read-only, and only the household's rows (`db.plan_read`). Every value is the engine's
+or a fact's, written out by code. Kako has no sign-in yet: the app answers only on loopback (see
+`api.app`).
 """
 
 from __future__ import annotations
 
 import uuid
-from datetime import date, datetime
+from datetime import UTC, date, datetime
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, ConfigDict
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from kako.agents.shown import LOCAL_PREFIX
+from kako.api.proposals import _json_only, _offer_promotions, _upkeep
 from kako.api.sessions import _household, _services
+from kako.db.accept_store import MAX_WORDS, AcceptError, NoSuchPlan, accept_option
 from kako.db.compare_read import NotComparable, read_compare
 from kako.db.plan_read import list_plans, read_plan
 
@@ -36,6 +44,14 @@ router = APIRouter(prefix="/api/v1/plans", tags=["plans"])
 
 class _Out(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
+
+class AcceptedOptionOut(_Out):
+    decision_id: uuid.UUID
+    option: str
+    words: str
+    by: str | None
+    on: date
 
 
 class PlanSummaryOut(_Out):
@@ -48,6 +64,7 @@ class PlanSummaryOut(_Out):
     as_of: date
     recommended_option: str | None
     options: int
+    accepted: AcceptedOptionOut | None
 
 
 class FigureWhyOut(_Out):
@@ -266,6 +283,60 @@ async def read_one_plan(
         changed=changed,
         figures={str(k): FigureWhyOut.model_validate(v) for k, v in view.figures.items()},
         facts={str(k): FactWhyOut.model_validate(v) for k, v in view.facts.items()},
+    )
+
+
+# --- Accepting an option --------------------------------------------------------------------------
+
+
+class AcceptIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    option: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    person_id: uuid.UUID  # the adult who accepts it (no sign-in yet)
+    words: Annotated[  # why, in their own words: what dreaming later reads
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_WORDS)
+    ]
+    household_id: uuid.UUID | None = None  # unset: the only household
+
+
+class AcceptOut(BaseModel):
+    plan_id: uuid.UUID
+    accepted: AcceptedOptionOut
+    already: bool
+
+
+@router.post("/{plan_id}/accept", response_model=AcceptOut)
+async def accept_plan_option(
+    plan_id: uuid.UUID, body: AcceptIn, request: Request, tasks: BackgroundTasks
+) -> AcceptOut:
+    """Keep one option of the plan as the household's decision, with their reason."""
+    _json_only(request)
+    services = _services(request)
+    household, _ = await _household(services.engine, body.household_id)
+    now = datetime.now(UTC)
+    async with services.engine.begin() as conn:
+        try:
+            done = await accept_option(
+                conn,
+                household_id=household,
+                plan_id=plan_id,
+                option=body.option,
+                person_id=body.person_id,
+                words=body.words,
+                now=now,
+            )
+        except NoSuchPlan as exc:
+            raise HTTPException(404, str(exc)) from None
+        except AcceptError as exc:
+            raise HTTPException(409, str(exc)) from None
+    if not done.already:
+        await _offer_promotions(services, household, now)
+        tasks.add_task(_upkeep, services, household)
+    return AcceptOut(
+        plan_id=done.plan_id,
+        accepted=AcceptedOptionOut.model_validate(done.accepted),
+        already=done.already,
     )
 
 

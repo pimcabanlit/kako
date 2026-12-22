@@ -112,6 +112,11 @@ export const api = {
     call<Plan>(`/plans/${encodeURIComponent(planId)}`, { signal }),
   compare: (planId: string, signal?: AbortSignal) =>
     call<Comparison>(`/plans/${encodeURIComponent(planId)}/compare`, { signal }),
+  acceptOption: (planId: string, option: string, personId: string, words: string) =>
+    call<{ already: boolean }>(`/plans/${encodeURIComponent(planId)}/accept`, {
+      method: "POST",
+      json: { option, person_id: personId, words },
+    }),
   timeline: (signal?: AbortSignal) => call<Timeline>("/timeline", { signal }),
   decisions: (signal?: AbortSignal) =>
     call<Decisions>("/decisions", { signal }),
