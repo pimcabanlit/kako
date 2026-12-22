@@ -79,6 +79,8 @@ jobs:
             # What must be there first (replayed, no model), what records it, and its limit in US
             # dollars: each has its own database, so the daily cap starts again with each.
             first=; cap=0.60
+            # A test set's name may end in the questions to record, such as test-set-single:q21.
+            only=${name#"${name%%:*}"}; only=${only#:}; name=${name%%:*}
             case "$name" in
               check) KAKO_DAILY_SPEND_CAP_USD=0.10 KAKO_MODEL_MODE=live uv run kako check-models; continue ;;
               session-[1-4]|learning) record="demo record $name" ;;
@@ -88,8 +90,13 @@ jobs:
                 record="test-set --architecture specialists" ;;
               test-set-single) first="demo run"; cap=1.50; record="test-set --architecture single" ;;
               test-set-specialists-without-preference) first="demo run --without-learning"
-                record="test-set --without-preference" ;;
+                record="test-set --without-preference"; cap=1.00 ;;
               *) echo "Unknown name in record.txt: $name"; exit 1 ;;
+            esac
+            case "$only" in
+              '') ;;
+              q[0-9]*) record="$record --only $only" ;;
+              *) echo "Unknown questions in record.txt: $only"; exit 1 ;;
             esac
             export KAKO_DAILY_SPEND_CAP_USD=$cap
             n=$((n + 1))

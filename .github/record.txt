@@ -1,10 +1,9 @@
 # What the Record workflow (.github/workflows/record.yml) runs on Claude, in order, one name a line:
 # check (the key and one tiny call per model), a scripted recording (session-1 to session-4,
 # session-4-without-habit, learning), next-choices, or a test set (test-set-specialists,
-# test-set-single, test-set-specialists-without-preference). It spends: log a prediction in
+# test-set-single, test-set-specialists-without-preference; :q21 after one records that question alone).
+# It spends: log a prediction in
 # docs/tuning-log.md first. Changing this file on the recording branch starts a run.
-# Run 7, Dec 22: both test sets with the habit, and its four questions without it (entry 24). Pim
-# raised the day's limit to US$9, for Dec 22 only.
-test-set-specialists
-test-set-single
-test-set-specialists-without-preference
+# Run 8, Dec 22: the one question run 7 couldn't ask, because its own limit was too low (entry 24).
+# Pim raised the day's limit to US$9, for Dec 22 only.
+test-set-specialists-without-preference:q21
