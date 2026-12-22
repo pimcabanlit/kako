@@ -1227,7 +1227,7 @@ it led to.
     (changes.csv, row 6) takes the new words.
   - Session 4 as the first time on both sides, with the ₱4,000 put down to Jun, and with what Meko found
     cited or used at least once. I don't expect a recommendation now, on either side.
-  - US$0.25 for the first three today; US$0.45 for the two of Session 4, tomorrow, under the daily cap.
+  - US$0.25 for the first three; US$0.45 for the two of Session 4, once the daily cap allows.
 - **Result, Sessions 2 and 3 and dreaming again** (US$0.1822, US$0.0715 and US$0.0537):
   - **Session 2:** "This keeps the roof money you both chose in August", and it asks whether the roof is
     still coming. Each idea is put down to the right person. The split is option A this time.
@@ -1240,7 +1240,7 @@ it led to.
     The command stops there, as it should: the story must hold the recorded words. Row 6 does now.
 - **Spent on the plan so far:** US$2.88 of the US$15 approved.
 
-### 23. Does a habit help Kako advise the family? The next-choice test (first run Dec 23, 2026)
+### 23. Does a habit help Kako advise the family? The next-choice test (Dec 22, 2026)
 
 - **Why** (Phase 5b, task 6): finding a habit is worth something only if it improves the advice. This test
   asks that directly, on households that aren't the demo's.

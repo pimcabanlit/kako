@@ -3,8 +3,8 @@
 # session-4-without-habit, learning), next-choices, or a test set (test-set-specialists,
 # test-set-single, test-set-specialists-without-preference). It spends: log a prediction in
 # docs/tuning-log.md first. Changing this file on the recording branch starts a run.
-# Run 5, Dec 22: Sessions 2 and 3 and dreaming over Session 3 again, now that a waiting proposal says
-# whose words it rests on (entry 22). Session 4 follows, under the next day's cap.
-session-2
-session-3
-learning
+# Run 6, Dec 22: Session 4 with the habit and without it, again (entry 22), and the next-choice test
+# (entry 23). Pim raised the day's limit to US$9, for Dec 22 only.
+session-4
+session-4-without-habit
+next-choices
