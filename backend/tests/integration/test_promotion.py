@@ -1,11 +1,11 @@
-"""Patterns and promotion on Postgres (Phase 4, task 4), with Meko upkeep sharing what was approved.
+"""Promotion on Postgres (Phase 4, task 4), with Meko upkeep sharing what was approved.
 
-The demo household chose flexibility in Session 1 (Jun), Session 2 (Mara) and Session 3 (Jun). Once
-Session 3 ends, dreaming proposes the preference, citing each decision, and offers Session 1's
-decision for sharing (two sessions have ended since without revising it). Approving the preference
-offers it for sharing at once. A promotion is approved only with its second confirmation; Meko
-upkeep then promotes the preference to collective memory and uploads the decision record, and V-13
-passes. The brief marks the preference promoted only as known after its sharing was approved. On
+The demo household kept cash for a coming cost in Session 1 (Jun), Session 2 (Mara) and Session 3
+(Jun). Once Session 3 ends, dreaming proposes the habit (`test_habit_dreaming.py`) and offers
+Session 1's decision for sharing (two sessions have ended since without revising it). Approving the
+habit offers it for sharing at once. A promotion is approved only with its second confirmation; Meko
+upkeep then promotes the habit to collective memory and uploads the decision record, and V-13
+passes. The brief marks the habit promoted only as known after its sharing was approved. On
 local Meko, in a datapack of its own: the same, a stopped run's promotion linked again rather than
 promoted twice, and a link to a promoted memory Meko doesn't hold found by `kako meko check`.
 """
@@ -28,7 +28,7 @@ from kako.db.proposal_store import approve, reject
 from kako.demo.files import read_demo
 from kako.demo.load import load_demo
 from kako.dreaming.job import end_session, run_dream
-from kako.dreaming.promotion import propose_patterns, propose_promotions
+from kako.dreaming.promotion import propose_promotions
 from kako.meko.fake import FakeMeko
 from kako.meko.mcp import open_meko
 from kako.settings import get_settings
@@ -37,21 +37,20 @@ from kako.upkeep.sync import AGENT, keep_up, keep_up_with, session_key
 from tests.conftest import MakeSettings
 from tests.integration.test_meko_adapter import throwaway_datapack
 from tests.integration.test_proposals_api import _api
-from tests.support.models import ScriptedBackend, calls
+from tests.support.habits import HABIT, script
+from tests.support.habits import habit as a_habit
+from tests.support.models import ScriptedBackend
 
 pytestmark = pytest.mark.integration
 
 MANILA = timezone(timedelta(hours=8))
 BEFORE_THE_PATTERN = datetime(2026, 10, 20, 12, tzinfo=MANILA)  # the story, less its row 6
 DREAMT = datetime(2026, 10, 20, 21, tzinfo=MANILA)
-PREFERENCE = (
-    "In the Villanueva household, from Oct 18, 2026, the household's preference between paying "
-    "debt off faster (speed) and keeping cash on hand (flexibility) is flexibility."
-)
+PREFERENCE = f"In the Villanueva household, from Oct 18, 2026, this habit holds: {HABIT}"
 
 
 async def _story(conn: Any) -> tuple[uuid.UUID, dict[str, uuid.UUID], dict[str, uuid.UUID]]:
-    """The demo household up to Oct 20, without the preference dreaming found then: the decisions of
+    """The demo household up to Oct 20, without the habit dreaming found then: the decisions of
     Sessions 1, 2 and 3 are the story's own. Returns the household, its people by name and its
     sessions by title."""
     demo = read_demo()
@@ -109,15 +108,12 @@ async def _promoted(engine: AsyncEngine, household_id: uuid.UUID, known_at: date
     (approval,) = [
         a
         for fact_id, a in inputs.approvals.items()
-        if any(
-            f.id == fact_id and f.attribute == "preference.debt_vs_flexibility"
-            for f in inputs.snapshot.facts
-        )
+        if any(f.id == fact_id and f.attribute == "preference.habit" for f in inputs.snapshot.facts)
     ]
     return approval.promoted
 
 
-async def test_dreaming_proposes_the_preference_and_upkeep_shares_what_was_approved(
+async def test_dreaming_proposes_the_habit_and_upkeep_shares_what_was_approved(
     migrated: AsyncEngine, make_settings: MakeSettings
 ) -> None:
     async with migrated.connect() as conn:
@@ -126,69 +122,22 @@ async def test_dreaming_proposes_the_preference_and_upkeep_shares_what_was_appro
     settings = make_settings(model_strong="kako-strong", model_fast="kako-fast")
 
     # Session 3 ends: its run reads no turns (the demo's session has no Meko conversation), and
-    # makes steps 4 and 5 with no Meko call. The one model call looks for habits; none here.
+    # proposes the habit and what is ready to share with no Meko call.
     run_id = await end_session(migrated, sessions["Session 3"], DREAMT)
     meko = FakeMeko()
-    nothing = ScriptedBackend(
-        {"habits:2026-10-18/find/1": calls(("submit_habits", {"habits": []}))}
-    )
-    report = await run_dream(migrated, meko, settings, nothing, run_id, now=DREAMT)
-    assert report.status == "done"
-    assert (report.model_calls, meko.calls) == (1, [])
-    (found,) = report.patterns
-    assert (found.status, found.pattern.attribute, found.pattern.value) == (
-        "proposed",
-        "preference.debt_vs_flexibility",
-        "flexibility",
-    )
-    async with migrated.connect() as conn:
-        pattern = (
-            await conn.execute(
-                text("SELECT payload, explanation, status FROM proposal WHERE id = :p"),
-                {"p": found.proposal_id},
-            )
-        ).one()
-        evidence = list(
-            await conn.execute(
-                text(
-                    "SELECT e.kind, e.quote, p.display_name FROM proposal_evidence e "
-                    "JOIN person p ON p.id = e.person_id WHERE e.proposal_id = :p ORDER BY e.quote"
-                ),
-                {"p": found.proposal_id},
-            )
-        )
-    assert pattern.status == "pending"
-    assert (pattern.payload["attribute"], pattern.payload["value"]) == (
-        "preference.debt_vs_flexibility",
-        "flexibility",
-    )
-    assert pattern.payload["valid_from"] == "2026-10-18"
-    assert pattern.explanation == (
-        "In its decisions in Session 1, Session 2 and Session 3, the household kept cash on hand "
-        "rather than paying debt off faster, and it never chose the other way."
-    )
-    assert [(e.kind, e.quote, e.display_name) for e in evidence] == [
-        ("decision", "Lia starts school and we want cash on hand.", "Mara"),
-        (
-            "decision",
-            "The family trip is coming in November, and we want cash for it.",
-            "Jun",
-        ),
-        (
-            "decision",
-            "The roof needs fixing before the big rains, and we want the cash ready for it.",
-            "Jun",
-        ),
-    ]
+    model = ScriptedBackend(script(a_habit()))
+    report = await run_dream(migrated, meko, settings, model, run_id, now=DREAMT)
+    assert (report.status, meko.calls) == ("done", [])
+    assert report.habits is not None
+    (found,) = report.habits.outcomes
+    assert (found.status, found.habit) == ("proposed", HABIT)
     # Session 1's decision has held through two sessions since: offered for sharing, once.
     offers = await _promotes(migrated, household_id)
     assert list(offers) == [str(august)]
     assert report.promotions == (offers[str(august)].id,)
 
-    # The same decisions never propose the pattern again, and nothing is offered twice.
+    # Nothing is offered twice.
     async with migrated.begin() as conn:
-        (again,) = await propose_patterns(conn, household_id, on=date(2026, 10, 18), now=DREAMT)
-        assert (again.status, again.proposal_id) == ("already", None)
         assert await propose_promotions(conn, household_id, now=DREAMT) == []
 
     # A no is final: the decision is never offered again.
@@ -197,7 +146,7 @@ async def test_dreaming_proposes_the_preference_and_upkeep_shares_what_was_appro
         assert await propose_promotions(conn, household_id, now=DREAMT) == []
 
     async with _api(migrated, make_settings) as api:
-        # Mara approves the preference: it is offered for sharing at once.
+        # Mara approves the habit: it is offered for sharing at once.
         body = {"proposal_ids": [str(found.proposal_id)], "person_id": str(people["mara"])}
         approved = await api.post("/api/v1/proposals/approve", json=body)
         assert approved.status_code == 200, approved.text
@@ -208,7 +157,7 @@ async def test_dreaming_proposes_the_preference_and_upkeep_shares_what_was_appro
         listed = (await api.get("/api/v1/proposals")).json()
         shown = next(p for p in listed if p["id"] == str(offer.id))
         assert shown["shown"] == (
-            "Share the preference preference.debt_vs_flexibility = flexibility with every agent "
+            f"Share the preference preference.habit = {HABIT} with every agent "
             "in Meko's collective memory (can't be undone)"
         )
         assert "can't be undone" in shown["explanation"]
@@ -244,7 +193,7 @@ async def test_dreaming_proposes_the_preference_and_upkeep_shares_what_was_appro
             confirm_promotion=True,
         )
 
-    # Meko upkeep: every fact's memory, the preference promoted, the decision record uploaded.
+    # Meko upkeep: every fact's memory, the habit promoted, the decision record uploaded.
     kept = await keep_up(migrated, meko, household_id, now=datetime.now(MANILA))
     assert (kept.shared, kept.waiting, kept.problems) == (2, 0, [])
     assert [m.text for m in meko.promoted.values()] == [PREFERENCE]
@@ -255,8 +204,8 @@ async def test_dreaming_proposes_the_preference_and_upkeep_shares_what_was_appro
     assert await check_links(migrated, meko, household_id) == []
     assert (await keep_up(migrated, meko, household_id, now=datetime.now(MANILA))).steps == 0
 
-    # The brief marks the preference promoted only as known once its sharing was approved: not
-    # as known when the preference itself was approved, a moment before.
+    # The brief marks the habit promoted only as known once its sharing was approved: not
+    # as known when the habit itself was approved, a moment before.
     assert await _promoted(migrated, household_id, datetime.now(MANILA))
     async with migrated.connect() as conn:
         approved_at = (
@@ -277,18 +226,24 @@ async def test_upkeep_shares_on_local_meko_once_and_check_finds_what_meko_doesnt
     async with migrated.connect() as conn:
         household_id, people, sessions = await _story(conn)
     august = await _decision(migrated, sessions["Session 1"])
+    settings = make_settings(model_strong="kako-strong", model_fast="kako-fast")
+    run_id = await end_session(migrated, sessions["Session 3"], DREAMT)
+    model = ScriptedBackend(script(a_habit()))
+    report = await run_dream(migrated, FakeMeko(), settings, model, run_id, now=DREAMT)
+    assert report.habits is not None
+    (found,) = report.habits.outcomes
     async with migrated.begin() as conn:
-        (found,) = await propose_patterns(conn, household_id, on=date(2026, 10, 18), now=DREAMT)
         assert found.proposal_id is not None
         await approve(conn, [found.proposal_id], person_id=people["mara"], decided_at=DREAMT)
         offered = await propose_promotions(conn, household_id, now=DREAMT)
-        assert len(offered) == 2  # the preference, and Session 1's decision
+        assert len([*offered, *report.promotions]) == 2  # the habit, and Session 1's decision
     # On the command line, too, the first yes isn't enough.
     get_settings.cache_clear()
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("KAKO_DATABASE_URL", test_database_url)
         get_settings.cache_clear()
-        args = ["proposals", "approve", *map(str, offered), "--by", "Mara", "--no-meko"]
+        ids = map(str, [*offered, *report.promotions])
+        args = ["proposals", "approve", *ids, "--by", "Mara", "--no-meko"]
         assert await asyncio.to_thread(_main, args) == 1
         assert "approve it again with its second confirmation" in capsys.readouterr().err
         assert await asyncio.to_thread(_main, [*args, "--confirm-promotion"]) == 0

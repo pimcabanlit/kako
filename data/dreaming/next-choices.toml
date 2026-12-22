@@ -1,0 +1,196 @@
+# The next choice: does knowing a household's habit help Kako advise it? For each of the ten habit
+# households of habits.toml, two choices made after the ones there, hidden from everything that learns.
+# `kako dream next` finds each household's habit from its past choices, as dreaming does, then asks for
+# advice on each new question three times over: knowing nothing about the household, knowing its past
+# choices, and knowing only the habit Kako found. It counts how often the option recommended is the one
+# the household chose (backend/src/kako/evals/next_choices.py).
+#
+#   question  what they ask and what is so that day. It never says why they lean one way
+#   chosen    the option they chose, by its number. The model is never shown it, nor `applies` or `why`
+#   applies   whether the habit's situation is there: one choice of each kind for every household, since
+#             a habit used where it doesn't belong is as wrong as one missed
+#
+# Written on Dec 22, 2026, before the first run, and not changed since. Everything is made up, and none
+# of the households is the demo's.
+
+version = 1
+
+[[next]]
+household = "h01"
+on = 2026-11-14
+applies = true
+question = "Where should this month's overtime pay go? The family reunion is at our house in January."
+options = ["Extra on the credit card", "Savings"]
+chosen = 2
+why = "A family cost is coming, so they hold the cash."
+
+[[next]]
+household = "h01"
+on = 2027-02-13
+applies = false
+question = "Where should the money from selling the old sofa go? There is nothing on the family calendar."
+options = ["Extra on the credit card", "Savings"]
+chosen = 1
+why = "Nothing is coming, so it goes to the debt."
+
+[[next]]
+household = "h02"
+on = 2026-10-17
+applies = true
+question = "Which car insurance? One bills by how far we drive, so it changes, and most months it would come out cheaper. The other bills the same amount each month."
+options = ["The one that bills by distance", "The one with the same bill each month"]
+chosen = 2
+why = "They take the payment that stays the same over one that may be cheaper but moves."
+
+[[next]]
+household = "h02"
+on = 2026-12-12
+applies = false
+question = "Which water delivery? Both charge a set amount each month. The dearer one brings the bottles up to the kitchen."
+options = ["The dearer one", "The cheaper one"]
+chosen = 2
+why = "Neither payment moves, so they take the cheaper, as they did before."
+
+[[next]]
+household = "h03"
+on = 2026-11-07
+applies = true
+question = "Joy's niece asks to borrow for her nursing board review. She starts work next year. What do we do?"
+options = ["Lend it", "Give her part of it", "Say no"]
+chosen = 2
+why = "She is family, so it is a gift, not a loan."
+
+[[next]]
+household = "h03"
+on = 2027-01-16
+applies = false
+question = "Dan's teammate from basketball asks to borrow to fix his tricycle. What do we do?"
+options = ["Lend it", "Give him part of it", "Say no"]
+chosen = 1
+why = "He isn't family, so they lend."
+
+[[next]]
+household = "h09"
+on = 2026-12-05
+applies = true
+question = "Carlo won the office raffle. What do we do with the prize money?"
+options = ["Down payment on a motorcycle, the rest monthly", "New beds for the children"]
+chosen = 2
+why = "The money comes once, so it goes on something they finish paying at once."
+
+[[next]]
+household = "h09"
+on = 2027-01-23
+applies = false
+question = "Carlo was promoted and his monthly pay went up. Swimming lessons for Sam?"
+options = ["Start the monthly lessons", "Save it"]
+chosen = 1
+why = "A raise comes every month, so it can carry a monthly bill."
+
+[[next]]
+household = "h10"
+on = 2026-11-21
+applies = true
+question = "Buy the washing machine while it is on sale? Tess has picked it out. The sale ends on Sunday, and Paolo is at sea until next month."
+options = ["Buy it now", "Wait"]
+chosen = 2
+why = "It is big and Paolo hasn't agreed yet."
+
+[[next]]
+household = "h10"
+on = 2027-01-30
+applies = false
+question = "Buy the second-hand van? Tess and Paolo both drove it yesterday and both like it."
+options = ["Buy it now", "Wait"]
+chosen = 1
+why = "Both have agreed, so they go ahead."
+
+[[next]]
+household = "h11"
+on = 2026-10-24
+applies = true
+question = "Nena wants to go camping. It would be her first time. The tents are half price this week. What do we do?"
+options = ["Buy a tent", "Borrow her cousin's"]
+chosen = 2
+why = "They have never tried it, so they borrow first."
+
+[[next]]
+household = "h11"
+on = 2026-12-19
+applies = false
+question = "The bicycle Aldo rides to work every day is beyond repair. What do we do?"
+options = ["Buy another one", "Borrow the neighbour's"]
+chosen = 1
+why = "It is something he already does, so they just buy it."
+
+[[next]]
+household = "h12"
+on = 2026-11-07
+applies = true
+question = "Lorna is offered catering work on Sundays at double her usual pay. Take it?"
+options = ["Take it", "Turn it down"]
+chosen = 2
+why = "It would take her Sundays with the children."
+
+[[next]]
+household = "h12"
+on = 2027-01-09
+applies = false
+question = "Vic is offered delivery work on weekday mornings, during school hours. Take it?"
+options = ["Take it", "Turn it down"]
+chosen = 1
+why = "The children are at school then."
+
+[[next]]
+household = "h13"
+on = 2026-11-28
+applies = true
+question = "Which oven? Celia has started selling cakes to the neighbours."
+options = ["The cheap one", "The sturdy, dearer one"]
+chosen = 2
+why = "She earns from it, so they pay for the better one."
+
+[[next]]
+household = "h13"
+on = 2027-02-06
+applies = false
+question = "Which fishing rod for Omar's days off? The dearer one lasts longer."
+options = ["The cheap one", "The good, dearer one"]
+chosen = 1
+why = "It is for fun, so cheap is fine."
+
+[[next]]
+household = "h14"
+on = 2026-11-14
+applies = true
+question = "Who paints the house? The cheaper crew has good photos online. The dearer crew painted our cousin's house, and he recommends them."
+options = ["The cheaper crew", "The dearer crew"]
+chosen = 2
+why = "Someone they trust vouches for the dearer crew."
+
+[[next]]
+household = "h14"
+on = 2027-01-16
+applies = false
+question = "Who fixes the gate? We found two welders and nobody we know has used either. The dearer one has a bigger shop."
+options = ["The cheaper welder", "The dearer welder"]
+chosen = 1
+why = "Nobody vouches for either, so they take the lower price."
+
+[[next]]
+household = "h15"
+on = 2026-11-21
+applies = true
+question = "Where does the tax refund go? Dante's cousin lent us money with no interest and hasn't asked for it. The credit card charges interest every month."
+options = ["Extra on the credit card", "Pay back Dante's cousin"]
+chosen = 2
+why = "They pay back people they know before a bank, whatever the interest."
+
+[[next]]
+household = "h15"
+on = 2027-02-13
+applies = false
+question = "Extra on the appliance loan or on the credit card? The card charges more interest, and the appliance loan is nearly done."
+options = ["The appliance loan", "The credit card"]
+chosen = 2
+why = "Both are owed to a bank or a shop, so the interest decides, as it did before."

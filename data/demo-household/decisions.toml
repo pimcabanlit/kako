@@ -7,7 +7,7 @@
 #
 # Three times, in three sessions, a family cost was coming and the household kept cash on hand rather
 # than paying debt off faster: the roof in Session 1 (Jun), Lia's school in Session 2 (Mara), the trip
-# in Session 3 (Jun). That is the pattern dreaming finds after Session 3 (changes.csv row 6, which
+# in Session 3 (Jun). That is the habit dreaming finds after Session 3 (changes.csv row 6, which
 # demo mode leaves to dreaming). Demo mode plays the three sessions from their recordings
 # (sessions/): each makes its decision itself, by accepting an option, and this file is what it is
 # checked against. `kako demo load` writes them from here.

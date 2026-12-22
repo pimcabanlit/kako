@@ -1,7 +1,6 @@
-"""Patterns, promotion payloads and decision records (Phase 4, task 4), in memory.
+"""Promotion payloads and decision records (Phase 4, task 4), in memory.
 
-A pattern is three choices the same way across at least two sessions, with none the other way, that
-the household doesn't already hold. A promotion names what it shares by id only. A decision record
+A promotion names what it shares by id only. A decision record
 is written by code from the decision's rows, and the same decision always gives the same record.
 """
 
@@ -12,60 +11,11 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from kako.dreaming.patterns import Choice, find_patterns
 from kako.facts.evidence import payload_numbers
 from kako.facts.model import EntityRow, FactRow
 from kako.facts.proposals import PayloadError, parse_promote, promote_payload
 from kako.meko.fake import FakeMeko
 from kako.upkeep.records import DecisionRecord, OptionRecord, Revised, decision_record
-
-S1, S2, S3 = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
-FLEX = frozenset({"favours_flexibility"})
-SPEED = frozenset({"favours_speed"})
-
-
-def choice(session: uuid.UUID, title: str, on: date, tags: frozenset[str]) -> Choice:
-    return Choice(uuid.uuid4(), session, title, on, None, "We want cash on hand.", tags)
-
-
-AUG = choice(S1, "Session 1", date(2026, 8, 15), FLEX)
-SEP = choice(S2, "Session 2", date(2026, 9, 15), FLEX)
-OCT = choice(S3, "Session 3", date(2026, 10, 18), FLEX)
-
-
-def test_three_choices_across_sessions_make_a_pattern_citing_each() -> None:
-    (pattern,) = find_patterns([OCT, AUG, SEP], {})
-    assert (pattern.attribute, pattern.value) == ("preference.debt_vs_flexibility", "flexibility")
-    assert pattern.choices == (AUG, SEP, OCT)  # oldest first
-    assert pattern.explanation == (
-        "In its decisions in Session 1, Session 2 and Session 3, the household kept cash on hand "
-        "rather than paying debt off faster, and it never chose the other way."
-    )
-
-
-def test_what_isnt_a_pattern() -> None:
-    assert find_patterns([AUG, SEP], {}) == []  # two choices
-    same_session = [choice(S1, "Session 1", date(2026, 8, 15), FLEX) for _ in range(3)]
-    assert find_patterns(same_session, {}) == []  # one session
-    other_way = choice(S3, "Session 3", date(2026, 10, 19), SPEED)
-    assert find_patterns([AUG, SEP, OCT, other_way], {}) == []  # one choice the other way
-    held = {"preference.debt_vs_flexibility": "flexibility"}
-    assert find_patterns([AUG, SEP, OCT], held) == []  # the household holds it already
-    untagged = choice(S3, "Session 3", date(2026, 10, 18), frozenset())
-    assert find_patterns([AUG, SEP, untagged], {}) == []
-
-
-def test_a_pattern_against_what_the_household_holds_is_proposed() -> None:
-    (pattern,) = find_patterns([AUG, SEP, OCT], {"preference.debt_vs_flexibility": "balanced"})
-    assert pattern.value == "flexibility"
-    speed = [
-        choice(S1, "Session 1", AUG.session_on, SPEED),
-        choice(S2, "Session 2", SEP.session_on, SPEED),
-        choice(S2, "Session 2", SEP.session_on, SPEED),
-    ]
-    (fast,) = find_patterns(speed, {})
-    assert fast.value == "speed"
-    assert "paid debt off faster rather than keeping cash on hand" in fast.explanation
 
 
 def test_a_promotion_names_what_it_shares_by_id_only() -> None:

@@ -9,8 +9,8 @@ the household did what the habit says. It never says "for" or "against": code wo
 twice, and a third time where the two disagree: the side most readings give is the one that counts
 (`settle`).
 
-Code decides (`weigh`), with the counting rule of `patterns.py`: at least three choices for it,
-across at least two sittings, and none against. Before that, the finder's own evidence must hold up
+Code decides (`weigh`), with a counting rule: at least three choices for it, across at least two
+sittings, and none against. Before that, the finder's own evidence must hold up
 (`problems`): real choices, exact quotes, enough of them, no number and no person's name in the
 habit. A habit that passes is still only a proposal; a person decides.
 """
@@ -23,10 +23,11 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Final, Literal, cast, get_args
 
-from kako.dreaming.patterns import MIN_CHOICES, MIN_SESSIONS
 from kako.facts.attributes import habit_sentence
 from kako.facts.reading import scan
 
+MIN_CHOICES: Final = 3  # a habit's counting rule: choices that show it
+MIN_SESSIONS: Final = 2  # and the sittings they were made in
 MAX_HABITS: Final = 3  # habits one run proposes
 MAX_WHEN: Final = 160
 MAX_DOES: Final = 200

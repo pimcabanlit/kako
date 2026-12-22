@@ -91,18 +91,11 @@ async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[s
         "Should everything extra go on the credit card, or should we keep the split we have?",
     ):
         assert f"- To revisit: “{question}”" in out
-    # Before session 4, dreaming over Session 3 finds the preference (Phase 4, task 4): Mara
+    # Before session 4, dreaming over Session 3 finds the habit (Phase 5b, tasks 4 and 6): Mara
     # approves it, Jun confirms its sharing and Session 1's decision record's, and both are shared.
     assert (
-        "Dreaming over Session 3: proposed the preference it found, approved as the story has it; "
+        "Dreaming over Session 3: proposed the habit it found, approved as the story has it; "
         "2 promotion(s) confirmed, 2 shared in Meko."
-    ) in out
-    # It also notices why: a habit nobody labelled, found and checked by the two AI steps, waiting
-    # for a yes with each choice's words (Phase 5b, task 4).
-    assert (
-        "It also noticed a habit, waiting for a yes: “When a known expense is coming up soon, the "
-        "household keeps part of the extra money in the cash fund instead of putting it all on "
-        "debt.”"
     ) in out
     assert out.index("Dreaming over Session 3") < out.index("== Session 4, turn s4:t1 ==")
     assert "US$0.0000." in out  # replayed, so nothing spent
@@ -365,10 +358,10 @@ async def test_the_household_without_what_dreaming_learned(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """`--without-learning` (the preference's effect, Phase 5, task 4): Session 2 replays, the
-    preference is never written, Session 4 isn't replayed but the rows it writes are loaded, and the
-    preference questions replay from their recording to the saved scores. Refused on a household
-    that holds the preference, and on a database that holds the household already."""
+    """`--without-learning` (the habit's effect, Phase 5, task 4): Sessions 1 to 3 replay, the habit
+    is never written, Session 4 replays from its recording made without it, and the habit's
+    questions replay from theirs. Refused on a household that holds the habit, and on a database
+    that holds the household already."""
     assert await asyncio.to_thread(_main, ["demo", "run", "--without-learning", "--test-set"]) == 1
     assert "can't replay the test set" in capsys.readouterr().err
     async with throwaway_datapack(test_meko_url) as datapack_id:
@@ -377,9 +370,8 @@ async def test_the_household_without_what_dreaming_learned(
         assert await asyncio.to_thread(_main, ["demo", "run", "--without-learning"]) == 0
         out = capsys.readouterr().out
         assert "What dreaming learns in the story is left out" in out
-        assert "Session 4 came after it, so its recording isn't replayed" in out
         assert "== Session 2, turn s2:t1 ==" in out
-        assert "== Session 4" not in out
+        assert "== Session 4, turn s4:t2 ==" in out
         assert "Dreaming over Session 3" not in out
         async with migrated.connect() as conn:
             attributes = set((await conn.execute(text("SELECT attribute FROM fact"))).scalars())
@@ -391,7 +383,7 @@ async def test_the_household_without_what_dreaming_learned(
                     )
                 )
             ).scalar_one()
-        assert "preference.debt_vs_flexibility" not in attributes
+        assert not {a for a in attributes if a.startswith("preference.habit")}
         assert salary == 6_800_000  # Mara's new job, changes.csv row 11, in centavos
         assert await asyncio.to_thread(_main, ["demo", "run", "--without-learning"]) == 1
         assert "needs an empty database" in capsys.readouterr().err
@@ -419,4 +411,4 @@ async def test_without_preference_refuses_a_household_that_learned_it(
         await load_demo(conn, read_demo(), through=datetime(2026, 12, 1, 12, tzinfo=MANILA))
         await conn.commit()
     assert await asyncio.to_thread(_main, ["test-set", "--without-preference"]) == 1
-    assert "This household holds the preference" in capsys.readouterr().err
+    assert "This household holds the habit" in capsys.readouterr().err

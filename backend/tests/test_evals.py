@@ -63,7 +63,7 @@ def test_the_set_is_about_twenty_questions_over_the_story() -> None:
     assert 18 <= len(QUESTIONS) <= 25
     assert [q.id for q in QUESTIONS] == [f"q{n:02d}" for n in range(1, len(QUESTIONS) + 1)]
     assert len({q.message for q in QUESTIONS}) == len(QUESTIONS)
-    # Every point in the story: before plan v2, after the preference, the November statements,
+    # Every point in the story: before plan v2, after the habit, the November statements,
     # the new job before plan v3, and plan v3.
     assert len({(q.on, q.known_at) for q in QUESTIONS}) == 5
     assert all(q.expect != type(q.expect)() for q in QUESTIONS)  # each expects something

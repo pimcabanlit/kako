@@ -14,7 +14,9 @@ dreamed over, from the same recording.
 A session whose approval or choice writes rows of `changes.csv` names them in `writes`: demo mode
 tells the story without them, the session writes them through its own proposals, and code checks
 that what it wrote is what those rows say (`check_writes`). `learning.toml` is what dreaming learns
-in the story between sessions (`read_learning`). Pure: no database, Meko or clock.
+in the story between sessions (`read_learning`). A session after it may name a second recording,
+`recording_without`: the same session played on a household that never learned (`unlearned`), so
+what learning changes can be compared (`evals/session_habit.py`). Pure: no database, Meko or clock.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from __future__ import annotations
 import re
 import tomllib
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Final
@@ -79,6 +81,13 @@ class DemoSession:
     turns: tuple[DemoTurn, ...]
     writes: tuple[int, ...] = ()  # changes.csv rows its approvals and choices write (their seq)
     ends: datetime | None = None  # when it ended and was dreamed over; None: not in its file
+    recording_without: Path | None = None  # the same session where dreaming learned nothing
+
+    def unlearned(self) -> DemoSession | None:
+        """The session as played on a household that never learned; None when it has none."""
+        if self.recording_without is None:
+            return None
+        return replace(self, recording=self.recording_without)
 
     def known_at_of(self, turn: DemoTurn) -> datetime:
         return turn.known_at or self.known_at
@@ -103,8 +112,8 @@ def _session(path: Path, people: frozenset[str], recorded: Path) -> DemoSession:
         raw = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
         raise fail(str(exc)) from None
-    unknown = set(raw) - {"title", "on", "known_at", "recording", "turn", "writes", "ends"}
-    if unknown:
+    known = {"title", "on", "known_at", "recording", "recording_without", "turn", "writes", "ends"}
+    if unknown := set(raw) - known:
         raise fail(f"unknown fields {sorted(unknown)}")
     title, on, known_at, recording = (raw.get(k) for k in ("title", "on", "known_at", "recording"))
     if not isinstance(title, str) or not title.strip():
@@ -115,6 +124,11 @@ def _session(path: Path, people: frozenset[str], recorded: Path) -> DemoSession:
         raise fail("known_at must be a time with its zone")
     if not isinstance(recording, str) or not RECORDING.match(recording):
         raise fail("recording must be a file name in data/recorded/, such as session-2.json")
+    without = raw.get("recording_without")
+    if without is not None and (
+        not isinstance(without, str) or not RECORDING.match(without) or without == recording
+    ):
+        raise fail("recording_without must be another file name in data/recorded/")
     turns = raw.get("turn")
     if not isinstance(turns, list) or not turns:
         raise fail("a session has at least one [[turn]]")
@@ -143,7 +157,15 @@ def _session(path: Path, people: frozenset[str], recorded: Path) -> DemoSession:
     if ends is not None and (not isinstance(ends, datetime) or ends.tzinfo is None or ends < last):
         raise fail("ends must be a time with its zone, after the last turn")
     return DemoSession(
-        path.stem, title.strip(), on, known_at, recorded / recording, read, tuple(writes), ends
+        path.stem,
+        title.strip(),
+        on,
+        known_at,
+        recorded / recording,
+        read,
+        tuple(writes),
+        ends,
+        recorded / without if without is not None else None,
     )
 
 
@@ -277,11 +299,11 @@ def _check_choices(session: DemoSession, demo: DemoHousehold) -> None:
 
 @dataclass(frozen=True)
 class DemoLearning:
-    """Dreaming over a session of the story, its pattern approved and what it offers shared."""
+    """Dreaming over a session of the story, its habit approved and what it offers shared."""
 
     session: str  # the session's title (a decision's session in decisions.toml)
     dreamt_at: datetime
-    writes: int  # the changes.csv row the pattern is: approved by its decided_by, at its time
+    writes: int  # the changes.csv row the habit is: approved by its decided_by, at its time
     promote: Approval  # who confirms the sharing, and when
     recording: Path  # the dreaming run's model calls, in data/recorded/
 
@@ -328,7 +350,7 @@ def read_learning(
     if not sessions[raw["session"]].recorded_at <= raw["dreamt_at"] <= change.recorded_at:
         raise fail("dreaming runs after its session ends and before the row's approval")
     if promote["at"] < change.recorded_at:
-        raise fail("the sharing is confirmed after the preference is approved")
+        raise fail("the sharing is confirmed after the habit is approved")
     return DemoLearning(
         raw["session"],
         raw["dreamt_at"],

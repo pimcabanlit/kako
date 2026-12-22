@@ -25,45 +25,12 @@ from kako.meko.fake import FakeMeko
 from tests.conftest import MakeSettings
 from tests.integration.test_promotion import DREAMT, _story
 from tests.integration.test_proposals_api import _api
-from tests.support.models import ScriptedBackend, calls
+from tests.support.habits import HABIT, KEY, SLOT
+from tests.support.habits import habit as _habit
+from tests.support.habits import script as _script
+from tests.support.models import ScriptedBackend
 
 pytestmark = pytest.mark.integration
-
-WHEN = "a family cost is coming"
-DOES = "keeps cash for it instead of paying more on debt"
-HABIT = f"When {WHEN}, the household {DOES}."
-SLOT = "preference.habit:a-family-cost-is-coming"
-QUOTES = {
-    "c1": "The roof needs fixing before the big rains",
-    "c2": "Lia starts school",
-    "c3": "The family trip is coming in November",
-}
-KEY = "habits:2026-10-18"
-
-
-def _habit(when: str = WHEN, does: str = DOES) -> dict[str, Any]:
-    evidence = [{"choice": c, "quote": q} for c, q in QUOTES.items()]
-    return {"when": when, "does": does, "evidence": evidence}
-
-
-def _script(*habits: dict[str, Any], against: str = "", key: str = KEY) -> dict[str, Any]:
-    """The finder hands in these; the checker sees each in every choice but `against`."""
-    readings = [
-        {
-            "habit": f"h{n}",
-            "choice": c,
-            "applied": "yes",
-            "did": "no" if c == against else "yes",
-        }
-        for n in range(1, len(habits) + 1)
-        for c in QUOTES
-    ]
-    checked = calls(("submit_readings", {"readings": readings}))
-    return {
-        f"{key}/find/1": calls(("submit_habits", {"habits": list(habits)})),
-        f"{key}/check#1/1": checked,
-        f"{key}/check#2/1": checked,
-    }
 
 
 async def _dream(

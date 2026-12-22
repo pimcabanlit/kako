@@ -56,7 +56,7 @@ from kako.agents.quoting import data as data
 from kako.agents.quoting import plain as plain
 from kako.agents.replan import Replan, brief_lines
 from kako.engine.figures import Run
-from kako.facts.attributes import CATALOG
+from kako.facts.attributes import CATALOG, HABIT
 from kako.facts.model import EntityRow, FactRow
 from kako.facts.snapshot import Snapshot
 from kako.meko.adapter import Context
@@ -71,6 +71,17 @@ FREE_TEXT = frozenset(
 QUESTION_CHARS = 200
 KEPT_PROPOSALS = 3
 PAST_SESSIONS = 3  # the most earlier sessions the brief recaps, the newest
+# How agents use an approved habit, shown above the preferences only when the household has one. The
+# prediction test (`evals/next_choices.py`) gives its adviser the same words.
+HABIT_USE = (
+    "A habit is what the household usually does in one situation. Before you advise on it, check "
+    "whether that situation is there now: in the message, the facts, the life events and what "
+    "earlier decisions were waiting for (a cost whose date has passed is no longer coming). If it "
+    "is, lean toward what the habit says. If it isn't, the habit is no reason to do it: say what "
+    "they usually do and why it doesn't apply now, and weigh the options on their figures; you may "
+    "then recommend the one the figures favour. If you can't tell, say what it depends on. Either "
+    "way cite the habit. What they say now always comes first."
+)
 SESSION_CHANGES = 6  # the most of this session's filed changes the session state lists
 
 
@@ -310,6 +321,8 @@ def _render(inputs: BriefInputs, refs: Refs, parts: _Parts) -> _Rendered:
     preferences = [f for f in snap.facts if is_preference(f.attribute)]
     if not preferences:
         lines.append("None.")
+    if any(f.attribute == HABIT for f in preferences):
+        lines.append(HABIT_USE)
     for fact in sorted(preferences, key=lambda f: f.attribute):
         value = (
             data(str(fact.value), source="household")

@@ -244,10 +244,8 @@ async def test_dreaming_proposes_what_is_new_once_with_its_quote_and_speaker(
     assert run.counts["proposals"] == {"life_event": 1, "replace_fact": 2}
     assert run.counts["outcomes"] == {"new": 1, "refused": 1, "replace": 2}
     assert run.counts["claims"] == 3
-    # Steps 4 and 5: no new pattern (the household holds its preference for flexibility); that
-    # preference, approved from a pattern, is offered for sharing once (task 4), and so are the
-    # decisions of Sessions 1 and 2, each held since by two sessions that ended after it.
-    assert [p.status for p in report.patterns] == []
+    # Step 5: the household's habit, approved in October, is offered for sharing once, and so are
+    # the decisions of Sessions 1 and 2, each held since by two sessions that ended after it.
     assert run.counts["promotions"] == [str(p) for p in report.promotions]
     async with migrated.connect() as conn:
         offers = list(
@@ -266,7 +264,7 @@ async def test_dreaming_proposes_what_is_new_once_with_its_quote_and_speaker(
     assert sorted((o.what, o.kind) for o in offers) == [
         ("Session 1", "decision"),
         ("Session 2", "decision"),
-        ("preference.debt_vs_flexibility", "fact"),
+        ("preference.habit", "fact"),
     ]
 
     # A rerun does nothing: the run is done.
