@@ -22,7 +22,9 @@ to check it, and what has and hasn't been run. Azure AI Foundry stays available 
   - **Cloud sessions:** an environment variable of the cloud environment (Project settings, then the
     gear beside the environment, then Environment variables). Network secrets can't hold a Claude key.
     Everyone who uses the environment, and commands in its sessions, can read it, and only a new
-    session picks it up.
+    session picks it up. Since Dec 22, 2026 at the latest, Claude's API answers this key with 403
+    "Access restricted by network policy" from a cloud session, because a Console key belongs to
+    another organization than the session's. Runs that call Claude are made on the laptop.
   - **The laptop:** the gitignored `.env` beside the backend, as `KAKO_ANTHROPIC_API_KEY=`.
   - **CI:** none. CI replays recordings and never calls a model.
 - A spend limit on the key's workspace in the Console (Limits) backs up Kako's own daily cap.

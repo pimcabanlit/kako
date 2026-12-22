@@ -226,6 +226,7 @@ uv run kako gaps sync                     # Context Gaps: each new weak search i
 uv run kako gaps list                     # the gaps, their questions and outcomes (--status open|answered|verified|dismissed|all, --household)
 uv run kako gaps answer <gap> <proposal>  # tie a gap to the proposal that answers it (one that writes a fact); `dismiss <gap> --by Jun` closes one
 uv run kako gaps verify                   # replay each answered search once its answer is approved and in Meko (selflearning_verify; also after each approval's upkeep) (--gap)
+uv run kako dream habits                  # the habit set: ten made-up households, five with a habit nobody labelled and five traps, replayed from data/recorded/habits.json (--split tune|held, --only, --runs, --save; KAKO_MODEL_MODE=record spends, with --max-usd when there is no database)
 uv run kako dream eval                    # dreaming's labelled set, replayed from data/recorded/dreaming.json; exit 1 under 90% found or on any unquoted number (--only, --household, --save)
 ```
 
@@ -380,7 +381,8 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   scored in code on what the orchestrator was sent and on the answer, and the open-question set
   (`data/test-set/open-questions.toml`) the same way, with each answer's kind, sources and labels; `evals/dreaming.py` dreaming's labelled set
   (`data/dreaming/labelled.toml`): each case's expected, maybe and forbidden proposals, the score
-  and the cases run through extraction and classification; `evals/results.py` reads the saved
+  and the cases run through extraction and classification; `evals/habits.py` the habit set
+  (`data/dreaming/habits.toml`), each accepted habit scored by the choices marked for it; `evals/results.py` reads the saved
   test-set and dreaming results for the metrics page, and `evals/preference.py` the learned
   preference's effect (the questions that should cite it, each side scored with every check and
   without the one that names it). `db/metrics_read.py` reads the metrics page's rows (each turn's
@@ -394,6 +396,9 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   correction, same, conflict, refused or deferred, and the proposals it makes), `candidates.py`
   (pure: which memories Meko extracted are candidates, and each one's fate: waiting or
   delete), `extract.py` (the brief and the one structured model call, prompt `prompts/dreaming.md`),
+  `habits.py` (pure: habits nobody labelled, what the finder and the checker hand in, the finder's
+  evidence checked and the checker's readings counted) and `seek.py` (those two model steps, prompts
+  `prompts/habit_finder.md` and `prompts/habit_checker.md`; a trial, not yet part of `job.py`),
   `job.py` (`end_session` queues a `dream_run`; `run_dream` reads the session's turns from its Meko
   conversation as the agent that wrote them and its extracted memories (`search_memories`),
   extracts, classifies and proposes in one transaction, and marks the run done or failed with why)

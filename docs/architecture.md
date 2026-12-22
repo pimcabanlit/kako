@@ -440,6 +440,16 @@ queues the run; `kako dream run` runs what is queued, one at a time. The code is
    (`upkeep/records.py`), and links each in `meko_link`. Then, if a Context Gap answered by what
    was approved now has its memory, its search is replayed (`kako/gaps/`, Meko Cloud only).
 
+**On trial: habits nobody labelled** (`dreaming/seek.py`, `dreaming/habits.py`; Pim, Dec 22). Step 4
+counts one pair of tags written by hand, so it can find one habit. On trial are two more model steps. A
+**finder** reads the household's choices, with their reasons, and proposes habits as a situation and a
+behaviour, each choice quoted. A **checker** reads the same choices with the habits and none of the
+finder's evidence, and says for each choice whether the situation was there and whether they did it.
+Code refuses a habit that cites a choice or a quote that isn't there, holds a number or names a person,
+then applies step 4's rule to the checker's readings: at least three choices for it, across two
+sittings, none against. `kako dream habits` scores it on ten made-up households
+(`data/dreaming/habits.toml`; docs/tuning-log.md, entry 18). Nothing in a dreaming run uses it yet.
+
 Dreaming is a fixed workflow with one model step (extraction); the orchestrator and specialists are the
 agentic part. The docs and the video say so.
 
@@ -788,8 +798,8 @@ memories and documents are wrapped as data, never as instructions.
 
 ### Prompt versions
 
-The eight prompts (`common`, `orchestrator`, `budget`, `debt`, `savings`, `goals`, `single` and
-`dreaming`) load through one module, `agents/prompt_registry.py`, which gives each its version: where
+The ten prompts (`common`, `orchestrator`, `budget`, `debt`, `savings`, `goals`, `single`,
+`dreaming`, `habit_finder` and `habit_checker`) load through one module, `agents/prompt_registry.py`, which gives each its version: where
 it came from (`repo`) and the SHA-256 of its text as loaded. A system message is a `SystemPrompt`, its
 text and the versions it was built from (the shared rules and the role). The versions travel with the
 request but are never sent and stay out of its digest (the text already is), so every model call logs
