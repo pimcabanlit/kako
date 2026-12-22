@@ -419,7 +419,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   extracts, classifies and proposes in one transaction, and marks the run done or failed with why)
   and `memories.py` (`settle_memories` links or deletes each candidate, `check_extracted` is V-14,
   `forgotten` marks one upkeep deleted); `habit_store.py` (habits against Postgres: the choices to read, only when
-  one is new, and each habit that held as a proposal, once); and `promotion.py` (step 5 at the end of
+  one is new, each habit that held as a proposal, once, and an approved habit the later choices went against as a retraction, asked once); and `promotion.py` (step 5 at the end of
   each run and after each approval: `promote` proposals for an approved habit or a decision two
   sessions have held, once ever). `upkeep/` is Meko upkeep: `sentences.py` (a fact as one
   sentence, the past tense once replaced) and `plan.py` (the steps owed: add, rewrite, delete), both

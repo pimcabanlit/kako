@@ -24,6 +24,21 @@ def habit(when: str = WHEN, does: str = DOES) -> dict[str, Any]:
     return {"when": when, "does": does, "evidence": evidence}
 
 
+def again(*sides: str, key: str) -> dict[str, Any]:
+    """The checker reads an approved habit against c4, c5, …: `for`, `against` or `unrelated`."""
+    readings = [
+        {
+            "habit": "h1",
+            "choice": f"c{n}",
+            "applied": "no" if side == "unrelated" else "yes",
+            "did": "no" if side == "against" else "yes",
+        }
+        for n, side in enumerate(sides, start=4)
+    ]
+    checked = calls(("submit_readings", {"readings": readings}))
+    return {f"{key}/again#1/1": checked, f"{key}/again#2/1": checked}
+
+
 def script(*habits: dict[str, Any], against: str = "", key: str = KEY) -> dict[str, Any]:
     """The finder hands in these; the checker sees each in every choice but `against`."""
     readings = [

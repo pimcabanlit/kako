@@ -1784,7 +1784,7 @@ async def _dream_run(session_id: uuid.UUID | None, at: datetime | None) -> int:
                 for h in report.habits.outcomes:
                     print(f"- habit {h.status}: {h.habit}" + (f" ({h.reason})" if h.reason else ""))
                 if report.habits.error:
-                    print(f"- habits: not looked for, {report.habits.error}", file=sys.stderr)
+                    print(f"- habits: the look stopped, {report.habits.error}", file=sys.stderr)
             if report.promotions:
                 print(
                     f"- {len(report.promotions)} promotion(s) offered for sharing: each can't be "

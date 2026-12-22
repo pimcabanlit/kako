@@ -40,6 +40,15 @@ test("only a habit is never suggested again after a no", () => {
   assert.match(whatYesDoes(share), /can't be undone/);
 });
 
+test("an approved habit the later choices went against is asked about, in its own words", () => {
+  const doubt = proposal({ kind: "retract_fact", change: change("preference.habit", null, HABIT) });
+  assert.equal(noticedKind(doubt), "doubt");
+  assert.equal(kindLabel(doubt), "A habit that may be over");
+  assert.equal(statement(doubt), HABIT);
+  assert.match(whatYesDoes(doubt), /stops Kako from using this habit/);
+  assert.match(whatYesDoes(doubt), /won't ask again/);
+});
+
 test("a share says what it shares", () => {
   const kept = { ...habit, status: "approved", written: [{ table: "fact", id: "f1" }] };
   const ended = proposal({ kind: "retract_fact", change: change("preference.habit", null, HABIT), written: kept.written });

@@ -428,6 +428,15 @@ queues the run; `kako dream run` runs what is queued, one at a time. The code is
    the run is still done, says so, and the next run looks again. A session with no Meko conversation (a
    decision of the demo's story) is dreamed over for this step and the next alone.
 
+   **An approved habit, read again.** Families change. When a run looks because there is a new choice,
+   it also takes each approved habit with at least two choices made since it was proposed, and the
+   checker reads it against those later choices alone, the same way: twice, and a third time where
+   the two disagree. When at least two went the other way, and more did than kept to it, Kako asks:
+   a `retract_fact` proposal quoting those choices, "A habit that may be over" on the Noticed screen. A
+   yes takes the habit out of the brief and deletes its memory in Meko; its row and the plans that
+   used it stay as they were. A no keeps it. A habit is asked about once. The demo's story has no
+   choice after its habit, so no recording shows this; tests with a scripted model do.
+
    **An approved habit in advice.** The brief carries it in the household's words, with one paragraph on
    how to weigh it (`HABIT_USE` in `agents/brief.py`, there only when the household holds a habit): see
    whether its situation is there now, lean on it if it is, and if it isn't, say what they usually do
@@ -680,7 +689,9 @@ follows from it; the changes a turn proposed stay in their conversation, on the 
   as "Writing as" in a session. A yes writes exactly what the proposal names; a no writes nothing.
 - **Sharing** with every agent asks twice, because it can't be undone: "Share it", then "Yes, share it
   for good" (`confirm_promotion`). It is offered as soon as a habit or a preference is approved.
-- **Already decided**: what was kept, turned down or shared, by whom and when.
+- **A habit that may be over** shows the habit with the later choices that went against it: "Yes, it's
+  over" or "No, keep it".
+- **Already decided**: what was kept, ended, turned down or shared, by whom and when.
 
 It reads `GET /proposals`, where each decision or turn quoted as evidence names its session, and
 decides through the same approve and reject routes as the approval card. The words are in

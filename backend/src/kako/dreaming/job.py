@@ -49,9 +49,17 @@ from kako.dreaming.candidates import MAX_NOTED, Candidate, Noted, Settled, noted
 from kako.dreaming.claims import SaidTurn
 from kako.dreaming.classify import PROPOSING, Finding, Known, classify
 from kako.dreaming.extract import DreamInputs, Extraction, extract, said_turns
-from kako.dreaming.habit_store import HabitLook, choices_to_read, look_json, propose_habits
+from kako.dreaming.habit_store import (
+    HabitLook,
+    choices_to_read,
+    doubt_habits,
+    habits_to_read_again,
+    look_json,
+    propose_habits,
+    with_doubts,
+)
 from kako.dreaming.promotion import propose_promotions
-from kako.dreaming.seek import seek_habits
+from kako.dreaming.seek import read_again, seek_habits
 from kako.facts.evidence import text_unquoted
 from kako.facts.proposals import PayloadError, idempotency_key, parse_life_event
 from kako.facts.snapshot import take_snapshot
@@ -436,11 +444,13 @@ async def look_for_habits(
     now: datetime,
 ) -> HabitLook | None:
     """Two AI steps over the household's choices, then a proposal for each habit that holds
-    (`habit_store.py`); None when there is nothing new to read. Its model calls are keyed
+    (`habit_store.py`), and the approved habits read again against the choices made
+    since; None when there is nothing new to read. Its model calls are keyed
     `habits:<the session's date>/…`, the same on any database. A model that can't be asked ends
     the look, not the run: what the session said is proposed, and the next run looks again."""
     async with engine.connect() as conn:
         past = await choices_to_read(conn, session.household_id, now)
+        held = await habits_to_read_again(conn, session.household_id, past) if past else []
     if not past:
         return None
     turn = manager.turn(
@@ -453,7 +463,7 @@ async def look_for_habits(
     except ModelError as exc:
         return HabitLook(tuple(d.decision_id for d in past), error=safe_error(exc))
     async with engine.begin() as conn:
-        return await propose_habits(
+        look = await propose_habits(
             conn,
             session.household_id,
             past,
@@ -462,6 +472,21 @@ async def look_for_habits(
             now=now,
             dream_run_id=run_id,
         )
+    if not held or look.error is not None:
+        return look
+    since = {d.choice.ref for h in held for d in h.since}
+    choices = [d.choice for d in past if d.choice.ref in since]
+    try:
+        sides, calls = await read_again(manager, turn, [h.habit for h in held], choices)
+    except ModelError as exc:
+        return with_doubts(look, (), 0, safe_error(exc))
+    if sides is None:
+        return with_doubts(look, (), calls, "the checker handed in nothing for an approved habit")
+    async with engine.begin() as conn:
+        doubted = await doubt_habits(
+            conn, session.household_id, held, sides, on=session.on, now=now, dream_run_id=run_id
+        )
+    return with_doubts(look, doubted, calls, None)
 
 
 def _named(noted: Sequence[Noted], extraction: Extraction) -> dict[int, list[Noted]]:

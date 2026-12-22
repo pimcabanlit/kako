@@ -21,6 +21,7 @@ from kako.dreaming.habits import (
     PastChoice,
     Reading,
     Shown,
+    doubts,
     parse_habits,
     parse_readings,
     problems,
@@ -111,6 +112,23 @@ def test_the_checkers_readings_are_counted_in_code(sides: str, refused: str | No
 )
 def test_the_side_most_readings_give_is_the_one_that_counts(rounds: list[str], sides: str) -> None:
     assert settle([_readings(r) for r in rounds], "h1") == {"c1": sides}
+
+
+@pytest.mark.parametrize(
+    ("sides", "against"),
+    [
+        ("aa", ("c1", "c2")),
+        ("aaf", ("c1", "c2")),
+        ("aaff", ()),  # as many kept to it
+        ("an", ()),  # one is an exception
+        ("nu", ()),
+        ("", ()),
+    ],
+)
+def test_an_approved_habit_is_doubted_when_later_choices_go_against_it(
+    sides: str, against: tuple[str, ...]
+) -> None:
+    assert doubts(settle([_readings(sides)], "h1")) == against
 
 
 def test_one_sitting_is_never_a_habit() -> None:

@@ -5,7 +5,7 @@ choice to read. No Meko: the demo's decisions here are the story's own rows."""
 from __future__ import annotations
 
 import uuid
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -16,30 +16,34 @@ from kako.agents.brief_store import gather_brief
 from kako.agents.chat import ModelError
 from kako.db.fact_store import validate_household
 from kako.db.metrics_read import read_dreams
-from kako.db.proposal_store import ProposalError, approve, reject
+from kako.db.proposal_store import Evidence, ProposalError, approve, propose, reject
 from kako.dreaming import habit_store
 from kako.dreaming.habit_store import Decided, _why
 from kako.dreaming.habits import PastChoice
 from kako.dreaming.job import DreamReport, end_session, run_dream
 from kako.meko.fake import FakeMeko
 from tests.conftest import MakeSettings
-from tests.integration.test_promotion import DREAMT, _story
+from tests.integration.test_promotion import DREAMT, MANILA, _story
 from tests.integration.test_proposals_api import _api
-from tests.support.habits import HABIT, KEY, SLOT
+from tests.support.habits import HABIT, KEY, SLOT, again
 from tests.support.habits import habit as _habit
 from tests.support.habits import script as _script
-from tests.support.models import ScriptedBackend
+from tests.support.models import ScriptedBackend, calls
 
 pytestmark = pytest.mark.integration
 
 
 async def _dream(
-    engine: AsyncEngine, make_settings: MakeSettings, session_id: uuid.UUID, script: dict[str, Any]
+    engine: AsyncEngine,
+    make_settings: MakeSettings,
+    session_id: uuid.UUID,
+    script: dict[str, Any],
+    now: datetime = DREAMT,
 ) -> tuple[DreamReport, ScriptedBackend]:
     settings = make_settings(model_strong="kako-strong", model_fast="kako-fast")
     backend = ScriptedBackend(script)
-    run_id = await end_session(engine, session_id, DREAMT)
-    return await run_dream(engine, FakeMeko(), settings, backend, run_id, now=DREAMT), backend
+    run_id = await end_session(engine, session_id, now)
+    return await run_dream(engine, FakeMeko(), settings, backend, run_id, now=now), backend
 
 
 async def _proposal(engine: AsyncEngine, proposal_id: uuid.UUID | None) -> tuple[Any, list[Any]]:
@@ -254,3 +258,171 @@ async def test_mara_answers_a_habit_in_the_app(
         assert (await api.post("/api/v1/proposals/approve", json=body)).status_code == 409
         sure = await api.post("/api/v1/proposals/approve", json={**body, "confirm_promotion": True})
         assert sure.json()[0]["status"] == "approved"
+
+
+LATER = (
+    ("Session 5", datetime(2026, 11, 2, 19, tzinfo=MANILA), "The tuition is due, pay the card."),
+    ("Session 6", datetime(2026, 11, 9, 19, tzinfo=MANILA), "The van needs tyres, still the card."),
+)
+
+
+async def _choose(
+    engine: AsyncEngine, household_id: uuid.UUID, jun: uuid.UUID, title: str, at: datetime, why: str
+) -> uuid.UUID:
+    """A session with one accepted choice: all extra on the card, in Jun's words."""
+    session_id = uuid.uuid4()
+    options = [("All extra on the card", None), ("Keep the cash", "The card costs more")]
+    payload = {
+        "id": str(uuid.uuid4()),
+        "session_id": str(session_id),
+        "question": "Where should the extra money go?",
+        "reasoning": why,
+        "valid_from": at.date().isoformat(),
+        "chosen": options[0][0],
+        "options": [
+            {
+                "id": str(uuid.uuid4()),
+                "label": label,
+                "calc_run_id": None,
+                "rejected_reason": rejected,
+                "tags": [],
+            }
+            for label, rejected in options
+        ],
+        "assumptions": [],
+        "plan_id": None,
+        "revises": [],
+    }
+    async with engine.begin() as conn:
+        await conn.execute(
+            text(
+                "INSERT INTO session (id, household_id, meko_conversation_id, title, "
+                "household_date, started_at) VALUES (:i, :h, :c, :n, :d, :t)"
+            ),
+            {
+                "i": session_id,
+                "h": household_id,
+                "c": f"local-{session_id.hex}",
+                "n": title,
+                "d": at.date(),
+                "t": at,
+            },
+        )
+        done = await propose(
+            conn,
+            household_id=household_id,
+            kind="decision",
+            payload=payload,
+            explanation="Jun chose it.",
+            idempotency_key=f"{session_id}:t1|decision|decision/{payload['id']}",
+            evidence=[Evidence("turn", f"{session_id}:t1", why, jun)],
+            today=at.date(),
+            created_at=at,
+        )
+        await approve(conn, [done.proposal_id], person_id=jun, decided_at=at)
+    return session_id
+
+
+@pytest.mark.parametrize("answer", ["yes", "no"])
+async def test_an_approved_habit_is_asked_about_once_later_choices_go_against_it(
+    migrated: AsyncEngine, make_settings: MakeSettings, answer: str
+) -> None:
+    async with migrated.connect() as conn:
+        household_id, people, sessions = await _story(conn)
+    report, _ = await _dream(migrated, make_settings, sessions["Session 3"], _script(_habit()))
+    assert report.habits is not None
+    (found,) = report.habits.outcomes
+    assert found.proposal_id is not None
+    async with migrated.begin() as conn:
+        (kept,) = await approve(
+            conn, [found.proposal_id], person_id=people["mara"], decided_at=DREAMT
+        )
+    fact_id = kept.written[0].row_id
+
+    # One later choice the other way is an exception: the finder looks, the habit isn't read again.
+    nothing = calls(("submit_habits", {"habits": []}))
+    title, at, why = LATER[0]
+    fifth = await _choose(migrated, household_id, people["jun"], title, at, why)
+    report, backend = await _dream(
+        migrated, make_settings, fifth, {"habits:2026-11-02/find/1": nothing}, at
+    )
+    assert backend.keys() == ["habits:2026-11-02/find/1"]
+    assert (report.habits is not None, report.habits and report.habits.outcomes) == (True, ())
+
+    # The second: read again against the choices made since alone, and asked, in their words.
+    title, at, why = LATER[1]
+    sixth = await _choose(migrated, household_id, people["jun"], title, at, why)
+    key = "habits:2026-11-09"
+    script = {f"{key}/find/1": nothing, **again("against", "against", key=key)}
+    report, backend = await _dream(migrated, make_settings, sixth, script, at)
+    assert backend.keys() == [f"{key}/find/1", f"{key}/again#1/1", f"{key}/again#2/1"]
+    sent = str(backend.requests[-1][2])
+    assert HABIT in sent
+    assert "The tuition is due" in sent
+    assert "Lia starts school" not in sent
+    assert report.habits is not None
+    (doubt,) = report.habits.outcomes
+    assert (doubt.status, doubt.habit, report.habits.model_calls) == ("doubted", HABIT, 3)
+    row, evidence = await _proposal(migrated, doubt.proposal_id)
+    assert (row.kind, row.status, row.payload["fact_id"]) == (
+        "retract_fact",
+        "pending",
+        str(fact_id),
+    )
+    assert row.explanation == (
+        "The household's choices in Session 5 and Session 6 went the other way. "
+        "Does this habit still hold?"
+    )
+    assert [(e.quote, e.display_name) for e in evidence] == [(w, "Jun") for _, _, w in LATER]
+
+    # A person decides: a yes ends it, a no keeps it, and neither is asked again.
+    assert doubt.proposal_id is not None
+    async with migrated.begin() as conn:
+        decide = approve if answer == "yes" else reject
+        await decide(conn, [doubt.proposal_id], person_id=people["mara"], decided_at=at)
+        status = await conn.execute(text("SELECT status FROM fact WHERE id = :f"), {"f": fact_id})
+        assert status.scalar_one() == ("retracted" if answer == "yes" else "active")
+        assert await validate_household(conn, household_id) == []
+        past = await habit_store.household_decisions(conn, household_id, at)
+        assert len(past) == 5
+        assert await habit_store.habits_to_read_again(conn, household_id, past) == []
+
+
+async def test_a_habit_the_later_choices_keep_to_is_left_alone(
+    migrated: AsyncEngine, make_settings: MakeSettings
+) -> None:
+    async with migrated.connect() as conn:
+        household_id, people, sessions = await _story(conn)
+    report, _ = await _dream(migrated, make_settings, sessions["Session 3"], _script(_habit()))
+    assert report.habits is not None
+    (found,) = report.habits.outcomes
+    assert found.proposal_id is not None
+    async with migrated.begin() as conn:
+        await approve(conn, [found.proposal_id], person_id=people["mara"], decided_at=DREAMT)
+    for title, at, why in LATER:
+        last = await _choose(migrated, household_id, people["jun"], title, at, why)
+    key = "habits:2026-11-09"
+    nothing = {f"{key}/find/1": calls(("submit_habits", {"habits": []}))}
+    # The checker can't be asked: the run is done, says so, and the next one looks again.
+    broken = {**nothing, f"{key}/again#1/1": ModelError("no")}
+    report, _ = await _dream(migrated, make_settings, last, broken, at)
+    assert report.status == "done"
+    assert report.habits is not None
+    assert report.habits.error
+    async with migrated.connect() as conn:
+        assert len(await habit_store.choices_to_read(conn, household_id, at)) == 5
+        past = await habit_store.household_decisions(conn, household_id, at)
+        (held,) = await habit_store.habits_to_read_again(conn, household_id, past)
+        assert [d.session_title for d in held.since] == ["Session 5", "Session 6"]
+        sides = [{"c4": "against", "c5": "for"}]
+        assert (
+            await habit_store.doubt_habits(
+                conn,
+                household_id,
+                [held],
+                sides,  # type: ignore[arg-type]
+                on=at.date(),
+                now=at,
+            )
+            == ()
+        )

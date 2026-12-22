@@ -451,7 +451,8 @@ async def _pending(
     query = (
         select(PROPOSAL.c.id, PROPOSAL.c.kind, PROPOSAL.c.explanation, PROPOSAL.c.created_at)
         .where(PROPOSAL.c.household_id == household_id)
-        .order_by(PROPOSAL.c.created_at, PROPOSAL.c.id)
+        # Several made at once go by what they say, never by id: the same on any database.
+        .order_by(PROPOSAL.c.created_at, PROPOSAL.c.kind, PROPOSAL.c.explanation, PROPOSAL.c.id)
     )
     if known_at is None:
         query = query.where(PROPOSAL.c.status == "pending")

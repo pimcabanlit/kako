@@ -74,7 +74,8 @@ amounts the new one changes. No schema change. v0.24 (Dec 22) is habits in dream
 task 4): the `preference.habit` attribute, several at once, one for each situation (V-02), and
 `dream_run.counts.habits`. No schema change. v0.25 (Dec 22) is habits in advice (Phase 5b, task 6): the
 rule that counted option tags is gone, so row 6 of the demo's changes is the habit dreaming finds, a
-session may name a second recording (`recording_without`), and the next-choice test. No schema change.
+session may name a second recording (`recording_without`), the next-choice test, and an approved habit
+retracted once later choices went against it. No schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -218,7 +219,7 @@ below; a database trigger rejects any other update, and deletes.
 | --- | --- | --- | --- |
 | (new) | `active` | A proposal is approved, or the seed is loaded | Insert, always as `active` with no replacement or retraction |
 | `active` | `replaced` | An approved new fact for the same entity and attribute takes effect | `valid_to` = the new fact's `valid_from`; `replaced_by` = the new fact. Only an open fact (no `valid_to`) can be replaced, by one that starts later; the new fact is inserted first, in the same transaction |
-| `active` | `retracted` | The household says it was wrong | `retracted_at`, `retraction_reason` |
+| `active` | `retracted` | The household says it was wrong, or that a habit no longer holds (`preference.habit`: a habit speaks for how the household chooses, so one its later choices go against is taken back, not replaced) | `retracted_at`, `retraction_reason` |
 | `replaced` | `active` | The fact that replaced it is retracted | `replaced_by` cleared and `valid_to` back to null, in the same transaction as the retraction: the old value was true all along |
 
 A fact that has already been replaced can't be retracted: its replacement is retracted first (Pim, Nov

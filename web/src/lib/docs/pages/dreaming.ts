@@ -43,7 +43,7 @@ export const DREAMING: DocPage = {
             },
             {
               title: "Habits",
-              text: "When the household has made a new choice, one AI step reads all of them, with the reasons given, and suggests habits: a situation and what the household does then. A second AI step reads the same choices without being told which ones showed the habit. Code counts: at least three choices for it, across two sessions, none against. No number or name may be in it.",
+              text: "When the household has made a new choice, one AI step reads all of them, with the reasons given, and suggests habits: a situation and what the household does then. A second AI step reads the same choices without being told which ones showed the habit. Code counts: at least three choices for it, across two sessions, none against. No number or name may be in it. An approved habit is read again as new choices come in: once at least two went the other way, Kako asks if it still holds.",
             },
             {
               title: "Promotion",

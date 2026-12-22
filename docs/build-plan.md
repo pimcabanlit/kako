@@ -576,7 +576,8 @@ habits; code still counts, and a person still says yes. Each task is its own PR.
    screen: real habits found and false ones refused; a hidden last choice predicted better with the
    habit than without; session 4's recommended option with and without it.
 
-If time runs short, checking old habits again goes first, then task 5.
+   The re-check is built (Dec 22): an approved habit that at least two later choices went against
+   is asked about, once (docs/architecture.md, "How dreaming works", step 4).
 
 ### Phase 6: Video and submission (Mon Jan 11 to Sat Jan 16)
 
