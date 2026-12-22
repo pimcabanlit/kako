@@ -3,3 +3,7 @@
 # learning). It spends: log a prediction in docs/tuning-log.md first. Changing this file on the
 # recording branch starts a run.
 check
+session-1
+session-2
+session-3
+learning
