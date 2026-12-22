@@ -85,6 +85,8 @@ jobs:
             esac
             n=$((n + 1))
             echo "::group::$name"
+            # The one committed before goes first, so an old recording is never taken for the new one.
+            rm -f "../data/recorded/$name.json"
             # A database and a datapack of its own, as on a judge's machine: nothing from the
             # recording before it.
             psql -q "$server/postgres" -c "create database record_$n"
