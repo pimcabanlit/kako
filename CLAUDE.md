@@ -200,7 +200,7 @@ uv run pytest                             # unit tests; integration tests skip u
 KAKO_TEST_DATABASE_URL=postgresql://<user>:<password>@127.0.0.1:5432/kako_test \
 KAKO_TEST_MEKO_URL=http://127.0.0.1:7777/mcp uv run pytest   # also against local Postgres and local Meko (never Meko Cloud)
 uv run kako migrate                       # Alembic upgrade to the latest schema (KAKO_DATABASE_URL)
-uv run kako api                           # /api/v1 on 127.0.0.1:8000 (loopback only: no sign-in yet); /api/v1/health, /api/v1/sessions (turns, trace), /api/v1/plans (each with its why, /accept: an adult takes an option and says why, and /compare: its options beside today's plan), /api/v1/timeline, /api/v1/decisions, /api/v1/metrics (and /metrics/meko), /api/v1/money, /api/v1/date, docs at /api/v1/docs
+uv run kako api                           # /api/v1 on 127.0.0.1:8000 (loopback only: no sign-in yet); /api/v1/health, /api/v1/sessions (turns, trace), /api/v1/plans (each with its why, /accept: an adult takes an option and says why, and /compare: its options beside today's plan), /api/v1/timeline, /api/v1/decisions, /api/v1/metrics (and /metrics/meko), /api/v1/money, /api/v1/date, /api/v1/bill (and /choose), /api/v1/lessons, docs at /api/v1/docs
 uv run kako check-models                  # the provider's settings, sign-in (Claude: KAKO_ANTHROPIC_API_KEY; Foundry: Entra ID), one tiny call per model; exit 1 on a FAIL
 uv run kako demo load --through 2026-12-01T12:00+08:00   # the demo household: its seed, then each approved change up to then
 uv run kako demo load --data ../data/homecoming/family --through 2026-12-03T20:00+08:00   # the family with a mother abroad and its six real months, in a database of its own (the app reads one household); set KAKO_DOCUMENTS_DIR to the same folder before asking about them
@@ -341,7 +341,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   debt's facts and schedule rows with the rollover's source, the moments ahead); `planning/path.py` the path
   in words (`kako path`); `planning/goal_date.py` the date screen in words (the two dates, what it waits for,
   each time it moved and why, the road there); `planning/months.py` the real months in words (`kako months`); `planning/ways.py`
-  the ways to pay a bill in words, and terms read as typed (`kako bill`); `planning/lessons.py` lessons in
+  the ways to pay a bill in words, and terms read as typed (`kako bill`); `planning/bill.py` the bill screen (each
+  way beside the others, what the engine says against one not chosen); `planning/lessons.py` lessons in
   words (`kako lessons`); `planning/compare.py`
   a plan's options beside today's plan in words (`comparison`: the rows with each change, what each
   option puts in each month, the closings of each debt's months and the fund's climb). `metrics/turns.py` works out each turn's figures (model time as the turn ran it, average and
@@ -435,7 +436,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   screen (the household's facts and entities on its date, then the decisions in force), only the
   household's; `api/money.py` is `/api/v1/money`. `db/goal_date_read.py` reads the date screen (every
   fact, then whether the household was asked about its real months, `db/months_asked.py`), only the household's;
-  `api/goal_date.py` is `/api/v1/date`. `dreaming/` the background job after a
+  `api/goal_date.py` is `/api/v1/date`. `db/bill_store.py` compares the ways to pay one bill and keeps the one an
+  adult chose as a decision (in a `session` row no list shows, `BILL_SESSION`); `api/bill.py` is `/api/v1/bill`
+  and `api/lessons.py` `/api/v1/lessons` (learn, try, find, keep, how it went, take back). `dreaming/` the background job after a
   session: `claims.py` (pure: the claims `submit_claims` hands in, checked for shape), `classify.py`
   (pure: each claim against what Kako holds, the quote in its turn, V-09, new, replace, retract,
   correction, same, conflict, refused or deferred, and the proposals it makes), `candidates.py`
@@ -567,6 +570,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   each change left out on its own, a mistake taken back, what more a month it would take), `test_family.py`
   the same on the family abroad, and `tests/integration/test_goal_date_api.py` the date screen through the
   API before a yes, after a no and after a yes;
+  `test_bill.py` the bill screen on the family abroad (each way, the marks, what is said against a way, what can't
+  be compared), and `tests/integration/test_bill_api.py` the bill and lessons APIs between two databases and one
+  family datapack: a way chosen twice kept once, Jun's lesson deciding Carlo's bill, withdrawn, and every refusal;
   `test_compare.py` before and after an option on the worked example (session 2's options A and B
   beside the minimums only, to the centavo: each change and direction, the cards' rows, the months
   with the rollover, the emergency fund's climb; a worse option and an unchanged one against plan
@@ -714,6 +720,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   amortization table, big moments, net worth; the view in the address, `?view=`;
   docs/architecture.md, "The money screen"), `goal-date-view.tsx` (the day a goal that waits is reached and
   every time it moved, in the sidebar only when there is one; docs/architecture.md, "The date screen"),
+  `bill-view.tsx` (each way to pay a bill, the one chosen, what the family learned there) and `lessons-view.tsx`
+  (each lesson and what can happen to it; docs/architecture.md, "The bill screen"), `month-line.tsx` (one line of
+  months several answers share), `form-field.tsx` and `terms-fields.tsx` (labelled boxes, the four numbers of terms),
   `answer-parts.tsx` (an answer's labels, its sources as
   chips, the "Scenario, nothing saved" card and a calculation's working), `compare-view.tsx` (each option beside today's plan:
   the card's "Before → after", "Compare the options" and the month by month, on the session and
@@ -722,14 +731,14 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   docs/architecture.md, "The documentation screen") and
   `health-panel.tsx`. `src/lib/`: `api.ts` (every call, and `ApiError`), `types.ts`
   (the API's shapes, kept in step with `api/sessions.py`, `api/proposals.py`, `api/household.py`,
-  `api/plans.py`, `api/history.py`, `api/metrics.py`, `api/money.py` and `api/goal_date.py`), `health.ts`, and the pure helpers `working.ts` (steps grouped under the ask
+  `api/plans.py`, `api/history.py`, `api/metrics.py`, `api/money.py`, `api/goal_date.py`, `api/bill.py` and `api/lessons.py`), `health.ts`, and the pure helpers `working.ts` (steps grouped under the ask
   that ran them), `plan.ts` (a plan's status, the facts behind its figures, the number check's
   tally), `history.ts` (events by month and the line under each, a thing's card, a value's state and window,
   a decision's standing, an older `#decision-<id>` link), `shelf.ts` (the decisions shelf: its chips,
   each book's cover and picture, the pattern across the shelf, the bookmarks, the facts by kind),
   `metrics.ts` (the metrics screen's words and formats), `money.ts` (the money screen's views, signed
   amounts, months and the donut's arcs), `goal-date.ts` (the date screen's words, its line of months and its
-  chart), `compare.ts` (a change's chip, an option's card rows), `accept.ts` (whether an option can be accepted, or was), `turns.ts` (whether a turn whose request ended with no answer was kept after all),
+  chart), `bill.ts` (the bill form as typed, a way in words, where a lesson stands), `compare.ts` (a change's chip, an option's card rows), `accept.ts` (whether an option can be accepted, or was), `turns.ts` (whether a turn whose request ended with no answer was kept after all),
   `noticed.ts` (what the Noticed screen shows, each in one plain line, and the words behind it),
   `text.ts` (a reply in paragraphs, lists and bold), `words.ts`, `sidebar.ts` (open or collapsed) and `hosts.ts` (the loopback Host check,
   and the pictures in `public/` it lets through, since Next.js's image optimizer asks for them with no Host),

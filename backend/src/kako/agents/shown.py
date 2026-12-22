@@ -32,6 +32,9 @@ if TYPE_CHECKING:
     from kako.agents.tools import TurnState, WhatIf
 
 LOCAL_PREFIX: Final = "local-"  # a session's id with no Meko conversation
+# The session a bill's decision belongs to (`db/bill_store.py`): nothing was said in it, so no list
+# of sessions shows it.
+BILL_SESSION: Final = f"{LOCAL_PREFIX}bill-"
 SOURCE_CHARS: Final = 600  # the most of a source's words shown (a document is cited whole)
 
 

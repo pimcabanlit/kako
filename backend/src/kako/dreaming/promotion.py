@@ -21,6 +21,7 @@ from typing import Final, cast
 from sqlalchemy import Table, and_, func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from kako.agents.shown import BILL_SESSION
 from kako.db.models import Decision, Fact, Proposal, Session
 from kako.db.proposal_store import MAX_QUOTE, Evidence, propose
 from kako.facts.proposals import idempotency_key, promote_payload
@@ -84,6 +85,8 @@ async def propose_promotions(
             SESSION.c.ended_at > PROPOSAL.c.decided_at,
             SESSION.c.ended_at <= now,
             SESSION.c.id != DECISION.c.session_id,
+            # A bill chosen on its screen keeps a session row, with no conversation in it.
+            SESSION.c.meko_conversation_id.not_like(f"{BILL_SESSION}%"),
         )
         .scalar_subquery()
     )

@@ -38,32 +38,39 @@ export function shelfChips(
 export const COVERS = 3;
 
 /** Each book's cover, by the session it was made in: the oldest session's books get cover 0, the
- * next session's cover 1, and so on round the covers. Decoration only: it means nothing else. */
+ * next session's cover 1, and so on round the covers. A bill's choice, made in no session, counts as
+ * one of its own. Decoration only: it means nothing else. */
 export function coverOf(
   decisions: readonly Pick<Decision, "id" | "session_id" | "on">[],
 ): Map<string, number> {
   const sessions: string[] = [];
   for (const d of [...decisions].sort((a, b) => a.on.localeCompare(b.on))) {
-    if (!sessions.includes(d.session_id)) sessions.push(d.session_id);
+    const made = d.session_id ?? d.id;
+    if (!sessions.includes(made)) sessions.push(made);
   }
-  return new Map(decisions.map((d) => [d.id, sessions.indexOf(d.session_id) % COVERS]));
+  return new Map(decisions.map((d) => [d.id, sessions.indexOf(d.session_id ?? d.id) % COVERS]));
 }
 
-export type CoverIcon = "trip" | "card" | "buffer" | "school" | "home" | "book";
+export type CoverIcon = "trip" | "card" | "buffer" | "school" | "home" | "hospital" | "book";
 
 const ICON_WORDS: readonly [CoverIcon, RegExp][] = [
   ["trip", /\b(trip|travel|holiday|vacation)\b/i],
   ["buffer", /\b(buffer|emergency|rainy)\b/i],
   ["school", /\b(school|tuition)\b/i],
+  ["hospital", /\b(hospital|clinic)\b/i],
   ["home", /\b(house|home|rent|roof)\b/i],
   ["card", /\b(card|loan|debt)\b/i],
 ];
 
 /** The picture on a cover, from the household's reason first, then what was chosen, then the
  * question: the trip for "the family trip is coming", the card for "pay down the credit card". A
- * plain book when no word fits. */
-export function coverIcon(decision: Pick<Decision, "question" | "chosen" | "reasoning">): CoverIcon {
-  for (const text of [decision.reasoning, decision.chosen, decision.question]) {
+ * bill's choice, made in no session, goes by its question, which says what the bill is. A plain book
+ * when no word fits. */
+export function coverIcon(
+  decision: Pick<Decision, "question" | "chosen" | "reasoning" | "session_id">,
+): CoverIcon {
+  const { question, chosen, reasoning } = decision;
+  for (const text of decision.session_id ? [reasoning, chosen, question] : [question]) {
     const found = ICON_WORDS.find(([, words]) => words.test(text));
     if (found) return found[0];
   }
@@ -235,6 +242,20 @@ export function sharedFrom(rests: readonly Pick<RestsOn, "valid_from">[]): strin
   const days = new Set(rests.map((r) => r.valid_from));
   const [only] = days;
   return days.size === 1 && only ? only : null;
+}
+
+/** What has changed under a decision, in one line: facts it rests on, or a lesson it was made on
+ * that was withdrawn since. */
+export function changedHeadline(revisit: readonly Pick<ChangedFact, "label">[]): string {
+  const lessons = revisit.filter((c) => c.label === "withdrawn").length;
+  const facts = revisit.length - lessons;
+  if (lessons === 0)
+    return facts === 1
+      ? "One fact this decision rests on has changed"
+      : `${facts} facts this decision rests on have changed`;
+  const gone =
+    lessons === 1 ? "The lesson this decision was made on was withdrawn" : `${lessons} lessons this decision was made on were withdrawn`;
+  return facts === 0 ? gone : `${gone}, and ${plural(facts, "fact")} it rests on ${facts === 1 ? "has" : "have"} changed`;
 }
 
 /** A changed fact split into what it is about and what the value is, from the facts it rests on:

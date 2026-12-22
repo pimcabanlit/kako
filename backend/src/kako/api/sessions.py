@@ -305,7 +305,10 @@ async def read_session_turns(session_id: uuid.UUID, request: Request) -> TurnsOu
         ).scalar_one_or_none()
         if household is None:
             raise HTTPException(404, "no such session")
-        summary = next(r for r in await list_sessions(conn, household) if r.id == session_id)
+        every = await list_sessions(conn, household)
+        summary = next((r for r in every if r.id == session_id), None)
+        if summary is None:  # a bill chosen on its screen: a row, and no conversation
+            raise HTTPException(404, "no such session")
         turns = await read_turns(conn, session_id)
         live = None
         if running is not None and running.session_id == session_id:

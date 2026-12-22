@@ -53,6 +53,7 @@ from kako.agents.present import GLOSSARY, Refs, day, fact_value, figure_value
 from kako.agents.quoting import NAME_CHARS as NAME_CHARS
 from kako.agents.quoting import QUOTE_CHARS as QUOTE_CHARS
 from kako.agents.quoting import data as data
+from kako.agents.quoting import label as label
 from kako.agents.quoting import plain as plain
 from kako.agents.replan import Replan, brief_lines
 from kako.engine.figures import Run
@@ -115,6 +116,7 @@ class DecisionView:
     valid_from: date
     session_title: str
     options: tuple[OptionView, ...] = ()
+    typed: bool = False  # chosen on the bill screen, where people name the ways to pay
 
 
 @dataclass(frozen=True)
@@ -199,15 +201,19 @@ def is_preference(attribute: str) -> bool:
 
 def decision_lines(ref: str, decision: DecisionView, *, rejected: bool = True) -> list[str]:
     """A decision as the brief and `get_decisions` show it, with its rejected options."""
+    typed = decision.typed
     lines = [
-        f"- {ref}: {plain(decision.question, QUESTION_CHARS)} "
-        f"Chose '{plain(decision.chosen)}' on "
-        f"{day(decision.valid_from)} ({plain(decision.session_title)}). "
+        f"- {ref}: {label(decision.question, QUESTION_CHARS, typed=typed)} "
+        f"Chose '{label(decision.chosen, typed=typed)}' on "
+        f"{day(decision.valid_from)}"
+        # A bill's title is its question again.
+        + ("" if typed else f" ({plain(decision.session_title)})")
+        + ". "
         + data(decision.reasoning, source="household")
     ]
     if rejected:
         lines += [
-            f"  - Rejected '{plain(option.label)}': "
+            f"  - Rejected '{label(option.label, typed=typed)}': "
             + data(option.rejected_reason, source="household")
             for option in decision.options
             if option.rejected_reason is not None

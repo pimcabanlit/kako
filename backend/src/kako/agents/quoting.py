@@ -35,6 +35,12 @@ def data(text: str, *, limit: int = QUOTE_CHARS, **attributes: str) -> str:
     return f"<data{attrs}>{plain(text, limit)}</data>"
 
 
+def label(text: str, limit: int = NAME_CHARS, *, typed: bool = False) -> str:
+    """A name in a prompt. One that people `typed` (a way to pay a bill, which may be a lesson's, so
+    somebody else's words) is wrapped as data; one that Kako wrote is plain."""
+    return data(text, limit=limit, source="household") if typed else plain(text, limit)
+
+
 def for_people(text: str) -> str:
     """What `data` wrapped, as a person should read it: the words alone, unescaped. Any other text
     is left as it is. Only for what the household sees, never for a prompt."""

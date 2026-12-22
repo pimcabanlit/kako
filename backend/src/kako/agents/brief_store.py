@@ -44,6 +44,7 @@ from kako.agents.conversation import search_query
 from kako.agents.kept import TEST_SET_TITLE, KeptChange, KeptOption, KeptTurn, PastSession
 from kako.agents.present import day
 from kako.agents.replan_store import SessionChanges, gather_replan
+from kako.agents.shown import BILL_SESSION
 from kako.db.fact_store import load_entities, load_facts
 from kako.db.models import (
     Decision,
@@ -405,7 +406,7 @@ async def _decisions(
         or_(DECISION.c.valid_to.is_(None), DECISION.c.valid_to > on),
     )
     query = (
-        select(DECISION, SESSION.c.title)
+        select(DECISION, SESSION.c.title, SESSION.c.meko_conversation_id)
         .join(SESSION, SESSION.c.id == DECISION.c.session_id)
         .join(made, made.c.id == DECISION.c.proposal_id)
         .where(DECISION.c.household_id == household_id, DECISION.c.valid_from <= on)
@@ -438,6 +439,7 @@ async def _decisions(
                 valid_from=r.valid_from,
                 session_title=r.title,
                 options=tuple(OptionView(o.label, o.rejected_reason) for o in mine),
+                typed=r.meko_conversation_id.startswith(BILL_SESSION),
             )
         )
     return tuple(views)

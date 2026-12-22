@@ -6,6 +6,7 @@ import { type PointerEvent, type ReactNode, useCallback, useEffect, useState } f
 
 import type { Loaded } from "@/components/app-shell";
 import { Disclaimer } from "@/components/composer";
+import { Dot, Ticks } from "@/components/month-line";
 import { PageHeader } from "@/components/page-header";
 import { Failed, failure } from "@/components/plan-view";
 import { TopBar } from "@/components/top-bar";
@@ -315,69 +316,6 @@ function MoveRow({
         ))}
       </div>
     </li>
-  );
-}
-
-function Ticks({ track, target }: { track: Track; target: string | null }) {
-  return (
-    <div className="num relative h-9">
-      {track.ticks.map((t) => (
-        <span key={t.label} className="absolute top-0 -translate-x-1/2 whitespace-nowrap" style={{ left: `${t.at * 100}%` }}>
-          {t.label}
-        </span>
-      ))}
-      {target && (
-        <span
-          className="absolute top-[18px] -translate-x-1/2 font-semibold whitespace-nowrap text-fg"
-          style={{ left: `${track.at(target) * 100}%` }}
-        >
-          {formatDay(target)}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function Dot({
-  track,
-  when,
-  target,
-  tone,
-  range = null,
-  hollow = false,
-}: {
-  track: Track;
-  when: When;
-  target: string | null;
-  tone: string;
-  range?: GoalDate["range"];
-  hollow?: boolean;
-}) {
-  const at = when.on ? track.at(when.on) * 100 : null;
-  const from = range?.better.on ? track.at(range.better.on) * 100 : null;
-  const to = range?.worse.on ? track.at(range.worse.on) * 100 : null;
-  return (
-    <div className="relative h-5" aria-hidden>
-      <span className="absolute inset-x-0 top-1/2 h-px bg-line-strong" />
-      {target && (
-        <span
-          className="absolute -inset-y-1 border-l-[1.5px] border-dashed border-muted/60 md:-inset-y-3.5"
-          style={{ left: `${track.at(target) * 100}%` }}
-        />
-      )}
-      {from !== null && to !== null && (
-        <span
-          className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-gold/35"
-          style={{ left: `${Math.min(from, to)}%`, width: `${Math.abs(to - from)}%` }}
-        />
-      )}
-      {at !== null && (
-        <span
-          className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 ring-2 ring-surface"
-          style={{ left: `${at}%`, borderColor: tone, background: hollow ? "var(--surface)" : tone }}
-        />
-      )}
-    </div>
   );
 }
 

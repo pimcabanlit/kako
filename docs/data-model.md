@@ -1,4 +1,4 @@
-# Kako data model v0.32
+# Kako data model v0.33
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -94,7 +94,9 @@ what one person learned about paying a bill at a place, tried, shared word for w
 Kako, counted and withdrawn: `lesson` and `lesson_event`, and `lesson` as a kind of proposal and of
 evidence (migration 0013). v0.32 (Dec 23) is "What moved the date" (D-1 to D-5; Phase 5c, task 5): the day
 a goal that waits is reached, looked at on every day the household told Kako something, with what moved
-it. No schema change, nothing stored.
+it. No schema change, nothing stored. v0.33 (Dec 23) is the bill on screen (Phase 5c, task 5): W-4, the way
+an adult chooses to pay a bill kept as a decision, in a `session` row that no list shows, and a decision
+made on a lesson that was withdrawn since marked to revisit (L-5). No schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -341,7 +343,7 @@ A planning session is one Meko conversation.
 | --- | --- | --- |
 | `id` | UUID PK | |
 | `household_id` | UUID FK | |
-| `meko_conversation_id` | TEXT | Also the session's trace id in Meko. Unique. A session run with Meko off has `local-<hex>` here instead |
+| `meko_conversation_id` | TEXT | Also the session's trace id in Meko. Unique. A session run with Meko off has `local-<hex>` here instead, and the row behind a way to pay chosen on the bill screen (W-4) `local-bill-<hex>`: ended at once, and in no list of sessions |
 | `title` | TEXT | |
 | `household_date` | DATE | The demo clock when the session ran |
 | `started_at` | TIMESTAMPTZ | |
@@ -820,8 +822,8 @@ event after `withdrawn`, and withdrawing somebody else's lesson for others (migr
 | `L-1` | **Learning one.** A person tells it in their own words, and every number in it must be in those words (V-09). Like everything Kako keeps, it is written once an adult approves it. The same lesson told twice is one lesson |
 | `L-2` | **Trying it.** The engine sets the lesson's terms beside the way a real bill was paid, on the facts as they were known before that bill, and walks the path with each (W-3). It **passes** when it is better in one of two things and worse in neither: what it costs, and the month the goal is reached. A way the savings can't carry never passes; one that can, beside one that can't, does |
 | `L-3` | **Sharing it.** Only one's own, only while its last test passed (checked again when it leaves), only in words that give no name of the household's away (V-21), and only after an adult has read the document exactly as it would leave and said yes twice. It is uploaded as a knowledge-base document. It is never a promoted memory, because Kako can't take one of those back |
-| `L-4` | **Finding one.** A search returns what reads alike and never says that nothing fits, so what counts is decided by code from the document's own fields: this place, this kind of bill, not withdrawn, and one version only (two documents that differ in anything under one id both stop counting). A document is read only if it is, word for word, what Kako would write for those fields. It is kept once an adult approves it, and carries a count of what people said happened: "held 1 of 2 times". The count is never turned into a chance |
-| `L-5` | **Withdrawing it.** The person who learned it takes it back for everyone: a note is uploaded first, then the document is deleted. Each other Kako that kept it finds the note (`kako lessons sync`), stops counting on it, and names every plan and decision that used it. Someone who only received it can stop counting on it in their own household. A withdrawal ends a lesson; what is true again is a new one |
+| `L-4` | **Finding one.** A search returns what reads alike and never says that nothing fits, so what counts is decided by code from the document's own fields: this place, this kind of bill, not withdrawn, and one version only (two documents that differ in anything under one id both stop counting). A document is read only if it is, word for word, what Kako would write for those fields. It is kept once an adult approves it, the document they read or none, and carries a count of what people said happened: "held 1 of 2 times". The count is never turned into a chance |
+| `L-5` | **Withdrawing it.** The person who learned it takes it back for everyone: a note is uploaded first, then the document is deleted. Each other Kako that kept it finds the note (`kako lessons sync`), stops counting on it, and names every plan and decision that used it. Such a decision is marked to revisit on the decisions screen and the timeline. Someone who only received it can stop counting on it in their own household. A withdrawal ends a lesson; what is true again is a new one |
 
 What is shared about a result is that it held or failed, where, and when. The three free fields (the
 place, what to ask for, who shared it) are a person's words, quoted as data wherever an agent sees them.
@@ -1063,13 +1065,15 @@ for one that doesn't. The real date fell between R-5's two dates for 517 of the 
 A bill that can't wait is where a family can lose the most: the desk names one way to pay, and the others
 go unsaid. The engine works out every way it is given the same way (`kako/engine/ways.py`, pure) and
 walks the path with each, so they can be set beside each other by what they cost and by what they do to
-the day a goal is reached. `kako bill` prints them. No model is asked, and nothing is saved.
+the day a goal is reached. `kako bill` prints them and the bill screen draws them. No model is asked, and
+nothing is saved until an adult chooses one (W-4).
 
 | Rule | What it is |
 | --- | --- |
 | `W-1` | **The terms.** A way to pay is four numbers: the share of the bill paid now, how many equal payments a month follow, the flat rate a month a lender adds (on the amount lent, however much is left), and the share of the loan the lender keeps before paying it out. Terms that couldn't be offered are refused: shares outside 0% to 100%, more than 60 payments, a rest with no payments or payments with no rest |
 | `W-2` | **What it costs.** Paid now = the bill × its share, half up to the centavo. Lent = what is left ÷ (1 − the share the lender keeps), so that what reaches the hospital covers it. Owed = lent × (1 + the flat rate × the payments). A payment is owed ÷ the payments, rounded up, so the last one is the smaller. The cost of the way = paid now + owed − the bill |
 | `W-3` | **What it does to the path.** What is paid now is spending in the first month, from savings when the month is short (P-1); a way the savings can't carry says `runs_out`. What is owed is a debt with no further interest, paid by the lender's schedule and nothing else: no extra goes to it, because paying a flat-rate loan early saves nothing, and once it is paid its payment moves on to nothing. (Were it to move on, as P-3 says of the household's own debts, a dearer loan with a larger payment could look like the faster way home.) A goal that waits for the debts waits for this one too |
+| `W-4` | **Choosing one.** An adult picks a way and says why in their own words, and that is kept as a `decision` through an approved proposal like any other. The ways are worked out again from the household's facts, never taken from what the screen sends. The options are every way compared, the one chosen first, each of the others with what the engine says against it beside the one chosen: how much more it costs, how much later the goal, or that the savings run out. A way the savings can't carry can't be chosen. If a lesson said to ask for that way, the lesson keeps that this decision used it (a `used` event), so the decision is named the day the lesson is withdrawn (L-5). The same bill chosen the same way again changes nothing. The payments aren't added to the plan: the loan is a fact the household tells once it is real |
 
 On the family with a mother abroad, Lola's ₱70,000 hospital bill of January 12, 2027, before the family
 has looked at its real months. With no bill Mara is home on February 12, 2028:

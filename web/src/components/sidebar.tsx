@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Moon,
   Plus,
+  Receipt,
   RefreshCw,
   Signpost,
   Users,
@@ -35,6 +36,7 @@ import { listOf, plural } from "@/lib/working";
 const SCREENS: { href: string; label: string; note: string; icon: LucideIcon }[] = [
   { href: "/money", label: "Money", note: "where it all stands", icon: Wallet },
   { href: "/plans", label: "Plan", note: "why and what changed", icon: ClipboardList },
+  { href: "/bill", label: "A bill", note: "each way to pay it", icon: Receipt },
   { href: "/timeline", label: "Timeline", note: "what happened when", icon: History },
   { href: "/decisions", label: "Decisions", note: "and what to revisit", icon: Signpost },
   { href: "/noticed", label: "Noticed", note: "what waits for your yes", icon: Moon },

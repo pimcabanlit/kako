@@ -782,7 +782,7 @@ async def _changed(
         last = await last_decision(conn, household_id, after.as_of, known_at)
         if last is None:
             return None
-        _, on, decided_at, since = last
+        _, on, decided_at, since, _ = last
         before = compute(take_snapshot(household_id, facts, on, decided_at), entities)
     decisions = await _active_decisions(conn, household_id, after.as_of, known_at)
     assumed: dict[uuid.UUID, list[uuid.UUID]] = {d: [] for d in decisions}

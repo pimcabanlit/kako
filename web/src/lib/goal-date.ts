@@ -63,20 +63,25 @@ export type Track = {
 
 const days = (when: When | undefined): string[] => (when?.on ? [when.on] : []);
 
-/** One line of months that every answer fits on, with the day the household set, so each look's dot
- * can be compared with the one above it. Null when there is no day to put on it. */
+/** One line of months that every one of these days fits on. Null when there are none. */
+export function trackAcross(isos: readonly string[]): Track | null {
+  if (isos.length === 0) return null;
+  const all = isos.map(monthsOf);
+  const from = Math.floor(Math.min(...all)) - 1;
+  const to = Math.ceil(Math.max(...all)) + 1;
+  return { at: (iso) => (monthsOf(iso) - from) / (to - from), ticks: ticksBetween(from, to, 4) };
+}
+
+/** The date screen's line: every answer, with the day the household set, so each look's dot can be
+ * compared with the one above it. */
 export function trackOf(goal: Pick<GoalDate, "moves" | "learned" | "range" | "target">): Track | null {
-  const all = [
+  return trackAcross([
     ...goal.moves.flatMap((m) => days(m.when)),
     ...days(goal.learned?.when),
     ...days(goal.range?.better),
     ...days(goal.range?.worse),
     ...(goal.target ? [goal.target] : []),
-  ].map(monthsOf);
-  if (all.length === 0) return null;
-  const from = Math.floor(Math.min(...all)) - 1;
-  const to = Math.ceil(Math.max(...all)) + 1;
-  return { at: (iso) => (monthsOf(iso) - from) / (to - from), ticks: ticksBetween(from, to, 4) };
+  ]);
 }
 
 /** A few whole months between two, evenly spaced, by name. */

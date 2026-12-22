@@ -17,6 +17,7 @@ from sqlalchemy import Table, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
+from kako.agents.shown import BILL_SESSION
 from kako.db.models import (
     AgentStep,
     Person,
@@ -160,7 +161,10 @@ async def list_sessions(conn: AsyncConnection, household_id: uuid.UUID) -> list[
             last_at,
         )
         .outerjoin(turns, turns.c.session_id == SESSION.c.id)
-        .where(SESSION.c.household_id == household_id)
+        .where(
+            SESSION.c.household_id == household_id,
+            SESSION.c.meko_conversation_id.not_like(f"{BILL_SESSION}%"),
+        )
         .order_by(last_at.desc(), SESSION.c.id)
     )
     return [SessionRow(*row) for row in rows]

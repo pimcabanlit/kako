@@ -171,11 +171,11 @@ class MovedFigure:
 
 @dataclass(frozen=True)
 class ChangedFact:
-    label: str  # replaced, corrected, the plan's amount, new, ended
+    label: str  # replaced, corrected, the plan's amount, new, ended; withdrawn, for a lesson
     title: str
     before: str | None
     after: str | None
-    from_day: str | None  # when the new value took effect
+    from_day: str | None  # when the new value took effect, or the lesson was withdrawn
 
 
 @dataclass(frozen=True)

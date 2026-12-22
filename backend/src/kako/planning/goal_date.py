@@ -158,7 +158,8 @@ class GoalDate:
     road: Road
 
 
-def _when(path: Path, entities: Mapping[uuid.UUID, EntityRow]) -> When:
+def when_of(path: Path, entities: Mapping[uuid.UUID, EntityRow]) -> When:
+    """The day a path reaches its goal, or why it doesn't."""
     if path.ready is None:
         return When(None, None, why_not(path, entities))
     return When(path.ready_on, f"in {months(path.ready)}" if path.ready else "already", None)
@@ -256,7 +257,7 @@ def _need(look: Look, need: Need, entities: Sequence[EntityRow]) -> NeedLine:
 
 
 def _move(look: Look, before: Look | None, entities: Mapping[uuid.UUID, EntityRow]) -> MoveLine:
-    when = _when(look.path, entities)
+    when = when_of(look.path, entities)
     moved = None
     if before is not None and before.path.ready_on is not None and when.on is not None:
         moved = months_apart(before.path.ready_on, when.on)
@@ -276,7 +277,7 @@ def goal_date(
         return None
     last, names = looks[-1], {e.id: e for e in entities}
     goal_id = last.goal_id
-    when = _when(last.path, names)
+    when = when_of(last.path, names)
     set_for = last.snapshot.get(goal_id, TARGET_DATE)
     target = set_for.value_date if set_for else None
 
@@ -301,12 +302,12 @@ def goal_date(
             )
         rows.sort(key=lambda r: (-abs(r.later), r.name))
         learned = LearnedDate(
-            _when(ways.learned, names), _apart(when.on, ways.learned.ready_on), tuple(rows)
+            when_of(ways.learned, names), _apart(when.on, ways.learned.ready_on), tuple(rows)
         )
     ranged = None
     if ways.halves is not None and ways.better is not None and ways.worse is not None:
         ranged = RangeLine(
-            _when(ways.better, names), _when(ways.worse, names), len(ways.halves.months)
+            when_of(ways.better, names), when_of(ways.worse, names), len(ways.halves.months)
         )
 
     takes: list[Takes] = []
@@ -358,4 +359,5 @@ __all__ = [
     "change_words",
     "goal_date",
     "lateness",
+    "when_of",
 ]

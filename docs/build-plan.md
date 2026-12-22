@@ -640,6 +640,12 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    since June with what moved it, and what the real months would change before anyone says yes. Tests: each
    rule worked by hand (`test_looks.py`), the family's figures (`test_family.py`), and the screen before a
    yes, after a no and after a yes (`tests/integration/test_goal_date_api.py`).
+   The bill screen built Dec 23: `/bill`, `api/bill.py`, `api/lessons.py`, `db/bill_store.py` and
+   `planning/bill.py` (docs/data-model.md, W-4; docs/architecture.md, "The bill screen"): one bill's ways to
+   pay side by side, the one an adult chooses kept as a decision with what the engine says against the
+   others, and a lesson's whole life on screen, from the words it came from to the decision marked to
+   revisit once it is withdrawn. Tests: the screen's words and refusals (`test_bill.py`), and Jun's lesson
+   deciding Carlo's bill between two databases through the API (`tests/integration/test_bill_api.py`).
 6. **Turns that survive a crash (Jan 5).** Done when: a turn killed between model calls finishes without
    paying for the finished calls again.
 7. **Every plan tried, and one honest table (Jan 5 to 8).** Done when: the options Kako shows are set
