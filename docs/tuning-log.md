@@ -1343,3 +1343,86 @@ it led to.
   decision's database id, which is new on each database, and the brief shows it. The recorded replies are
   replayed all the same (by call key), so no answer or score changes. The name leaves the brief with the
   next recordings.
+
+### 25. A record's name without a database id, Session 4 again, and the last two sets (Dec 22, 2026)
+
+- **The fault, in Kako and not in an answer:** a shared decision record was named after its decision's
+  database id, and it listed the facts it rests on in the order of their ids. Meko puts both in what a
+  search returns, so the brief read differently on every database (entry 24). A judge who replays the
+  demo is told that all 12 of Session 4's requests differ from their recording.
+- **Changed** (`upkeep/records.py`): the name is the decision's day and question, and the facts are ordered
+  by what each line says. On three fresh databases, all five briefs of the demo now come out the same,
+  character for character. Before, Session 4's were different each time.
+- **What runs:** Session 4 with the habit and without it, today; the conversation set and the open-question
+  set (specialists) right after. Before this, the last two were recorded on Nov
+  28. The test sets of entry 24 are not recorded again: their replies replay by call key, and US$3 for the
+  same scores isn't worth it. Session 4's recordings before these are kept as `session-4-run22b.json` and
+  `session-4-without-habit-run22b.json`.
+- **Prediction (written before any run):**
+  - **Session 4:** as in entry 22 on both sides: no recommendation, and the answer with the habit cites it and
+    asks what is still coming. Nothing Kako is told has changed except a file's name and the order of a
+    list. I give one in five that one side recommends an option, since each answer is one reading. About
+    US$0.27 and US$0.24.
+  - **Conversation set:** 90% to 100%, against 100% (58 of 58) before. The likeliest miss is c01, where
+    Kako may ask a question back before working out a lost job. About US$0.55.
+  - **Open set:** 95% to 99%, against 99.7% before. The likeliest misses are o26 again (one
+    option where the set expects two) and a `sources` check. About US$1.80, more than before for the longer brief.
+- **Decided before running:** the first recording of each is kept and shown, whatever it says. If Session 4
+  now recommends something on one side, the metrics screen says so.
+- **Result, Session 4, first recordings** (US$0.2454 with the habit, 13 calls; US$0.1879 without it, 12
+  calls): as predicted, no recommendation on either side. With the habit: "If the roof repair is still
+  ahead, A fits your habit. If it's done, that habit doesn't apply, and B saves the most interest."
+  Without it: "each of your earlier choices kept cash on hand for something coming up".
+- **The fault, which is why Session 4 is recorded once more:** both answers say of option B that the whole
+  surplus goes on the card and the fund gets nothing new. The what-if behind it puts ₱20,000.00 on the card
+  and leaves the fund's ₱5,050.00 a month, so the card takes 4 months where the whole ₱25,050.00 takes 3.
+  Entry 22 logged the same slip on one side as the model's. It is the tool's: a what-if that names only the
+  card kept the fund's money and said just "Other allocations stay as they are."
+- **Changed:** the tool says which allocations stay and how much ("Kept as now: account:emergency-fund still
+  gets ₱5,050.00 a month. To change one, name it too."), the orchestrator reads the same with each
+  specialist's proposal, and the option the household sees lists it. Three of Session 3's nine requests
+  read differently for it. Its answer names both allocations and is right, so it isn't recorded again.
+  These two recordings are kept as `session-4-run25.json` and `session-4-without-habit-run25.json`.
+- **Prediction for the second recordings (written before them):** the same answers, with option B as all
+  ₱25,050.00 on the card in 3 months, or as ₱20,000.00 with the fund's ₱5,050.00 named. No answer says
+  the fund gets nothing while it still gets money. About US$0.25 and US$0.20.
+- **Cut off once** (US$0.1753): the limit for each recording was set to US$0.38, and Kako refuses a call whose
+  worst case would pass the limit, so it stopped before the answer. With US$0.59 left of Dec 22's US$9,
+  the side with the habit is recorded again today and the side without it on Dec 23.
+- **Result, with the habit** (US$0.1736, 11 calls; kept as `session-4-run25b.json`): half better. The answer now says
+  the fund "would only keep growing at its current ₱5,050.00 a month", which is true. But option B is still
+  called "all ₱25,050.00 on the card", and its what-if puts ₱20,000.00 there. The number check passes it,
+  because ₱25,050.00 is a real figure: the surplus.
+- **Changed again:** code now refuses an amount in an option's label that the option puts nowhere (V-17 in
+  data-model.md), and says what the option does. When a what-if takes "the rest" and something else keeps
+  its money, the tool says that the rest isn't the whole surplus and how to move all of it. Replayed with
+  both changes, the three test sets score exactly as saved (98.0%, 92.2% and 80.2%).
+- **Next:** Session 4 on both sides, the conversation set and the open set, all on Dec 22: Pim asked for it
+  today, over that day's US$9 and within the plan's US$15. The predictions above stand. For option B, code now leaves only a
+  label that matches what the option does.
+- **Result, Session 4, kept** (US$0.2618 with the habit, 13 calls; US$0.2439 without it, 14 calls):
+  - **Option B is right on both sides:** all ₱25,050.00 on the card, paid off in 3 months with ₱4,620.01 of
+    interest, and nothing to the fund. No recommendation on either side, as predicted.
+  - **With the habit:** "The November trip was the last such cost, and it's behind you now, so that habit
+    doesn't push either way this time." It asks whether the roof and Lia's school are still ahead: "If
+    they're still ahead, A fits your habit better."
+  - **Without it:** "the last three times you chose to keep cash on hand, for the roof, Lia's school and the
+    trip", set against the card's interest.
+  - One slip is left, in a specialist's text and not in the answer: with the habit, the savings specialist
+    says that everything on the card takes 4 months and leaves the fund nothing. Its what-if kept the
+    fund's money. The label check reads an option's label only.
+- **Result, the last two sets** (first recordings, kept; the ones before are `*-run17.json`):
+
+  | Run | Score | Before (entry 17) | Calls | Cost |
+  | --- | --- | --- | --- | --- |
+  | Conversation set | **97.6%** (55 of 56 checks) | 100% (58 of 58) | 25 | US$0.5294 |
+  | Open-question set | **100%** (309 of 309) | 99.7% (308 of 309) | 68 | US$1.5282 |
+
+  - The conversation set's miss is c02's second turn: the answer says that Mara's raise "really starts
+    Feb 1", and the number check flags the date. The date is right. Mara wrote it a turn earlier, but the
+    check forgot any day written without its year, so this was a false alarm. Fixed after the run
+    (`agents/numbers.py`), because it would flag a right date in the app too. With the fix the same
+    recording passes all 56 checks. The score shown stays 97.6%, as first measured.
+  - o26, entry 17's one miss, now offers the options it should.
+- **Spent on the plan so far:** US$11.15 of the US$15 approved, US$3.35 of it for this entry. All of it was
+  spent on Dec 22.

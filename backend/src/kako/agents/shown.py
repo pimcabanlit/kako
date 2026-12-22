@@ -295,7 +295,10 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
     """The turn as the household is shown it, built by code from what the turn kept."""
     answer, saved = asked.answer, asked.saved
     recs = saved.recommendations if saved is not None else {}
-    names = {e.id: e.name for e in asked.state.entities} if asked.state is not None else {}
+    state = asked.state
+    names = {e.id: e.name for e in state.entities} if state is not None else {}
+    # Each option with what it leaves as it is, so "all of it on the card" can't hide what still
+    # goes to the fund.
     options = [
         OptionOut(
             label=o.label,
@@ -310,7 +313,7 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
                     shown=money(a.centavos),
                     spec=a.spec,
                 )
-                for a in o.allocations
+                for a in (*o.allocations, *(state.kept(o.allocations) if state else ()))
             ],
             sources=[_source_out(c) for c in o.citations],
             specialists=list(o.specialists),
@@ -347,7 +350,6 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
             before_run_id=asked.before_run_id,
             revisit_decision_ids=[r.decision_id for r in asked.replan.revisit],
         )
-    state = asked.state
     scenarios: list[ScenarioOut] = []
     calculations: list[CalculationOut] = []
     if state is not None:

@@ -245,7 +245,6 @@ async def decision_record_for(
     ).all()
     chosen = next((o.label for o in options if o.id == row.chosen_option_id), "?")
     record = DecisionRecord(
-        id=row.id,
         question=row.question,
         chosen=chosen,
         reasoning=row.reasoning,

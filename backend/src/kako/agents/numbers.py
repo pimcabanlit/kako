@@ -67,6 +67,8 @@ class Pool:
     percent: dict[Decimal, str] = field(default_factory=dict)
     counts: dict[Decimal, str] = field(default_factory=dict)
     dates: dict[date, str] = field(default_factory=dict)
+    # Days the household wrote with no year ("from Feb 1"): they match only a day with no year.
+    days: dict[tuple[int, int], str] = field(default_factory=dict)
     refs: set[str] = field(default_factory=set)  # the turn's refs, for a specialist's summary
 
     def add_figure(self, figure: Figure, ref: str) -> None:
@@ -151,6 +153,8 @@ def _add_said(pool: Pool, message: str) -> None:
     for token in scan(message):
         for day in token.dates:
             pool.dates.setdefault(day, "said")
+        if token.day_of is not None:
+            pool.days.setdefault(token.day_of, "said")
         if token.kind == "month" and token.year_month is not None:
             pool.dates.setdefault(date(*token.year_month, 1), "said")
         if token.value is None or token.places > MAX_PLACES:
@@ -314,7 +318,8 @@ def _match(token: Token, pool: Pool) -> str | None:
         return next((pool.dates[d] for d in token.dates if d in pool.dates), None)
     if token.day_of is not None:
         month, day = token.day_of
-        return next((r for d, r in pool.dates.items() if (d.month, d.day) == (month, day)), None)
+        known = next((r for d, r in pool.dates.items() if (d.month, d.day) == (month, day)), None)
+        return known or pool.days.get(token.day_of)
     if token.kind in ("date",):
         return None  # a date that is no real day
     if token.year_month is not None and token.kind == "month":

@@ -557,7 +557,8 @@ def render_answer(asked: Asked, settings: Settings | None = None) -> str:
     for option in answer.options:
         mark = " (recommended)" if option.label == answer.recommended else ""
         lines.append(f"{option.label}{mark}: {option.summary}")
-        for a in option.allocations:
+        kept = asked.state.kept(option.allocations) if asked.state is not None else ()
+        for a in (*option.allocations, *kept):
             lines.append(f"  {a.entity_ref}: {money(a.centavos)} a month ({a.spec})")
         for c in option.citations:
             lines.append(f"  cites {c.ref}" + (f" = {c.shown}" if c.figure is not None else ""))

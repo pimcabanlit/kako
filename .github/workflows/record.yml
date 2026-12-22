@@ -83,7 +83,7 @@ jobs:
             only=${name#"${name%%:*}"}; only=${only#:}; name=${name%%:*}
             case "$name" in
               check) KAKO_DAILY_SPEND_CAP_USD=0.10 KAKO_MODEL_MODE=live uv run kako check-models; continue ;;
-              session-[1-4]|learning) record="demo record $name" ;;
+              session-[1-4]|learning) cap=0.59; record="demo record $name" ;;
               session-4-without-habit) record="demo record session-4 --without-learning" ;;
               next-choices) record="dream next --max-usd 1.50"; cap=1.50 ;;
               test-set-specialists) first="demo run"; cap=1.60
@@ -91,11 +91,14 @@ jobs:
               test-set-single) first="demo run"; cap=1.50; record="test-set --architecture single" ;;
               test-set-specialists-without-preference) first="demo run --without-learning"
                 record="test-set --without-preference"; cap=1.00 ;;
+              conversations-specialists) first="demo run"; cap=0.80; record=conversations ;;
+              open-questions-specialists) first="demo run"; cap=2.10
+                record="conversations --set open" ;;
               *) echo "Unknown name in record.txt: $name"; exit 1 ;;
             esac
             case "$only" in
               '') ;;
-              q[0-9]*) record="$record --only $only" ;;
+              [coq][0-9]*) record="$record --only $only" ;;
               *) echo "Unknown questions in record.txt: $only"; exit 1 ;;
             esac
             export KAKO_DAILY_SPEND_CAP_USD=$cap

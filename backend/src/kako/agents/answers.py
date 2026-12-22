@@ -68,13 +68,15 @@ ANSWER_KINDS: tuple[AnswerKind, ...] = (
 Specialist = Literal["budget", "debt", "savings", "goals"]
 SPECIALISTS: tuple[Specialist, ...] = ("budget", "debt", "savings", "goals")
 
+AS_NOW: Final = "as now"  # an allocation a what-if doesn't name, so it stays
+
 
 @dataclass(frozen=True)
 class Allocation:
     entity_id: uuid.UUID
     entity_ref: str
     centavos: int  # a month
-    spec: str  # how the agent named it: rest, figure:…, said:…
+    spec: str  # how the agent named it: rest, figure:…, said:…, or AS_NOW for one it leaves
 
 
 @dataclass(frozen=True)

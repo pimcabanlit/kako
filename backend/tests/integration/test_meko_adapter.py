@@ -145,6 +145,24 @@ async def test_the_demo_documents_on_local_meko(
     assert tools.count("knowledgebase_upload_document") == len(demo.documents)
 
 
+async def test_two_documents_of_one_name_are_both_kept(
+    migrated: AsyncEngine, test_meko_url: str, make_settings: MakeSettings
+) -> None:
+    """A decision record is named by its day and question, so two can share a name: Meko's key
+    for each holds its content too, and neither replaces the other."""
+    async with throwaway_datapack(test_meko_url) as datapack_id:
+        settings = make_settings(meko_mcp_url=test_meko_url, meko_datapack_id=datapack_id)
+        async with open_meko(settings, DbCallLog(migrated), max_calls=4) as meko:
+            conversation = await meko.create_conversation(agent_id=SEED, title="CI one name")
+            name = "decision-2026-09-20-how-hard-on-the-card.md"
+            first, second = [
+                await meko.upload_document(conversation, name, text, agent_id=SEED)
+                for text in (b"# The first record\n", b"# The second record\n")
+            ]
+            assert first.key != second.key
+            assert not second.already_uploaded
+
+
 async def test_the_counter_in_postgres_refuses_past_the_ceiling(migrated: AsyncEngine) -> None:
     """On Meko Cloud's ceiling, reserved straight on the log: nothing here reaches any Meko."""
     log = DbCallLog(migrated)

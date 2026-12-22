@@ -7,6 +7,7 @@ is written by code from the decision's rows, and the same decision always gives 
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 from datetime import UTC, date, datetime
 
 import pytest
@@ -15,7 +16,13 @@ from kako.facts.evidence import payload_numbers
 from kako.facts.model import EntityRow, FactRow
 from kako.facts.proposals import PayloadError, parse_promote, promote_payload
 from kako.meko.fake import FakeMeko
-from kako.upkeep.records import DecisionRecord, OptionRecord, Revised, decision_record
+from kako.upkeep.records import (
+    DecisionRecord,
+    OptionRecord,
+    Revised,
+    decision_record,
+    record_filename,
+)
 
 
 def test_a_promotion_names_what_it_shares_by_id_only() -> None:
@@ -70,7 +77,6 @@ def test_a_decision_record_names_the_choice_what_was_turned_down_and_what_it_res
         _fact("preference.debt_strategy", None, "avalanche", None),
     )
     record = DecisionRecord(
-        id=uuid.uuid4(),
         question="How hard should we pay down the credit card?",
         chosen="B: split",
         reasoning="Lia starts school and\n# we want cash on hand.",
@@ -103,6 +109,23 @@ def test_a_decision_record_names_the_choice_what_was_turned_down_and_what_it_res
         in text
     )
     assert "B: split:" not in text  # the chosen option isn't turned down
+    # The same words whatever the facts' ids: ordered by what each line says.
+    others = tuple(replace(f, id=uuid.uuid4()) for f in reversed(rests_on))
+    rent = EntityRow(uuid.uuid4(), uuid.uuid4(), "expense", "Rent", None, None)
+    food = EntityRow(uuid.uuid4(), uuid.uuid4(), "expense", "Food", None, None)
+    known = {e.id: e for e in (salary, rent, food)}
+    two = tuple(_fact("income.monthly_net", 100, None, e.id) for e in (rent, food))
+    one_way = replace(record, rests_on=(*rests_on, *two))
+    another = replace(record, rests_on=(*reversed(two), *others))
+    assert decision_record("V", one_way, known) == decision_record("V", another, known)
+    # Its name says what it is, with no database id: Meko's search results show it to the agents.
+    name = "decision-2026-09-15-how-hard-should-we-pay-down-the-credit-card.md"
+    assert record_filename(record) == name
+    long = record_filename(replace(record, question="Should we " + "really " * 30 + "?"))
+    assert long.startswith("decision-2026-09-15-should-we-really")
+    assert len(long) <= 84
+    path = record_filename(replace(record, question="../../etc/passwd\n?"))
+    assert path == "decision-2026-09-15-etc-passwd.md"
 
 
 async def test_the_fake_promotes_once_and_lists_what_it_promoted() -> None:
