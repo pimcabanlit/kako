@@ -35,11 +35,11 @@ from kako.db.models import (
     ProposalEvidence,
     Session,
 )
-from kako.db.proposal_store import MAX_EVIDENCE, MAX_QUOTE, Evidence, propose
+from kako.db.proposal_store import MAX_EVIDENCE, MAX_QUOTE, Evidence, ProposalError, propose
 from kako.dreaming.habits import PastChoice, Weighed, mostly_the_same, worth_a_look
 from kako.dreaming.seek import MAX_CHOICES, Sought
 from kako.facts.attributes import HABIT, slot_of
-from kako.facts.proposals import fact_payload, idempotency_key
+from kako.facts.proposals import PayloadError, fact_payload, idempotency_key
 
 DECISION = cast(Table, Decision.__table__)
 OPTION = cast(Table, DecisionOption.__table__)
@@ -48,6 +48,7 @@ EVIDENCE = cast(Table, ProposalEvidence.__table__)
 SESSION = cast(Table, Session.__table__)
 PERSON = cast(Table, Person.__table__)
 DREAM_RUN = cast(Table, DreamRun.__table__)
+NAMED: Final = 3  # sessions an explanation names; it is short whatever the history
 SAME: Final = "it rests on mostly the same choices as one proposed before"
 
 
@@ -155,8 +156,11 @@ async def choices_to_read(
 
 
 def _why(seen: Sequence[Decided]) -> str:
-    """Why, in plain words, naming each session (no number is worked out)."""
-    titles = list(dict.fromkeys(d.session_title for d in seen))
+    """Why, in plain words, naming the latest sessions (no number is worked out)."""
+    every = list(dict.fromkeys(d.session_title for d in seen))
+    titles = [short(t, 60) for t in every[-NAMED:]]
+    if len(every) > NAMED:
+        titles = ["earlier sessions", *titles]
     named = titles[0] if len(titles) == 1 else ", ".join(titles[:-1]) + f" and {titles[-1]}"
     return f"Dreaming noticed it in the household's choices in {named}, and none goes against it."
 
@@ -236,10 +240,16 @@ async def propose_habits(
 ) -> HabitLook:
     """A pending proposal, from `on`, for each habit that held and wasn't proposed before."""
     by_ref = {d.choice.ref: d for d in past}
-    outcomes = [
-        await _propose_one(conn, household_id, w, by_ref, on=on, now=now, dream_run_id=dream_run_id)
-        for w in sought.weighed
-    ]
+    outcomes = []
+    for w in sought.weighed:
+        try:
+            async with conn.begin_nested():
+                outcome = await _propose_one(
+                    conn, household_id, w, by_ref, on=on, now=now, dream_run_id=dream_run_id
+                )
+        except (ProposalError, PayloadError) as exc:  # one habit refused, never the whole run
+            outcome = HabitOutcome(w.habit.statement, "refused", str(exc))
+        outcomes.append(outcome)
     return HabitLook(
         tuple(d.decision_id for d in past), tuple(outcomes), sought.model_calls, sought.error
     )

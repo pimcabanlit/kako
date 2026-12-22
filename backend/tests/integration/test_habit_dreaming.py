@@ -16,7 +16,10 @@ from kako.agents.brief_store import gather_brief
 from kako.agents.chat import ModelError
 from kako.db.fact_store import validate_household
 from kako.db.metrics_read import read_dreams
-from kako.db.proposal_store import approve, reject
+from kako.db.proposal_store import ProposalError, approve, reject
+from kako.dreaming import habit_store
+from kako.dreaming.habit_store import Decided, _why
+from kako.dreaming.habits import PastChoice
 from kako.dreaming.job import DreamReport, end_session, run_dream
 from kako.meko.fake import FakeMeko
 from tests.conftest import MakeSettings
@@ -224,3 +227,27 @@ async def test_a_no_is_final_and_a_failed_look_is_tried_again(
     after, _ = await _dream(migrated, make_settings, sessions["Session 2"], reworded)
     assert after.habits is not None
     assert [h.status for h in after.habits.outcomes] == ["already"]
+
+
+def test_the_explanation_stays_short_however_long_the_history() -> None:
+    choice = PastChoice("c1", "s", date(2026, 8, 15), "Jun", "?", ("A",), "A", "because")
+    seen = [Decided(choice, uuid.uuid4(), None, f"{n} " + "x" * 118) for n in range(40)]
+    assert len(_why(seen)) < 400
+    assert "in earlier sessions, 37 x" in _why(seen)
+
+
+async def test_a_habit_the_proposal_store_refuses_never_stops_the_run(
+    migrated: AsyncEngine, make_settings: MakeSettings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with migrated.connect() as conn:
+        _, _, sessions = await _story(conn)
+
+    async def refuse(*args: object, **kwargs: object) -> None:
+        raise ProposalError("too long")
+
+    monkeypatch.setattr(habit_store, "propose", refuse)
+    report, _ = await _dream(migrated, make_settings, sessions["Session 3"], _script(_habit()))
+    assert report.status == "done"
+    assert report.habits is not None
+    (outcome,) = report.habits.outcomes
+    assert (outcome.status, outcome.reason) == ("refused", "too long")
