@@ -1,0 +1,271 @@
+"use client";
+
+import { ArrowUpRight, Check, LoaderCircle, Moon, Share2, X } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useId, useState } from "react";
+
+import { useShell } from "@/components/app-shell";
+import { Disclaimer } from "@/components/composer";
+import { PageHeader } from "@/components/page-header";
+import { Failed } from "@/components/plan-view";
+import { TopBar } from "@/components/top-bar";
+import { api, ApiError } from "@/lib/api";
+import {
+  decidedDay,
+  kindLabel,
+  noticed,
+  noticedKind,
+  said,
+  statement,
+  whatYesDoes,
+} from "@/lib/noticed";
+import { formatDay } from "@/lib/text";
+import type { Proposal } from "@/lib/types";
+
+/** What Kako noticed when it looked back at the household's sessions: each one in a sentence, with
+ * the household's own words behind it, for an adult to keep or turn down. */
+export function NoticedView() {
+  const { proposals, reloadProposals } = useShell();
+
+  // Dreaming runs in the background, so what waits is read again each time the screen opens.
+  useEffect(() => reloadProposals(), [reloadProposals]);
+
+  if (proposals.kind === "loading") return <NoticedSkeleton />;
+  if (proposals.kind === "error")
+    return <Failed message={proposals.message} onRetry={reloadProposals} />;
+
+  const all = proposals.value;
+  const { waiting, decided } = noticed(all);
+  return (
+    <>
+      <TopBar phoneOnly />
+      <main className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-3xl space-y-8 px-4 pt-8 pb-10 md:px-8 md:pt-12">
+          <PageHeader
+            title="What Kako noticed"
+            note="After a session, Kako looks back at what the household said and chose. Nothing here counts until an adult says yes."
+          />
+
+          <section aria-labelledby="waiting" className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="waiting" className="display text-[18px]">
+                Waiting for your yes
+              </h2>
+              {waiting.length > 0 && <DecidingAs />}
+            </div>
+            {waiting.length === 0 ? (
+              <div className="panel flex items-start gap-3 text-[14px]">
+                <Moon className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
+                <p>
+                  Nothing is waiting.{" "}
+                  <span className="text-muted">
+                    When a session ends, Kako reads it again and shows here what it noticed.
+                  </span>
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-4">
+                {waiting.map((p) => (
+                  <li key={p.id}>
+                    <WaitingCard proposal={p} all={all} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {decided.length > 0 && (
+            <section aria-labelledby="decided" className="space-y-4">
+              <h2 id="decided" className="display text-[18px]">
+                Already decided
+              </h2>
+              <ul className="divide-y divide-line border-y border-line">
+                {decided.map((p) => (
+                  <DecidedRow key={p.id} proposal={p} all={all} />
+                ))}
+              </ul>
+            </section>
+          )}
+          <Disclaimer />
+        </div>
+      </main>
+    </>
+  );
+}
+
+/** Which adult is deciding, the same person as "Writing as" in a session. */
+function DecidingAs() {
+  const { household, speakerId, setSpeakerId } = useShell();
+  const adults =
+    household.kind === "ready" ? household.value.people.filter((p) => p.role === "adult") : [];
+  if (adults.length < 2) return null;
+  return (
+    <div role="group" aria-label="Deciding as" className="flex items-center gap-1.5 text-[13px]">
+      <span className="mr-1 text-muted">Deciding as</span>
+      {adults.map((p) => {
+        const on = p.id === speakerId;
+        return (
+          <button
+            key={p.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => setSpeakerId(p.id)}
+            className={`rounded-full border px-3 py-1 font-semibold transition-colors ${
+              on
+                ? "border-line-strong bg-raised text-fg"
+                : "border-transparent text-muted hover:bg-raised/60 hover:text-fg"
+            }`}
+          >
+            {p.display_name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[] }) {
+  const { household, speakerId, noteChange } = useShell();
+  const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const titleId = useId();
+
+  const people = household.kind === "ready" ? household.value.people : [];
+  const speaker = people.find((x) => x.id === speakerId);
+  const isAdult = speaker?.role === "adult";
+  const share = noticedKind(p) === "share";
+  const words = said(p);
+
+  const decide = async (action: "approve" | "reject") => {
+    if (!speakerId || busy) return;
+    setBusy(action);
+    setError(null);
+    try {
+      await api.decide(action, [p.id], speakerId, share && action === "approve");
+      noteChange();
+    } catch (e) {
+      if (!(e instanceof ApiError)) console.error("Deciding failed", e);
+      setError(e instanceof ApiError ? e.message : "The decision wasn't saved.");
+      setBusy(null);
+    }
+  };
+
+  return (
+    <section aria-labelledby={titleId} className="panel edge edge-gold space-y-4" data-kind={noticedKind(p)}>
+      <div className="space-y-2">
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="chip chip-gold chip-dot">{kindLabel(p)}</span>
+          {p.change?.from_day && !share && (
+            <span className="num text-[13px] text-muted">from {p.change.from_day}</span>
+          )}
+        </p>
+        <h3 id={titleId} className="text-[19px] leading-snug font-semibold text-balance md:text-[21px]">
+          {statement(p, all)}
+        </h3>
+      </div>
+
+      {words.length > 0 && (
+        <div className="space-y-2.5">
+          <p className="text-[13px] font-semibold text-muted">
+            {words.length === 1 ? "What you said" : `What you said, ${words.length} times`}
+          </p>
+          <ul className="space-y-3">
+            {words.map((w, n) => (
+              <li key={n} className="quote">
+                <q className="block text-[14px] text-fg">{w.words}</q>
+                <span className="num mt-0.5 flex flex-wrap items-center gap-x-1.5">
+                  {[w.by, w.where, w.on && formatDay(w.on)].filter(Boolean).join(" · ")}
+                  {w.href && (
+                    <Link
+                      href={w.href}
+                      className="inline-flex items-center gap-0.5 font-semibold text-teal hover:underline"
+                      aria-label={`Open where ${w.by ?? "someone"} said it${w.where ? `, ${w.where}` : ""}`}
+                    >
+                      Open
+                      <ArrowUpRight className="size-3.5" aria-hidden />
+                    </Link>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p className="text-[13px] text-muted">{whatYesDoes(p)}</p>
+      {error && (
+        <p role="alert" className="text-sm text-rose">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {share && !confirming ? (
+          <button type="button" className="btn" disabled={!isAdult || busy !== null} onClick={() => setConfirming(true)}>
+            <Share2 className="size-4" aria-hidden />
+            Share it
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!isAdult || busy !== null}
+            onClick={() => decide("approve")}
+          >
+            {busy === "approve" ? (
+              <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
+            ) : (
+              <Check className="size-4" aria-hidden />
+            )}
+            {share ? "Yes, share it for good" : "Yes, keep it"}
+          </button>
+        )}
+        <button type="button" className="btn" disabled={!isAdult || busy !== null} onClick={() => decide("reject")}>
+          {busy === "reject" ? (
+            <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
+          ) : (
+            <X className="size-4" aria-hidden />
+          )}
+          No
+        </button>
+        {speaker && !isAdult && (
+          <span className="text-[13px] text-muted">Only an adult can decide. Choose who is deciding above.</span>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function DecidedRow({ proposal: p, all }: { proposal: Proposal; all: Proposal[] }) {
+  const share = noticedKind(p) === "share";
+  const yes = p.status === "approved";
+  const label = yes ? (share ? "Shared" : "Kept") : p.status === "rejected" ? "Turned down" : "Expired";
+  return (
+    <li className="flex flex-col gap-1.5 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+      <div className="min-w-0">
+        <p className={`text-[14px] ${yes ? "" : "text-muted"}`}>{statement(p, all)}</p>
+        <p className="num text-[13px] text-muted">
+          {[share ? "With every agent" : kindLabel(p), p.decided_by, p.decided_at && decidedDay(p.decided_at)].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+      <span className={`chip chip-dot shrink-0 ${yes ? "chip-emerald" : p.status === "rejected" ? "chip-rose" : ""}`}>
+        {label}
+      </span>
+    </li>
+  );
+}
+
+function NoticedSkeleton() {
+  return (
+    <>
+      <TopBar phoneOnly />
+      <main className="min-h-0 flex-1 overflow-y-auto" aria-busy="true" aria-label="Loading what Kako noticed">
+        <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pt-8 md:px-8 md:pt-12">
+          <div className="skeleton h-10 w-72 max-w-full" />
+          <div className="skeleton h-56" />
+          <div className="skeleton h-40" />
+        </div>
+      </main>
+    </>
+  );
+}

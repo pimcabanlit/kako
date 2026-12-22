@@ -1,9 +1,9 @@
 """The approvals API: what waits for the household, and their yes or no.
 
 - `GET /api/v1/proposals` lists the household's proposals (pending by default), each with what it
-  would write in plain words, its evidence (the quote and who said it), who decided and when, and
-  what an approved one wrote. Approved preferences listed here, with their source and date, are
-  what a "What Kako knows about you" view reads.
+  would write in plain words, its evidence (the quote, who said it and in which session), who
+  decided and when, and what an approved one wrote. The Noticed screen reads what dreaming
+  proposed from here.
 - `POST /api/v1/proposals/approve` approves one or more proposals in one transaction and writes
   what each names (`db.proposal_store.approve`). Approving an approved proposal again changes
   nothing and says so (`already`). A promotion shares with every agent and can't be undone, so it
@@ -30,13 +30,14 @@ from typing import Annotated, Literal, cast
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import Table, select
+from sqlalchemy import Table, Text, select
+from sqlalchemy import cast as cast_sql
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.present import day, fact_value, money
 from kako.api.sessions import Services, _household, _services
 from kako.db.fact_store import load_entities, load_facts
-from kako.db.models import Person
+from kako.db.models import Decision, Person, Session
 from kako.db.proposal_store import (
     MAX_BATCH,
     Decided,
@@ -58,7 +59,9 @@ from kako.facts.proposals import (
 )
 from kako.health import safe_error
 
+DECISION = cast(Table, Decision.__table__)
 PERSON = cast(Table, Person.__table__)
+SESSION = cast(Table, Session.__table__)
 log = logging.getLogger(__name__)
 JSON_ONLY = "application/json"
 
@@ -76,11 +79,20 @@ class Decide(_In):
     confirm_promotion: bool = False  # the second yes a promotion needs: it can't be undone
 
 
+class SeenInOut(BaseModel):
+    """The session a piece of evidence comes from."""
+
+    id: uuid.UUID
+    title: str
+    on: date
+
+
 class EvidenceOut(BaseModel):
     kind: str
     ref: str
     quote: str
     said_by: str | None
+    session: SeenInOut | None  # for a decision or a turn; None for any other evidence
 
 
 class WrittenOut(BaseModel):
@@ -236,11 +248,60 @@ def _json_only(request: Request) -> None:
         raise HTTPException(415, "send the request as application/json")
 
 
+async def _seen_in(
+    conn: AsyncConnection, household_id: uuid.UUID, views: Sequence[ProposalView]
+) -> dict[tuple[str, str], SeenInOut]:
+    """The session behind each decision or turn named as evidence, only the household's."""
+    refs = {(e.kind, e.ref) for v in views for e in v.evidence}
+    decisions = {ref for kind, ref in refs if kind == "decision"}
+    # A turn's ref is its Meko conversation, then its seed ("conv-4:s4:t1").
+    turns = {ref: ref.split(":", 1)[0] for kind, ref in refs if kind == "turn"}
+    found: dict[tuple[str, str], SeenInOut] = {}
+    if decisions:
+        rows = await conn.execute(
+            select(DECISION.c.id, SESSION.c.id, SESSION.c.title, SESSION.c.household_date)
+            .join(SESSION, SESSION.c.id == DECISION.c.session_id)
+            .where(
+                DECISION.c.household_id == household_id,
+                cast_sql(DECISION.c.id, Text).in_(decisions),
+            )
+        )
+        for decision_id, session_id, title, on in rows:
+            found["decision", str(decision_id)] = SeenInOut(id=session_id, title=title, on=on)
+    if turns:
+        rows = await conn.execute(
+            select(
+                SESSION.c.meko_conversation_id,
+                SESSION.c.id,
+                SESSION.c.title,
+                SESSION.c.household_date,
+            ).where(
+                SESSION.c.household_id == household_id,
+                SESSION.c.meko_conversation_id.in_(set(turns.values())),
+            )
+        )
+        by_conversation = {
+            conversation: SeenInOut(id=session_id, title=title, on=on)
+            for conversation, session_id, title, on in rows
+        }
+        for ref, conversation in turns.items():
+            if conversation in by_conversation:
+                found["turn", ref] = by_conversation[conversation]
+    return found
+
+
+def _evidence(view: ProposalView, seen: dict[tuple[str, str], SeenInOut]) -> list[EvidenceOut]:
+    """A proposal's evidence, the earliest session first, then what names no session."""
+    out = [EvidenceOut(**e.__dict__, session=seen.get((e.kind, e.ref))) for e in view.evidence]
+    return sorted(out, key=lambda e: (e.session is None, e.session.on if e.session else date.min))
+
+
 async def _views(
     conn: AsyncConnection, household_id: uuid.UUID, views: list[ProposalView]
 ) -> list[ProposalOut]:
     entities = await load_entities(conn, household_id)
     facts = await load_facts(conn, household_id)
+    seen = await _seen_in(conn, household_id, views)
     return [
         ProposalOut(
             id=v.id,
@@ -254,7 +315,7 @@ async def _views(
             created_at=v.created_at,
             decided_by=v.decided_by,
             decided_at=v.decided_at,
-            evidence=[EvidenceOut(**e.__dict__) for e in v.evidence],
+            evidence=_evidence(v, seen),
             written=_written(v),
         )
         for v in views

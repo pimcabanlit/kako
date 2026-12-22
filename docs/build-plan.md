@@ -572,7 +572,7 @@ habits; code still counts, and a person still says yes. Each task is its own PR.
    known expense is coming up soon, the household keeps part of the extra money in the cash fund
    instead of putting it all on debt" with the three choices quoted (docs/tuning-log.md, entry 21).
 5. **Habits approved in the app (Jan 5).** Done when: Mara can approve or reject one without the
-   command line.
+   command line. Built Dec 22: the Noticed screen (docs/architecture.md, "The noticed screen").
 6. **Habits used, checked again and measured (Jan 8).** Done when: three tests are on the metrics
    screen: real habits found and false ones refused; a hidden last choice predicted better with the
    habit than without; session 4's recommended option with and without it.

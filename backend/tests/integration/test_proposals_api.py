@@ -76,7 +76,13 @@ async def test_list_approve_twice_and_reject(
             "replacing ₱52,000.00 (since Mar 1, 2026)"
         )
         assert shown["evidence"] == [
-            {"kind": "turn", "ref": "conv-4:s4:t1", "quote": JOB, "said_by": "Mara"}
+            {
+                "kind": "turn",
+                "ref": "conv-4:s4:t1",
+                "quote": JOB,
+                "said_by": "Mara",
+                "session": None,
+            }
         ]
         # The same in parts, for the approval card: the old value struck through, then the new.
         assert shown["change"] == {

@@ -24,6 +24,7 @@ from kako.dreaming.job import DreamReport, end_session, run_dream
 from kako.meko.fake import FakeMeko
 from tests.conftest import MakeSettings
 from tests.integration.test_promotion import DREAMT, _story
+from tests.integration.test_proposals_api import _api
 from tests.support.models import ScriptedBackend, calls
 
 pytestmark = pytest.mark.integration
@@ -251,3 +252,38 @@ async def test_a_habit_the_proposal_store_refuses_never_stops_the_run(
     assert report.habits is not None
     (outcome,) = report.habits.outcomes
     assert (outcome.status, outcome.reason) == ("refused", "too long")
+
+
+async def test_mara_answers_a_habit_in_the_app(
+    migrated: AsyncEngine, make_settings: MakeSettings
+) -> None:
+    """Task 5's done-when: the Noticed screen's reads and writes, with no command line."""
+    async with migrated.connect() as conn:
+        _, people, sessions = await _story(conn)
+    await _dream(migrated, make_settings, sessions["Session 3"], _script(_habit()))
+    async with _api(migrated, make_settings) as api:
+        waiting = (await api.get("/api/v1/proposals")).json()
+        (habit,) = [
+            p for p in waiting if (p["change"] or {}).get("attribute") == "preference.habit"
+        ]
+        assert habit["from_dreaming"] is True
+        assert [
+            (e["said_by"], e["session"]["title"], e["session"]["on"]) for e in habit["evidence"]
+        ] == [
+            ("Jun", "Session 1", "2026-08-15"),
+            ("Mara", "Session 2", "2026-09-15"),
+            ("Jun", "Session 3", "2026-10-18"),
+        ]
+        body = {"proposal_ids": [habit["id"]], "person_id": str(people["mara"])}
+        (kept,) = (await api.post("/api/v1/proposals/approve", json=body)).json()
+        assert kept["status"] == "approved"
+        # Sharing it is offered at once, and refused without the second yes.
+        (share,) = [
+            p
+            for p in (await api.get("/api/v1/proposals")).json()
+            if p["payload"].get("fact_id") == kept["written"][0]["id"]
+        ]
+        body["proposal_ids"] = [share["id"]]
+        assert (await api.post("/api/v1/proposals/approve", json=body)).status_code == 409
+        sure = await api.post("/api/v1/proposals/approve", json={**body, "confirm_promotion": True})
+        assert sure.json()[0]["status"] == "approved"

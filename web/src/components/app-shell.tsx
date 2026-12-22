@@ -20,7 +20,7 @@ import { Sidebar, SidebarRail } from "@/components/sidebar";
 import { SIDEBAR_ID } from "@/components/sidebar-toggle";
 import { api, ApiError } from "@/lib/api";
 import { landed, mayHaveLanded } from "@/lib/turns";
-import type { Household, SessionSummary } from "@/lib/types";
+import type { Household, Proposal, SessionSummary } from "@/lib/types";
 
 export type Loaded<T> =
   | { kind: "loading" }
@@ -42,6 +42,9 @@ type Shell = {
   reloadHousehold: () => void;
   sessions: Loaded<SessionSummary[]>;
   reloadSessions: () => void;
+  /** Every proposal, decided or not: the Noticed screen and its count in the sidebar. */
+  proposals: Loaded<Proposal[]>;
+  reloadProposals: () => void;
   speakerId: string | null;
   setSpeakerId: (id: string) => void;
   pending: PendingTurn | null;
@@ -124,6 +127,7 @@ function useLoaded<T>(
 export function AppShell({ children }: { children: ReactNode }) {
   const [household, reloadHousehold] = useLoaded(api.household, "the household");
   const [sessions, reloadSessions] = useLoaded(api.sessions, "the sessions");
+  const [proposals, reloadProposals] = useLoaded(api.proposals, "what Kako noticed");
   const [chosen, setChosen] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingTurn | null>(null);
   const [turnsVersion, setTurnsVersion] = useState(0);
@@ -155,7 +159,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const noteChange = useCallback(() => {
     setTurnsVersion((n) => n + 1);
     reloadSessions();
-  }, [reloadSessions]);
+    reloadProposals();
+  }, [reloadSessions, reloadProposals]);
 
   const run = useCallback(
     async (turn: PendingTurn) => {
@@ -211,6 +216,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     reloadHousehold,
     sessions,
     reloadSessions,
+    proposals,
+    reloadProposals,
     speakerId,
     setSpeakerId,
     pending,

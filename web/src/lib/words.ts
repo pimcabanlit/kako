@@ -24,6 +24,7 @@ const ATTRIBUTES: Record<string, string> = {
   "plan.allocation": "set aside a month",
   "household.emergency_months_target": "emergency fund target, in months",
   "preference.debt_strategy": "debt strategy",
+  "preference.debt_vs_flexibility": "cash on hand or faster payoff",
   "preference.note": "preference",
   "constraint.note": "constraint",
   "preference.habit": "habit",

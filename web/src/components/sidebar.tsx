@@ -9,6 +9,7 @@ import {
   History,
   type LucideIcon,
   MessageSquare,
+  Moon,
   Plus,
   RefreshCw,
   Signpost,
@@ -23,6 +24,7 @@ import { useShell } from "@/components/app-shell";
 import { Brand } from "@/components/brand";
 import { CollapseSidebar, OpenSidebar } from "@/components/sidebar-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { noticed } from "@/lib/noticed";
 import { formatDay } from "@/lib/text";
 import { listOf, plural } from "@/lib/working";
 
@@ -34,6 +36,7 @@ const SCREENS: { href: string; label: string; note: string; icon: LucideIcon }[]
   { href: "/plans", label: "Plan", note: "why and what changed", icon: ClipboardList },
   { href: "/timeline", label: "Timeline", note: "what happened when", icon: History },
   { href: "/decisions", label: "Decisions", note: "and what to revisit", icon: Signpost },
+  { href: "/noticed", label: "Noticed", note: "what waits for your yes", icon: Moon },
   { href: "/metrics", label: "Metrics", note: "what Kako measured", icon: Gauge },
 ];
 
@@ -42,11 +45,18 @@ function isHere(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** How many things Kako noticed wait for an adult's yes. */
+function useWaiting(): number {
+  const { proposals } = useShell();
+  return proposals.kind === "ready" ? noticed(proposals.value).waiting.length : 0;
+}
+
 /** The sessions down the left, newest first, with "New session" and the screens at the top. The
  * header's last button collapses it to the rail (`SidebarRail`), or in the phone's drawer closes the
  * drawer (`onClose`). */
 export function Sidebar({ onNavigate, onClose }: { onNavigate?: () => void; onClose?: () => void }) {
   const { sessions, reloadSessions, pending } = useShell();
+  const waiting = useWaiting();
   const pathname = usePathname();
 
   return (
@@ -85,6 +95,12 @@ export function Sidebar({ onNavigate, onClose }: { onNavigate?: () => void; onCl
                 >
                   <Icon className={`size-4 shrink-0 ${here ? "text-teal" : "text-muted"}`} aria-hidden />
                   {label}
+                  {href === "/noticed" && waiting > 0 && (
+                    <span className="chip chip-gold num ml-auto px-2 py-0 text-[11.5px]">
+                      {waiting}
+                      <span className="sr-only"> waiting for your yes</span>
+                    </span>
+                  )}
                 </Link>
               </li>
             );
@@ -161,6 +177,7 @@ export function Sidebar({ onNavigate, onClose }: { onNavigate?: () => void; onCl
  * away, and the foot keeps the household menu's System check and Documentation and the theme switch.
  * The sessions and the household wait in the open sidebar. */
 export function SidebarRail() {
+  const waiting = useWaiting();
   const pathname = usePathname();
   const item = (here: boolean) =>
     `grid size-10 place-items-center rounded-xl transition-colors ${
@@ -182,16 +199,20 @@ export function SidebarRail() {
       <ul className="flex flex-col items-center gap-1">
         {SCREENS.map(({ href, label, note, icon: Icon }) => {
           const here = isHere(pathname, href);
+          const dot = href === "/noticed" && waiting > 0;
           return (
             <li key={href}>
               <Link
                 href={href}
-                aria-label={label}
+                aria-label={dot ? `${label}, ${waiting} waiting for your yes` : label}
                 title={`${label}: ${note}`}
                 aria-current={here ? "page" : undefined}
-                className={item(here)}
+                className={`relative ${item(here)}`}
               >
                 <Icon className="size-[18px]" aria-hidden />
+                {dot && (
+                  <span className="absolute top-2 right-2 size-2 rounded-full bg-gold" aria-hidden />
+                )}
               </Link>
             </li>
           );
