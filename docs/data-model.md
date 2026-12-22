@@ -1,4 +1,4 @@
-# Kako data model v0.24
+# Kako data model v0.26
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -75,7 +75,10 @@ task 4): the `preference.habit` attribute, several at once, one for each situati
 `dream_run.counts.habits`. No schema change. v0.25 (Dec 22) is habits in advice (Phase 5b, task 6): the
 rule that counted option tags is gone, so row 6 of the demo's changes is the habit dreaming finds, a
 session may name a second recording (`recording_without`), the next-choice test, and an approved habit
-retracted once later choices went against it. No schema change.
+retracted once later choices went against it. No schema change. v0.26 (Dec 23) is the engineering
+step-up's first part (Phase 5c, task 1): the database itself refuses two values at once (V-02), and
+`dream_run.attempt` counts a run's starts, so one whose worker died is finished by the next (migration
+0010).
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -91,7 +94,7 @@ How the tables are used at run time is in [architecture.md](architecture.md); th
 | Every figure is traceable | A figure records its calculation run, its formula and the facts it read. A recommendation records the figures, facts, memories, documents and decisions it cites |
 | Proposals before knowledge | Anything an agent or dreaming wants to add to what the household knows starts as a **proposal**. A person approves it before it becomes an active fact, a decision or shared knowledge |
 | Postgres is the record, Meko is the context | Postgres holds the structured household and the history of every fact. Meko holds conversations, memories, shared knowledge, documents, artifacts and traces, which agents search. A link table ties the two together |
-| Relationships are enforced | Postgres foreign keys, unique keys and check constraints guard every table. Rules that span rows (no overlapping validity, a replacement chain without gaps) are checked in code before a write and by the validation suite |
+| Relationships are enforced | Postgres foreign keys, unique keys and check constraints guard every table. Rules that span rows (no overlapping validity, a replacement chain without gaps) are checked in code before a write, by the database at commit, and by the validation suite |
 
 ## Conventions
 
@@ -234,7 +237,11 @@ household's row so two writes can't interleave. Behind it, migration 0003's guar
 things in the database: an insert that isn't `active`, a non-seed insert without an approved proposal
 of its household and of a kind that may make it, any other update (a value, a start, a source or
 what a fact replaces never changes), and, at commit, a replacement whose old fact doesn't end where it
-starts and name it back (V-03, V-04). Facts, decisions, life events and proposals are never deleted or
+starts and name it back (V-03, V-04). Migration 0010 adds V-02, also at commit: the exclusion constraint
+`ex_fact_no_overlap` refuses two facts that aren't retracted for one household, entity (or the household
+itself) and attribute whose windows overlap. It leaves out `preference.habit`, the one attribute a
+household may hold several of: the constraint can't read a habit's situation out of its sentence, so
+code alone checks those. Facts, decisions, life events and proposals are never deleted or
 truncated.
 
 ### Attribute catalog
@@ -527,7 +534,7 @@ spans; this table is Kako's own copy, shaped for the screen and for the metrics.
 | --- | --- | --- |
 | `id` | UUID PK | |
 | `session_id` | UUID FK | |
-| `meko_turn_seed` | TEXT | The turn it belongs to |
+| `meko_turn_seed` | TEXT | The turn it belongs to. A dreaming run's second attempt keeps its steps beside the first one's, its seed ending in `#2`, and so on |
 | `agent` | TEXT | `orchestrator`, `budget`, `debt`, `savings`, `goals`, `dreaming` |
 | `seq` | INT | Order within the turn |
 | `tool` | TEXT | Such as `get_figures`, `run_what_if`, `search_memory` |
@@ -601,10 +608,11 @@ decision back to the household, and a new job does.
 | --- | --- | --- |
 | `id` | UUID PK | |
 | `session_id` | UUID FK | Unique: one run per session, so running it twice does nothing |
-| `status` | TEXT | `queued`, `running`, `done`, `failed`. A done run never runs again; a failed one may, and what it proposed the first time is found under its keys |
+| `status` | TEXT | `queued`, `running`, `done`, `failed`. A done run never runs again; a failed one may, and what it proposed the first time is found under its keys. So may a `running` one that no worker holds: its worker died partway |
 | `started_at` | TIMESTAMPTZ, null | Null while queued |
 | `finished_at` | TIMESTAMPTZ, null | |
 | `counts` | JSONB | Empty by default. A done run: `claims` (what extraction handed in), `model_calls`, `proposals` (made, by kind), `outcomes` (by outcome: `new`, `replace`, `retract`, `same`, `conflict`, `refused`, `deferred`, `already`) `findings` (up to 40: the claim, the turn, the outcome, what it is and why) and `memories` (each memory Meko extracted from the session: its ref, id, the agent that wrote it, its words, its fate `waiting` or `delete`, why, the proposals it waits on (each showing its words), and its `state` as settling carries it out: `linked` with its `links`, `deleted`, or `undeletable` when an agent that isn't Kako's wrote it) and `habits`, when it looked for them (each habit handed in, its status `proposed`, `already` or `refused`, why, the decisions behind it and its proposal; the calls it took; and `read`, the decisions read, or `error` when a step failed). A failed run: `error` |
+| `attempt` | INT | 0 while queued; raised by 1 at each start (a run started before migration 0010 counts as 1). Only the latest attempt may propose anything or write how the run ended |
 
 ### `proposal`
 
@@ -939,7 +947,7 @@ Checked by code before a write, and as a suite over the whole database in CI.
 | Rule | Check |
 | --- | --- |
 | V-01 | Exactly one `value_*` column is set on a fact, and it matches the attribute's type |
-| V-02 | For one entity and attribute, the validity windows of `active` and `replaced` facts never overlap. For `preference.habit`, the same for one situation |
+| V-02 | For one entity and attribute, the validity windows of `active` and `replaced` facts never overlap. For `preference.habit`, the same for one situation. The database refuses it too, habits aside (`ex_fact_no_overlap`) |
 | V-03 | A replacement chain has no gaps: `replaced_by.valid_from` equals the old fact's `valid_to` |
 | V-04 | `replaced_by` and `replaces` agree in both directions |
 | V-05 | A retracted fact has `retracted_at` and a reason, and no snapshot after `retracted_at` includes it |

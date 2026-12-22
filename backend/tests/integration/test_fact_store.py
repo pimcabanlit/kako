@@ -557,10 +557,16 @@ async def test_a_fact_is_inserted_active(house: House) -> None:
         )
 
 
-async def test_a_replacement_that_leaves_the_old_fact_open_fails_at_commit(house: House) -> None:
+@pytest.mark.parametrize(
+    ("ends", "refused_by"), [(None, "ex_fact_no_overlap"), ("2026-10-01", "kako_fact_chain")]
+)
+async def test_a_replacement_whose_old_fact_does_not_end_where_it_starts_fails_at_commit(
+    house: House, ends: str | None, refused_by: str
+) -> None:
+    """Left open, the two overlap (V-02); ended early, the chain has a gap (V-04)."""
     old = await record_seed_fact(
         house.conn,
-        house.new("income.monthly_net", 5_200_000, "2026-03-01"),
+        house.new("income.monthly_net", 5_200_000, "2026-03-01", valid_to=ends and D(ends)),
         recorded_at=at("2026-03-01"),
     )
     await house.conn.commit()
@@ -579,7 +585,7 @@ async def test_a_replacement_that_leaves_the_old_fact_open_fails_at_commit(house
         source_ref="x",
         proposal_id=await house.proposal("replace_fact"),
     )
-    with pytest.raises(IntegrityError, match="kako_fact_chain"):
+    with pytest.raises(IntegrityError, match=refused_by):
         await house.conn.commit()
 
 

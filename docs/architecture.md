@@ -386,6 +386,16 @@ A background job queued when a session ends (`dream_run`, one per session, so a 
 Ending a session (`POST /api/v1/sessions/{id}/end`, or `kako dream end`) refuses any more turns and
 queues the run; `kako dream run` runs what is queued, one at a time. The code is `kako/dreaming/`.
 
+**A worker that dies partway.** A worker holds a Postgres lock on its run for as long as it works
+(`db/hold.py`), and Postgres lets go of it when the worker's connection closes, however it ended. So a
+run that says `running` and that nobody holds has lost its worker: `kako dream run` offers it at once,
+with no timeout to wait for, and the next worker starts it again. It asks the model again, which may
+answer otherwise: what the run proposed already stands (matched by what each proposal is about,
+whichever turn it is quoted from this time), and only what is new is added, so each proposal is made
+once. Each start raises `dream_run.attempt`, and only the latest attempt may propose anything or write
+how the run ended: a worker cut off from Postgres while it waits for the model can finish its thought,
+but not write beside or over the one that took its place.
+
 1. **Read** the session's turns from Meko (`conversation_get`, as the orchestrator, the agent that
    created the conversation: Meko answers no other). Only the turns Kako kept for this session count:
    each carries its seed, the session's id, the household's date and who said it (`kako_said_by`) in

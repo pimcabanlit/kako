@@ -6,6 +6,7 @@ test compares the tables and columns with data-model.md.
 
 from __future__ import annotations
 
+import re
 import uuid
 from collections.abc import Awaitable, Callable
 from datetime import UTC, date, datetime
@@ -15,11 +16,14 @@ import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import Connection, text
+from sqlalchemy.dialects.postgresql import ExcludeConstraint
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 import kako.db.models  # noqa: F401 - registers every table
 from kako.db.base import Base
+from kako.db.models import Fact
+from kako.facts.attributes import CATALOG
 from tests.integration.conftest import head_revision
 from tests.support.data_model import doc_tables, normalise_type
 
@@ -30,6 +34,10 @@ NOW = datetime(2026, 11, 17, 12, 0, tzinfo=UTC)
 
 async def _rows(conn: AsyncConnection, sql: str) -> list[Any]:
     return list((await conn.execute(text(sql))).all())
+
+
+async def _count(conn: AsyncConnection, table: str) -> int:
+    return int((await conn.execute(text(f"SELECT count(*) FROM {table}"))).scalar_one())  # noqa: S608
 
 
 async def test_the_database_matches_the_doc(migrated: AsyncEngine) -> None:
@@ -189,6 +197,84 @@ async def test_a_valid_fact_is_accepted(migrated: AsyncEngine) -> None:
     async with migrated.begin() as conn:
         household_id = await _household(conn)
         await _insert(conn, "fact", **_fact(household_id))
+
+
+MARCH, JUNE, DECEMBER = date(2026, 3, 1), date(2026, 6, 1), date(2026, 12, 1)
+HABIT = {"attribute": "preference.habit", "value_int": None}
+
+
+async def _entity(conn: AsyncConnection, household_id: uuid.UUID, name: str) -> uuid.UUID:
+    return await _insert(conn, "entity", household_id=household_id, kind="income", name=name)
+
+
+@pytest.mark.parametrize("on", ["household", "entity"])
+async def test_two_values_at_once_fail_at_commit(migrated: AsyncEngine, on: str) -> None:
+    """V-02 held by the database, for a write that goes around the fact store: the household's own
+    facts too, whose entity is null."""
+    async with migrated.connect() as conn:
+        household_id = await _household(conn)
+        about: dict[str, Any] = {}
+        if on == "entity":
+            about = {
+                "entity_id": await _entity(conn, household_id, "Salary"),
+                "attribute": "income.monthly_net",
+                "value_int": None,
+                "value_money": 100,
+            }
+        await _insert(conn, "fact", **_fact(household_id, **about, valid_to=DECEMBER))
+        await _insert(conn, "fact", **_fact(household_id, **about, valid_from=JUNE))
+        with pytest.raises(IntegrityError, match="ex_fact_no_overlap"):
+            await conn.commit()
+
+
+async def test_one_value_after_another_and_other_things_are_accepted(migrated: AsyncEngine) -> None:
+    """Windows that meet, the same attribute of another entity and of another household, and two
+    habits, one for each situation."""
+    async with migrated.connect() as conn:
+        household_id = await _household(conn)
+        await _insert(conn, "fact", **_fact(household_id, valid_to=JUNE))
+        await _insert(conn, "fact", **_fact(household_id, valid_from=JUNE))
+        await _insert(conn, "fact", **_fact(await _household(conn)))
+        for name in ("Salary", "Side work"):
+            salary = await _entity(conn, household_id, name)
+            pay = {"attribute": "income.monthly_net", "value_int": None, "value_money": 100}
+            await _insert(conn, "fact", **_fact(household_id, entity_id=salary, **pay))
+        for habit in ("When debt and the fund compete, both move", "When money is left, debt"):
+            await _insert(conn, "fact", **_fact(household_id, **HABIT, value_text=habit))
+        await conn.commit()
+        assert await _count(conn, "fact") == 7
+
+
+async def test_a_retracted_fact_leaves_its_window_to_its_correction(migrated: AsyncEngine) -> None:
+    async with migrated.connect() as conn:
+        household_id = await _household(conn)
+        wrong = await _insert(conn, "fact", **_fact(household_id, value_int=30))
+        await conn.execute(
+            text(
+                "UPDATE fact SET status = 'retracted', retracted_at = :at, "
+                "retraction_reason = 'a typing mistake' WHERE id = :id"
+            ),
+            {"at": NOW, "id": wrong},
+        )
+        await _insert(conn, "fact", **_fact(household_id))
+        await conn.commit()
+        assert await _count(conn, "fact") == 2
+
+
+async def test_the_attributes_that_may_hold_several_are_the_ones_left_out(
+    migrated: AsyncEngine,
+) -> None:
+    """`facts/attributes.py` says which those are; the migration and the model name them again."""
+    async with migrated.connect() as conn:
+        (made,) = await _rows(
+            conn,
+            "SELECT pg_get_constraintdef(oid) AS rule FROM pg_constraint "
+            "WHERE conname = 'ex_fact_no_overlap'",
+        )
+    (model,) = (c for c in Fact.__table_args__ if isinstance(c, ExcludeConstraint))
+    several = [key for key, a in CATALOG.items() if a.several]
+    for rule in (made.rule, str(model.where)):
+        assert re.findall(r"attribute <> '([^']+)'", rule) == several
 
 
 async def _session(conn: AsyncConnection, household_id: uuid.UUID) -> uuid.UUID:

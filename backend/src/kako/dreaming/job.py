@@ -16,8 +16,15 @@ Ending a session queues its run (`end_session`); `run_dream` does it:
    counts, and `memories.py` carries it out in Meko and `meko_link` (V-14).
 
 The run is done once: a done run does nothing again; a failed one may run again, and what it
-proposed the first time is found under its keys. The model and the household's words never
-change a fact: a person approves each proposal (`db.proposal_store.approve`).
+proposed the first time is found under its keys. One worker runs it at a time, holding a Postgres
+lock that goes when the worker does (`db/hold.py`): a run whose worker was killed partway still says
+`running`, with nobody holding it, and the next worker takes it up. Each start raises `attempt`, and
+only the latest one may propose anything or write how the run ended (`_still_ours`). A new attempt
+asks the model again, which may answer otherwise: what the run proposed already stands, and only
+what is new to it is added (`MadeBefore`).
+
+The model and the household's words never change a fact: a person approves each proposal
+(`db.proposal_store.approve`).
 """
 
 from __future__ import annotations
@@ -25,9 +32,9 @@ from __future__ import annotations
 import uuid
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
-from typing import Any, Final, cast
+from typing import Any, Final, Self, cast
 
 from sqlalchemy import Table, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -42,12 +49,14 @@ from kako.agents.recorded import ChatBackend
 from kako.agents.turn import StepLog, short
 from kako.db.agent_steps import DbStepLog
 from kako.db.fact_store import load_entities, load_facts
+from kako.db.hold import held, hold
 from kako.db.llm_log import DbLlmLog
 from kako.db.models import DreamRun, Household, LifeEvent, Person, Proposal, Session
 from kako.db.proposal_store import Evidence, ProposalError, propose
 from kako.dreaming.candidates import MAX_NOTED, Candidate, Noted, Settled, noted_memories, settle
 from kako.dreaming.claims import SaidTurn
 from kako.dreaming.classify import PROPOSING, Finding, Known, classify
+from kako.dreaming.classify import Proposal as Proposing
 from kako.dreaming.extract import DreamInputs, Extraction, extract, said_turns
 from kako.dreaming.habit_store import (
     HabitLook,
@@ -85,6 +94,21 @@ class DreamError(Exception):
 
 
 @dataclass(frozen=True)
+class Attempt:
+    """One start of a run, by the worker that holds it."""
+
+    run_id: uuid.UUID
+    number: int  # `dream_run.attempt`
+
+    @property
+    def lost(self) -> str:
+        return (
+            f"attempt {self.number} lost its hold on the run and a later one took it up: that one "
+            "says what the run proposed and how it ended"
+        )
+
+
+@dataclass(frozen=True)
 class Outcome:
     """One finding as the run reports it, with the proposals it made."""
 
@@ -106,6 +130,7 @@ class DreamReport:
     candidates: tuple[Candidate, ...] = ()
     promotions: tuple[uuid.UUID, ...] = ()  # promote proposals made
     habits: HabitLook | None = None  # None: there was nothing new to look at
+    attempt: int = 0  # which start of the run this was: past 1, an earlier one failed or died
 
     @property
     def proposed(self) -> tuple[uuid.UUID, ...]:
@@ -146,41 +171,78 @@ async def end_session(engine: AsyncEngine, session_id: uuid.UUID, at: datetime) 
     return cast(uuid.UUID, run_id)
 
 
+def _hold_name(run_id: uuid.UUID) -> str:
+    return f"kako:dream_run:{run_id}"
+
+
 async def queued_runs(engine: AsyncEngine) -> list[uuid.UUID]:
-    """The runs waiting (queued, or failed and so to try again), oldest session first."""
+    """The runs waiting, oldest session first: queued, failed (to try again), or running with
+    nobody holding them, whose worker died."""
     async with engine.connect() as conn:
-        rows = await conn.execute(
-            select(DREAM_RUN.c.id)
-            .join(SESSION, SESSION.c.id == DREAM_RUN.c.session_id)
-            .where(DREAM_RUN.c.status.in_(("queued", "failed")))
-            .order_by(SESSION.c.ended_at, DREAM_RUN.c.id)
+        rows = list(
+            await conn.execute(
+                select(DREAM_RUN.c.id, DREAM_RUN.c.status)
+                .join(SESSION, SESSION.c.id == DREAM_RUN.c.session_id)
+                .where(DREAM_RUN.c.status != "done")
+                .order_by(SESSION.c.ended_at, DREAM_RUN.c.id)
+            )
         )
-        return [r.id for r in rows]
+        busy = await held(conn, [_hold_name(r.id) for r in rows if r.status == "running"])
+        return [r.id for r in rows if _hold_name(r.id) not in busy]
 
 
 async def _claim_run(engine: AsyncEngine, run_id: uuid.UUID, at: datetime) -> Any:
-    """Mark the run running, if it is queued or failed; None when it isn't (done, or running)."""
+    """Start the run's next attempt, unless it is done (None). Only while holding the run: one
+    that says it is running then has no worker."""
     async with engine.begin() as conn:
         row = (
             await conn.execute(
                 update(DREAM_RUN)
-                .where(DREAM_RUN.c.id == run_id, DREAM_RUN.c.status.in_(("queued", "failed")))
-                .values(status="running", started_at=at, finished_at=None)
-                .returning(DREAM_RUN.c.session_id)
+                .where(DREAM_RUN.c.id == run_id, DREAM_RUN.c.status != "done")
+                .values(
+                    status="running",
+                    started_at=at,
+                    finished_at=None,
+                    attempt=DREAM_RUN.c.attempt + 1,
+                )
+                .returning(DREAM_RUN.c.session_id, DREAM_RUN.c.attempt)
             )
         ).first()
         return row
 
 
-async def _finish(
-    engine: AsyncEngine, run_id: uuid.UUID, status: str, at: datetime, counts: dict[str, Any]
-) -> None:
-    async with engine.begin() as conn:
+async def _still_ours(conn: AsyncConnection, attempt: Attempt) -> None:
+    """Refuse to write for a run a later attempt has taken up. The row stays locked until the
+    transaction ends, so none can start in the middle of it."""
+    latest = (
         await conn.execute(
-            update(DREAM_RUN)
-            .where(DREAM_RUN.c.id == run_id)
-            .values(status=status, finished_at=at, counts=counts)
+            select(DREAM_RUN.c.attempt)
+            .where(DREAM_RUN.c.id == attempt.run_id)
+            .with_for_update(read=True)
         )
+    ).scalar_one()
+    if latest != attempt.number:
+        raise DreamError(attempt.lost)
+
+
+async def _finish(
+    engine: AsyncEngine,
+    attempt: Attempt,
+    status: str,
+    at: datetime,
+    counts: dict[str, Any],
+) -> bool:
+    """Write how this attempt ended; False, writing nothing, once a later one has started."""
+    async with engine.begin() as conn:
+        row = (
+            await conn.execute(
+                update(DREAM_RUN)
+                .where(DREAM_RUN.c.id == attempt.run_id, DREAM_RUN.c.attempt == attempt.number)
+                .values(status=status, finished_at=at, counts=counts)
+                .returning(DREAM_RUN.c.id)
+            )
+        ).first()
+        return row is not None
 
 
 @dataclass(frozen=True)
@@ -334,15 +396,58 @@ async def dream_over(
     return extraction, classify(extraction.claims, inputs.turns, known, new_id=uuid.uuid4)
 
 
-async def _existing(conn: AsyncConnection, keys: Sequence[str]) -> dict[str, uuid.UUID]:
+async def _existing(conn: AsyncConnection, keys: Sequence[str]) -> set[str]:
+    """Which of these keys a proposal has already."""
     if not keys:
-        return {}
+        return set()
     rows = await conn.execute(
-        select(PROPOSAL.c.idempotency_key, PROPOSAL.c.id).where(
-            PROPOSAL.c.idempotency_key.in_(list(keys))
-        )
+        select(PROPOSAL.c.idempotency_key).where(PROPOSAL.c.idempotency_key.in_(list(keys)))
     )
-    return {r.idempotency_key: r.id for r in rows}
+    return set(rows.scalars())
+
+
+def _about(key: str) -> str:
+    """What a proposal is about, whichever turn it was said in: its key without the source."""
+    return key.partition("|")[2]
+
+
+@dataclass(frozen=True)
+class MadeBefore:
+    """What earlier attempts at this run proposed from the session's words."""
+
+    about: dict[str, uuid.UUID]  # each proposal by what it is about (`_about`)
+    events: dict[uuid.UUID, tuple[uuid.UUID, Proposing]]  # by the life event's id
+
+    @classmethod
+    async def read(cls, conn: AsyncConnection, attempt: Attempt, session_id: uuid.UUID) -> Self:
+        rows = await conn.execute(
+            select(
+                PROPOSAL.c.id, PROPOSAL.c.kind, PROPOSAL.c.payload, PROPOSAL.c.idempotency_key
+            ).where(
+                PROPOSAL.c.dream_run_id == attempt.run_id,
+                PROPOSAL.c.idempotency_key.startswith(f"{session_id}:", autoescape=True),
+            )
+        )
+        about: dict[str, uuid.UUID] = {}
+        events: dict[uuid.UUID, tuple[uuid.UUID, Proposing]] = {}
+        for r in rows:
+            about[_about(r.idempotency_key)] = r.id
+            if r.kind == "life_event":
+                event = parse_life_event(r.payload)
+                shown = f"Life event ({event.kind}): {event.description}"
+                target = r.idempotency_key.rpartition("|")[2]
+                events[event.id] = (r.id, Proposing(r.kind, r.payload, target, shown))
+        return cls(about, events)
+
+    def event(self, f: Finding) -> Outcome | None:
+        """A life event Kako has only because this run proposed it, once: still this run's."""
+        if f.outcome != "same" or f.proposals or f.life_event_id is None:
+            return None
+        proposal_id, proposal = self.events.pop(f.life_event_id, (None, None))
+        if proposal_id is None or proposal is None:
+            return None
+        finding = replace(f, outcome="new", reason="", proposals=(proposal,))
+        return Outcome(finding, "new", "", (proposal_id,))
 
 
 def _noted_evidence(noted: Sequence[Noted], f: Finding) -> list[Evidence]:
@@ -360,19 +465,25 @@ def _noted_evidence(noted: Sequence[Noted], f: Finding) -> list[Evidence]:
 async def _propose(
     engine: AsyncEngine,
     session: DreamSession,
-    run_id: uuid.UUID,
+    attempt: Attempt,
     findings: list[Finding],
     at: datetime,
     named: dict[int, list[Noted]] | None = None,
 ) -> list[Outcome]:
     """Each claim's proposals in one transaction (a life event with its facts, a retraction with
     the value that takes its place), checked again by the store. Refused: reported, never
-    dropped."""
+    dropped. What an earlier attempt proposed is reported as this run's, never made again."""
     outcomes: list[Outcome] = []
     by_claim: dict[int, list[Finding]] = {}
+    order = {id(f): n for n, f in enumerate(findings)}
+    async with engine.connect() as conn:
+        before = await MadeBefore.read(conn, attempt, session.id)
     for f in findings:
         if f.outcome in PROPOSING and f.turn is not None:
             by_claim.setdefault(f.claim, []).append(f)
+        elif (event := before.event(f)) is not None:
+            order[id(event.finding)] = order[id(f)]
+            outcomes.append(event)
         else:
             outcomes.append(Outcome(f, f.outcome, f.reason))
     for group in by_claim.values():
@@ -384,15 +495,22 @@ async def _propose(
         ]
         async with engine.connect() as conn:
             existing = await _existing(conn, [k for _, _, k in keyed])
-        fresh = {id(f) for f in group if not any(k in existing for g, _, k in keyed if g is f)}
+        fresh: set[int] = set()
         for f in group:
-            if id(f) not in fresh:
+            keys = [k for g, _, k in keyed if g is f]
+            ours = tuple(before.about[_about(k)] for k in keys if _about(k) in before.about)
+            if ours:
+                outcomes.append(Outcome(f, f.outcome, f.reason, ours))
+            elif existing.intersection(keys):
                 outcomes.append(Outcome(f, "already", "proposed in the session already"))
+            else:
+                fresh.add(id(f))
         if not fresh:
             continue
         made: dict[int, list[uuid.UUID]] = {}
         try:
             async with engine.begin() as conn:
+                await _still_ours(conn, attempt)
                 for f, p, key in keyed:
                     if id(f) not in fresh or f.turn is None:
                         continue
@@ -416,7 +534,7 @@ async def _propose(
                         evidence=evidence,
                         today=f.turn.said_on,
                         created_at=at,
-                        dream_run_id=run_id,
+                        dream_run_id=attempt.run_id,
                     )
                     made.setdefault(id(f), []).append(done.proposal_id)
         except (ProposalError, PayloadError) as exc:
@@ -431,7 +549,6 @@ async def _propose(
             for f in group
             if id(f) in fresh
         ]
-    order = {id(f): n for n, f in enumerate(findings)}
     return sorted(outcomes, key=lambda o: order[id(o.finding)])
 
 
@@ -439,9 +556,10 @@ async def look_for_habits(
     engine: AsyncEngine,
     manager: ModelManager,
     session: DreamSession,
-    run_id: uuid.UUID,
+    attempt: Attempt,
     names: Sequence[str],
     now: datetime,
+    steps: StepLog,
 ) -> HabitLook | None:
     """Two AI steps over the household's choices, then a proposal for each habit that holds
     (`habit_store.py`), and the approved habits read again against the choices made
@@ -456,13 +574,14 @@ async def look_for_habits(
     turn = manager.turn(
         f"habits:{session.on.isoformat()}",
         session_id=session.id,
-        steps=DbStepLog(engine, session.id),
+        steps=steps,
     )
     try:
         sought = await seek_habits(manager, turn, [d.choice for d in past], names)
     except ModelError as exc:
         return HabitLook(tuple(d.decision_id for d in past), error=safe_error(exc))
     async with engine.begin() as conn:
+        await _still_ours(conn, attempt)
         look = await propose_habits(
             conn,
             session.household_id,
@@ -470,7 +589,7 @@ async def look_for_habits(
             sought,
             on=session.on,
             now=now,
-            dream_run_id=run_id,
+            dream_run_id=attempt.run_id,
         )
     if not held or look.error is not None:
         return look
@@ -483,8 +602,15 @@ async def look_for_habits(
     if sides is None:
         return with_doubts(look, (), calls, "the checker handed in nothing for an approved habit")
     async with engine.begin() as conn:
+        await _still_ours(conn, attempt)
         doubted = await doubt_habits(
-            conn, session.household_id, held, sides, on=session.on, now=now, dream_run_id=run_id
+            conn,
+            session.household_id,
+            held,
+            sides,
+            on=session.on,
+            now=now,
+            dream_run_id=attempt.run_id,
         )
     return with_doubts(look, doubted, calls, None)
 
@@ -568,24 +694,41 @@ async def run_dream(
     *,
     now: datetime,
 ) -> DreamReport:
-    """Run one queued (or failed) dreaming run at `now` (the time its proposals are made). A run
-    that is done, or running elsewhere, does nothing."""
+    """Run one waiting dreaming run at `now` (the time its proposals are made): queued, failed, or
+    left running by a worker that died. A run that is done, or running elsewhere, does nothing."""
     if now.tzinfo is None:
         raise DreamError("now must carry its time zone")
-    claimed = await _claim_run(engine, run_id, now)
-    if claimed is None:
-        async with engine.connect() as conn:
-            row = (
-                await conn.execute(
-                    select(DREAM_RUN.c.session_id, DREAM_RUN.c.status).where(
-                        DREAM_RUN.c.id == run_id
-                    )
+    async with hold(engine, _hold_name(run_id)) as ours:
+        claimed = await _claim_run(engine, run_id, now) if ours else None
+        if claimed is not None:
+            attempt = Attempt(run_id, claimed.attempt)
+            return await _run_attempt(
+                engine, meko, settings, backend, attempt, claimed.session_id, now
+            )
+    async with engine.connect() as conn:
+        row = (
+            await conn.execute(
+                select(DREAM_RUN.c.session_id, DREAM_RUN.c.status, DREAM_RUN.c.attempt).where(
+                    DREAM_RUN.c.id == run_id
                 )
-            ).first()
-        if row is None:
-            raise DreamError("no such dreaming run")
-        return DreamReport(run_id, row.session_id, row.status, ran=False)
-    session_id = claimed.session_id
+            )
+        ).first()
+    if row is None:
+        raise DreamError("no such dreaming run")
+    status = row.status if ours else "running"  # its worker may not have written that yet
+    return DreamReport(run_id, row.session_id, status, ran=False, attempt=row.attempt)
+
+
+async def _run_attempt(
+    engine: AsyncEngine,
+    meko: Meko,
+    settings: Settings,
+    backend: ChatBackend,
+    attempt: Attempt,
+    session_id: uuid.UUID,
+    now: datetime,
+) -> DreamReport:
+    """One attempt at a run this worker holds, from its session's turns to its end."""
     try:
         async with engine.connect() as conn:
             session = await read_session(conn, session_id)
@@ -608,9 +751,10 @@ async def run_dream(
             noted,
         )
         manager = ModelManager(settings, backend, DbLlmLog(engine))
+        steps = DbStepLog(engine, session.id, attempt.number)
         extraction, findings = await dream_over(
             manager,
-            DbStepLog(engine, session.id),
+            steps,
             session_id=session.id,
             inputs=inputs,
             known=known,
@@ -618,24 +762,28 @@ async def run_dream(
         if extraction.claims is None:
             raise DreamError("the extraction step handed in no claims")
         named = _named(noted, extraction)
-        outcomes = await _propose(engine, session, run_id, findings, now, named)
+        outcomes = await _propose(engine, session, attempt, findings, now, named)
         candidates = _fates(noted, named, extraction, outcomes, session.on)
-        habits = await look_for_habits(engine, manager, session, run_id, list(names.values()), now)
+        habits = await look_for_habits(
+            engine, manager, session, attempt, list(names.values()), now, steps
+        )
         async with engine.begin() as conn:
+            await _still_ours(conn, attempt)
             promotions = await propose_promotions(
-                conn, session.household_id, now=now, dream_run_id=run_id
+                conn, session.household_id, now=now, dream_run_id=attempt.run_id
             )
     except Exception as exc:
         error = safe_error(exc)
-        await _finish(engine, run_id, "failed", now, {"error": error})
+        await _finish(engine, attempt, "failed", now, {"error": error})
         raise
     counts = _counts(outcomes, extraction, candidates)
     if habits is not None:
         counts["habits"] = look_json(habits)
     counts["promotions"] = [str(i) for i in promotions]
-    await _finish(engine, run_id, "done", now, counts)
+    if not await _finish(engine, attempt, "done", now, counts):
+        raise DreamError(attempt.lost)
     return DreamReport(
-        run_id,
+        attempt.run_id,
         session_id,
         "done",
         True,
@@ -644,4 +792,5 @@ async def run_dream(
         habits=habits,
         candidates=tuple(candidates),
         promotions=tuple(promotions),
+        attempt=attempt.number,
     )

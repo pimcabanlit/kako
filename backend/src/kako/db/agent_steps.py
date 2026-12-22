@@ -1,7 +1,8 @@
 """The agents' steps in Postgres: one `agent_step` row per tool call, written as it happens.
 
 Each write commits on its own connection, so the steps of a turn that later fails are still there
-to show what the agents did.
+to show what the agents did. A second attempt at the same work (a dreaming run whose first worker
+failed or died) keeps its steps beside the first one's, under the turn's seed with `#2`.
 """
 
 from __future__ import annotations
@@ -21,9 +22,10 @@ AGENT_STEP = cast(Table, AgentStep.__table__)
 class DbStepLog:
     """`StepLog` on the `agent_step` table. A step belongs to a session, so one is required."""
 
-    def __init__(self, engine: AsyncEngine, session_id: uuid.UUID) -> None:
+    def __init__(self, engine: AsyncEngine, session_id: uuid.UUID, attempt: int = 1) -> None:
         self._engine = engine
         self._session_id = session_id
+        self._again = f"#{attempt}" if attempt > 1 else ""
 
     async def write(self, step: StepRecord) -> None:
         if step.session_id != self._session_id:
@@ -33,7 +35,7 @@ class DbStepLog:
                 AGENT_STEP.insert().values(
                     id=step.id,
                     session_id=step.session_id,
-                    meko_turn_seed=step.meko_turn_seed,
+                    meko_turn_seed=step.meko_turn_seed + self._again,
                     agent=step.agent,
                     seq=step.seq,
                     tool=step.tool,

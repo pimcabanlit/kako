@@ -275,7 +275,10 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   the fact status transitions, a non-seed fact only with its approved proposal, and refuses deletes;
   `0004_recommendation_option.py` each recommendation's option and a plan's recommended one;
   `0005_approval_guard.py` the triggers that keep a decided proposal from changing, refuse a decision
-  or life event without its approved proposal, and keep decisions, options and assumptions as recorded);
+  or life event without its approved proposal, and keep decisions, options and assumptions as recorded;
+  `0010_no_overlap_and_attempts.py` the constraint that refuses two values at once, V-02, and a dreaming
+  run's attempts); `db/hold.py` one worker at a time on a named piece of work, on a Postgres lock that
+  goes when the worker dies (`hold`, `held`);
   `db/proposal_store.py` proposals and approvals: `propose` (pending, with evidence, V-09, once per
   idempotency key), `approve` (one or several in one transaction, each exactly its payload, once; again
   changes nothing), `reject` and `list_proposals`;
@@ -416,7 +419,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `prompts/habit_finder.md` and `prompts/habit_checker.md`),
   `job.py` (`end_session` queues a `dream_run`; `run_dream` reads the session's turns from its Meko
   conversation as the agent that wrote them and its extracted memories (`search_memories`),
-  extracts, classifies and proposes in one transaction, and marks the run done or failed with why)
+  extracts, classifies and proposes in one transaction, and marks the run done or failed with why;
+  one worker holds a run at a time, and one whose worker died is started again, its `attempt` raised)
   and `memories.py` (`settle_memories` links or deletes each candidate, `check_extracted` is V-14,
   `forgotten` marks one upkeep deleted); `habit_store.py` (habits against Postgres: the choices to read, only when
   one is new, each habit that held as a proposal, once, and an approved habit the later choices went against as a retraction, asked once); and `promotion.py` (step 5 at the end of

@@ -6,7 +6,8 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import BigInteger, CheckConstraint, Date, DateTime, Index, Integer, Text
+from sqlalchemy import BigInteger, CheckConstraint, Date, DateTime, Index, Integer, Text, text
+from sqlalchemy.dialects.postgresql import ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from kako.db.base import Base
@@ -46,6 +47,19 @@ class Fact(Base):
             "(source_kind = 'seed') = (proposal_id IS NULL) "
             "AND (source_kind <> 'seed' OR replaces IS NULL)",
             name="seed",
+        ),
+        # Migration 0010 (V-02). At commit: a replacement is inserted before the old fact closes.
+        # A habit is left out, as a household may hold several, one for each situation.
+        ExcludeConstraint(
+            ("household_id", "="),
+            (text("coalesce(entity_id, '00000000-0000-0000-0000-000000000000'::uuid)"), "="),
+            ("attribute", "="),
+            (text("daterange(valid_from, valid_to)"), "&&"),
+            where=text("status <> 'retracted' AND attribute <> 'preference.habit'"),
+            using="gist",
+            deferrable=True,
+            initially="DEFERRED",
+            name="ex_fact_no_overlap",
         ),
         Index("ix_fact_snapshot", "household_id", "entity_id", "attribute", "valid_from"),
     )

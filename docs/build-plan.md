@@ -582,6 +582,36 @@ habits; code still counts, and a person still says yes. Each task is its own PR.
    The re-check is built too: an approved habit that at least two later choices went against
    is asked about, once (docs/architecture.md, "How dreaming works", step 4).
 
+#### Phase 5c: The engineering step-up (Pim, Dec 23)
+
+Pim chose the full plan: follow one lesson through its whole life. It is learned from real months, tested
+before it counts, carried to a second person through Meko, checked against what happened, and
+withdrawn when it fails. Each line is one PR or a few; dates are when they are due.
+
+1. **The database holds the rule, and no run is stuck (Dec 27).** Done when: Postgres refuses two values
+   at once for a write that goes around the fact store, and a dreaming run whose worker is killed is
+   finished by the next one with each proposal made once.
+   Built Dec 23: migration 0010, `db/hold.py`, `dreaming/job.py`, and `tests/integration/test_schema.py`,
+   `test_hold.py` and `test_dreaming.py`, which kills a worker with SIGKILL before and after it proposes.
+2. **A README that runs (Dec 27).** Done when: a fresh clone plays the demo from the README alone, with
+   no key, and it says what is recorded and what isn't built.
+3. **The engine month by month (Dec 27).** Done when: a dated goal's month comes out of the engine with
+   every month before it, and each step says which facts it read.
+4. **Real months against the plan (Dec 30).** Done when: a month's statements are set beside what the plan
+   said, and a number the family told Kako is replaced only by one that predicts unseen months better.
+5. **A lesson that crosses (Jan 2).** Done when: a lesson one person approved to share changes a second
+   person's plan through Meko, never carries a private fact, keeps count of when it held and failed, and
+   leaves every plan it touched named when it is withdrawn.
+6. **Turns that survive a crash (Jan 5).** Done when: a turn killed between model calls finishes without
+   paying for the finished calls again.
+7. **Every plan tried, and one honest table (Jan 5 to 8).** Done when: the options Kako shows are set
+   beside every split code can try, the same questions are answered three ways (no memory, notes, Kako),
+   and one table reports what was measured, misses included.
+8. **A way to try and break it (Jan 8).** Done when: one command kills workers and writes at the same time,
+   then checks that nothing approved was lost.
+
+If time runs short, tasks 7's table of splits, 8 and 6 go first, in that order.
+
 ### Phase 6: Video and submission (Mon Jan 11 to Sat Jan 16)
 
 1. **Video** under 5 minutes, following the storyboard.
