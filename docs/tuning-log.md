@@ -1344,7 +1344,7 @@ it led to.
   replayed all the same (by call key), so no answer or score changes. The name leaves the brief with the
   next recordings.
 
-### 25. A record's name without a database id, Session 4 again, and the last two sets (Dec 22 and 23, 2026)
+### 25. A record's name without a database id, Session 4 again, and the last two sets (Dec 22, 2026)
 
 - **The fault, in Kako and not in an answer:** a shared decision record was named after its decision's
   database id, and it listed the facts it rests on in the order of their ids. Meko puts both in what a
@@ -1354,7 +1354,7 @@ it led to.
   by what each line says. On three fresh databases, all five briefs of the demo now come out the same,
   character for character. Before, Session 4's were different each time.
 - **What runs:** Session 4 with the habit and without it, today; the conversation set and the open-question
-  set (specialists) once the daily cap allows, on Dec 23. Before this, the last two were recorded on Nov
+  set (specialists) right after. Before this, the last two were recorded on Nov
   28. The test sets of entry 24 are not recorded again: their replies replay by call key, and US$3 for the
   same scores isn't worth it. Session 4's recordings before these are kept as `session-4-run22b.json` and
   `session-4-without-habit-run22b.json`.
@@ -1397,7 +1397,7 @@ it led to.
   data-model.md), and says what the option does. When a what-if takes "the rest" and something else keeps
   its money, the tool says that the rest isn't the whole surplus and how to move all of it. Replayed with
   both changes, the three test sets score exactly as saved (98.0%, 92.2% and 80.2%).
-- **Next:** Session 4 on both sides and the conversation set on Dec 23, and the open set on Dec 24, so that each
-  day's limits add up to less than US$3. The predictions above stand. For option B, code now leaves only a
+- **Next:** Session 4 on both sides, the conversation set and the open set, all on Dec 22: Pim asked for it
+  today, over that day's US$9 and within the plan's US$15. The predictions above stand. For option B, code now leaves only a
   label that matches what the option does.
 - **Spent on the plan so far:** US$8.58 of the US$15 approved, US$0.78 of it for this entry.
