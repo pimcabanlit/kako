@@ -212,12 +212,13 @@ uv run kako ask "How hard should we pay down the card?" --on 2026-09-15 --seed s
 KAKO_MODEL_MODE=replay KAKO_RECORDED_RESPONSES=../data/recorded/session-2.json uv run kako ask …   # the same turn from a recording, no model call
 uv run kako demo run                      # demo mode: migrate, upload the documents, tell the story in time order: replay the scripted sessions, each choice accepted, with dreaming over Session 3 before session 4 (local Meko, no Azure)
 uv run kako demo run --test-set           # … and replay the agent test set for each recorded architecture (--strict: refuse a request that differs from its recording)
-uv run kako demo run --without-learning   # … the household as if dreaming had learned nothing (no preference, sessions from then on left out), on an empty database
-KAKO_MODEL_MODE=record uv run kako demo record session-4   # record one scripted session (or `learning`, dreaming over Session 3) on the models, on an empty database (spends; log a prediction in docs/tuning-log.md first)
+uv run kako demo run --without-learning   # … the household as if dreaming had learned nothing (no habit; Session 4 from its recording made without it), on an empty database
+uv run kako demo run --save-effect        # … and keep what Session 4 recommends in data/test-set/results/session-habit.json (this side; with --without-learning, the other)
+KAKO_MODEL_MODE=record uv run kako demo record session-4   # record one scripted session (or `learning`, dreaming over Session 3) on the models, on an empty database (--without-learning: Session 4 on a household that learned nothing; spends; log a prediction in docs/tuning-log.md first)
 uv run kako test-set                      # the agent test set's score, replayed from data/recorded/test-set-specialists.json (needs the household loaded through Dec 1)
 uv run kako test-set --architecture single --only q01,q07   # the single-agent baseline, some questions (--household, --save: data/test-set/results/)
 KAKO_MODEL_MODE=record uv run kako test-set   # the only way it calls the models: records a new run (spends; log a prediction in docs/tuning-log.md first)
-uv run kako test-set --without-preference    # the preference's four questions on the household without it, from test-set-specialists-without-preference.json (--save: data/test-set/results/preference.json)
+uv run kako test-set --without-preference    # the habit's four questions on the household without it, from test-set-specialists-without-preference.json (--save: data/test-set/results/preference.json)
 uv run kako conversations                 # the conversation test set: multi-turn sessions scored in code, replayed from data/recorded/conversations-<architecture>.json (--architecture, --only c01, --save; KAKO_MODEL_MODE=record spends)
 uv run kako conversations --set open      # the open-question set (data/test-set/open-questions.toml): 30 everyday questions, each answer's kind, sources and labels scored in code, from data/recorded/open-questions-<architecture>.json
 uv run kako dream end <session>           # end a session (once) and queue its dreaming run (--at; the API: POST /api/v1/sessions/{id}/end)
@@ -231,6 +232,7 @@ uv run kako gaps list                     # the gaps, their questions and outcom
 uv run kako gaps answer <gap> <proposal>  # tie a gap to the proposal that answers it (one that writes a fact); `dismiss <gap> --by Jun` closes one
 uv run kako gaps verify                   # replay each answered search once its answer is approved and in Meko (selflearning_verify; also after each approval's upkeep) (--gap)
 uv run kako dream habits                  # the habit set: made-up households, half with a habit nobody labelled and half traps; the held-back half has the pass mark, replayed from data/recorded/habits.json (--split tune, --only, --runs, --save; KAKO_MODEL_MODE=record spends, with --max-usd when there is no database)
+uv run kako dream next                    # the next-choice test: two hidden later choices for each habit household, advised knowing nothing, its past choices, or only the habit found; replayed from data/recorded/next-choices.json (--only, --runs, --max-usd, --save)
 uv run kako dream eval                    # dreaming's labelled set, replayed from data/recorded/dreaming.json; exit 1 under 90% found or on any unquoted number (--only, --household, --save)
 ```
 
@@ -253,8 +255,8 @@ against a Postgres service and local Meko installed from its GitHub release at t
 there, or its newest when that one is gone. It sets `KAKO_REQUIRE_INTEGRATION=1`, so a
 missing test variable fails instead of skipping. It never touches Meko Cloud and uses no secrets.
 
-`.github/workflows/record.yml` (Record) is the one workflow that calls Claude: it runs `kako demo record`
-for the names in `.github/record.txt` when that file changes on the development branch, with local Meko,
+`.github/workflows/record.yml` (Record) is the one workflow that calls Claude: it runs `kako demo record`,
+the next-choice test or a test set, for the names in `.github/record.txt` when that file changes on the development branch, with local Meko,
 and keeps each recording as an artifact to read and commit (docs/claude-setup.md, "The key"). It spends.
 
 ## Code layout
@@ -392,10 +394,12 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   scored in code on what the orchestrator was sent and on the answer, and the open-question set
   (`data/test-set/open-questions.toml`) the same way, with each answer's kind, sources and labels; `evals/dreaming.py` dreaming's labelled set
   (`data/dreaming/labelled.toml`): each case's expected, maybe and forbidden proposals, the score
-  and the cases run through extraction and classification; `evals/habits.py` the habit set
+  and the cases run through extraction and classification; `evals/next_choices.py` the next-choice test
+  (`data/dreaming/next-choices.toml`), `evals/session_habit.py` what Session 4 recommends with the habit
+  and without it, `evals/habits.py` the habit set
   (`data/dreaming/habits.toml`), each accepted habit scored by the choices marked for it; `evals/results.py` reads the saved
   test-set and dreaming results for the metrics page, and `evals/preference.py` the learned
-  preference's effect (the questions that should cite it, each side scored with every check and
+  habit's effect (the questions that should cite it, each side scored with every check and
   without the one that names it). `db/metrics_read.py` reads the metrics page's rows (each turn's
   calls by group, the last number check of each text, dreaming runs, gaps, the call counter), only
   the household's; `api/metrics.py` is `/api/v1/metrics` and `/api/v1/metrics/meko` (Meko's
@@ -415,10 +419,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   extracts, classifies and proposes in one transaction, and marks the run done or failed with why)
   and `memories.py` (`settle_memories` links or deletes each candidate, `check_extracted` is V-14,
   `forgotten` marks one upkeep deleted); `habit_store.py` (habits against Postgres: the choices to read, only when
-  one is new, and each habit that held as a proposal, once); `patterns.py` (pure: three choices the same way by option
-  tag, across two sessions, none the other way) and `promotion.py` (steps 4 and 5 at the end of each
-  run, and promotions also after each approval: `preference_pattern` proposals, and `promote` ones
-  for an approved preference or a decision two sessions have held, once ever). `upkeep/` is Meko upkeep: `sentences.py` (a fact as one
+  one is new, and each habit that held as a proposal, once); and `promotion.py` (step 5 at the end of
+  each run and after each approval: `promote` proposals for an approved habit or a decision two
+  sessions have held, once ever). `upkeep/` is Meko upkeep: `sentences.py` (a fact as one
   sentence, the past tense once replaced) and `plan.py` (the steps owed: add, rewrite, delete), both
   pure; `sync.py` (`keep_up`: the steps as `kako:upkeep`, each memory changed as the agent that wrote
   it, links in `meko_link` with the text written, at most 60 steps a run, one run per household at a
@@ -442,7 +445,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   the household's words, a session that `ends` dreamed over, the `changes.csv` rows a session `writes` left out of
   the load and checked after it, and `learn`, what dreaming learns in the story between sessions
   (`data/demo-household/learning.toml`, read by `read_learning` in `demo/sessions.py`): before
-  session 4, Session 3 dreamed over (`learning.json`; code finds the pattern), the preference
+  session 4, Session 3 dreamed over (`learning.json`; the finder and the checker, then a count in code), the habit
   (changes.csv row 6, left out of the load) approved, its sharing confirmed and shared in Meko, once
   (`kako demo record` records a session the same way, after replaying the sessions before it).
   `db/llm_log.py`, `db/agent_steps.py` and `db/number_checks.py` write those three tables, each row
@@ -518,7 +521,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   session kept in Meko refused, and no `meko_call` row); `test_api_health.py` the probe saying off;
   `test_sides.py` which options are tagged, `test_accept.py` the question a message asks,
   `tests/integration/test_story.py` Sessions 1 to 3 and the learning step with a scripted model (three
-  choices accepted, all in force, the pattern found; a choice no option offers refused), and
+  choices accepted, all in force, the habit found; a choice no option offers refused), and
   `tests/integration/test_accept_option.py` an option
   accepted through the API (the facts, the decision, the plan before it replaced, twice the same) and
   every refusal;
@@ -579,9 +582,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `test_habit_facts.py` a habit as a fact (its one sentence, several at once, one for each
   situation) and what code refuses, and `tests/integration/test_habit_dreaming.py` the run after
   Session 3 proposing one with its quotes, once, and looking only when there is a new choice;
-  `test_promotion.py` patterns, promote payloads, decision records and the fake's promotion, and
-  `tests/integration/test_promotion.py` the demo household's three decisions: the pattern proposed
-  once, the offers, a no that is final, the second confirmation through the API and the command
+  `test_promotion.py` promote payloads, decision records and the fake's promotion, and
+  `tests/integration/test_promotion.py` the demo household's three decisions: the habit approved,
+  the offers, a no that is final, the second confirmation through the API and the command
   line, upkeep sharing on the fake and on local Meko in a datapack of its own (never twice after a
   stopped run), V-13, and the brief's promoted marker as known at a time; `test_demo_sessions.py` the session files and each mistake, the learning step, and task 4's
   done-when on session 4's recording (the debt specialist cites the learned preference);

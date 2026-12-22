@@ -113,8 +113,8 @@ def test_the_worked_examples_brief_is_under_budget_with_the_preference(
     text = brief.text
     assert (
         '- preference.habit:a-known-expense-is-coming-up-soon = <data source="household">When a '
-        "known expense is coming up soon, the household keeps part of the extra money in the cash "
-        "fund instead of putting it all on debt.</data> (since Oct 18, 2026); proposed by "
+        "known expense is coming up soon, the household keeps extra money as cash in the fund "
+        "rather than putting all of it on debt.</data> (since Oct 18, 2026); proposed by "
         "dreaming, approved by Mara on Oct 20, 2026"
     ) in text
     assert HABIT_USE in text  # how to use it: only when there is one

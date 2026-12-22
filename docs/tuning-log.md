@@ -1217,8 +1217,8 @@ it led to.
   - The budget specialist's summary was refused for a quoted empty value (`""`), then for naming `P1`,
     which read as one peso. Two or three calls of the five were spent on that.
 - **Changed before the second recordings, none of it about which option to recommend:** a waiting proposal
-  says who said it, in which session and when; the brief may take 4,500 tokens (all of Session 4's is
-  4,376) and a turn 250,000; what is left out is never called "nothing found"; both refusals are gone.
+  says who said it, in which session and when; the brief may take 5,000 tokens (all of Session 4's is
+  about 4,400) and a turn 250,000; what is left out is never called "nothing found"; both refusals are gone.
   Every brief from Session 2 on holds that proposal, so Sessions 2 and 3 and dreaming over Session 3 are
   recorded again too. The first recordings are kept as `session-4-run22.json` and
   `session-4-without-habit-run22.json`.
@@ -1228,3 +1228,35 @@ it led to.
   - Session 4 as the first time on both sides, with the ₱4,000 put down to Jun, and with what Meko found
     cited or used at least once. I don't expect a recommendation now, on either side.
   - US$0.25 for the first three today; US$0.45 for the two of Session 4, tomorrow, under the daily cap.
+- **Result, Sessions 2 and 3 and dreaming again** (US$0.1822, US$0.0715 and US$0.0537):
+  - **Session 2:** "This keeps the roof money you both chose in August", and it asks whether the roof is
+    still coming. Each idea is put down to the right person. The split is option A this time.
+  - **Session 3:** the over-allocation is caught in code again. It names the roof and Lia's school as the
+    reasons for the split, and asks whether those costs are still ahead.
+  - **Dreaming:** the same habit with the same situation, so the same name, in slightly different words:
+    > When a known expense is coming up soon, the household keeps extra money as cash in the fund rather
+    > than putting all of it on debt.
+
+    The command stops there, as it should: the story must hold the recorded words. Row 6 does now.
+- **Spent on the plan so far:** US$2.88 of the US$15 approved.
+
+### 23. Does a habit help Kako advise the family? The next-choice test (first run Dec 23, 2026)
+
+- **Why** (Phase 5b, task 6): finding a habit is worth something only if it improves the advice. This test
+  asks that directly, on households that aren't the demo's.
+- **What runs:** `kako dream next`, on the ten habit households of the habit set. Each has two later choices,
+  written before any run and hidden: one where its habit applies, one where it doesn't. Dreaming's own
+  finder and checker find the habit from the earlier choices. Then one call on the strong model
+  recommends an option, three times over: knowing nothing about the household, reading all its past
+  choices with the words, and reading only the habit found. 20 questions, 3 ways, 3 runs: 180 answers,
+  scored in code against what the household chose. The model never sees what was chosen or whether the
+  habit applies.
+- **Prediction (written before any run):**
+  - Knowing nothing: 50% to 60%. The questions were written so that general sense doesn't settle them.
+  - All past choices: 85% to 95%. It has everything the habit was made from.
+  - Only the habit: 80% to 95%, within ten points of all past choices, reading a fifth of the text.
+  - The misses with the habit: a household whose habit was found in narrow words, and questions where the
+    habit doesn't apply but the model leans on it anyway.
+  - About 210 calls and US$0.80 to US$1.30, with a limit of US$1.50.
+- **Decided before running:** the first run is kept and shown whatever it says, and the questions aren't
+  changed after it. If the habit doesn't beat knowing nothing, the metrics screen says so.

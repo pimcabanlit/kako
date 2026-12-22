@@ -45,7 +45,7 @@ export const GUARDRAILS: DocPage = {
         },
         {
           kind: "story",
-          text: "Mara approves her own new job on Nov 20; on Oct 20 Mara approves the preference and Jun confirms sharing it.",
+          text: "Mara approves her own new job on Nov 20; on Oct 20 Mara approves the habit and Jun confirms sharing it.",
         },
       ],
     },

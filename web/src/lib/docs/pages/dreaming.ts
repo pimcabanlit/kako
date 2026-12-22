@@ -46,12 +46,8 @@ export const DREAMING: DocPage = {
               text: "When the household has made a new choice, one AI step reads all of them, with the reasons given, and suggests habits: a situation and what the household does then. A second AI step reads the same choices without being told which ones showed the habit. Code counts: at least three choices for it, across two sessions, none against. No number or name may be in it.",
             },
             {
-              title: "Patterns",
-              text: "Code counts the household's decisions by what the chosen option leans to. Three the same way, across at least two sessions, with none the other way, make a preference to propose.",
-            },
-            {
               title: "Promotion",
-              text: "An approved preference, or a decision still in force two sessions later, is offered for sharing with every agent, once, and asked twice because it can't be undone. All of it waits on the [Noticed](/noticed) screen.",
+              text: "An approved habit, or a decision still in force two sessions later, is offered for sharing with every agent, once, and asked twice because it can't be undone. All of it waits on the [Noticed](/noticed) screen.",
             },
             { title: "Propose", text: "Everything goes to the household with its evidence: the quote, the turn, who said it." },
             { title: "Settle Meko's candidates", text: "Each ends linked to a fact a person approved, or deleted." },
@@ -60,7 +56,7 @@ export const DREAMING: DocPage = {
         {
           kind: "story",
           when: "Oct 20",
-          text: "In Session 1 (cash for the roof), Session 2 (Lia's school) and Session 3 (the family trip) the household chose the option that keeps cash on hand. Dreaming proposes the preference for flexibility; **Mara approves** it; **Jun confirms** sharing it, and Session 1's decision record. In Session 4 the debt specialist cites it though nobody mentions it.",
+          text: "In Session 1 (cash for the roof), Session 2 (Lia's school) and Session 3 (the family trip) the household kept cash back, each time for a cost that was coming. Dreaming proposes the habit in those words; **Mara approves** it; **Jun confirms** sharing it, and Session 1's decision record. In Session 4 Kako brings it up though nobody mentions it, and says it doesn't apply: no cost is coming this time.",
         },
         {
           kind: "story",

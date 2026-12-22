@@ -33,7 +33,7 @@ export const MEKO: DocPage = {
           parts: [
             { title: "Conversations", status: "built", text: "Sessions 2 and 4, every turn with its plan and reasoning." },
             { title: "Memories", status: "built", text: "One sentence per approved fact, decision and preference." },
-            { title: "Collective memory", status: "built", text: "The preference for flexibility, shared with every agent." },
+            { title: "Collective memory", status: "built", text: "The household's habit, shared with every agent." },
             {
               title: "Knowledge base",
               status: "built",
@@ -131,7 +131,7 @@ export const MEKO: DocPage = {
           nodes: [
             { title: "Conversation", text: "raw turns", tone: "meko" },
             { title: "Memories", text: "Meko's candidates", tone: "meko" },
-            { title: "Dreaming", text: "Kako's code: quotes, numbers, patterns", tone: "kako" },
+            { title: "Dreaming", text: "Kako: quotes, numbers, habits", tone: "kako" },
             { title: "Approvals", text: "a person says yes", tone: "person" },
             { title: "Collective memory · shared knowledge", text: "every agent finds it", tone: "shared" },
           ],
@@ -139,12 +139,12 @@ export const MEKO: DocPage = {
         },
         {
           kind: "p",
-          text: "Dreaming runs once after a session ends. It reads the turns and Meko's candidate memories, checks every claim in code (the quote is real, every number is in the quote), and puts proposals in front of the household. Across sessions, code counts the options the household chose: three the same way across at least two sessions make a pattern. Promotion is asked twice, because it can't be undone: a preference goes to collective memory (`memory_promote`), a decision to the knowledge base as a decision record.",
+          text: "Dreaming runs once after a session ends. It reads the turns and Meko's candidate memories, checks every claim in code (the quote is real, every number is in the quote), and puts proposals in front of the household. Across sessions, it notices habits: one AI step finds one, a second checks it blind, and code counts at least three choices for it, across two sessions, none against. Promotion is asked twice, because it can't be undone: a habit goes to collective memory (`memory_promote`), a decision to the knowledge base as a decision record.",
         },
         {
           kind: "story",
           when: "Oct 20",
-          text: "Sessions 1, 2 and 3 (Aug, Sep, Oct) each chose the option that keeps cash on hand. Dreaming proposes the preference for flexibility; **Mara approves** it, **Jun confirms** sharing it and Session 1's decision record. In Session 4 the debt specialist cites the preference though nobody mentions it.",
+          text: "Sessions 1, 2 and 3 (Aug, Sep, Oct) each kept cash back for a cost that was coming. Dreaming proposes that as a habit; **Mara approves** it, **Jun confirms** sharing it and Session 1's decision record. In Session 4 Kako brings it up though nobody mentions it, and says why it doesn't apply this time.",
         },
         {
           kind: "see",
@@ -230,7 +230,7 @@ export const MEKO: DocPage = {
         },
         {
           kind: "story",
-          text: "Mara chooses the split in Session 2; Jun accepts plan v3 on Dec 1; Mara approves the preference and Jun confirms sharing it.",
+          text: "Mara chooses the split in Session 2; Jun accepts plan v3 on Dec 1; Mara approves the habit and Jun confirms sharing it.",
         },
         {
           kind: "placeholder",
@@ -261,7 +261,7 @@ export const MEKO: DocPage = {
           rows: [
             ["Postgres", "Exact, dated facts; decisions with every option; plans; approvals", "Mara's salary ₱52,000 until Nov 30, then ₱68,000"],
             ["Meko memory", "One sentence per approved fact, decision, preference", "Mara's old salary, in the past tense"],
-            ["Collective memory", "What the household shared with every agent", "The preference for keeping cash on hand"],
+            ["Collective memory", "What the household shared with every agent", "The habit of keeping cash when a cost is coming"],
             ["Knowledge base", "Documents agents search inside", "The November card statement; 13th-month pay"],
             ["Conversations", "Every turn, with its plan and reasoning", "Session 4: the new job and the replan"],
             ["Artifacts (planned)", "Whole files, fetched by hash", "Plan v2's report"],
@@ -286,11 +286,11 @@ export const MEKO: DocPage = {
                   title: "Session 2",
                   text: "Mara picks the split (plan v2). A conversation, a trace, memories of the new allocations.",
                 },
-                { when: "Oct 18", title: "Session 3", text: "Jun keeps the split, with the trip coming. The third choice for flexibility." },
+                { when: "Oct 18", title: "Session 3", text: "Jun keeps the split, with the trip coming. The third choice to keep cash back." },
                 {
                   when: "Oct 20",
                   title: "Dreaming",
-                  text: "The pattern becomes a preference; Mara approves, Jun shares it. Collective memory.",
+                  text: "The three choices show a habit; Mara approves, Jun shares it. Collective memory.",
                 },
                 {
                   when: "Nov 20",

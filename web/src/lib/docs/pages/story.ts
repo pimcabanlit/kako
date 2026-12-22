@@ -46,7 +46,7 @@ export const STORY: DocPage = {
             {
               when: "Sep 15",
               title: "Session 2: the debt question",
-              text: "Mara asks how hard to pay down the card. Option A puts all ₱9,050 on it (paid off in 9 months, ₱12,460.10 of interest); option B splits it, ₱4,000 on the card and ₱5,050 to the emergency fund (17 months, ₱24,303.62). Mara chooses B: \"Lia starts school and we want cash on hand.\" That is plan v2.",
+              text: "Mara asks how hard to pay down the card. One option puts all ₱9,050 on it (paid off in 9 months, ₱12,460.10 of interest). The other splits it, ₱4,000 on the card and ₱5,050 to the emergency fund (17 months, ₱24,303.62). Mara chooses the split: \"Lia starts school and we want cash on hand.\" That is plan v2.",
             },
             {
               when: "Oct 18",
@@ -55,8 +55,8 @@ export const STORY: DocPage = {
             },
             {
               when: "Oct 20",
-              title: "Dreaming finds a pattern",
-              text: "Three choices for cash on hand across three sessions: dreaming proposes a preference for flexibility. Mara approves it, Jun confirms sharing it, and every agent can now find it.",
+              title: "Dreaming finds a habit",
+              text: "Three choices, each to keep cash back for a cost that was coming: dreaming proposes the habit, with the family's own words behind it. Mara approves it, Jun confirms sharing it, and every agent can now find it.",
             },
             {
               when: "Nov 16",
@@ -66,12 +66,12 @@ export const STORY: DocPage = {
             {
               when: "Nov 20",
               title: "Session 4: Mara's new job",
-              text: "Mara starts a new job on Dec 1 at ₱68,000 take-home and approves the change. Jun asks what it changes. Kako replans as of Dec 1 against the Oct 18 decision, lists the three earlier decisions to revisit because each rested on Mara's old salary, and its debt specialist cites the preference for flexibility.",
+              text: "Mara starts a new job on Dec 1 at ₱68,000 take-home and approves the change. Jun asks what it changes. Kako replans as of Dec 1 against the Oct 18 decision, lists the three earlier decisions to revisit because each rested on Mara's old salary, and brings up their habit: they keep cash back when a cost is coming, and this time none is.",
             },
             {
               when: "Dec 1",
               title: "Plan v3",
-              text: "Take-home ₱116,000, ₱25,050 left a month. ₱10,000 on the card (paid off in 7 months), ₱10,000 to the emergency fund (its 3-month target in 5 months, not 12), and ₱5,050 a month to a new house fund. Putting all ₱25,050 on the card would clear it in 3 months; it was set aside as against the household's preference.",
+              text: "Take-home ₱116,000, ₱25,050 left a month. ₱10,000 on the card (paid off in 7 months), ₱10,000 to the emergency fund (its 3-month target in 5 months, not 12), and ₱5,050 a month to a new house fund. Putting all ₱25,050 on the card would clear it in 3 months; it was set aside to build the emergency fund and start the house fund.",
               planned: true,
             },
           ],

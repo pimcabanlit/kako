@@ -104,7 +104,7 @@ SCRIPT = {
         **script(
             habit(
                 "a known expense is coming up soon",
-                "keeps part of the extra money in the cash fund instead of putting it all on debt",
+                "keeps extra money as cash in the fund rather than putting all of it on debt",
             )
         ),
     },

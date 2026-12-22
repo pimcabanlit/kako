@@ -549,7 +549,7 @@ reads, never what Kako works out.
 
 #### Phase 5b: Habits nobody labelled, found by AI (Pim, Dec 22)
 
-Dreaming's pattern rule counts one pair of tags written by hand, so it can find one habit. Pim chose
+Dreaming's pattern rule counted one pair of tags written by hand, so it could find one habit. Pim chose
 the full plan, with a trial first, and up to US$15 of models in all. The model finds and checks
 habits; code still counts, and a person still says yes. Each task is its own PR.
 
@@ -567,10 +567,9 @@ habits; code still counts, and a person still says yes. Each task is its own PR.
 4. **Finder, checker and count in dreaming (Jan 3).** Done when: dreaming after Session 3 proposes
    the habit with its quotes. A habit is a `preference.habit` fact once approved, several at once, one
    for each situation (`dreaming/habit_store.py`, docs/architecture.md, "How dreaming works", step 4).
-   The hand-written pair of tags stays until task 6, because session 4 and the test sets were
-   recorded with the preference it finds. Built Dec 22: recorded on Claude, and the demo proposes "When a
-   known expense is coming up soon, the household keeps part of the extra money in the cash fund
-   instead of putting it all on debt" with the three choices quoted (docs/tuning-log.md, entry 21).
+   Built Dec 22: recorded on Claude, and the demo proposes "When a
+   known expense is coming up soon, the household keeps extra money as cash in the fund rather than
+   putting all of it on debt" with the three choices quoted (docs/tuning-log.md, entry 21).
 5. **Habits approved in the app (Jan 5).** Done when: Mara can approve or reject one without the
    command line. Built Dec 22: the Noticed screen (docs/architecture.md, "The noticed screen").
 6. **Habits used, checked again and measured (Jan 8).** Done when: three tests are on the metrics

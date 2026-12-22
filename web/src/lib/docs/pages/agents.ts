@@ -41,7 +41,7 @@ export const AGENTS: DocPage = {
       blocks: [
         {
           kind: "p",
-          text: "Before any agent runs, code writes one brief of about 4,500 tokens at most: the key figures, the decisions in force with their reasons, approved preferences, pending proposals, recent life events, in a replan what changed, this session's state, recaps of the household's earlier sessions, and the results of **one** Meko search on what the conversation is about. Every agent starts from it, so answers stay grounded and Meko calls stay few. Agents see stable refs (`debt:credit-card`, `M1`), never database ids.",
+          text: "Before any agent runs, code writes one brief of at most 5,000 tokens: the key figures, the decisions in force with their reasons, approved preferences, pending proposals, recent life events, in a replan what changed, this session's state, recaps of the household's earlier sessions, and the results of **one** Meko search on what the conversation is about. Every agent starts from it, so answers stay grounded and Meko calls stay few. Agents see stable refs (`debt:credit-card`, `M1`), never database ids.",
         },
       ],
     },

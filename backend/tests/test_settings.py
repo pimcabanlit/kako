@@ -155,7 +155,7 @@ def test_blank_recording_and_effort_mean_unset(make_settings: MakeSettings) -> N
 
 
 def test_the_brief_budget_has_bounds(make_settings: MakeSettings) -> None:
-    assert make_settings().brief_token_budget == 4_500
+    assert make_settings().brief_token_budget == 5_000
     assert make_settings().brief_search_limit == 5
     with pytest.raises(ValidationError):
         make_settings(brief_token_budget=100)

@@ -72,7 +72,9 @@ as real conversations (Phase 5b, task 3): a session's `accept` and `ends`, chang
 in time order, `learning.toml`'s recording, and `revises` naming several decisions, each one whose
 amounts the new one changes. No schema change. v0.24 (Dec 22) is habits in dreaming (Phase 5b,
 task 4): the `preference.habit` attribute, several at once, one for each situation (V-02), and
-`dream_run.counts.habits`. No schema change.
+`dream_run.counts.habits`. No schema change. v0.25 (Dec 22) is habits in advice (Phase 5b, task 6): the
+rule that counted option tags is gone, so row 6 of the demo's changes is the habit dreaming finds, a
+session may name a second recording (`recording_without`), and the next-choice test. No schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -259,7 +261,7 @@ same change.
 | `goal.priority` | goal | int | 1 is highest |
 | `plan.allocation` | debt, account, goal | money | How much of the monthly surplus the household agreed to put here (extra debt payment or a contribution) |
 | `household.emergency_months_target` | (household) | int | The household's own target, such as 3 months (1 to 24) |
-| `preference.debt_vs_flexibility` | (household) | text | `speed`, `balanced` or `flexibility` |
+| `preference.debt_vs_flexibility` | (household) | text | `speed`, `balanced` or `flexibility`. A household may state it; dreaming no longer proposes it (`preference.habit` does that with its reason) |
 | `preference.debt_strategy` | (household) | text | `avalanche` (highest rate first) or `snowball` (smallest balance first). Required once the household has two open debts; the engine reports a missing strategy instead of assuming one |
 | `preference.note` | (household) | text | Any other stated preference, in the household's words |
 | `constraint.note` | (household) | text | A limit the plan must respect, such as "₱5,000 a month goes to Jun's parents" |
@@ -573,7 +575,7 @@ the plan in force and the reason for it are never out of step.
 | `label` | TEXT | "A: all extra on the card" |
 | `calc_run_id` | UUID FK, null | The figures that described the option |
 | `rejected_reason` | TEXT, null | Null for the chosen option |
-| `tags` | TEXT[] | Empty by default. From a fixed list in `kako/decisions/tags.py`: `favours_flexibility`, `favours_speed` (the two sides of `preference.debt_vs_flexibility`). When an option of a plan is accepted, code tags every option from what it does with the money (`kako/decisions/sides.py`): the most on debts is `favours_speed`; the least on debts, with more kept in savings and goals, is `favours_flexibility`; anything between has none. Code rejects a tag that is not on the list, and a database check holds the same list (V-15). Dreaming counts chosen options by tag. A new tag is added to all three in the same change |
+| `tags` | TEXT[] | Empty by default. From a fixed list in `kako/decisions/tags.py`: `favours_flexibility`, `favours_speed` (the two sides of `preference.debt_vs_flexibility`). When an option of a plan is accepted, code tags every option from what it does with the money (`kako/decisions/sides.py`): the most on debts is `favours_speed`; the least on debts, with more kept in savings and goals, is `favours_flexibility`; anything between has none. Code rejects a tag that is not on the list, and a database check holds the same list (V-15). The decisions screen counts chosen options by tag. A new tag is added to all three in the same change |
 
 ### `decision_assumption`
 
@@ -974,9 +976,9 @@ The debt question had two options:
 
 The household chose B: "Lia starts school and we want cash on hand." Option A is kept with its reason
 for rejection. They had already kept a larger cash buffer in August, and in October they chose
-flexibility a third time (keeping cash for a family trip). After that session dreaming proposed the
-pattern as a preference (`preference.debt_vs_flexibility` = `flexibility`); they approved it, and it was
-promoted to collective memory.
+to keep cash a third time (for a family trip). After that session dreaming proposed what the three had in
+common as a habit (`preference.habit`: keeping part of the extra money when a known expense is coming);
+they approved it, and it was promoted to collective memory.
 
 **The event: Nov 20, 2026.** Mara (the speaker on the evidence) reports a new job from Dec 1 at ₱68,000 take-home. Dreaming proposes a
 `life_event` (`new_job`, Dec 1) and a `replace_fact`. On approval:
@@ -1024,11 +1026,11 @@ that doesn't hold the household yet:
   facts have `source_kind` `seed` and no proposal, and are recorded at midnight UTC on the household's
   `as_of_date` (Aug 1, 2026).
 - `changes.csv`: what happened after, in order of `recorded_at` (with its time zone). Each row is one
-  proposal an adult approved (`decided_by`): a new or replaced fact, a preference pattern, or a life
+  proposal an adult approved (`decided_by`): a new or replaced fact, a habit, or a life
   event, with the explanation the household saw. Loading writes the approved proposal, then exactly
   the fact it names (V-08); a fact may name the life event it belongs to. `--through` stops the replay
   at a point in the story (without it, only the seed is loaded). The 20 changes are the worked example:
-  the buffer for the roof (row 19, Aug 15) and its stop in Lia's enrolment month (row 20, Sep 12), plan v2 (Sep 15), the Oct and Nov statements, the October preference pattern (row 6, from Oct 18,
+  the buffer for the roof (row 19, Aug 15) and its stop in Lia's enrolment month (row 20, Sep 12), plan v2 (Sep 15), the Oct and Nov statements, the habit found in October (row 6, from Oct 18,
   Session 3's day), the new job (Nov 20) and plan v3 (Dec 1). The sessions write
   row 19 (session 1), rows 1 and 2 (session 2) and rows 10 and 11, the new job (session 4): their
   `source_ref` is the session's turn. A `seq` names a row; the file's order is by time.
@@ -1047,11 +1049,11 @@ that doesn't hold the household yet:
   is checked against this file (who, when, the words, and which way the option leans; its label is the
   recording's).
 - `learning.toml`: what dreaming learns in the story between sessions, for demo mode (`kako demo
-  run`): the session it dreams over (Session 3) and when, the `changes.csv` row its pattern must be
+  run`): the session it dreams over (Session 3) and when, the `changes.csv` row its habit must be
   (row 6, which demo mode leaves out of the load and lets dreaming propose; its `decided_by` approves
   it at its `recorded_at`), its `recording` (the dreaming run's model calls), and who confirms the sharing and when (`promote`, Jun at 9:30 PM on Oct
   20). Demo mode plays it before the first session after that time: the dreaming run (one model call
-  reads the session; code finds the pattern), the approval, each `promote` it offers approved with its second
+  reads the session, then the finder and the checker), the approval, each `promote` it offers approved with its second
   confirmation, and each shared in Meko. Checked against the story when read.
 - `statements/*.csv` (synthetic monthly bank, card and loan statements, cited by each statement fact's
   `source_ref`, and uploaded to the knowledge base),
@@ -1063,7 +1065,8 @@ Every file is checked before anything is written, and an error names the file an
 - `sessions/*.toml`: the scripted sessions demo mode replays (`backend/src/kako/demo/sessions.py`). Each
   names its title, the household's date (`on`), what Kako knew then (`known_at`, with its time zone, so
   a database holding the whole story answers as it would have then), its recording (a file name in
-  `data/recorded/`) and its turns, each with the speaker (a key in `people.csv`), a seed unique across
+  `data/recorded/`), for a session after what dreaming learned a second one made without it
+  (`recording_without`), and its turns, each with the speaker (a key in `people.csv`), a seed unique across
   the sessions, and the message. A turn may also name its own `known_at` (never before what the
   session knew already), and an `approve` step after it: `{ by = <an adult's key>, at = <time with its
   zone> }`, the adult approving everything the turn proposed, at that moment in the story, or an
@@ -1092,5 +1095,9 @@ with its date, `known_at`, the turns (who said what) and the proposals dreaming 
 make (`maybe`) or must not make. `kako dream eval` scores it (`backend/src/kako/evals/dreaming.py`) from
 the recording `data/recorded/dreaming.json`, or on Foundry with `KAKO_MODEL_MODE=record`; `--save` keeps
 the last run in `data/dreaming/results.json`.
+`data/dreaming/next-choices.toml` is the next-choice test: for each habit household of
+`data/dreaming/habits.toml`, two later choices with their options, the one the household chose and
+whether its habit applies, none of which a model is shown. `kako dream next` scores it
+(`backend/src/kako/evals/next_choices.py`) from `data/recorded/next-choices.json`.
 
 No real person, bank, employer or account. Names are fictional; amounts are plausible, not sampled.
