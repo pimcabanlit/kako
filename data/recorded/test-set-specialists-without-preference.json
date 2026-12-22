@@ -116,7 +116,7 @@
       "id": "toolu_01Hbb3pYeigYmy1h5ksZG8cd",
       "name": "submit_proposal",
       "input": {
-       "summary": "Putting all ₱9,050.00 a month on the credit card would clear it in 8 months, not 16, and cut its interest to ₱11,257.28 from ₱21,753.62. It would also stop the emergency fund from growing, which conflicts with the split the household chose on Oct 18 for the November family trip, so this needs their decision.",
+       "summary": "Putting all \u20b19,050.00 a month on the credit card would clear it in 8 months, not 16, and cut its interest to \u20b111,257.28 from \u20b121,753.62. It would also stop the emergency fund from growing, which conflicts with the split the household chose on Oct 18 for the November family trip, so this needs their decision.",
        "what_if": "debt1-W2",
        "sources": [
         "figure:debt1-W2:debt.payoff_months@debt:credit-card",
@@ -159,7 +159,7 @@
       "id": "toolu_01Bt7gVGWS5aHo6j2V2Qptht",
       "name": "submit_proposal",
       "input": {
-       "summary": "Putting all ₱9,050.00 a month on the credit card would clear it in 8 months, not 16, and cut its interest to ₱11,257.28 from ₱21,753.62. It would also stop the emergency fund from growing, which conflicts with the split the household chose for the November family trip, so this needs their decision.",
+       "summary": "Putting all \u20b19,050.00 a month on the credit card would clear it in 8 months, not 16, and cut its interest to \u20b111,257.28 from \u20b121,753.62. It would also stop the emergency fund from growing, which conflicts with the split the household chose for the November family trip, so this needs their decision.",
        "what_if": "debt1-W2",
        "sources": [
         "figure:debt1-W2:debt.payoff_months@debt:credit-card",
@@ -211,7 +211,7 @@
       "id": "toolu_0125uX7NyKYtKRGnG2RBBUvV",
       "name": "ask_debt",
       "input": {
-       "question": "The Villanueva household asks: \"Should we throw everything at the credit card to finish it sooner?\" Today ₱4,000 a month goes on the card and ₱5,050 to the emergency fund (decision D3, Oct 18, 2026, kept the split for a November family trip). Surplus is ₱9,050. Strategy is avalanche. Please propose a move for the card: e.g. all surplus on the card, with its payoff months and interest, against today's."
+       "question": "The Villanueva household asks: \"Should we throw everything at the credit card to finish it sooner?\" Today \u20b14,000 a month goes on the card and \u20b15,050 to the emergency fund (decision D3, Oct 18, 2026, kept the split for a November family trip). Surplus is \u20b19,050. Strategy is avalanche. Please propose a move for the card: e.g. all surplus on the card, with its payoff months and interest, against today's."
       }
      },
      {
@@ -219,7 +219,7 @@
       "id": "toolu_016sArXM5xAFNHjPTW4BTc7J",
       "name": "ask_savings",
       "input": {
-       "question": "The Villanueva household asks: \"Should we throw everything at the credit card to finish it sooner?\" Today ₱5,050 a month goes to the emergency fund (runway 2.2 months, target 3 months, ₱210,000) and ₱4,000 to the card. Decision D3 (Oct 18, 2026) kept the split for cash for a November family trip. Please propose what the fund should get, with its what-if, and what stopping contributions would mean for runway and months to target."
+       "question": "The Villanueva household asks: \"Should we throw everything at the credit card to finish it sooner?\" Today \u20b15,050 a month goes to the emergency fund (runway 2.2 months, target 3 months, \u20b1210,000) and \u20b14,000 to the card. Decision D3 (Oct 18, 2026) kept the split for cash for a November family trip. Please propose what the fund should get, with its what-if, and what stopping contributions would mean for runway and months to target."
       }
      }
     ]
@@ -256,7 +256,7 @@
       "name": "submit_answer",
       "input": {
        "kind": "plan",
-       "reply": "You can, and it would finish the card much sooner. But it would mean nothing goes to the emergency fund.\n\n- **All ₱9,050.00 a month on the card:** it's paid off in 8 months instead of 16 months. Interest on the card falls to ₱11,257.28, down from ₱21,753.62. The emergency fund would stop growing. It would stay at 2.2 months of runway, short of your 3-month target.\n- **Keep today's split:** ₱4,000.00 a month goes on the card and ₱5,050.00 into the fund. The fund reaches its ₱210,000.00 target in 11 months, and the card is paid off by Feb 20, 2028.\n\nMy suggestion is to keep the split for now. Only two days ago, on Oct 18, you chose this split because you want cash for the family trip in November. Once the trip is over, putting everything on the card would make good sense. The card charges 3% a month, so it's the costliest debt you have. That's also why your avalanche plan pays it first.\n\nThese are only options, and nothing has been changed. The choice is yours.",
+       "reply": "You can, and it would finish the card much sooner. But it would mean nothing goes to the emergency fund.\n\n- **All \u20b19,050.00 a month on the card:** it's paid off in 8 months instead of 16 months. Interest on the card falls to \u20b111,257.28, down from \u20b121,753.62. The emergency fund would stop growing. It would stay at 2.2 months of runway, short of your 3-month target.\n- **Keep today's split:** \u20b14,000.00 a month goes on the card and \u20b15,050.00 into the fund. The fund reaches its \u20b1210,000.00 target in 11 months, and the card is paid off by Feb 20, 2028.\n\nMy suggestion is to keep the split for now. Only two days ago, on Oct 18, you chose this split because you want cash for the family trip in November. Once the trip is over, putting everything on the card would make good sense. The card charges 3% a month, so it's the costliest debt you have. That's also why your avalanche plan pays it first.\n\nThese are only options, and nothing has been changed. The choice is yours.",
        "sources": [
         "figure:debt1-W2:debt.payoff_months@debt:credit-card",
         "figure:debt1-W2:debt.total_interest@debt:credit-card",
@@ -274,9 +274,9 @@
        ],
        "options": [
         {
-         "label": "A: keep the split, ₱4,000.00 on the card, rest to the fund",
+         "label": "A: keep the split, \u20b14,000.00 on the card, rest to the fund",
          "what_if": "savings1-W1",
-         "summary": "Fund reaches ₱210,000.00 in 11 months; card paid off by Feb 20, 2028.",
+         "summary": "Fund reaches \u20b1210,000.00 in 11 months; card paid off by Feb 20, 2028.",
          "sources": [
           "figure:savings.months_to_target",
           "figure:debt.payoff_date@debt:credit-card",
@@ -287,9 +287,9 @@
          ]
         },
         {
-         "label": "B: all ₱9,050.00 on the card",
+         "label": "B: all \u20b19,050.00 on the card",
          "what_if": "debt1-W2",
-         "summary": "Card paid off in 8 months, interest ₱11,257.28; the fund gets nothing and stays at 2.2 months of runway.",
+         "summary": "Card paid off in 8 months, interest \u20b111,257.28; the fund gets nothing and stays at 2.2 months of runway.",
          "sources": [
           "figure:debt1-W2:debt.payoff_months@debt:credit-card",
           "figure:debt1-W2:debt.total_interest@debt:credit-card",
@@ -300,11 +300,11 @@
          ]
         }
        ],
-       "recommended": "A: keep the split, ₱4,000.00 on the card, rest to the fund",
+       "recommended": "A: keep the split, \u20b14,000.00 on the card, rest to the fund",
        "resolution": {
         "what_if": "savings1-W1",
         "rejected": "debt1-W2",
-        "reason": "Two days ago you decided to keep this split so you'd have cash for the family trip in November. It fits the ₱9,050.00 surplus and keeps the fund growing. Putting everything on the card would leave the fund with nothing."
+        "reason": "Two days ago you decided to keep this split so you'd have cash for the family trip in November. It fits the \u20b19,050.00 surplus and keeps the fund growing. Putting everything on the card would leave the fund with nothing."
        },
        "why": "",
        "topic": "paying down the credit card",
@@ -340,7 +340,7 @@
       "name": "submit_answer",
       "input": {
        "kind": "plan",
-       "reply": "You can, and it would finish the card much sooner. But it would mean nothing goes to the emergency fund.\n\n- **All ₱9,050.00 a month on the card:** it's paid off in 8 months instead of 16 months. Interest on the card falls to ₱11,257.28, down from ₱21,753.62. The emergency fund would stop growing. It would stay at 2.2 months of runway, short of your 3-month target.\n- **Keep today's split:** ₱4,000.00 a month goes on the card and ₱5,050.00 into the fund. The fund reaches its ₱210,000.00 target in 11 months, and the card is paid off by Feb 20, 2028.\n\nMy suggestion is to keep the split for now. Only two days ago, on Oct 18, you chose this split because you want cash for the family trip in November. Once the trip is over, putting everything on the card would make good sense. The card charges 3% a month, so it's the costliest debt you have. That's also why your avalanche plan pays it first.\n\nThese are only options, and nothing has been changed. The choice is yours.",
+       "reply": "You can, and it would finish the card much sooner. But it would mean nothing goes to the emergency fund.\n\n- **All \u20b19,050.00 a month on the card:** it's paid off in 8 months instead of 16 months. Interest on the card falls to \u20b111,257.28, down from \u20b121,753.62. The emergency fund would stop growing. It would stay at 2.2 months of runway, short of your 3-month target.\n- **Keep today's split:** \u20b14,000.00 a month goes on the card and \u20b15,050.00 into the fund. The fund reaches its \u20b1210,000.00 target in 11 months, and the card is paid off by Feb 20, 2028.\n\nMy suggestion is to keep the split for now. Only two days ago, on Oct 18, you chose this split because you want cash for the family trip in November. Once the trip is over, putting everything on the card would make good sense. The card charges 3% a month, so it's the costliest debt you have. That's also why your avalanche plan pays it first.\n\nThese are only options, and nothing has been changed. The choice is yours.",
        "sources": [
         "figure:debt1-W2:debt.payoff_months@debt:credit-card",
         "figure:debt1-W2:debt.total_interest@debt:credit-card",
@@ -358,9 +358,9 @@
        ],
        "options": [
         {
-         "label": "A: keep the split, ₱4,000.00 on the card, rest to the fund",
+         "label": "A: keep the split, \u20b14,000.00 on the card, rest to the fund",
          "what_if": "savings1-W1",
-         "summary": "Fund reaches ₱210,000.00 in 11 months; card paid off by Feb 20, 2028; nothing left unallocated.",
+         "summary": "Fund reaches \u20b1210,000.00 in 11 months; card paid off by Feb 20, 2028; nothing left unallocated.",
          "sources": [
           "figure:savings1-W1:plan.unallocated",
           "figure:savings.months_to_target",
@@ -372,9 +372,9 @@
          ]
         },
         {
-         "label": "B: all ₱9,050.00 on the card",
+         "label": "B: all \u20b19,050.00 on the card",
          "what_if": "debt1-W2",
-         "summary": "Card paid off in 8 months, interest ₱11,257.28; the fund gets nothing and stays at 2.2 months of runway.",
+         "summary": "Card paid off in 8 months, interest \u20b111,257.28; the fund gets nothing and stays at 2.2 months of runway.",
          "sources": [
           "figure:debt1-W2:debt.payoff_months@debt:credit-card",
           "figure:debt1-W2:debt.total_interest@debt:credit-card",
@@ -385,11 +385,11 @@
          ]
         }
        ],
-       "recommended": "A: keep the split, ₱4,000.00 on the card, rest to the fund",
+       "recommended": "A: keep the split, \u20b14,000.00 on the card, rest to the fund",
        "resolution": {
         "what_if": "savings1-W1",
         "rejected": "debt1-W2",
-        "reason": "Two days ago you decided to keep this split so you'd have cash for the family trip in November. It fits the ₱9,050.00 surplus and keeps the fund growing. Putting everything on the card would leave the fund with nothing."
+        "reason": "Two days ago you decided to keep this split so you'd have cash for the family trip in November. It fits the \u20b19,050.00 surplus and keeps the fund growing. Putting everything on the card would leave the fund with nothing."
        },
        "why": "",
        "topic": "paying down the credit card",
@@ -425,7 +425,7 @@
       "name": "submit_answer",
       "input": {
        "kind": "plan",
-       "reply": "You can, and it would finish the card much sooner. But it would mean nothing goes to the emergency fund.\n\n- **All ₱9,050.00 a month on the card:** it's paid off in 8 months instead of 16 months. Interest on the card falls to ₱11,257.28, down from ₱21,753.62. The emergency fund would stop growing. It would stay at 2.2 months of runway, short of your 3-month target.\n- **Keep today's split:** ₱4,000.00 a month goes on the card and ₱5,050.00 into the fund. The fund reaches its ₱210,000.00 target in 11 months, and the card is paid off by Feb 20, 2028.\n\nMy suggestion is to keep the split for now. Only a few days ago, you chose this split because you want cash for the family trip in November. Once the trip is over, putting everything on the card would make good sense. The card charges 3% a month, so it's the costliest debt you have. That's also why your avalanche plan pays it first.\n\nThese are only options, and nothing has been changed. The choice is yours.",
+       "reply": "You can, and it would finish the card much sooner. But it would mean nothing goes to the emergency fund.\n\n- **All \u20b19,050.00 a month on the card:** it's paid off in 8 months instead of 16 months. Interest on the card falls to \u20b111,257.28, down from \u20b121,753.62. The emergency fund would stop growing. It would stay at 2.2 months of runway, short of your 3-month target.\n- **Keep today's split:** \u20b14,000.00 a month goes on the card and \u20b15,050.00 into the fund. The fund reaches its \u20b1210,000.00 target in 11 months, and the card is paid off by Feb 20, 2028.\n\nMy suggestion is to keep the split for now. Only a few days ago, you chose this split because you want cash for the family trip in November. Once the trip is over, putting everything on the card would make good sense. The card charges 3% a month, so it's the costliest debt you have. That's also why your avalanche plan pays it first.\n\nThese are only options, and nothing has been changed. The choice is yours.",
        "sources": [
         "figure:debt1-W2:debt.payoff_months@debt:credit-card",
         "figure:debt1-W2:debt.total_interest@debt:credit-card",
@@ -443,9 +443,9 @@
        ],
        "options": [
         {
-         "label": "A: keep the split, ₱4,000.00 on the card, rest to the fund",
+         "label": "A: keep the split, \u20b14,000.00 on the card, rest to the fund",
          "what_if": "savings1-W1",
-         "summary": "Fund reaches ₱210,000.00 in 11 months; card paid off by Feb 20, 2028; nothing left unallocated.",
+         "summary": "Fund reaches \u20b1210,000.00 in 11 months; card paid off by Feb 20, 2028; nothing left unallocated.",
          "sources": [
           "figure:savings1-W1:plan.unallocated",
           "figure:savings.months_to_target",
@@ -457,9 +457,9 @@
          ]
         },
         {
-         "label": "B: all ₱9,050.00 on the card",
+         "label": "B: all \u20b19,050.00 on the card",
          "what_if": "debt1-W2",
-         "summary": "Card paid off in 8 months, interest ₱11,257.28; the fund gets nothing and stays at 2.2 months of runway.",
+         "summary": "Card paid off in 8 months, interest \u20b111,257.28; the fund gets nothing and stays at 2.2 months of runway.",
          "sources": [
           "figure:debt1-W2:debt.payoff_months@debt:credit-card",
           "figure:debt1-W2:debt.total_interest@debt:credit-card",
@@ -470,11 +470,11 @@
          ]
         }
        ],
-       "recommended": "A: keep the split, ₱4,000.00 on the card, rest to the fund",
+       "recommended": "A: keep the split, \u20b14,000.00 on the card, rest to the fund",
        "resolution": {
         "what_if": "savings1-W1",
         "rejected": "debt1-W2",
-        "reason": "A few days ago you decided to keep this split so you'd have cash for the family trip in November. It fits the ₱9,050.00 surplus and keeps the fund growing. Putting everything on the card would leave the fund with nothing."
+        "reason": "A few days ago you decided to keep this split so you'd have cash for the family trip in November. It fits the \u20b19,050.00 surplus and keeps the fund growing. Putting everything on the card would leave the fund with nothing."
        },
        "why": "",
        "topic": "paying down the credit card",
@@ -599,7 +599,7 @@
       "id": "toolu_017U6bZUjpBWFKjeHFdEc1dT",
       "name": "submit_proposal",
       "input": {
-       "summary": "Keep the current split: ₱5,050.00 a month to the emergency fund and ₱4,000.00 to the credit card. The fund still reaches its ₱210,000.00 target in 11 months, and the card is paid off by Feb 20, 2028. Throwing everything at the card would finish it by Jun 20, 2027, but the fund would get nothing, so the target would never be reached and the household would stay at 2.2 months of runway against a 3-month target. That move also goes against D2 and D3, which the household chose to keep the fund growing.",
+       "summary": "Keep the current split: \u20b15,050.00 a month to the emergency fund and \u20b14,000.00 to the credit card. The fund still reaches its \u20b1210,000.00 target in 11 months, and the card is paid off by Feb 20, 2028. Throwing everything at the card would finish it by Jun 20, 2027, but the fund would get nothing, so the target would never be reached and the household would stay at 2.2 months of runway against a 3-month target. That move also goes against D2 and D3, which the household chose to keep the fund growing.",
        "what_if": "savings1-W1",
        "sources": [
         "figure:savings1-W1:plan.unallocated",
@@ -692,7 +692,7 @@
       "name": "submit_answer",
       "input": {
        "kind": "plan",
-       "reply": "I tried it as a what-if, and nothing was saved. The ₱5,050 that goes to the emergency fund each month would go to the credit card instead, so the card gets all ₱9,050.00 a month.\n\nWhat changes:\n- Credit card: paid off in 8 months (Jun 20, 2027) instead of 16 months (Feb 20, 2028). Interest on it drops from ₱21,753.62 to ₱11,257.28.\n- Car loan: once the card is gone, the money rolls over to it, so it is paid off in 23 months (Sep 20, 2028) instead of 31 months. Its interest drops from ₱55,183.22 to ₱42,767.97.\n- Emergency fund: it stops growing. It stays at ₱155,050.00, which is 2.2 months of essential spending. Your target is ₱210,000.00 (3 months). Under today's plan you'd reach it in 11 months.\n\nWhat to weigh: the card charges 3% a month, so this saves the most interest, and it fits your avalanche preference. But three times you chose to keep cash coming into the fund: for the roof, for Lia starting school, and most recently on Oct 18 for the family trip in November. If you still need that cash for the trip, keeping today's split may suit you better for now. If not, this is the faster way out of debt. The choice is yours.",
+       "reply": "I tried it as a what-if, and nothing was saved. The \u20b15,050 that goes to the emergency fund each month would go to the credit card instead, so the card gets all \u20b19,050.00 a month.\n\nWhat changes:\n- Credit card: paid off in 8 months (Jun 20, 2027) instead of 16 months (Feb 20, 2028). Interest on it drops from \u20b121,753.62 to \u20b111,257.28.\n- Car loan: once the card is gone, the money rolls over to it, so it is paid off in 23 months (Sep 20, 2028) instead of 31 months. Its interest drops from \u20b155,183.22 to \u20b142,767.97.\n- Emergency fund: it stops growing. It stays at \u20b1155,050.00, which is 2.2 months of essential spending. Your target is \u20b1210,000.00 (3 months). Under today's plan you'd reach it in 11 months.\n\nWhat to weigh: the card charges 3% a month, so this saves the most interest, and it fits your avalanche preference. But three times you chose to keep cash coming into the fund: for the roof, for Lia starting school, and most recently on Oct 18 for the family trip in November. If you still need that cash for the trip, keeping today's split may suit you better for now. If not, this is the faster way out of debt. The choice is yours.",
        "sources": [
         "figure:orch-W1:debt.payoff_months@debt:credit-card",
         "figure:orch-W1:debt.payoff_date@debt:credit-card",
@@ -719,7 +719,7 @@
        ],
        "options": [
         {
-         "label": "A: move the ₱5,050 to the card (₱9,050.00 a month on the card)",
+         "label": "A: move the \u20b15,050 to the card (\u20b19,050.00 a month on the card)",
          "what_if": "orch-W1",
          "summary": "Card paid off in 8 months (Jun 20, 2027), car loan in 23 months. The emergency fund stops growing at 2.2 months of runway.",
          "sources": [
@@ -734,7 +734,7 @@
        "recommended": "",
        "resolution": null,
        "why": "",
-       "topic": "moving the fund's ₱5,050 to the card",
+       "topic": "moving the fund's \u20b15,050 to the card",
        "asks": ""
       }
      }
@@ -767,7 +767,7 @@
       "name": "submit_answer",
       "input": {
        "kind": "plan",
-       "reply": "I tried it as a what-if, and nothing was saved. The ₱5,050 that goes to the emergency fund each month would go to the credit card instead, so the card gets all ₱9,050.00 a month.\n\nWhat changes:\n- Credit card: paid off in 8 months (Jun 20, 2027) instead of 16 months (Feb 20, 2028). Interest on it drops from ₱21,753.62 to ₱11,257.28.\n- Car loan: once the card is gone, the money rolls over to it, so it is paid off in 23 months (Sep 20, 2028) instead of 31 months. Its interest drops from ₱55,183.22 to ₱42,767.97.\n- Emergency fund: it stops growing. It stays at ₱155,050.00, which is 2.2 months of essential spending. Your target is ₱210,000.00 (3 months). Under today's plan you'd reach it in 11 months.\n\nWhat to weigh: the card charges 3% a month, so this saves the most interest, and it fits your avalanche preference. But three times you chose to keep cash coming into the fund: for the roof, for Lia starting school, and most recently for the family trip in November. If you still need that cash for the trip, keeping today's split may suit you better for now. If not, this is the faster way out of debt. The choice is yours.",
+       "reply": "I tried it as a what-if, and nothing was saved. The \u20b15,050 that goes to the emergency fund each month would go to the credit card instead, so the card gets all \u20b19,050.00 a month.\n\nWhat changes:\n- Credit card: paid off in 8 months (Jun 20, 2027) instead of 16 months (Feb 20, 2028). Interest on it drops from \u20b121,753.62 to \u20b111,257.28.\n- Car loan: once the card is gone, the money rolls over to it, so it is paid off in 23 months (Sep 20, 2028) instead of 31 months. Its interest drops from \u20b155,183.22 to \u20b142,767.97.\n- Emergency fund: it stops growing. It stays at \u20b1155,050.00, which is 2.2 months of essential spending. Your target is \u20b1210,000.00 (3 months). Under today's plan you'd reach it in 11 months.\n\nWhat to weigh: the card charges 3% a month, so this saves the most interest, and it fits your avalanche preference. But three times you chose to keep cash coming into the fund: for the roof, for Lia starting school, and most recently for the family trip in November. If you still need that cash for the trip, keeping today's split may suit you better for now. If not, this is the faster way out of debt. The choice is yours.",
        "sources": [
         "figure:orch-W1:debt.payoff_months@debt:credit-card",
         "figure:orch-W1:debt.payoff_date@debt:credit-card",
@@ -794,7 +794,7 @@
        ],
        "options": [
         {
-         "label": "A: move the ₱5,050 to the card (₱9,050.00 a month on the card)",
+         "label": "A: move the \u20b15,050 to the card (\u20b19,050.00 a month on the card)",
          "what_if": "orch-W1",
          "summary": "Card paid off in 8 months (Jun 20, 2027), car loan in 23 months. The emergency fund stops growing at 2.2 months of runway.",
          "sources": [
@@ -809,7 +809,7 @@
        "recommended": "",
        "resolution": null,
        "why": "",
-       "topic": "moving the fund's ₱5,050 to the card",
+       "topic": "moving the fund's \u20b15,050 to the card",
        "asks": ""
       }
      }
@@ -905,7 +905,7 @@
       "id": "toolu_01CLRkm1HpK6eH8X7GjWA6ah",
       "name": "submit_proposal",
       "input": {
-       "summary": "Put the whole ₱16,000.00 unallocated surplus on the credit card, which is first in the avalanche order, so the card gets ₱20,000.00 a month and the emergency fund keeps its ₱5,050.00. The card would be paid off in 4 months, on Apr 1, 2027, instead of 15 months, and the interest on it would fall from ₱19,323.62 to ₱5,508.32. The car loan would also end sooner, in 15 months instead of 30.",
+       "summary": "Put the whole \u20b116,000.00 unallocated surplus on the credit card, which is first in the avalanche order, so the card gets \u20b120,000.00 a month and the emergency fund keeps its \u20b15,050.00. The card would be paid off in 4 months, on Apr 1, 2027, instead of 15 months, and the interest on it would fall from \u20b119,323.62 to \u20b15,508.32. The car loan would also end sooner, in 15 months instead of 30.",
        "what_if": "debt1-W1",
        "sources": [
         "figure:debt1-W1:debt.payoff_months@debt:credit-card",
@@ -957,7 +957,7 @@
       "id": "toolu_01EuM53yf8ZeQKYoDCfJqDft",
       "name": "ask_debt",
       "input": {
-       "question": "The Villanueva household asks: \"Mara's new job starts today. What should we do with the extra money each month?\" Mara's take-home rose to ₱68,000 from Dec 1, 2026; surplus is now ₱25,050.00 with ₱16,000.00 unallocated (card gets ₱4,000, emergency fund ₱5,050). Preference: avalanche. Past decisions D1-D3 kept cash for roof, school, trip (all now past). Propose how much of the unallocated surplus should go to extra debt payments (credit card at 3%/month first), with a what-if."
+       "question": "The Villanueva household asks: \"Mara's new job starts today. What should we do with the extra money each month?\" Mara's take-home rose to \u20b168,000 from Dec 1, 2026; surplus is now \u20b125,050.00 with \u20b116,000.00 unallocated (card gets \u20b14,000, emergency fund \u20b15,050). Preference: avalanche. Past decisions D1-D3 kept cash for roof, school, trip (all now past). Propose how much of the unallocated surplus should go to extra debt payments (credit card at 3%/month first), with a what-if."
       }
      },
      {
@@ -965,7 +965,7 @@
       "id": "toolu_01Akn8asxRB36t3H5YPHYe5W",
       "name": "ask_savings",
       "input": {
-       "question": "The Villanueva household asks: \"Mara's new job starts today. What should we do with the extra money each month?\" Surplus is now ₱25,050.00 with ₱16,000.00 unallocated (card ₱4,000, emergency fund ₱5,050). Emergency fund ₱160,100 vs target ₱210,000 (3 months), runway 2.3 months. Past decisions favored cash on hand. Propose what the emergency fund should get monthly, with a what-if."
+       "question": "The Villanueva household asks: \"Mara's new job starts today. What should we do with the extra money each month?\" Surplus is now \u20b125,050.00 with \u20b116,000.00 unallocated (card \u20b14,000, emergency fund \u20b15,050). Emergency fund \u20b1160,100 vs target \u20b1210,000 (3 months), runway 2.3 months. Past decisions favored cash on hand. Propose what the emergency fund should get monthly, with a what-if."
       }
      }
     ]
@@ -1048,7 +1048,7 @@
       "name": "submit_answer",
       "input": {
        "kind": "plan",
-       "reply": "Congratulations to Mara! With her new pay, your surplus is ₱25,050.00 a month. Right now ₱4,000.00 goes on the credit card and ₱5,050.00 into the emergency fund, so ₱16,000.00 a month has nowhere to go yet.\n\nTwo specialists looked at it, and each wants all of that money. Together they would need ₱16,000.00 a month more than you have, so you have to choose:\n\n- A: the extra goes on the credit card (₱20,000.00 a month). The card is paid off in 4 months, on Apr 1, 2027, instead of 15 months. Interest on it falls from ₱19,323.62 to ₱5,508.32. This follows your avalanche preference, because the card's 3% a month is your most expensive debt.\n- B: the extra goes into the emergency fund (₱21,050.00 a month). The fund reaches its ₱210,000.00 target in 3 months instead of 10. Right now it covers 2.3 months of essential spending. This keeps more cash on hand, which is what you chose in your last three decisions.\n\nHere's what I'd weigh: each month the card balance stays, it costs 3%. The reasons you gave for keeping cash were the roof, Lia's school and the November trip, and those are behind you now. But it's your call, so I haven't recommended one. A mix of the two is possible too. Just tell me an amount for the card, and I'll run it.",
+       "reply": "Congratulations to Mara! With her new pay, your surplus is \u20b125,050.00 a month. Right now \u20b14,000.00 goes on the credit card and \u20b15,050.00 into the emergency fund, so \u20b116,000.00 a month has nowhere to go yet.\n\nTwo specialists looked at it, and each wants all of that money. Together they would need \u20b116,000.00 a month more than you have, so you have to choose:\n\n- A: the extra goes on the credit card (\u20b120,000.00 a month). The card is paid off in 4 months, on Apr 1, 2027, instead of 15 months. Interest on it falls from \u20b119,323.62 to \u20b15,508.32. This follows your avalanche preference, because the card's 3% a month is your most expensive debt.\n- B: the extra goes into the emergency fund (\u20b121,050.00 a month). The fund reaches its \u20b1210,000.00 target in 3 months instead of 10. Right now it covers 2.3 months of essential spending. This keeps more cash on hand, which is what you chose in your last three decisions.\n\nHere's what I'd weigh: each month the card balance stays, it costs 3%. The reasons you gave for keeping cash were the roof, Lia's school and the November trip, and those are behind you now. But it's your call, so I haven't recommended one. A mix of the two is possible too. Just tell me an amount for the card, and I'll run it.",
        "sources": [
         "figure:cashflow.monthly_surplus",
         "figure:plan.unallocated",
@@ -1066,9 +1066,9 @@
        ],
        "options": [
         {
-         "label": "A: extra ₱16,000.00 on the credit card",
+         "label": "A: extra \u20b116,000.00 on the credit card",
          "what_if": "debt1-W1",
-         "summary": "Card gets ₱20,000.00 a month and is paid off in 4 months (Apr 1, 2027). Interest on it is ₱5,508.32. The fund keeps ₱5,050.00 a month.",
+         "summary": "Card gets \u20b120,000.00 a month and is paid off in 4 months (Apr 1, 2027). Interest on it is \u20b15,508.32. The fund keeps \u20b15,050.00 a month.",
          "sources": [
           "figure:debt1-W1:debt.payoff_months@debt:credit-card",
           "figure:debt1-W1:debt.total_interest@debt:credit-card",
@@ -1079,9 +1079,9 @@
          ]
         },
         {
-         "label": "B: extra ₱16,000.00 into the emergency fund",
+         "label": "B: extra \u20b116,000.00 into the emergency fund",
          "what_if": "savings1-W1",
-         "summary": "The fund gets ₱21,050.00 a month and reaches its target in 3 months. The card keeps ₱4,000.00 a month.",
+         "summary": "The fund gets \u20b121,050.00 a month and reaches its target in 3 months. The card keeps \u20b14,000.00 a month.",
          "sources": [
           "figure:savings1-W1:savings.months_to_target",
           "fact:household.emergency_months_target",
@@ -1193,7 +1193,7 @@
       "id": "toolu_01AwN5Qs6MKceLJxBFQLNgH4",
       "name": "submit_proposal",
       "input": {
-       "summary": "Put the whole ₱21,050.00 a month into the emergency fund, keeping the ₱4,000.00 on the credit card. The fund reaches its ₱210,000.00 target in 3 months instead of 10, and the surplus is fully allocated.",
+       "summary": "Put the whole \u20b121,050.00 a month into the emergency fund, keeping the \u20b14,000.00 on the credit card. The fund reaches its \u20b1210,000.00 target in 3 months instead of 10, and the surplus is fully allocated.",
        "what_if": "savings1-W1",
        "sources": [
         "figure:savings1-W1:savings.months_to_target",
@@ -1213,62 +1213,45 @@
   },
   {
    "key": "ts:q21/debt#1/1",
-   "request_sha256": "d3f1c0d1c9c3ceab96e9a6cfa5f0e788757403bb3134b3b79c37301921bdad81",
+   "request_sha256": "a18ea60525430ff3f61b97c015e9ff3232461b58d50638d399e28bdd0848a0b4",
    "reply": {
     "deployment": "claude-haiku-5-5",
     "text": "",
     "tool_calls": [
      {
-      "id": "toolu_01PeyVnV9Gsf74ijpQbZDhb4",
+      "id": "toolu_01LgxBD6DVaqp5a75WoMQ6hh",
       "name": "run_what_if",
-      "arguments": "{\"allocations\": [{\"entity\": \"debt:credit-card\", \"amount\": \"figure:cashflow.monthly_surplus\"}]}"
+      "arguments": "{\"allocations\": [{\"entity\": \"debt:credit-card\", \"amount\": \"rest\"}]}"
      },
      {
-      "id": "toolu_01WTfqCS4a7F7yT4AWQQYBEv",
-      "name": "get_figures",
-      "arguments": "{\"refs\": [\"debt.payoff_months@debt:credit-card\", \"debt.total_interest@debt:credit-card\", \"debt.payoff_date@debt:credit-card\"]}"
-     },
-     {
-      "id": "toolu_01SPSMynnP3BS6BHRwoX1Uoh",
+      "id": "toolu_014hM7eYzqLesK9hkaDcXEKB",
       "name": "get_decisions",
       "arguments": "{}"
      }
     ],
-    "input_tokens": 8233,
-    "output_tokens": 209,
-    "cached_tokens": 0,
+    "input_tokens": 8236,
+    "output_tokens": 99,
+    "cached_tokens": 7880,
     "finish_reason": "tool_calls",
-    "latency_ms": 1320,
-    "cache_write_tokens": 8229,
+    "latency_ms": 1050,
+    "cache_write_tokens": 352,
     "blocks": [
      {
       "type": "tool_use",
-      "id": "toolu_01PeyVnV9Gsf74ijpQbZDhb4",
+      "id": "toolu_01LgxBD6DVaqp5a75WoMQ6hh",
       "name": "run_what_if",
       "input": {
        "allocations": [
         {
          "entity": "debt:credit-card",
-         "amount": "figure:cashflow.monthly_surplus"
+         "amount": "rest"
         }
        ]
       }
      },
      {
       "type": "tool_use",
-      "id": "toolu_01WTfqCS4a7F7yT4AWQQYBEv",
-      "name": "get_figures",
-      "input": {
-       "refs": [
-        "debt.payoff_months@debt:credit-card",
-        "debt.total_interest@debt:credit-card",
-        "debt.payoff_date@debt:credit-card"
-       ]
-      }
-     },
-     {
-      "type": "tool_use",
-      "id": "toolu_01SPSMynnP3BS6BHRwoX1Uoh",
+      "id": "toolu_014hM7eYzqLesK9hkaDcXEKB",
       "name": "get_decisions",
       "input": {}
      }
@@ -1277,42 +1260,82 @@
   },
   {
    "key": "ts:q21/debt#1/2",
-   "request_sha256": "77372a95b0035db9c7d93f7ac9cace14f2adf8acb88b6482ad19f1dcc5134014",
+   "request_sha256": "fd41720e5774b4a7f9ed97303f498f22af5ad1021dee855ba46151f0c8c957d5",
    "reply": {
     "deployment": "claude-haiku-5-5",
-    "text": "The first what-if was over-allocated, since the emergency fund and house fund still had their amounts. I'll rerun it with the whole surplus on the card and the other lines set to none.",
+    "text": "",
     "tool_calls": [
      {
-      "id": "toolu_01Sofpt9wxf4vc3uh9YjJg8J",
-      "name": "run_what_if",
-      "arguments": "{\"allocations\": [{\"entity\": \"debt:credit-card\", \"amount\": \"figure:cashflow.monthly_surplus\"}, {\"entity\": \"account:emergency-fund\", \"amount\": \"none\"}, {\"entity\": \"goal:house-fund\", \"amount\": \"none\"}]}"
+      "id": "toolu_01PEygK3Rz46NPLitXvk9N4N",
+      "name": "get_figures",
+      "arguments": "{\"refs\": [\"debt1-W1:debt.payoff_months@debt:credit-card\", \"debt1-W1:debt.payoff_date@debt:credit-card\", \"debt1-W1:debt.total_interest@debt:credit-card\", \"debt1-W1:debt.payoff_months@debt:car-loan\", \"debt1-W1:savings.months_to_target\", \"debt.payoff_months@debt:credit-card\", \"debt.total_interest@debt:credit-card\"]}"
      }
     ],
-    "input_tokens": 9496,
-    "output_tokens": 321,
-    "cached_tokens": 8229,
+    "input_tokens": 9022,
+    "output_tokens": 247,
+    "cached_tokens": 8232,
     "finish_reason": "tool_calls",
-    "latency_ms": 2027,
-    "cache_write_tokens": 1265,
+    "latency_ms": 1469,
+    "cache_write_tokens": 788,
     "blocks": [
      {
       "type": "thinking",
       "thinking": "",
-      "signature": "CAQS5wcKEAgkGAI4AUIIdGhpbmtpbmcSDM4Mnyi5KOWL3EFo1xoM+VvxbqzliOYwcn3wIjBH6WKDC7VEq4UvgNMTKdRl11d4sxWGihd7r3uM/1qX1DnDp1x7PmdK4QQNyB3+MVgqhAdTmPgnKBmQRrXvxSEOg8pBYAObtmqmpnnt6MCp5VT3hf7JukkkulTPR+QGefpSL689KTYIFoO+pFwfltPvrSbCGnNMi/P0/pkU5QdJ0K1ROA/Oyt+ubELB1EjaNztftsMV6mveW+SwRE68prhiWL+EB/IVwy8bZODB0jY6h1yS+GgpTYhBppCfZ4ygye2oywfEd0k0v+A7WYARHezum/bHYGgSl/vb+ixEsaRyzZ+9MoD2KQucmiZ6xoX2RtzZRriyB0cDdfhTCcwsGs59hIcQrrrgsd2SmlZo4dUiQJpRyEKqORj5+jmeFc2p3g/53Mv9fBK1sLtw+1pTs8W4mXMRLA9jun9BeOk16pLkSFNBJJ/paBidZpVUHVn6xEpmffhswrp4iksjqw+iuKvsJ677PUW3Ov3Rusc6iN9Gs9rnXBH1xWmC08bKb98vjVgJL8eXKg+I/28A+YetRmdtlSkvpj7xawdM6PsA3P9WqZgCksk32kgCMNnVX4qP58aV6Fl7QybPZhngbRJxfql/rD+ZVaBACeKZJhMWN0/4bOLzJp+78iu6NONReFRkA50WGCpVGSusssYtRfo263VO2OBiYAIZDS0w+XtDaR49tMNog+BL/VaeSFW6yf7Of+g2q+yrQRp9ks0dPb85pg01i67k5ABpekUo0MBtISxP9GTO+3W8NOMCJ17HznMwR35n/YaQYON3N4bONDCKpmYoHwXof9ZiDTXTUL1DMv1M+HGnRJPbc4v0vo5m6zPDsiicgrj+XzaMxu10M8wVlOiAeOBCH2EbWgEtfHnI34WbOXSMcLdiQCgn5pU0Bt6aVi0e5yL7NMkWXeWnNQRfHjV+i8vknY53fmSrb0/RCpnCMgVzABZU2r9ybuVHmP93SslT8HqpkQ1YwMvF1RE3S7TnlOeqpaHrVMgM0jIXMNtZIsYfUb4WuTkN7mrwekOx1fiZ1/FL3fptUOowX9g5wMYzujmQF65+RHQ++TFV/urtkSMXCrcqyv+waphw2+mq8kCVy3PITExfT4l2aQjuoBSbBY7gPi1QhmYoGZJPA4SFbG6ceVCReZYkP/7HLbpobg0A23mZROrY2zrpmosz6NHI0k4ApecT1ILrAis13BqPwB+XbY4xFFHi5OZtEP03ZMBi6/pqVne1QmOIplrospLWZKMfHBgbiqvTU1dMXNlZrGVuECsIR6oYAQ=="
-     },
-     {
-      "type": "text",
-      "text": "The first what-if was over-allocated, since the emergency fund and house fund still had their amounts. I'll rerun it with the whole surplus on the card and the other lines set to none."
+      "signature": "CAQSkwYKEAgkGAI4AUIIdGhpbmtpbmcSDJTAZs5LFhNg9sP/mRoMZUQFv9sRiioG5koCIjBDRI23QAadiSEBuwodX/rqdHhgU5IBLGm+YtOGKdEHbcw1Y+fr9gLCmzEhmbfRS54qsAWE4PJ26jj1IFFaGyGexiWGF7rpTS8leQ962aIrhvHpUUxVSr2FblVtrQf9zGEhFgsJC/QF2ZFiv5UQ069wED6CapYfsbckDILRtYjmuTkYA8uRiGEVzKBwGiyz1ypNg4LapyU1J5crX3gmGlro5dw0NqA2FVnycceDMUwMI23QPqloMa7lnlMn2JcE+kA0S9y23gH5nTToXA0SY6Kr8HoS+2F79w+zZiDoIydqTLQlKbuZzyVktkMlo1Xcrx+XCA4Y3UEBm05dNv2Krw4lnDqLc3DGy8rtLq3Us7Sa/kxceK2fAyi1EDLdIO4P7mu3tc8i99S4qqy2GFHnP7VfGGtdajSERZhBkoHBtQ9FX0G8P+CHMoiAIuE/N5bzl3MB5RnKA6If5VE5QADhfcrtGNW+tNUmC2DrByIPHSuhmIi2+PR3aXNtTW+nIlRFCrK53RmlKG2h3HWwp7CDzYLB8Aoc7Ug7+EsDLMlMv1k+6/xQgzMQFcsUqLAwOh6UT21LQxD3njZIXQw55c4S3ZPX4N6A+HeYcOiHgKDngkRv0+Nr3vPr8mjgyv6FDyW8aYo3FNN7VCl6YT1rs3/dByNMR2yyfvo8pojsa+d3JY1jn8BGWTaP3u2hzc8n5A/Ys4IDyHZDk8HYkCQGmUFfGLxjkp5U1GeHQVruxelmEnUqavxnLEBafEnLQWbxzdGrf8673AIS+e1ubbPURTyfsauGt5TeSDF93El4jdoJLx5dJDpPg+Yct89Ajv6jDw/bdLpXYUyoEqqJwY0GrL8WXXnkmfFnPG0bQDvGNg3P8Iqww8CpRQeZuhvRwqNh/ztdqrEmr48Bv2iZWBEVzDTrTpY3xh5SAslw38iXzv7ZOSY63eHpFVDnfUCYGUyVd3ZK4Puo9TVo/1OA115PP8rp7XGl3jV7GAE="
      },
      {
       "type": "tool_use",
-      "id": "toolu_01Sofpt9wxf4vc3uh9YjJg8J",
+      "id": "toolu_01PEygK3Rz46NPLitXvk9N4N",
+      "name": "get_figures",
+      "input": {
+       "refs": [
+        "debt1-W1:debt.payoff_months@debt:credit-card",
+        "debt1-W1:debt.payoff_date@debt:credit-card",
+        "debt1-W1:debt.total_interest@debt:credit-card",
+        "debt1-W1:debt.payoff_months@debt:car-loan",
+        "debt1-W1:savings.months_to_target",
+        "debt.payoff_months@debt:credit-card",
+        "debt.total_interest@debt:credit-card"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "ts:q21/debt#1/3",
+   "request_sha256": "f98019ce91d7a9d0a4309c390b6672525358c006cb5278418d9d7d0e6fd703f1",
+   "reply": {
+    "deployment": "claude-haiku-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01UdsCNmTq9bR7MmQEBHmr3C",
+      "name": "run_what_if",
+      "arguments": "{\"allocations\": [{\"entity\": \"debt:credit-card\", \"amount\": \"rest\"}, {\"entity\": \"account:emergency-fund\", \"amount\": \"none\"}, {\"entity\": \"goal:house-fund\", \"amount\": \"none\"}]}"
+     }
+    ],
+    "input_tokens": 9486,
+    "output_tokens": 314,
+    "cached_tokens": 9020,
+    "finish_reason": "tool_calls",
+    "latency_ms": 1935,
+    "cache_write_tokens": 464,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSyAkKEAgkGAI4AUIIdGhpbmtpbmcSDGksMVmJf5RbS2WLBRoMfl4SEP7soSxZ1aydIjCDggzNoEpS/D200qqR021XwbZ3KSz+p9BdioS+fiioviEQj/5Z7vnTWe+s5EDuwewq5QgLDOZaWOJU/NOq88+ZR4Rv08FOQqwSllZCHLVf7tFLSD+uzR+HDKv+8fqqVGCh7AGzWqRvuOT90/yrDcMczNnitAm3EFqBLU9HWYAHUHRQJ+UQf+ZW+o9r5BynW8gW6WCL2p7RbaMKjR4HBAIEMmdkTmasmSUvxJQFMSkO394cmRugsVNIkuegqLeSrF9i/4iDWMxL0i3qBgCYChtXeyERTLSTcv5vQNRIaV9S8qJYVGCv2Ts7lJtDZf0I7o/PByTLhFPNEcBmn+Mx6bvDdhkeVHDXcE1xI+52Su0/FiwhbPDIuEA+wvPSqXVgV5Nk8wkwtu77iZ5QS0wjybzxDQO/PAUWTWKRi+h48a+33vRttO5PRMlncLuNSMv7OZks3aD8VdmXe6pnKcKTLeaG4ZpiBNkXB1qjcELCFgsAbEh4Y7q+dTVzntjpFpJSsYBYpY3PkwY7ehPgLYbwKYtpqD7cP7bYlDb1cMv6ZCDywS1ibVNxQlglJ5rJjDQ+t+wWN/VxEHWhwuYIBnVqyHukYifvC1qwArrr/46n781QI+Bqqim4TURwM81sFqpQHeIStzCzO58AZU9dm7aLYUofTlRM7qgaraBW+7k5uTRzKb2bPWmp+SbCDD1WFz6awpA/P6uem3l0xY8dOGcFLH61bck5fvzgXZ9lx4kA6Jfq7TiRrlsaK5+TsGJRAM2apBFzlZMjdXBaphaH05eo1FufLyD+68Mlq8Lsa5sExD6fc2ydO2YGkl4+XJ4nHfXkceSsgIIO5z63fDW9pGF/4A4Abjl29Z7Ie5B1v82JUD0NSKZgAshLzWSUV1Y/zw//JWssbQqLoGUSYyknOHEm4c2KB8uw+Oi1YvxwjQBtJlMEs5vmKNqqkfD65YklUqWnimjvoRQkQ50zh22JXa8Ov2vYdgViUq5FjSFAm5qo+NZHGcuAzndLIQxcb5DehsLi4qbMqxFz1BGX+H29YazHbdjFhXW2mDYAaJKwMVMfvuPMmD5E5zPqfC7LN3djKPL4aDrz837Wph0efHzavthcguTIrzPn081f1ZO+/q6agCbczDb/l3buF9eA23l0L2q32ZgGgQCi+7u6xxT8MhHAkWm3oZM/J5y29kEfccWJmtFwpY8y3q/3TE9tzPpcGVnyrgssRt2KUKWe5QMAEw9DssgimDs6oOrBVGOawPcgPPxAfOBiF1JfI5Vr6doIE0P5xQZnzr9hrDbNcpotB4+sw0gntxrEOlcjxw0Kl10i1TWv2O5jhR+oNXobK7Q7VvPI/n+ZGFdqtGxoFewpX/y/KJx62xD2l48zGPk8HHcnXuhPpcXgBF5xyZR3IFGBdIFemSCkpp/cNQ3/z8Xjz2qxCOIQ/g1wRQimeXKcNh42ywZYkr7XpEWfT55SQ8MP2ZrmqPuKsNgXT+1AvP4TI64VgESUziGt9hR77pn6Dx87vCguVm6l4pnhaPTzukzx9XXFGN//tuEAWTbw4pub2GPzCmFbaWImqSLrDF8YAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01UdsCNmTq9bR7MmQEBHmr3C",
       "name": "run_what_if",
       "input": {
        "allocations": [
         {
          "entity": "debt:credit-card",
-         "amount": "figure:cashflow.monthly_surplus"
+         "amount": "rest"
         },
         {
          "entity": "account:emergency-fund",
@@ -1329,44 +1352,49 @@
    }
   },
   {
-   "key": "ts:q21/debt#1/3",
-   "request_sha256": "3dd7625b79d143d42bb631aca494d998e67fb7dc02364b0f07ea38ab6ab29c77",
+   "key": "ts:q21/debt#1/4",
+   "request_sha256": "17101a7edef07f4c9674261a53e2546ae12b93634bcad06fa0b85777088ea85c",
    "reply": {
     "deployment": "claude-haiku-5-5",
     "text": "",
     "tool_calls": [
      {
-      "id": "toolu_01FQnL5i7vcLa8jqrydJQ6Gw",
+      "id": "toolu_01Jq13Z1cUbfp74DNa4SKRWz",
       "name": "submit_proposal",
-      "arguments": "{\"summary\": \"Putting the whole \\u20b125,050.00 surplus on the credit card clears it in 3 months, against 7 months today, and cuts its interest to \\u20b14,620.01 from \\u20b19,358.80. The car loan also clears sooner, in 13 months instead of 22. The cost is that the emergency fund and house fund get nothing, which runs against the household's past choices to keep cash on hand for school and the trip, and the house fund would go off track. The household decides.\", \"what_if\": \"debt1-W2\", \"sources\": [\"figure:debt1-W2:debt.payoff_months@debt:credit-card\", \"figure:debt1-W2:debt.total_interest@debt:credit-card\", \"figure:debt1-W2:debt.payoff_date@debt:credit-card\", \"figure:debt1-W2:debt.payoff_months@debt:car-loan\", \"figure:debt1-W2:goal.on_track@goal:house-fund\", \"figure:debt.payoff_months@debt:credit-card\", \"figure:debt.total_interest@debt:credit-card\", \"fact:preference.debt_strategy\", \"decision:D2\", \"decision:D3\", \"decision:D1\", \"said\"]}"
+      "arguments": "{\"summary\": \"Putting the whole \\u20b125,050.00 surplus on the credit card clears it in 3 months instead of 7, and cuts its interest from \\u20b19,358.80 to \\u20b14,620.01, in line with the avalanche order. The trade-off is that the emergency fund and house fund get nothing for those months, and the emergency fund is still short of its target (2.3 months of runway against 3 months), so the household should weigh that before choosing. Keeping the current split (\\u20b110,000.00 on the card) is the other option.\", \"what_if\": \"debt1-W2\", \"sources\": [\"figure:debt1-W2:debt.payoff_months@debt:credit-card\", \"figure:debt1-W2:debt.total_interest@debt:credit-card\", \"figure:debt.total_interest@debt:credit-card\", \"figure:debt1-W2:debt.payoff_date@debt:credit-card\", \"figure:debt1-W2:debt.payoff_months@debt:car-loan\", \"figure:debt1-W2:goal.on_track@goal:house-fund\", \"figure:savings.emergency_runway_months\", \"figure:debt.strategy_order@debt:credit-card\", \"fact:preference.debt_strategy\", \"fact:household.emergency_months_target\", \"decision:D3\", \"said\"]}"
      }
     ],
-    "input_tokens": 9395,
-    "output_tokens": 464,
-    "cached_tokens": 0,
+    "input_tokens": 9255,
+    "output_tokens": 853,
+    "cached_tokens": 7061,
     "finish_reason": "tool_calls",
-    "latency_ms": 2268,
-    "cache_write_tokens": 9393,
+    "latency_ms": 4280,
+    "cache_write_tokens": 2192,
     "blocks": [
      {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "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"
+     },
+     {
       "type": "tool_use",
-      "id": "toolu_01FQnL5i7vcLa8jqrydJQ6Gw",
+      "id": "toolu_01Jq13Z1cUbfp74DNa4SKRWz",
       "name": "submit_proposal",
       "input": {
-       "summary": "Putting the whole ₱25,050.00 surplus on the credit card clears it in 3 months, against 7 months today, and cuts its interest to ₱4,620.01 from ₱9,358.80. The car loan also clears sooner, in 13 months instead of 22. The cost is that the emergency fund and house fund get nothing, which runs against the household's past choices to keep cash on hand for school and the trip, and the house fund would go off track. The household decides.",
+       "summary": "Putting the whole \u20b125,050.00 surplus on the credit card clears it in 3 months instead of 7, and cuts its interest from \u20b19,358.80 to \u20b14,620.01, in line with the avalanche order. The trade-off is that the emergency fund and house fund get nothing for those months, and the emergency fund is still short of its target (2.3 months of runway against 3 months), so the household should weigh that before choosing. Keeping the current split (\u20b110,000.00 on the card) is the other option.",
        "what_if": "debt1-W2",
        "sources": [
         "figure:debt1-W2:debt.payoff_months@debt:credit-card",
         "figure:debt1-W2:debt.total_interest@debt:credit-card",
+        "figure:debt.total_interest@debt:credit-card",
         "figure:debt1-W2:debt.payoff_date@debt:credit-card",
         "figure:debt1-W2:debt.payoff_months@debt:car-loan",
         "figure:debt1-W2:goal.on_track@goal:house-fund",
-        "figure:debt.payoff_months@debt:credit-card",
-        "figure:debt.total_interest@debt:credit-card",
+        "figure:savings.emergency_runway_months",
+        "figure:debt.strategy_order@debt:credit-card",
         "fact:preference.debt_strategy",
-        "decision:D2",
+        "fact:household.emergency_months_target",
         "decision:D3",
-        "decision:D1",
         "said"
        ]
       }
@@ -1376,48 +1404,52 @@
   },
   {
    "key": "ts:q21/goals#1/1",
-   "request_sha256": "59a4b52b583421fb70739e07f73b3cabd666e3aa16e48400688db80e94664a21",
+   "request_sha256": "e0c15b277bee431aacf6881d71c824d948f66e3af66e97b47c9e39981355bd8a",
    "reply": {
     "deployment": "claude-haiku-5-5",
     "text": "",
     "tool_calls": [
      {
-      "id": "toolu_019dosGQ55fmy56hhcLw9DhT",
+      "id": "toolu_0158nUGFYJmdMBfnmVdamZW3",
       "name": "run_what_if",
-      "arguments": "{\"allocations\": [{\"entity\": \"debt:credit-card\", \"amount\": \"rest\"}, {\"entity\": \"goal:house-fund\", \"amount\": \"none\"}]}"
+      "arguments": "{\"allocations\": [{\"entity\": \"debt:credit-card\", \"amount\": \"rest\"}, {\"entity\": \"account:emergency-fund\", \"amount\": \"fact:account:emergency-fund/plan.allocation\"}, {\"entity\": \"goal:house-fund\", \"amount\": \"none\"}]}"
      },
      {
-      "id": "toolu_01MtWGYo1UMW9LxEs9eaPB9V",
+      "id": "toolu_01GSCXoY9Zo3k9shKhAf88nb",
       "name": "run_what_if",
-      "arguments": "{\"allocations\": [{\"entity\": \"goal:house-fund\", \"amount\": \"fact:goal:house-fund/plan.allocation\"}, {\"entity\": \"debt:credit-card\", \"amount\": \"rest\"}]}"
+      "arguments": "{\"allocations\": [{\"entity\": \"goal:house-fund\", \"amount\": \"figure:goal.required_monthly@goal:house-fund\"}, {\"entity\": \"account:emergency-fund\", \"amount\": \"fact:account:emergency-fund/plan.allocation\"}, {\"entity\": \"debt:credit-card\", \"amount\": \"rest\"}]}"
      },
      {
-      "id": "toolu_01PKADvKe4jhvA5fEmFs2uXC",
+      "id": "toolu_01PmhDUtsrzf9VwP76EVkQUk",
       "name": "get_figures",
-      "arguments": "{\"refs\": [\"goal.projected_date@goal:house-fund\", \"goal.on_track@goal:house-fund\", \"goal.required_monthly@goal:house-fund\", \"goal.months_to_target@goal:house-fund\", \"debt.payoff_months@debt:credit-card\", \"debt.total_interest@debt:credit-card\"]}"
+      "arguments": "{\"refs\": [\"goal.projected_date@goal:house-fund\", \"goal.months_to_target@goal:house-fund\", \"goal.on_track@goal:house-fund\", \"goal.required_monthly@goal:house-fund\", \"debt.payoff_months@debt:credit-card\", \"debt.total_interest@debt:credit-card\"]}"
      }
     ],
-    "input_tokens": 8146,
-    "output_tokens": 807,
-    "cached_tokens": 0,
+    "input_tokens": 8120,
+    "output_tokens": 1048,
+    "cached_tokens": 7845,
     "finish_reason": "tool_calls",
-    "latency_ms": 3968,
-    "cache_write_tokens": 8142,
+    "latency_ms": 5154,
+    "cache_write_tokens": 271,
     "blocks": [
      {
       "type": "thinking",
       "thinking": "",
-      "signature": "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"
+      "signature": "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"
      },
      {
       "type": "tool_use",
-      "id": "toolu_019dosGQ55fmy56hhcLw9DhT",
+      "id": "toolu_0158nUGFYJmdMBfnmVdamZW3",
       "name": "run_what_if",
       "input": {
        "allocations": [
         {
          "entity": "debt:credit-card",
          "amount": "rest"
+        },
+        {
+         "entity": "account:emergency-fund",
+         "amount": "fact:account:emergency-fund/plan.allocation"
         },
         {
          "entity": "goal:house-fund",
@@ -1428,13 +1460,17 @@
      },
      {
       "type": "tool_use",
-      "id": "toolu_01MtWGYo1UMW9LxEs9eaPB9V",
+      "id": "toolu_01GSCXoY9Zo3k9shKhAf88nb",
       "name": "run_what_if",
       "input": {
        "allocations": [
         {
          "entity": "goal:house-fund",
-         "amount": "fact:goal:house-fund/plan.allocation"
+         "amount": "figure:goal.required_monthly@goal:house-fund"
+        },
+        {
+         "entity": "account:emergency-fund",
+         "amount": "fact:account:emergency-fund/plan.allocation"
         },
         {
          "entity": "debt:credit-card",
@@ -1445,14 +1481,14 @@
      },
      {
       "type": "tool_use",
-      "id": "toolu_01PKADvKe4jhvA5fEmFs2uXC",
+      "id": "toolu_01PmhDUtsrzf9VwP76EVkQUk",
       "name": "get_figures",
       "input": {
        "refs": [
         "goal.projected_date@goal:house-fund",
+        "goal.months_to_target@goal:house-fund",
         "goal.on_track@goal:house-fund",
         "goal.required_monthly@goal:house-fund",
-        "goal.months_to_target@goal:house-fund",
         "debt.payoff_months@debt:credit-card",
         "debt.total_interest@debt:credit-card"
        ]
@@ -1463,93 +1499,47 @@
   },
   {
    "key": "ts:q21/goals#1/2",
-   "request_sha256": "a519ab205d2e61c880636660a8f84784b09984c67193ab30c93477d06446de43",
+   "request_sha256": "7e62762a54eb34bc471f65f6f9aab09a34de31565dc09e33a1f2c12889c53031",
    "reply": {
     "deployment": "claude-haiku-5-5",
     "text": "",
     "tool_calls": [
      {
-      "id": "toolu_0189LFDcduPzPbH8hbCTVWaq",
+      "id": "toolu_01MQkHyoZXngi2kw6gGfFEVT",
       "name": "submit_proposal",
-      "arguments": "{\"summary\": \"Pausing the House fund would clear the card in 5 months instead of 7, and cut its interest from \\u20b19,358.80 to \\u20b16,804.20. But the House fund would then have no projected date and would be off track, against a need of \\u20b15,000.00 a month for the Dec 1, 2031 target. Keeping \\u20b15,050.00 a month to the House fund keeps it on track, and the card still gets the rest of the surplus, so we suggest keeping the House fund going.\", \"what_if\": \"goals1-W2\", \"sources\": [\"figure:goal.on_track@goal:house-fund\", \"figure:goal.required_monthly@goal:house-fund\", \"figure:goal.projected_date@goal:house-fund\", \"figure:goals1-W1:goal.on_track@goal:house-fund\", \"figure:goals1-W1:debt.payoff_months@debt:credit-card\", \"figure:debt.payoff_months@debt:credit-card\", \"figure:debt.total_interest@debt:credit-card\", \"figure:goals1-W1:debt.total_interest@debt:credit-card\", \"fact:goal:house-fund/plan.allocation\", \"decision:D3\", \"said\"]}"
+      "arguments": "{\"summary\": \"If the house fund's \\u20b15,050.00 a month goes to the card, the house fund stops: it would no longer be reached, and it is off track. The card would clear in 5 months instead of 7, but the house fund would get nothing. We propose keeping the house fund at \\u20b15,000.00 a month, which keeps it on track for Dec 1, 2031, with the remaining \\u20b110,050.00 going to the card, which still clears on Jul 1, 2027. The house fund's \\u20b15,000.00 is what it needs each month, and the household's earlier choice to keep the split (D3) supports this.\", \"what_if\": \"goals1-W2\", \"sources\": [\"figure:goals1-W1:goal.on_track@goal:house-fund\", \"figure:goals1-W1:debt.payoff_months@debt:credit-card\", \"figure:goals1-W1:goal.projected_date@goal:house-fund\", \"figure:goals1-W2:debt.total_interest@debt:credit-card\", \"figure:goal.required_monthly@goal:house-fund\", \"figure:goal.on_track@goal:house-fund\", \"figure:goal.projected_date@goal:house-fund\", \"figure:debt.payoff_months@debt:credit-card\", \"decision:D3\", \"fact:account:emergency-fund/plan.allocation\", \"said\"]}"
      }
     ],
-    "input_tokens": 9801,
-    "output_tokens": 1067,
-    "cached_tokens": 8142,
+    "input_tokens": 10200,
+    "output_tokens": 832,
+    "cached_tokens": 8116,
     "finish_reason": "tool_calls",
-    "latency_ms": 5220,
-    "cache_write_tokens": 1657,
+    "latency_ms": 3980,
+    "cache_write_tokens": 2082,
     "blocks": [
      {
       "type": "thinking",
       "thinking": "",
-      "signature": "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"
+      "signature": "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"
      },
      {
       "type": "tool_use",
-      "id": "toolu_0189LFDcduPzPbH8hbCTVWaq",
+      "id": "toolu_01MQkHyoZXngi2kw6gGfFEVT",
       "name": "submit_proposal",
       "input": {
-       "summary": "Pausing the House fund would clear the card in 5 months instead of 7, and cut its interest from ₱9,358.80 to ₱6,804.20. But the House fund would then have no projected date and would be off track, against a need of ₱5,000.00 a month for the Dec 1, 2031 target. Keeping ₱5,050.00 a month to the House fund keeps it on track, and the card still gets the rest of the surplus, so we suggest keeping the House fund going.",
+       "summary": "If the house fund's \u20b15,050.00 a month goes to the card, the house fund stops: it would no longer be reached, and it is off track. The card would clear in 5 months instead of 7, but the house fund would get nothing. We propose keeping the house fund at \u20b15,000.00 a month, which keeps it on track for Dec 1, 2031, with the remaining \u20b110,050.00 going to the card, which still clears on Jul 1, 2027. The house fund's \u20b15,000.00 is what it needs each month, and the household's earlier choice to keep the split (D3) supports this.",
        "what_if": "goals1-W2",
        "sources": [
-        "figure:goal.on_track@goal:house-fund",
-        "figure:goal.required_monthly@goal:house-fund",
-        "figure:goal.projected_date@goal:house-fund",
         "figure:goals1-W1:goal.on_track@goal:house-fund",
         "figure:goals1-W1:debt.payoff_months@debt:credit-card",
-        "figure:debt.payoff_months@debt:credit-card",
-        "figure:debt.total_interest@debt:credit-card",
-        "figure:goals1-W1:debt.total_interest@debt:credit-card",
-        "fact:goal:house-fund/plan.allocation",
-        "decision:D3",
-        "said"
-       ]
-      }
-     }
-    ]
-   }
-  },
-  {
-   "key": "ts:q21/goals#1/3",
-   "request_sha256": "d371db667aab03eedb8277ea960d691f8526437b8a66c090af4d5f16caf609a4",
-   "reply": {
-    "deployment": "claude-haiku-5-5",
-    "text": "",
-    "tool_calls": [
-     {
-      "id": "toolu_01Wdt4cJJRCP7fNSVryPKGev",
-      "name": "submit_proposal",
-      "arguments": "{\"summary\": \"Pausing the House fund would clear the card in 5 months instead of 7, and cut its interest from \\u20b19,358.80 to \\u20b16,804.20. But the House fund would then have no projected date and would be off track, against a need of \\u20b15,000.00 a month for the Dec 1, 2031 target. Keeping \\u20b15,050.00 a month to the House fund keeps it on track, and the card still gets the rest of the surplus, so we suggest keeping the House fund going.\", \"what_if\": \"goals1-W2\", \"sources\": [\"figure:goals1-W2:plan.unallocated\", \"figure:goal.on_track@goal:house-fund\", \"figure:goal.required_monthly@goal:house-fund\", \"figure:goal.projected_date@goal:house-fund\", \"figure:goals1-W1:goal.on_track@goal:house-fund\", \"figure:goals1-W1:debt.payoff_months@debt:credit-card\", \"figure:debt.payoff_months@debt:credit-card\", \"figure:debt.total_interest@debt:credit-card\", \"figure:goals1-W1:debt.total_interest@debt:credit-card\", \"fact:goal:house-fund/plan.allocation\", \"decision:D3\", \"said\"]}"
-     }
-    ],
-    "input_tokens": 10910,
-    "output_tokens": 483,
-    "cached_tokens": 9799,
-    "finish_reason": "tool_calls",
-    "latency_ms": 1989,
-    "cache_write_tokens": 1109,
-    "blocks": [
-     {
-      "type": "tool_use",
-      "id": "toolu_01Wdt4cJJRCP7fNSVryPKGev",
-      "name": "submit_proposal",
-      "input": {
-       "summary": "Pausing the House fund would clear the card in 5 months instead of 7, and cut its interest from ₱9,358.80 to ₱6,804.20. But the House fund would then have no projected date and would be off track, against a need of ₱5,000.00 a month for the Dec 1, 2031 target. Keeping ₱5,050.00 a month to the House fund keeps it on track, and the card still gets the rest of the surplus, so we suggest keeping the House fund going.",
-       "what_if": "goals1-W2",
-       "sources": [
-        "figure:goals1-W2:plan.unallocated",
-        "figure:goal.on_track@goal:house-fund",
+        "figure:goals1-W1:goal.projected_date@goal:house-fund",
+        "figure:goals1-W2:debt.total_interest@debt:credit-card",
         "figure:goal.required_monthly@goal:house-fund",
+        "figure:goal.on_track@goal:house-fund",
         "figure:goal.projected_date@goal:house-fund",
-        "figure:goals1-W1:goal.on_track@goal:house-fund",
-        "figure:goals1-W1:debt.payoff_months@debt:credit-card",
         "figure:debt.payoff_months@debt:credit-card",
-        "figure:debt.total_interest@debt:credit-card",
-        "figure:goals1-W1:debt.total_interest@debt:credit-card",
-        "fact:goal:house-fund/plan.allocation",
         "decision:D3",
+        "fact:account:emergency-fund/plan.allocation",
         "said"
        ]
       }
@@ -1562,57 +1552,303 @@
    "request_sha256": "935d6e46917b264f6ae378b4a77ebc2131e46c5edeba5dbf5234c84a105d307d",
    "reply": {
     "deployment": "claude-opus-5-5",
-    "text": "This is a plan touching debt and savings (and goals). Ask specialists.",
+    "text": "This is a plan question that touches debt and savings (and the goal), so I'll ask the specialists.",
     "tool_calls": [
      {
-      "id": "toolu_01QNDDLKzdVmt5z9LeeQBeTk",
+      "id": "toolu_01FYyD2NTVvG4PpAmzJUFoYF",
       "name": "ask_debt",
-      "arguments": "{\"question\": \"The Villanueva household asks: \\\"Should we put the whole surplus on the card now to clear it in a few months?\\\" Surplus is \\u20b125,050 a month; today's plan has \\u20b110,000 on the credit card, \\u20b110,000 to the emergency fund and \\u20b15,050 to the house fund. Please run the move they named (whole surplus, figure:cashflow.monthly_surplus, on debt:credit-card) and show payoff months and interest against today. Avalanche preference applies. Past decisions D2/D3 kept a split for cash on hand (school, trip).\"}"
+      "arguments": "{\"question\": \"The Villanueva household asks: \\\"Should we put the whole surplus on the card now to clear it in a few months?\\\" Today's plan: \\u20b110,000 a month on the credit card, \\u20b110,000 to the emergency fund, \\u20b15,050 to the house fund (surplus \\u20b125,050). Earlier decisions D1-D3 kept cash in the fund for the roof, Lia's school and the November trip; those reasons are now past. Their strategy is avalanche. Please try the whole surplus on the card (rest on debt:credit-card, none elsewhere), and propose a move.\"}"
      },
      {
-      "id": "toolu_01YYvCaEKUHNUwZLxLRej4hU",
+      "id": "toolu_01D1oPR8DWVmQjGQgByhzk4M",
       "name": "ask_savings",
-      "arguments": "{\"question\": \"The Villanueva household asks whether to put the whole monthly surplus (\\u20b125,050) on the credit card to clear it in a few months, which would stop the \\u20b110,000 a month to the emergency fund (balance \\u20b1160,100, target \\u20b1210,000, 3 months). Assess what pausing the fund contribution does to runway and months to target, and propose a savings-side view of the move.\"}"
+      "arguments": "{\"question\": \"The Villanueva household asks: \\\"Should we put the whole surplus on the card now to clear it in a few months?\\\" Today's plan: \\u20b110,000 a month on the credit card, \\u20b110,000 to the emergency fund, \\u20b15,050 to the house fund. The fund is at 2.3 months of runway against a 3-month target. What does pausing the fund's allocation do to the fund, and what do you propose?\"}"
      },
      {
-      "id": "toolu_01LxXZ29TQay9XWFXbVTi99n",
+      "id": "toolu_01KZghtV7uQqQnDzE4qRTF1a",
       "name": "ask_goals",
-      "arguments": "{\"question\": \"The Villanueva household asks whether to put the whole monthly surplus (\\u20b125,050) on the credit card to clear it in a few months. That would stop the \\u20b15,050 a month to the House fund (target \\u20b1300,000 by Dec 1, 2031, needs \\u20b15,000 a month). Assess what pausing it for the card's payoff does to the goal's date and on-track status, and propose a goals-side view.\"}"
+      "arguments": "{\"question\": \"The Villanueva household asks: \\\"Should we put the whole surplus on the card now to clear it in a few months?\\\" Today \\u20b15,050 a month goes to the House fund (needs \\u20b15,000 a month for Dec 1, 2031). What happens to the house fund if its allocation goes to the card for a few months, and what do you propose?\"}"
      }
     ],
     "input_tokens": 15680,
-    "output_tokens": 601,
-    "cached_tokens": 11429,
+    "output_tokens": 594,
+    "cached_tokens": 15676,
     "finish_reason": "tool_calls",
-    "latency_ms": 5667,
-    "cache_write_tokens": 4247,
+    "latency_ms": 5700,
     "blocks": [
      {
       "type": "text",
-      "text": "This is a plan touching debt and savings (and goals). Ask specialists."
+      "text": "This is a plan question that touches debt and savings (and the goal), so I'll ask the specialists."
      },
      {
       "type": "tool_use",
-      "id": "toolu_01QNDDLKzdVmt5z9LeeQBeTk",
+      "id": "toolu_01FYyD2NTVvG4PpAmzJUFoYF",
       "name": "ask_debt",
       "input": {
-       "question": "The Villanueva household asks: \"Should we put the whole surplus on the card now to clear it in a few months?\" Surplus is ₱25,050 a month; today's plan has ₱10,000 on the credit card, ₱10,000 to the emergency fund and ₱5,050 to the house fund. Please run the move they named (whole surplus, figure:cashflow.monthly_surplus, on debt:credit-card) and show payoff months and interest against today. Avalanche preference applies. Past decisions D2/D3 kept a split for cash on hand (school, trip)."
+       "question": "The Villanueva household asks: \"Should we put the whole surplus on the card now to clear it in a few months?\" Today's plan: \u20b110,000 a month on the credit card, \u20b110,000 to the emergency fund, \u20b15,050 to the house fund (surplus \u20b125,050). Earlier decisions D1-D3 kept cash in the fund for the roof, Lia's school and the November trip; those reasons are now past. Their strategy is avalanche. Please try the whole surplus on the card (rest on debt:credit-card, none elsewhere), and propose a move."
       }
      },
      {
       "type": "tool_use",
-      "id": "toolu_01YYvCaEKUHNUwZLxLRej4hU",
+      "id": "toolu_01D1oPR8DWVmQjGQgByhzk4M",
       "name": "ask_savings",
       "input": {
-       "question": "The Villanueva household asks whether to put the whole monthly surplus (₱25,050) on the credit card to clear it in a few months, which would stop the ₱10,000 a month to the emergency fund (balance ₱160,100, target ₱210,000, 3 months). Assess what pausing the fund contribution does to runway and months to target, and propose a savings-side view of the move."
+       "question": "The Villanueva household asks: \"Should we put the whole surplus on the card now to clear it in a few months?\" Today's plan: \u20b110,000 a month on the credit card, \u20b110,000 to the emergency fund, \u20b15,050 to the house fund. The fund is at 2.3 months of runway against a 3-month target. What does pausing the fund's allocation do to the fund, and what do you propose?"
       }
      },
      {
       "type": "tool_use",
-      "id": "toolu_01LxXZ29TQay9XWFXbVTi99n",
+      "id": "toolu_01KZghtV7uQqQnDzE4qRTF1a",
       "name": "ask_goals",
       "input": {
-       "question": "The Villanueva household asks whether to put the whole monthly surplus (₱25,050) on the credit card to clear it in a few months. That would stop the ₱5,050 a month to the House fund (target ₱300,000 by Dec 1, 2031, needs ₱5,000 a month). Assess what pausing it for the card's payoff does to the goal's date and on-track status, and propose a goals-side view."
+       "question": "The Villanueva household asks: \"Should we put the whole surplus on the card now to clear it in a few months?\" Today \u20b15,050 a month goes to the House fund (needs \u20b15,000 a month for Dec 1, 2031). What happens to the house fund if its allocation goes to the card for a few months, and what do you propose?"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "ts:q21/orchestrator/2",
+   "request_sha256": "e1b1d416c026a29ed288885ba359c9c6102232dc817b0ea054de815faa6eb199",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01BFSVFLjPKdCff1dYrm6StV",
+      "name": "run_what_if",
+      "arguments": "{\"allocations\": [{\"entity\": \"goal:house-fund\", \"amount\": \"figure:goal.required_monthly@goal:house-fund\"}, {\"entity\": \"account:emergency-fund\", \"amount\": \"none\"}, {\"entity\": \"debt:credit-card\", \"amount\": \"rest\"}], \"changes\": [], \"new\": []}"
+     }
+    ],
+    "input_tokens": 18420,
+    "output_tokens": 269,
+    "cached_tokens": 15676,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3067,
+    "cache_write_tokens": 2740,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS9AYKEAgkGAI4AUIIdGhpbmtpbmcSDCKkD+GxRH1PfbMtXBoMNLgGQlVaxF3nRsWWIjA3W4nHCd6aBxTSusG1vVoHUjPszyV2i1D6Vpp7owxwGA05h0XK0kF8E6PyburqiU8qkQbJMAbJxvV3y+Id3gDlJiuD1CjhhM+KB/xJHF8hyi9CuWQAmjWdWyKKKQUhB9UewX7gBvciiwrRa4GQ35A4BkxjzELI+wGuTyGl1VSvQHNWeY3CDOhUD9UwyRKGIMAgWfdo1c5zg27+gNwYCTtNoaG7VE6hEy2pi86NfsszY7nnqNBeRxQaQ5n8S0FYiRbiU2rSEiLkGh1xXfG/ebjNPfGL16Qc6/T1KHfmgjd+5rnhYhvWOdKqnhCHbF6cwgjtHKbdqaQgeSjmx1aSjikZIDmx8/ozQvIpq3cxtkKiWbWuJmT+cZhFbUcodkIcKCJigKfOMiqgFSImuw8TI03XZawpdnm2PqQa9LS4RfocZFraHE2GS7qqXb9M59qT2zWXCYhDjEI7+oFMwC8lFxj1qjLmfvNacql7cuIRkPbq/bzCZHl8DASjtnC9IQ8EZjDLzoDpOLNYt7Z44dFKYMlvp0zP9gEzglbmq4RbL5g4xxz4e7T6oCVcmW5BjsXcBU66bPfO/6n0Uc7EnE4YDRIiIEngWm/nwejy80+Z9i0ehEPuGoo1iesJFw4Wdr5r8/I4HmUjURJ8oG+lYTcN8ix69auPiV5sWezHqfcyEZdXn1sJ1KYfQETVBf5/YrpeFg8t5FTXtVdbwXgfSTOmbICctcUSOiVfGvnwZexDzCf2hqgM5r1h3pLoq5de1T3fZvPDAXJtNrCTU+pD85AolY5UlhBv0JW/s41CoURlrQyOTA4Ln5T1Tzv8ZNpI8IOatokhN/Wbpdr+KPYB54ji7ct7gri3JbyISCT0zBAxioFOYSuEEnurCtKmGfL6nUQKxwvSmqPkOMIrUzxCOARLSCrgWWBpUGVvnyCQ/8WR1j4TP35vWsizeLPLyKhf5TuZlirvqD9ci9KcqtOJLfqN/wcFil3oRO4Ugvqud6rR7ZI1J7STjJn7pJI0algf725JSf6+BJ+eFbgwWuZD/LwcrUoc1BgaCwMR6b1R/R1I4a4FWaKrLIoi0dcGm2CniH8OY9QdVCefTYKB6YVmG6KAdv8ABzQnshgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01BFSVFLjPKdCff1dYrm6StV",
+      "name": "run_what_if",
+      "input": {
+       "allocations": [
+        {
+         "entity": "goal:house-fund",
+         "amount": "figure:goal.required_monthly@goal:house-fund"
+        },
+        {
+         "entity": "account:emergency-fund",
+         "amount": "none"
+        },
+        {
+         "entity": "debt:credit-card",
+         "amount": "rest"
+        }
+       ],
+       "changes": [],
+       "new": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "ts:q21/orchestrator/3",
+   "request_sha256": "174e415f337574a32deb0e292c5fb285d34a70136ff63fef69b04e7f480ecc4e",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_017syf9socm25cJ9WUX2b35A",
+      "name": "submit_answer",
+      "arguments": "{\"kind\": \"plan\", \"reply\": \"You can, and it would clear the card fast. The card charges 3% a month, the highest rate you have, so your avalanche order puts it first. The catch is that putting all \\u20b125,050.00 on the card means nothing goes to the emergency fund or the House fund for those months. Your fund covers 2.3 months of essentials, and your target is 3 months.\\n\\nHere are three ways to do it. Nothing has been saved or changed.\\n- A: The whole surplus on the card. The card is cleared in 3 months instead of 7, and its interest falls from \\u20b19,358.80 to \\u20b14,620.01. The emergency fund stops growing, and the House fund falls behind its Dec 1, 2031 date while it gets nothing.\\n- B: The House fund keeps \\u20b15,000.00 a month and the rest, \\u20b120,050.00, goes on the card. The card is cleared in 4 months, with \\u20b15,499.15 in interest. The House fund stays on track, but the emergency fund pauses.\\n- C: Keep today's split: \\u20b110,000.00 on the card, \\u20b110,000.00 to the fund and \\u20b15,050.00 to the House fund. The card takes 7 months, and the fund reaches its target in 5 months.\\n\\nWhat I'd weigh: in the past you kept cash on hand for the roof, Lia's school and the November trip. If nothing big is coming in the next few months, A or B save the most interest. If you'd like a fuller cushion first, C keeps building the fund. The choice is yours.\\n\\nIs anything big coming in the next few months that you'd want cash ready for?\", \"sources\": [\"figure:cashflow.monthly_surplus\", \"figure:savings.emergency_runway_months\", \"fact:household.emergency_months_target\", \"fact:preference.debt_strategy\", \"figure:debt1-W2:debt.payoff_months@debt:credit-card\", \"figure:debt1-W2:debt.total_interest@debt:credit-card\", \"figure:debt.total_interest@debt:credit-card\", \"figure:orch-W1:debt.payoff_months@debt:credit-card\", \"figure:orch-W1:debt.total_interest@debt:credit-card\", \"figure:savings.months_to_target\", \"decision:D1\", \"decision:D2\", \"decision:D3\"], \"options\": [{\"label\": \"A: whole surplus on the card\", \"what_if\": \"debt1-W2\", \"summary\": \"\\u20b125,050.00 a month on the card clears it in 3 months, with \\u20b14,620.01 in interest. The fund and the House fund get nothing for now.\", \"sources\": [\"figure:debt1-W2:debt.payoff_months@debt:credit-card\", \"figure:debt1-W2:debt.total_interest@debt:credit-card\", \"said\"], \"specialists\": [\"debt\"]}, {\"label\": \"B: House fund kept, the rest on the card\", \"what_if\": \"orch-W1\", \"summary\": \"\\u20b120,050.00 a month on the card clears it in 4 months, with \\u20b15,499.15 in interest. The House fund keeps \\u20b15,000.00 a month and the emergency fund pauses.\", \"sources\": [\"figure:orch-W1:debt.payoff_months@debt:credit-card\", \"figure:orch-W1:debt.total_interest@debt:credit-card\", \"fact:preference.debt_strategy\"], \"specialists\": [\"debt\", \"goals\"]}, {\"label\": \"C: keep today's split\", \"what_if\": \"savings1-W2\", \"summary\": \"\\u20b110,000.00 on the card (7 months), \\u20b110,000.00 to the fund (target in 5 months) and \\u20b15,050.00 to the House fund.\", \"sources\": [\"figure:savings.months_to_target\", \"figure:debt.payoff_months@debt:credit-card\", \"decision:D3\"], \"specialists\": [\"savings\"]}], \"recommended\": \"\", \"resolution\": {\"what_if\": \"\", \"rejected\": \"\", \"reason\": \"The proposals asked for more than the \\u20b125,050.00 you have each month, so no single plan could follow all of them. Your avalanche preference favours the card, and your past choices kept cash on hand, but the reasons for those choices have now passed. So it's your call: clear the card quickly, or keep building the fund.\"}, \"why\": \"\", \"topic\": \"whole surplus on the credit card\", \"asks\": \"Is anything big coming in the next few months that you'd want cash ready for?\"}"
+     }
+    ],
+    "input_tokens": 19144,
+    "output_tokens": 1606,
+    "cached_tokens": 18416,
+    "finish_reason": "tool_calls",
+    "latency_ms": 12903,
+    "cache_write_tokens": 726,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_017syf9socm25cJ9WUX2b35A",
+      "name": "submit_answer",
+      "input": {
+       "kind": "plan",
+       "reply": "You can, and it would clear the card fast. The card charges 3% a month, the highest rate you have, so your avalanche order puts it first. The catch is that putting all \u20b125,050.00 on the card means nothing goes to the emergency fund or the House fund for those months. Your fund covers 2.3 months of essentials, and your target is 3 months.\n\nHere are three ways to do it. Nothing has been saved or changed.\n- A: The whole surplus on the card. The card is cleared in 3 months instead of 7, and its interest falls from \u20b19,358.80 to \u20b14,620.01. The emergency fund stops growing, and the House fund falls behind its Dec 1, 2031 date while it gets nothing.\n- B: The House fund keeps \u20b15,000.00 a month and the rest, \u20b120,050.00, goes on the card. The card is cleared in 4 months, with \u20b15,499.15 in interest. The House fund stays on track, but the emergency fund pauses.\n- C: Keep today's split: \u20b110,000.00 on the card, \u20b110,000.00 to the fund and \u20b15,050.00 to the House fund. The card takes 7 months, and the fund reaches its target in 5 months.\n\nWhat I'd weigh: in the past you kept cash on hand for the roof, Lia's school and the November trip. If nothing big is coming in the next few months, A or B save the most interest. If you'd like a fuller cushion first, C keeps building the fund. The choice is yours.\n\nIs anything big coming in the next few months that you'd want cash ready for?",
+       "sources": [
+        "figure:cashflow.monthly_surplus",
+        "figure:savings.emergency_runway_months",
+        "fact:household.emergency_months_target",
+        "fact:preference.debt_strategy",
+        "figure:debt1-W2:debt.payoff_months@debt:credit-card",
+        "figure:debt1-W2:debt.total_interest@debt:credit-card",
+        "figure:debt.total_interest@debt:credit-card",
+        "figure:orch-W1:debt.payoff_months@debt:credit-card",
+        "figure:orch-W1:debt.total_interest@debt:credit-card",
+        "figure:savings.months_to_target",
+        "decision:D1",
+        "decision:D2",
+        "decision:D3"
+       ],
+       "options": [
+        {
+         "label": "A: whole surplus on the card",
+         "what_if": "debt1-W2",
+         "summary": "\u20b125,050.00 a month on the card clears it in 3 months, with \u20b14,620.01 in interest. The fund and the House fund get nothing for now.",
+         "sources": [
+          "figure:debt1-W2:debt.payoff_months@debt:credit-card",
+          "figure:debt1-W2:debt.total_interest@debt:credit-card",
+          "said"
+         ],
+         "specialists": [
+          "debt"
+         ]
+        },
+        {
+         "label": "B: House fund kept, the rest on the card",
+         "what_if": "orch-W1",
+         "summary": "\u20b120,050.00 a month on the card clears it in 4 months, with \u20b15,499.15 in interest. The House fund keeps \u20b15,000.00 a month and the emergency fund pauses.",
+         "sources": [
+          "figure:orch-W1:debt.payoff_months@debt:credit-card",
+          "figure:orch-W1:debt.total_interest@debt:credit-card",
+          "fact:preference.debt_strategy"
+         ],
+         "specialists": [
+          "debt",
+          "goals"
+         ]
+        },
+        {
+         "label": "C: keep today's split",
+         "what_if": "savings1-W2",
+         "summary": "\u20b110,000.00 on the card (7 months), \u20b110,000.00 to the fund (target in 5 months) and \u20b15,050.00 to the House fund.",
+         "sources": [
+          "figure:savings.months_to_target",
+          "figure:debt.payoff_months@debt:credit-card",
+          "decision:D3"
+         ],
+         "specialists": [
+          "savings"
+         ]
+        }
+       ],
+       "recommended": "",
+       "resolution": {
+        "what_if": "",
+        "rejected": "",
+        "reason": "The proposals asked for more than the \u20b125,050.00 you have each month, so no single plan could follow all of them. Your avalanche preference favours the card, and your past choices kept cash on hand, but the reasons for those choices have now passed. So it's your call: clear the card quickly, or keep building the fund."
+       },
+       "why": "",
+       "topic": "whole surplus on the credit card",
+       "asks": "Is anything big coming in the next few months that you'd want cash ready for?"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "ts:q21/orchestrator/4",
+   "request_sha256": "45461e8604b4a92f114ff1a606b048d975fb34037582ecad181f3ae791875e86",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01TUKUawAG2Rzqb2K9Qk5Jde",
+      "name": "submit_answer",
+      "arguments": "{\"kind\": \"plan\", \"reply\": \"You can, and it would clear the card fast. The card charges 3% a month, the highest rate you have, so your avalanche order puts it first. The catch is that putting all \\u20b125,050.00 on the card means nothing goes to the emergency fund or the House fund for those months. Your fund covers 2.3 months of essentials, and your target is 3 months.\\n\\nHere are three ways to do it. Nothing has been saved or changed.\\n- A: The whole surplus on the card. The card is cleared in 3 months instead of 7, and its interest falls from \\u20b19,358.80 to \\u20b14,620.01. The emergency fund stops growing, and the House fund falls behind its Dec 1, 2031 date while it gets nothing.\\n- B: The House fund keeps \\u20b15,000.00 a month and the rest, \\u20b120,050.00, goes on the card. The card is cleared in 4 months, with \\u20b15,499.15 in interest. The House fund stays on track, but the emergency fund pauses.\\n- C: Keep today's split: \\u20b110,000.00 on the card, \\u20b110,000.00 to the fund and \\u20b15,050.00 to the House fund. The card takes 7 months, and the fund reaches its target in 5 months.\\n\\nWhat I'd weigh: in the past you kept cash on hand for the roof, Lia's school and the November trip. If nothing big is coming in the next few months, A or B save the most interest. If you'd like a fuller cushion first, C keeps building the fund. The choice is yours.\\n\\nIs anything big coming in the next few months that you'd want cash ready for?\", \"sources\": [\"figure:cashflow.monthly_surplus\", \"figure:savings.emergency_runway_months\", \"fact:household.emergency_months_target\", \"fact:preference.debt_strategy\", \"figure:debt1-W2:debt.payoff_months@debt:credit-card\", \"figure:debt1-W2:debt.total_interest@debt:credit-card\", \"figure:debt.total_interest@debt:credit-card\", \"figure:orch-W1:debt.payoff_months@debt:credit-card\", \"figure:orch-W1:debt.total_interest@debt:credit-card\", \"figure:savings.months_to_target\", \"decision:D1\", \"decision:D2\", \"decision:D3\"], \"options\": [{\"label\": \"A: whole surplus on the card\", \"what_if\": \"debt1-W2\", \"summary\": \"\\u20b125,050.00 a month on the card clears it in 3 months, with \\u20b14,620.01 in interest. The fund and the House fund get nothing for now.\", \"sources\": [\"figure:debt1-W2:debt.payoff_months@debt:credit-card\", \"figure:debt1-W2:debt.total_interest@debt:credit-card\", \"said\"], \"specialists\": [\"debt\"]}, {\"label\": \"B: House fund kept, the rest on the card\", \"what_if\": \"orch-W1\", \"summary\": \"\\u20b120,050.00 a month on the card clears it in 4 months, with \\u20b15,499.15 in interest. The House fund keeps \\u20b15,000.00 a month and the emergency fund pauses.\", \"sources\": [\"figure:orch-W1:debt.payoff_months@debt:credit-card\", \"figure:orch-W1:debt.total_interest@debt:credit-card\", \"fact:preference.debt_strategy\"], \"specialists\": [\"debt\", \"goals\"]}, {\"label\": \"C: keep today's split\", \"what_if\": \"savings1-W2\", \"summary\": \"\\u20b110,000.00 on the card (7 months), \\u20b110,000.00 to the fund (target in 5 months) and \\u20b15,050.00 to the House fund.\", \"sources\": [\"figure:savings1-W2:plan.unallocated\", \"figure:savings.months_to_target\", \"decision:D3\"], \"specialists\": [\"savings\"]}], \"recommended\": \"\", \"resolution\": {\"what_if\": \"\", \"rejected\": \"\", \"reason\": \"The proposals asked for more than the \\u20b125,050.00 you have each month, so no single plan could follow all of them. Your avalanche preference favours the card, and your past choices kept cash on hand, but the reasons for those choices have now passed. So it's your call: clear the card quickly, or keep building the fund.\"}, \"why\": \"\", \"topic\": \"whole surplus on the credit card\", \"asks\": \"Is anything big coming in the next few months that you'd want cash ready for?\"}"
+     }
+    ],
+    "input_tokens": 20800,
+    "output_tokens": 1616,
+    "cached_tokens": 19142,
+    "finish_reason": "tool_calls",
+    "latency_ms": 11585,
+    "cache_write_tokens": 1656,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01TUKUawAG2Rzqb2K9Qk5Jde",
+      "name": "submit_answer",
+      "input": {
+       "kind": "plan",
+       "reply": "You can, and it would clear the card fast. The card charges 3% a month, the highest rate you have, so your avalanche order puts it first. The catch is that putting all \u20b125,050.00 on the card means nothing goes to the emergency fund or the House fund for those months. Your fund covers 2.3 months of essentials, and your target is 3 months.\n\nHere are three ways to do it. Nothing has been saved or changed.\n- A: The whole surplus on the card. The card is cleared in 3 months instead of 7, and its interest falls from \u20b19,358.80 to \u20b14,620.01. The emergency fund stops growing, and the House fund falls behind its Dec 1, 2031 date while it gets nothing.\n- B: The House fund keeps \u20b15,000.00 a month and the rest, \u20b120,050.00, goes on the card. The card is cleared in 4 months, with \u20b15,499.15 in interest. The House fund stays on track, but the emergency fund pauses.\n- C: Keep today's split: \u20b110,000.00 on the card, \u20b110,000.00 to the fund and \u20b15,050.00 to the House fund. The card takes 7 months, and the fund reaches its target in 5 months.\n\nWhat I'd weigh: in the past you kept cash on hand for the roof, Lia's school and the November trip. If nothing big is coming in the next few months, A or B save the most interest. If you'd like a fuller cushion first, C keeps building the fund. The choice is yours.\n\nIs anything big coming in the next few months that you'd want cash ready for?",
+       "sources": [
+        "figure:cashflow.monthly_surplus",
+        "figure:savings.emergency_runway_months",
+        "fact:household.emergency_months_target",
+        "fact:preference.debt_strategy",
+        "figure:debt1-W2:debt.payoff_months@debt:credit-card",
+        "figure:debt1-W2:debt.total_interest@debt:credit-card",
+        "figure:debt.total_interest@debt:credit-card",
+        "figure:orch-W1:debt.payoff_months@debt:credit-card",
+        "figure:orch-W1:debt.total_interest@debt:credit-card",
+        "figure:savings.months_to_target",
+        "decision:D1",
+        "decision:D2",
+        "decision:D3"
+       ],
+       "options": [
+        {
+         "label": "A: whole surplus on the card",
+         "what_if": "debt1-W2",
+         "summary": "\u20b125,050.00 a month on the card clears it in 3 months, with \u20b14,620.01 in interest. The fund and the House fund get nothing for now.",
+         "sources": [
+          "figure:debt1-W2:debt.payoff_months@debt:credit-card",
+          "figure:debt1-W2:debt.total_interest@debt:credit-card",
+          "said"
+         ],
+         "specialists": [
+          "debt"
+         ]
+        },
+        {
+         "label": "B: House fund kept, the rest on the card",
+         "what_if": "orch-W1",
+         "summary": "\u20b120,050.00 a month on the card clears it in 4 months, with \u20b15,499.15 in interest. The House fund keeps \u20b15,000.00 a month and the emergency fund pauses.",
+         "sources": [
+          "figure:orch-W1:debt.payoff_months@debt:credit-card",
+          "figure:orch-W1:debt.total_interest@debt:credit-card",
+          "fact:preference.debt_strategy"
+         ],
+         "specialists": [
+          "debt",
+          "goals"
+         ]
+        },
+        {
+         "label": "C: keep today's split",
+         "what_if": "savings1-W2",
+         "summary": "\u20b110,000.00 on the card (7 months), \u20b110,000.00 to the fund (target in 5 months) and \u20b15,050.00 to the House fund.",
+         "sources": [
+          "figure:savings1-W2:plan.unallocated",
+          "figure:savings.months_to_target",
+          "decision:D3"
+         ],
+         "specialists": [
+          "savings"
+         ]
+        }
+       ],
+       "recommended": "",
+       "resolution": {
+        "what_if": "",
+        "rejected": "",
+        "reason": "The proposals asked for more than the \u20b125,050.00 you have each month, so no single plan could follow all of them. Your avalanche preference favours the card, and your past choices kept cash on hand, but the reasons for those choices have now passed. So it's your call: clear the card quickly, or keep building the fund."
+       },
+       "why": "",
+       "topic": "whole surplus on the credit card",
+       "asks": "Is anything big coming in the next few months that you'd want cash ready for?"
       }
      }
     ]
@@ -1620,37 +1856,120 @@
   },
   {
    "key": "ts:q21/savings#1/1",
-   "request_sha256": "50a528ece823854a11b8e6d3505ef73709766b652826dee2a9778497ec5ab8ac",
+   "request_sha256": "63d3bb56d488209c310835efb33cb2eae1ef391e492071c9e51193dc56596c2c",
    "reply": {
     "deployment": "claude-haiku-5-5",
     "text": "",
     "tool_calls": [
      {
-      "id": "toolu_01KYNajG7H3aZCTdPZA61CS2",
+      "id": "toolu_01N7PGxiUFhpDUbKBM4WgaXp",
       "name": "run_what_if",
-      "arguments": "{\"allocations\": [{\"entity\": \"debt:credit-card\", \"amount\": \"figure:cashflow.monthly_surplus\"}, {\"entity\": \"account:emergency-fund\", \"amount\": \"none\"}, {\"entity\": \"goal:house-fund\", \"amount\": \"none\"}]}"
+      "arguments": "{\"allocations\": [{\"entity\": \"debt:credit-card\", \"amount\": \"figure:cashflow.monthly_surplus\"}, {\"entity\": \"account:emergency-fund\", \"amount\": \"none\"}]}"
      },
      {
-      "id": "toolu_011ZfpDPtoWeGth1MNuXxn9p",
+      "id": "toolu_01QHfLos6i3k1b1NHe31pMLG",
+      "name": "run_what_if",
+      "arguments": "{\"allocations\": [{\"entity\": \"debt:credit-card\", \"amount\": \"fact:debt:credit-card/plan.allocation\"}, {\"entity\": \"account:emergency-fund\", \"amount\": \"fact:account:emergency-fund/plan.allocation\"}, {\"entity\": \"goal:house-fund\", \"amount\": \"fact:goal:house-fund/plan.allocation\"}]}"
+     },
+     {
+      "id": "toolu_017YRveFSKzNuQGNd93GtHWD",
       "name": "get_figures",
-      "arguments": "{\"refs\": [\"savings.emergency_runway_months\", \"savings.months_to_target\", \"debt.payoff_months@debt:credit-card\", \"debt.total_interest@debt:credit-card\"]}"
+      "arguments": "{\"refs\": [\"savings.months_to_target\", \"savings.emergency_runway_months\", \"debt.payoff_months@debt:credit-card\"]}"
      }
     ],
-    "input_tokens": 8163,
-    "output_tokens": 538,
-    "cached_tokens": 0,
+    "input_tokens": 8172,
+    "output_tokens": 680,
+    "cached_tokens": 7872,
     "finish_reason": "tool_calls",
-    "latency_ms": 2821,
-    "cache_write_tokens": 8159,
+    "latency_ms": 3232,
+    "cache_write_tokens": 296,
     "blocks": [
      {
       "type": "thinking",
       "thinking": "",
-      "signature": "CAQSkgsKEAgkGAI4AUIIdGhpbmtpbmcSDL4a97UBZI8AxmleqBoMPb1zJnZyvgm80LrbIjDFJM75daXNdvvkStCZTDmSu2lJjcOoC9Nb5tzgjcHGsfHGlEFD5zyl/Bq7Ed7cNa8qrwpC2CiKOfROH7h40907JZBgfwm48yFeyCY7rzdgq6P1mk6314a8y0irhBg+7qMNnpfne6s3oaNZbDxoN4sWgneNDs3yz2QZdSLYNWVGALTA4IE2y+Ded2PWR80kqzi7z/pnInycwIWh50Yp5YmZPYql0lthY40gaDDQ0gK1u9Fo08rK5v0AQAXp1Jt9ZeNs47e7UuqZxN0CEzfb6WVawQF4YgWfqYRXngSdJTUwGPpqfUlxBiBZebYja3WpPXnFWFzaDvtCSutCCVAzZRc3TO2cPAZFz1w/6PI0K3Y1Ecp8zsU2GEN2uCNLzmobSiowqzMIT1G2ArvOYlyECh00ApfjRyrCweI3CucUh8o1Fl6YY54joQck8Kr1g5NLdcbIbr4chrV/dXD0KVWJCQhPAnqvmsB2CmQ+4bjN+U9NzNII68zIbyL9LhrJYMbsqrxWHKMxiQ62/azxBCJ4khWk0YcHvRpzCwgh7e/PEHoiIq+nwmaXxr+SwS6fkmorDYRiSATG2HgI66LHBkJP48mjpFCkif43lcWQTaY+9Le4KRvPn3SX70bQy724ZhURfHTzLHVyXCueLIdDWJ1JztzSST92zlM65V0O39Wyid2hKLX3ZcXwxX6C1tEeHvhyhBXdcpcUN4T3CmsHcJPJND064yQv2hvWHtNuqf47/wQEaSACnGkO4aCFHgf5qy3SKznV1hxEm+skiWfYO+k3qatpbsyKeC3Wax2ZEZEi1HqgfzBSOop82iZHI+yX4X/VysZ5NapO46Bc1m8aNmyMYmKMP0XjSifVddmX3SrUKiu2rv1Q8L4p2IuOdvvX3NlyayfuRSIfeYTPS1xCcSdrcs6mdmTVKBfO1/EkCi+7CPmxhUS3sojREqC7kiR4/kqdSWdqxRFH2oxOW987t4PXvHhSZh3O7Wab242RriaTxOX/4/E6a+nziVgIu4VlH8USZkrIcRcunj7/Mo0aWF/mp4upCLlWUPMJ4mrxhqGJVOtqlsiHCbVr3tRg7P3Mov2dASr9z5XQK6nFs3YE7CVzGxp6pB09g0sO1PN9Z3ii93/rPwmWyhID5dqmSd4uuwAyiH12mygMGOGhe4xXpvm5G+t9d9zhVIQm2Out58g3yoKEokaxEZ13a78lVmL3Z2uJM29kTyrUXmVP4QxNylIvYc8TskV4ACBjlJyRTjQA2GwXRuL9APgWLWaXTeU6mmSq3Kyk0RpM6bRtMPXp70UW2pnM5isPWBkaJCr1NndfnX6LqL7ZtoQzbYDsjxR3xczbCBPUmYYBJ92QzBIYHiKkilGjF6QWlQZsi0yoyzGN+25e8WX2XbPpjancB/1tK2uEMoKPSGR8i8h62n65T9/hvjg2cTbY10KljrlZd64x4I35BvmhbMtXANYibSrxYGMcIURyqFsxanfb/yAmN8+4/S23OkbMrn0/NqMmW2eNHQIjzNbqQUrJMEgWH/pR1wnjj7o4jlEY2ta00IWq9Kbcwxwgs8Ss1vTVYw4JmgOdZcNDlQo2qp6MUF/DO2m/LNmGh82qN2wlaSLS0Sf7qxu8yGosIN6inQkADlvOMBQp9YqnWu+tIZzJbior2Tj2gccBRtyS4ZV71MujKcJE2Gi9wMEgvEyeBWi0/qZjdyZgO3XuWzJ6SF8qooNMpYnyLHoj54aoZS50z1nam+LdbYPa8Q2IlkBeOQg4Y89pMR1NZKh8vMcHkIYA/NLvjDW8y8J9mh2q6aPy+wv//7eEJtnJR1a319zR1wQCbbpxpUa7FE0s4u7XGAE="
+      "signature": "CAQShQsKEAgkGAI4AUIIdGhpbmtpbmcSDHVP0Fk9cmUL3pGOrRoMbDcl3SqGxLYChMwBIjBsVGxC4vpq+eEpjlRYgU//rJ5TMwQ/F4gAQqlXrPU8t5j9vS7MA0x3+/KzFhrJNEkqogoPZjzfc8fm98+0hP/uwcz0iG72vHoZyeO6WVKWTcdJqrWP6S5Jfcklnatj8ZYRiMRQAoVU08s56xfdx+VgoKyADvcajXyY9o22OhJkY9EbZPd79Jnb/McUCfZF/SJRJAaXfciRDJOw+9/vZk/pQbiWjse1pVu9v6fsHSAJRpwepoNvpBpmd0RULw3Jd+fQWTgElXuLbknmktM/S/hlmtQ03gKAwAfZgn7XCdT4MGNSSJ3Wi/U5RShfenvg6BpYLcvQQ984lbucTBHhlZ7Br7biZtOm3Dh04EaTOHfs4JzWFFnzCiZCEIn/eUrObDIvhWUZyE2pZzKNjI+0uwncxKcktE8kYy0bCFpjGqODSy9VVVWY1xiMuR+Ji8RnxTrbH55gpyQxz9Si7X2nxmIM2budVbT3MFzNUnRMt5AEdAMidLVIP/0cHaI0Ghuh97Uv1XtLEARBtH+ynJXBsrky4TQ53NEDGphUmAyE77WxQ2AcNTzegbA4RJaLqVRM9c20JujvTLA0omB/3rXsZoyRoycCF0XH65HAdXmd7DF8rpR9wKgT6ZDuihGTLaekI2NzGkTZDpwhI5ugQxSfAyVv9MmL/oeso5JhzCMSGCGFB0pIgKl0jYbErF59+vhbOI1yLB0f/aarJxvam46powfxgjvHqfBju2RBTdDIhJBKF9ezsuEO6Df3gdpuYvpDiZ2Dy3p3H4BZMGGn3/lqpHNuFLQsEURY1xcEMkoHq7ykWDl5+NGCc0OHFkJNFhCy6Ug/aM1nSYn/SmjodOF6VboinRonT8RXEAmuntkRl15Vczr5VHxOjlfK+ekyyZYEBsKBgHfVeqFm4BBRn3lchT4R5qTfAADqemYGHNrBnvq0rlLZjMlJQqDHxsrU/CUp9sobw6IXJggV4lK2Mm+xQiJqmWOQx2XNjmxDfhDn7YRB8sT6MlhjnprnTkfT/JpfsgFlPfsk9jzZXr4Upmzp9VJpCG9wb5o+vAIRRzxc5LdsqvXDffFDGniywgSzcwtvZFrgR69suQqiQ7aB9vL/cvRlKkJytnDd3rpFSVhSSL9OZ9KX5u97bUj+/0vTlJ+tewRzXYX5JwN2HI9sv76IQqxx3O/+YeXoW52S/5SuFNc7HDPApacwUzbIpbGW2lQ4httNZD+Fge1V2528skOEOGui8O/OoupdKFjr6hQW/ouIDtlF6gMj3MN4zKd6CPd94peXFZJcqCnl4VbElTxQQO/OOEVwhfYpq2FBGyJgjSGc1SZfvM7oY6diDRmAsb6JlmzhqXro9OEUzMlcnspypj25PzPr5VmvmZXZFM06NY9FxxPH/fv7zOczOfB2dAVHahouM47rb+3TWB0akUKi45kC82KV5lpu2GjCcgai8h40+WaFGMTiF6N09SkfCLfiaqbARkLlEFbdKbYwmf54teq1+98Orb7ECn/9ANan/VfnAOD8x/pu1ddfBM08z/qaF+QThsDPi+PCxIIXLwyPL7kYEoCRplAqCQs9XWfyjEDXsHnID2599j/wpgvNgVTVcglozX1FQzTf0qQFkm2HRa/RiaT0YogRiKNn8tYqPqFZIfiGTua6kaBpnzLKaiEt19cP3DSM8hDVCuILVdWSnItHheGmjA0PaxbjJ8EoT7C/bSIe6S3F9k4t7x4lIMgdp31V12RMON6IoehcPlecM/s4PxmZtL5BXkuT4KHauDFqL1QptLrc1yYVQjeDr0xfLD/nBiJ8OcN/bQf0slsIkj00dhE+heoYAQ=="
      },
      {
       "type": "tool_use",
-      "id": "toolu_01KYNajG7H3aZCTdPZA61CS2",
+      "id": "toolu_01N7PGxiUFhpDUbKBM4WgaXp",
+      "name": "run_what_if",
+      "input": {
+       "allocations": [
+        {
+         "entity": "debt:credit-card",
+         "amount": "figure:cashflow.monthly_surplus"
+        },
+        {
+         "entity": "account:emergency-fund",
+         "amount": "none"
+        }
+       ]
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01QHfLos6i3k1b1NHe31pMLG",
+      "name": "run_what_if",
+      "input": {
+       "allocations": [
+        {
+         "entity": "debt:credit-card",
+         "amount": "fact:debt:credit-card/plan.allocation"
+        },
+        {
+         "entity": "account:emergency-fund",
+         "amount": "fact:account:emergency-fund/plan.allocation"
+        },
+        {
+         "entity": "goal:house-fund",
+         "amount": "fact:goal:house-fund/plan.allocation"
+        }
+       ]
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_017YRveFSKzNuQGNd93GtHWD",
+      "name": "get_figures",
+      "input": {
+       "refs": [
+        "savings.months_to_target",
+        "savings.emergency_runway_months",
+        "debt.payoff_months@debt:credit-card"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "ts:q21/savings#1/2",
+   "request_sha256": "cfe6380243f879057e1f14017f6f9353504b9544bc4c5aeb635824ce48adf29b",
+   "reply": {
+    "deployment": "claude-haiku-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01TGzf7VddB4kzcC1WUipVWr",
+      "name": "run_what_if",
+      "arguments": "{\"allocations\": [{\"entity\": \"debt:credit-card\", \"amount\": \"figure:cashflow.monthly_surplus\"}, {\"entity\": \"account:emergency-fund\", \"amount\": \"none\"}, {\"entity\": \"goal:house-fund\", \"amount\": \"none\"}]}"
+     }
+    ],
+    "input_tokens": 9634,
+    "output_tokens": 252,
+    "cached_tokens": 8168,
+    "finish_reason": "tool_calls",
+    "latency_ms": 1573,
+    "cache_write_tokens": 1464,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnAgKEAgkGAI4AUIIdGhpbmtpbmcSDPtfGk0yXRNXDTrZhhoMZJwyF620Ch9Kko+cIjDZkDNTz9b3CQlhm0G84AFdO6lPm7mj62tY4oYY2hIMRKZpMsYwWmjvA/CmLxUmtnMquQcFcIm+JoJMO0WN28oOHOTxo/6LQyvYwkoFmP8CDm+PMxwScaBJ0Fy+0ZUjR0w44P7s9aaaXXX5BolbNAcjSZ86ENli7UkVvRewhR4Mc0sPtO/SRkYwV0VKepWARKzRG3u0xZJKvCPt/2PlkSYBuGaa4QN3mvc/Mvz+guSSHbIbJWfi3JmzqRYR0Vgur5ydTvgf+pw02Txhr4uKJK3/W+n2m5ltSaOuVLvEsuK/krHJqkw7doxfdtXWL/tCJxHYBcs2I2HUb2agJaGRJUMLM/kpc97B6/M8+JPH+Fo/Oz9gkZGqPvzBYdHwUarZ47rb6qPwDqmEEhfWwP3epXce5W9xQZ0Q85YOBdAlJCkFr28COcBQ0HtjA5gjoyaugKUrZyzEWN4SsOwED9nxCqXnlokh7XS4TJOT5zPl258R+wsyRvPTqjI9tjcsgNsKTBj1+1KqZDpZqqts9IV79gG40HJo1DO3LEgJIOjLlOwQrUWt+Hfc1lE0xEVN8ktGwZveY6BqkdxGi6TT2N6DKYmIGjqh7lwRwa5O2uIGCPscAXs0Fx/ZVvZwggXGOpBfuo3SQkcM16tHYTfe5HFBhlgKYQj+Vei8vJnqwYT4XTPY9XxMqSJbH4BxsitPbanBO3/GKrV0LnoKxPGnsR65PglZ/o+R2n0W1xbNMCW9F5IYLqYeNsQDQdGEEtmotEJDg4PiU0Iu/U3o7NA+0zv2iSjdd4HFx4CuV6qA6KTQ7LuTFg79kdp49UIqilWvu9vz+kA27OXWKRO100FRqxEwzlkxDgxm/75rWR6yc1TE0HJYFFNn/AxTS9+VsX8p1B5Y0lDE2r1UDTCHQ08HzQcOJviO901o8otjdZ7YwNIiLsD6Bv2583EfIbVST8jTGOKvaAQmPYqLIAa7ETsDGax4MpaLYCs0c6JM/FTeQV3zGnS6nw10TRLBncaTAs66HxAjrpG5c3ztNmUM1H8b9SZCA54QHr+S8yZG+XKxA7L7Ch7B3olxMtIMtqMrhfzuhmhG3hsSbrjPY+Gy+BzRlWkraI9WfD4jXdz0YVZuXyuaI6bfJjPBr45m6S3kF+hKFAL4e/6izvj62KM3tMBY29WsiKfFH+nb928wYfJpZ7zIJjFGiy9kfp06YYSSP1B/0sCmWBfPzIy8mKyQhQmQbmXK9TK7bbk7Uafjio2UmponwtcmNixAZUG/TJkImvo6ePctALrVaLfx02KDk5LmmKyqlIzxwCGD+GWMB0JDqnYLJTfi4mcvBdUgYt7OAYw+BRgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01TGzf7VddB4kzcC1WUipVWr",
       "name": "run_what_if",
       "input": {
        "allocations": [
@@ -1668,114 +1987,93 @@
         }
        ]
       }
-     },
-     {
-      "type": "tool_use",
-      "id": "toolu_011ZfpDPtoWeGth1MNuXxn9p",
-      "name": "get_figures",
-      "input": {
-       "refs": [
-        "savings.emergency_runway_months",
-        "savings.months_to_target",
-        "debt.payoff_months@debt:credit-card",
-        "debt.total_interest@debt:credit-card"
-       ]
-      }
-     }
-    ]
-   }
-  },
-  {
-   "key": "ts:q21/savings#1/2",
-   "request_sha256": "6140b030be57624ac1f32e614c8b9a5b12cc0a465bbdc558468ce16b9c04207f",
-   "reply": {
-    "deployment": "claude-haiku-5-5",
-    "text": "",
-    "tool_calls": [
-     {
-      "id": "toolu_013G76mRMtY4fnvbSdjPZx24",
-      "name": "run_what_if",
-      "arguments": "{\"allocations\": [{\"entity\": \"account:emergency-fund\", \"amount\": \"fact:account:emergency-fund/plan.allocation\"}, {\"entity\": \"debt:credit-card\", \"amount\": \"fact:debt:credit-card/plan.allocation\"}, {\"entity\": \"goal:house-fund\", \"amount\": \"rest\"}]}"
-     }
-    ],
-    "input_tokens": 9380,
-    "output_tokens": 522,
-    "cached_tokens": 8159,
-    "finish_reason": "tool_calls",
-    "latency_ms": 2879,
-    "cache_write_tokens": 1219,
-    "blocks": [
-     {
-      "type": "thinking",
-      "thinking": "",
-      "signature": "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"
-     },
-     {
-      "type": "tool_use",
-      "id": "toolu_013G76mRMtY4fnvbSdjPZx24",
-      "name": "run_what_if",
-      "input": {
-       "allocations": [
-        {
-         "entity": "account:emergency-fund",
-         "amount": "fact:account:emergency-fund/plan.allocation"
-        },
-        {
-         "entity": "debt:credit-card",
-         "amount": "fact:debt:credit-card/plan.allocation"
-        },
-        {
-         "entity": "goal:house-fund",
-         "amount": "rest"
-        }
-       ]
-      }
      }
     ]
    }
   },
   {
    "key": "ts:q21/savings#1/3",
-   "request_sha256": "fdc3e38650a5ece4bcd0f950c39bc1a9ea86a12323469f65183deb7ef7fa54ff",
+   "request_sha256": "7943ac8ebcb6510e47ad01938978fbb759a1573defc4fb56aa4374bf66c4865b",
    "reply": {
     "deployment": "claude-haiku-5-5",
     "text": "",
     "tool_calls": [
      {
-      "id": "toolu_01F8ff2eWtLgC3iYwbZy929T",
+      "id": "toolu_01GcwwaQ6es9m9FDCjujqFty",
       "name": "submit_proposal",
-      "arguments": "{\"summary\": \"Putting the whole \\u20b125,050.00 on the card clears it in 3 months instead of 7, but it stops the emergency fund completely: the fund stays at 2.3 months of runway and never reaches its \\u20b1210,000.00 target, which it reaches in 5 months at \\u20b110,000.00 a month. My suggestion is to keep the \\u20b110,000.00 going to the fund and the card, as the household chose before, and to look again once the fund reaches its target.\", \"what_if\": \"savings1-W2\", \"sources\": [\"figure:savings1-W1:debt.payoff_months@debt:credit-card\", \"figure:savings1-W1:debt.total_interest@debt:credit-card\", \"figure:savings1-W1:savings.months_to_target\", \"figure:savings.emergency_runway_months\", \"figure:savings.months_to_target\", \"figure:savings1-W2:savings.months_to_target\", \"fact:household.emergency_months_target\", \"fact:preference.debt_strategy\", \"decision:D2\", \"decision:D3\", \"said\"]}"
+      "arguments": "{\"summary\": \"Pausing the emergency fund stops its growth: with nothing going in, the fund stays at 2.3 months of runway against the 3-month target, and the 5 months to target no longer applies. Putting the full \\u20b125,050.00 on the credit card clears it in 3 months instead of 7, but the house fund would also stop. I propose keeping today's split, \\u20b110,000 a month to the fund and \\u20b110,000 to the card, which keeps the fund moving toward its target and is the split the household chose in October.\", \"what_if\": \"savings1-W2\", \"sources\": [\"figure:savings1-W3:savings.emergency_runway_months\", \"figure:savings.months_to_target\", \"figure:savings.emergency_runway_months\", \"figure:savings1-W3:debt.payoff_months@debt:credit-card\", \"figure:debt.payoff_months@debt:credit-card\", \"figure:savings1-W3:goal.on_track@goal:house-fund\", \"fact:household.emergency_months_target\", \"decision:D3\", \"said\"]}"
      }
     ],
-    "input_tokens": 10086,
-    "output_tokens": 621,
-    "cached_tokens": 9378,
+    "input_tokens": 9152,
+    "output_tokens": 806,
+    "cached_tokens": 0,
     "finish_reason": "tool_calls",
-    "latency_ms": 3139,
-    "cache_write_tokens": 706,
+    "latency_ms": 3937,
+    "cache_write_tokens": 9150,
     "blocks": [
      {
       "type": "thinking",
       "thinking": "",
-      "signature": "CAQSxgkKEAgkGAI4AUIIdGhpbmtpbmcSDHeF+nOKjEHZYhOxcBoM9DYR1ipnWPvlIC6RIjB/3xIygCCrPUxuuPwQLgrzizBqKqQTSoTJB875oSLVD13/vzwipt/km71xadYKWzUq4wjzBoVEn6NQn1HH9YDYcdw/YoEj1LJjiLVxxYLTPWfzdpNkFPytgvqd/7/xESnuMIVNX1J20J2H3U4MLjbWFisWULGwQoINJFcMl2z+3Ek5Ry98n7OC3bAN+S0fPFDpuS5a8umbgJkg0K/HNzcLkd+gmiBwtqoVeAA+SVQem+Z9QWJk9cmiW3sIbI5EODsmh1+k0tpXpYzGnEdjl9tik628V2DNiMyGgO7Fnp8bJfs7dlxTTQjOEPf0VWdJ5KZbcGXIGRYgaB1P3AFa8oc5fUNc5EFhwvMEBL0rsM64BnH63lbp3Zgp6yQ31LZE0e7mdJezGNiAbPxkK9z6E9TTYhTGOHuj/RKzdx2EVqQer/RxbDCmWLHzqW7XA6zLjTT6pT/AvPDHCYRQ5WnotDrRc8p3JBzbgK6MY63WQWMBI0Rw0Yc2uRGGJUD9ajeMUG3ecWdCovjQk+YhFloZM/zOm+VOEunoEUgHbryeLObdKyjzFflZ3LBzRlJ3p6C8PBybxMrzSYgiwz3pjCfEPPDlD+4zUlA1SCX7inCzaUkd52Vi1xKnYNUnJJftHX7XHV4rn8BvCssnmaAg2JKPTMWU3GtKq7glr7/d1JywuTfRNoyQJQPv4nPOCQtOwqG5g8CRH+vo7AcbSdWzX0VcR7sL133Z0myxyXhncaSQo2Gw/oPNRH7D7IPboJlu2o8Y8oBN5H1+Pl5BRwIjUk3G/0W+qIk6UWX2b+/0bR5wkRkl9qoYazKIAyeiTItp6iT8ALdAHFdVLQF1e3X4XNLAWapcRPS5Ig36N8VOUlJRB3u/Yy2XFvPfOvdu+E7/M0aUhDYFXRqLPVq+lNAFBNY+Sz9KwMF8RolveGLhopcqUilNzG1sqdgujIyF6H6EMFc6Yxw/eXJw1S8rV9uV1PQ5rxOcGzB4+PYGafk2Xy6I+BaqDpBhXP+NazOSUhnpqzLI7Pfc/I+JQvFBobXdax9ew59wDu6OSXgDB0jbGej05Le7YzAjxsSOFovZqaJcjilkMSXGQhLRpDxodHpOT4OUVX/Cz8h8nOb5WHG20iDIFy/YutEe2wJjV0MxxoEGqwVAHqgDvbxEgySU45CKRBr5xNgRYX/cNmcK3vyCZlOvHr4uOw9XXll8HhoQKd4/ItwmWzKB2rsvqBqH3piGyvA3yr96oH9dEZ/tlKMb2mlLCY0g1pEIvc6hLr9IKk82e7ybdEj5nWeqU5KX+3sw0k7sf0wx0XlVc9PenuAvDyHZf6Ql92IjQDlFptd9JD9FNv4nyMXwCpatzcjhWbzCgjkdafEJF8wV7M152PE/NY8B0xowafja9owqb/htHFebw21LoYlMri0ZxzdFlvg4zCvQkWhS0LhtEKlffeR590SqzluiqPOqAO18ZxnxmOoiRMD3uv5U6/GBs3XUJhav4uQ7F5csbAD9QQS9gRR3ysOTaB9u7QYxXWHiWpvWi+MXypyO3iEQD0ba5vU2lfwWpkLI7LQtd21MJPN/GAE="
+      "signature": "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"
      },
      {
       "type": "tool_use",
-      "id": "toolu_01F8ff2eWtLgC3iYwbZy929T",
+      "id": "toolu_01GcwwaQ6es9m9FDCjujqFty",
       "name": "submit_proposal",
       "input": {
-       "summary": "Putting the whole ₱25,050.00 on the card clears it in 3 months instead of 7, but it stops the emergency fund completely: the fund stays at 2.3 months of runway and never reaches its ₱210,000.00 target, which it reaches in 5 months at ₱10,000.00 a month. My suggestion is to keep the ₱10,000.00 going to the fund and the card, as the household chose before, and to look again once the fund reaches its target.",
+       "summary": "Pausing the emergency fund stops its growth: with nothing going in, the fund stays at 2.3 months of runway against the 3-month target, and the 5 months to target no longer applies. Putting the full \u20b125,050.00 on the credit card clears it in 3 months instead of 7, but the house fund would also stop. I propose keeping today's split, \u20b110,000 a month to the fund and \u20b110,000 to the card, which keeps the fund moving toward its target and is the split the household chose in October.",
        "what_if": "savings1-W2",
        "sources": [
-        "figure:savings1-W1:debt.payoff_months@debt:credit-card",
-        "figure:savings1-W1:debt.total_interest@debt:credit-card",
-        "figure:savings1-W1:savings.months_to_target",
-        "figure:savings.emergency_runway_months",
+        "figure:savings1-W3:savings.emergency_runway_months",
         "figure:savings.months_to_target",
-        "figure:savings1-W2:savings.months_to_target",
+        "figure:savings.emergency_runway_months",
+        "figure:savings1-W3:debt.payoff_months@debt:credit-card",
+        "figure:debt.payoff_months@debt:credit-card",
+        "figure:savings1-W3:goal.on_track@goal:house-fund",
         "fact:household.emergency_months_target",
-        "fact:preference.debt_strategy",
-        "decision:D2",
+        "decision:D3",
+        "said"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "ts:q21/savings#1/4",
+   "request_sha256": "bb04d9fd676627ba7c4b1791aa5bb535c58708a77e84b163107ecd833f585036",
+   "reply": {
+    "deployment": "claude-haiku-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01TVXMYekk7Yh9RaLqEPdwSC",
+      "name": "submit_proposal",
+      "arguments": "{\"summary\": \"Pausing the emergency fund stops its growth: with nothing going in, the fund stays at 2.3 months of runway against the 3-month target, and the 5 months to target no longer applies. Putting the full \\u20b125,050.00 on the credit card clears it in 3 months instead of 7, but the house fund would also stop. I propose keeping today's split, \\u20b110,000 a month to the fund and \\u20b110,000 to the card, which keeps the fund moving toward its target and is the split the household chose in October.\", \"what_if\": \"savings1-W2\", \"sources\": [\"figure:savings1-W2:plan.unallocated\", \"figure:savings.months_to_target\", \"figure:savings.emergency_runway_months\", \"figure:savings1-W3:debt.payoff_months@debt:credit-card\", \"figure:debt.payoff_months@debt:credit-card\", \"figure:savings1-W3:goal.on_track@goal:house-fund\", \"fact:household.emergency_months_target\", \"decision:D3\", \"said\"]}"
+     }
+    ],
+    "input_tokens": 10000,
+    "output_tokens": 409,
+    "cached_tokens": 9150,
+    "finish_reason": "tool_calls",
+    "latency_ms": 1732,
+    "cache_write_tokens": 848,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01TVXMYekk7Yh9RaLqEPdwSC",
+      "name": "submit_proposal",
+      "input": {
+       "summary": "Pausing the emergency fund stops its growth: with nothing going in, the fund stays at 2.3 months of runway against the 3-month target, and the 5 months to target no longer applies. Putting the full \u20b125,050.00 on the credit card clears it in 3 months instead of 7, but the house fund would also stop. I propose keeping today's split, \u20b110,000 a month to the fund and \u20b110,000 to the card, which keeps the fund moving toward its target and is the split the household chose in October.",
+       "what_if": "savings1-W2",
+       "sources": [
+        "figure:savings1-W2:plan.unallocated",
+        "figure:savings.months_to_target",
+        "figure:savings.emergency_runway_months",
+        "figure:savings1-W3:debt.payoff_months@debt:credit-card",
+        "figure:debt.payoff_months@debt:credit-card",
+        "figure:savings1-W3:goal.on_track@goal:house-fund",
+        "fact:household.emergency_months_target",
         "decision:D3",
         "said"
        ]

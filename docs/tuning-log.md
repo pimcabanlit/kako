@@ -1313,3 +1313,33 @@ it led to.
   - About US$1.40 for the specialists (longer briefs), US$1.20 for the single agent and US$0.35 for the four.
 - **Decided before running:** the first recording of each is kept and shown. One is made again only for a
   fault in Kako or a question that is wrong, and this entry says which.
+- **Result (first recordings, kept):**
+
+  | Run | Score | Before (entry 17) | Calls | Cost |
+  | --- | --- | --- | --- | --- |
+  | Specialists | **98.0%** (99 of 101 checks) | 100% (102 of 102) | 70 | US$1.3467 |
+  | Single agent | **92.2%** (89 of 101) | 92.2% (90 of 102) | 44 | US$1.2278 |
+  | The habit's four questions, with it | 88.8% | 85.7% | 32 | (above) |
+  | The same four, without it | 80.2% | 70.7% | 33 | US$0.5025 |
+
+- **Specialists:** both misses are the check that the habit is cited, on questions 16 and 21, where nothing is
+  coming up. Kako does say so in both ("none is coming that I know of, so that habit doesn't apply") and
+  cites the habit for the reply. The check reads only what each option cites, and no option rests on a
+  habit that doesn't apply. The check was written before replies had their own sources. It stays as it was for
+  this run: changing how a set is scored after reading its answers would only make the number nicer.
+- **Single agent:** the same score as before. It answers questions 6, 12 and 17 in words, with no option.
+- **The habit's effect:** leaving out the check that cites it, every other check passes on both sides, so the
+  score shows only the citation. One thing the score doesn't count: with the habit Kako recommends an
+  option on questions 10, 12 and 16, and without it only on question 10. One run each, so it is a hint and
+  not a result. Entry 23 is the better evidence.
+- **One question came later.** Question 21 without the habit was cut off by that recording's own limit of
+  US$0.60 after ten calls, before it had answered. It was asked again alone, with a limit of US$1.00,
+  and its calls took the place of the ten. The other three are the first recording's.
+- **Spent on the plan so far:** US$7.80 of the US$15 approved; US$7.80 on Dec 22, under that day's US$9.
+- **Still to record:** the conversation set and the open-question set. Their recordings of Nov 28 no longer
+  answer the requests Kako makes now, so their results on file are Nov 28's.
+- **Found on the way:** on every replay, all of Session 4's requests and the test sets' differ from their
+  recordings, and not because of ranking. The name of Session 1's decision record in Meko holds the
+  decision's database id, which is new on each database, and the brief shows it. The recorded replies are
+  replayed all the same (by call key), so no answer or score changes. The name leaves the brief with the
+  next recordings.

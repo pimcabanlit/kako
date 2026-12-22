@@ -576,7 +576,10 @@ habits; code still counts, and a person still says yes. Each task is its own PR.
    screen: real habits found and false ones refused; a hidden last choice predicted better with the
    habit than without; session 4's recommended option with and without it.
 
-   The re-check is built (Dec 22): an approved habit that at least two later choices went against
+   Built Dec 22 and measured on Claude. Habits: 15 of 15 found, no false one in 15 tries (tuning log entry 19).
+   Hidden choices: 60 of 60 with the habit, 40 of 60 without (entry 23). Session 4: Kako leaves the
+   choice to the family with and without the habit, which changes what the answer weighs (entry 22).
+   The re-check is built too: an approved habit that at least two later choices went against
    is asked about, once (docs/architecture.md, "How dreaming works", step 4).
 
 ### Phase 6: Video and submission (Mon Jan 11 to Sat Jan 16)

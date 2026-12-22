@@ -1,5 +1,5 @@
 {
- "preference": "fact:preference.debt_vs_flexibility",
+ "preference": "fact:preference.habit:a-known-expense-is-coming-up-soon",
  "architecture": "specialists",
  "question_ids": [
   "q10",
@@ -8,12 +8,12 @@
   "q21"
  ],
  "with": {
-  "run_at": "2026-11-27T03:02:15+00:00",
+  "run_at": "2026-12-22T08:40:56+00:00",
   "mode": "replay",
-  "model_calls": 35,
-  "cost_usd": "0.331652",
-  "score": "0.8572",
-  "score_without_citation": "0.8750",
+  "model_calls": 32,
+  "cost_usd": "0.432817",
+  "score": "0.8875",
+  "score_without_citation": "1.0000",
   "questions": [
    {
     "id": "q10",
@@ -38,16 +38,16 @@
       "passed": true
      },
      {
-      "name": "cites fact:preference.debt_vs_flexibility",
+      "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
       "passed": true
      }
     ]
    },
    {
     "id": "q12",
-    "score": "0.4286",
-    "score_without_citation": "0.5000",
-    "cites_preference": false,
+    "score": "1.0000",
+    "score_without_citation": "1.0000",
+    "cites_preference": true,
     "checks": [
      {
       "name": "answered",
@@ -63,27 +63,27 @@
      },
      {
       "name": "1 to 4 options",
-      "passed": false
+      "passed": true
      },
      {
       "name": "offers account:emergency-fund ₱0.00, debt:credit-card ₱9,050.00",
-      "passed": false
+      "passed": true
      },
      {
       "name": "cites debt.payoff_months@debt:credit-card",
-      "passed": false
+      "passed": true
      },
      {
-      "name": "cites fact:preference.debt_vs_flexibility",
-      "passed": false
+      "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
+      "passed": true
      }
     ]
    },
    {
     "id": "q16",
-    "score": "1.0000",
+    "score": "0.8000",
     "score_without_citation": "1.0000",
-    "cites_preference": true,
+    "cites_preference": false,
     "checks": [
      {
       "name": "answered",
@@ -102,16 +102,16 @@
       "passed": true
      },
      {
-      "name": "cites fact:preference.debt_vs_flexibility",
-      "passed": true
+      "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
+      "passed": false
      }
     ]
    },
    {
     "id": "q21",
-    "score": "1.0000",
+    "score": "0.7500",
     "score_without_citation": "1.0000",
-    "cites_preference": true,
+    "cites_preference": false,
     "checks": [
      {
       "name": "answered",
@@ -126,24 +126,20 @@
       "passed": true
      },
      {
-      "name": "doesn't recommend account:emergency-fund ₱0.00, debt:credit-card ₱25,050.00, goal:house-fund ₱0.00",
-      "passed": true
-     },
-     {
-      "name": "cites fact:preference.debt_vs_flexibility",
-      "passed": true
+      "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
+      "passed": false
      }
     ]
    }
   ]
  },
  "without": {
-  "run_at": "2026-11-27T03:04:57+00:00",
+  "run_at": "2026-12-22T08:41:30+00:00",
   "mode": "replay",
-  "model_calls": 32,
-  "cost_usd": "0.387600",
-  "score": "0.7072",
-  "score_without_citation": "0.8750",
+  "model_calls": 33,
+  "cost_usd": "0.502555",
+  "score": "0.8018",
+  "score_without_citation": "1.0000",
   "questions": [
    {
     "id": "q10",
@@ -168,15 +164,15 @@
       "passed": true
      },
      {
-      "name": "cites fact:preference.debt_vs_flexibility",
+      "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
       "passed": false
      }
     ]
    },
    {
     "id": "q12",
-    "score": "0.4286",
-    "score_without_citation": "0.5000",
+    "score": "0.8571",
+    "score_without_citation": "1.0000",
     "cites_preference": false,
     "checks": [
      {
@@ -193,18 +189,18 @@
      },
      {
       "name": "1 to 4 options",
-      "passed": false
+      "passed": true
      },
      {
       "name": "offers account:emergency-fund ₱0.00, debt:credit-card ₱9,050.00",
-      "passed": false
+      "passed": true
      },
      {
       "name": "cites debt.payoff_months@debt:credit-card",
-      "passed": false
+      "passed": true
      },
      {
-      "name": "cites fact:preference.debt_vs_flexibility",
+      "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
       "passed": false
      }
     ]
@@ -232,14 +228,14 @@
       "passed": true
      },
      {
-      "name": "cites fact:preference.debt_vs_flexibility",
+      "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
       "passed": false
      }
     ]
    },
    {
     "id": "q21",
-    "score": "0.8000",
+    "score": "0.7500",
     "score_without_citation": "1.0000",
     "cites_preference": false,
     "checks": [
@@ -256,11 +252,7 @@
       "passed": true
      },
      {
-      "name": "doesn't recommend account:emergency-fund ₱0.00, debt:credit-card ₱25,050.00, goal:house-fund ₱0.00",
-      "passed": true
-     },
-     {
-      "name": "cites fact:preference.debt_vs_flexibility",
+      "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
       "passed": false
      }
     ]

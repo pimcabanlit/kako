@@ -346,7 +346,7 @@ async def test_the_metrics_from_stored_rows(
     assert calls["memory_add"]["free"] == 10_000
     assert "datapack_metrics" not in calls
 
-    assert found["test_set"]["specialists"]["score_pct"] == "100.0"
+    assert found["test_set"]["specialists"]["score_pct"] == "98.0"
     assert found["test_set"]["single"]["score_pct"] == "92.2"
     finding = found["habits"]["finding"]  # data/dreaming/habits-results.json
     assert (finding["passed"], finding["runs"]) == (True, 3)
@@ -357,9 +357,24 @@ async def test_the_metrics_from_stored_rows(
     assert [q["id"] for q in preference["questions"]] == ["q10", "q12", "q16", "q21"]
     assert preference["questions"][0]["message"].startswith("Should we throw everything")
     assert (preference["with_side"]["score_pct"], preference["without_side"]["score_pct"]) == (
-        "85.7",
-        "70.7",
+        "88.8",
+        "80.2",
     )
+    arms = {a["arm"]: a for a in found["habits"]["next_choices"]["arms"]}
+    assert {name: (a["matched"], a["asked"]) for name, a in arms.items()} == {
+        "nothing": (40, 60),
+        "choices": (60, 60),
+        "habit": (60, 60),
+    }
+    session = found["habits"]["session"]
+    assert (session["measured"], session["session"], session["differs"]) == (
+        True,
+        "Session 4",
+        False,
+    )
+    assert session["with_side"]["cites_habit"] is True
+    assert session["without_side"]["cites_habit"] is False
+    assert "Welcome back, Jun" in session["with_side"]["reply"]
 
 
 async def test_an_empty_household_has_nothing_measured_yet(
