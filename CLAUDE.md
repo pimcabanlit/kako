@@ -128,8 +128,8 @@ The setup script can still be running when Claude Code reads its config, so the 
 `meko` first, as a command that waits for the `meko` binary, starts Meko, then bridges to its
 HTTP endpoint with `mcp-remote`. That also restarts Meko in a resumed container, which doesn't
 run the setup script again. The command is built in three lines because the environment's setup
-script allows at most 200 characters a line; it registers exactly the same command. Keep the
-version in step with the one tested below.
+script allows at most 200 characters a line; it registers exactly the same command. It installs
+Meko's newest release, because Meko takes old ones down and a pinned one then installs nothing.
 
 ```
 # Kako: local Meko + Meko's Claude Code plugin, at user scope (sessions start above the repos).
@@ -142,8 +142,8 @@ if [ -d kako ]; then
   MEKO_CMD="$MEKO_CMD"'"$HOME/.local/bin/meko" start >/dev/null 2>&1; '
   MEKO_CMD="$MEKO_CMD"'exec npx -y mcp-remote@0.16.6 http://127.0.0.1:7777/mcp --allow-http'
   claude mcp add --scope user meko -- sh -c "$MEKO_CMD" || true
-  curl -fsSL https://github.com/yugabyte/meko/releases/download/meko-v1.20261126.1/install.sh \
-    | sh -s -- --version 1.20261126.1 --no-service --non-interactive || true
+  curl -fsSL https://github.com/yugabyte/meko/releases/latest/download/install.sh \
+    | sh -s -- --no-service --non-interactive || true
   ~/.local/bin/meko start || true
   claude plugin marketplace add yugabyte/meko-skills || true
   claude plugin install meko-agent-skills@meko-agent-skills --scope user || true
@@ -164,6 +164,10 @@ about 3 seconds.
 Nov 27, 2026: Meko took the 1.20261116.0 release down (its install.sh answers 404), so CI
 and the block above moved to 1.20261126.1, the release `releases/latest` pointed to that day. The
 full test suite passed on it, unit and integration on local Meko.
+
+Dec 22, 2026: 1.20261126.1 was taken down too. CI moved to 1.20261215.0, the newest that day (the
+full test suite passed on it), and now falls back to Meko's newest release, with a warning, when the
+pinned one is gone. The block above stopped naming a version for the same reason.
 
 Rules:
 
@@ -246,7 +250,7 @@ In a cloud session, start the local services first: `meko start` and `service po
 
 CI (`.github/workflows/ci.yml`) runs the same lint, type check and tests on every pull request,
 against a Postgres service and local Meko installed from its GitHub release at the version pinned
-there (keep it in step with the setup block above). It sets `KAKO_REQUIRE_INTEGRATION=1`, so a
+there, or its newest when that one is gone. It sets `KAKO_REQUIRE_INTEGRATION=1`, so a
 missing test variable fails instead of skipping. It never touches Meko Cloud and uses no secrets.
 
 ## Code layout
