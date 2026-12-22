@@ -1260,3 +1260,22 @@ it led to.
   - About 210 calls and US$0.80 to US$1.30, with a limit of US$1.50.
 - **Decided before running:** the first run is kept and shown whatever it says, and the questions aren't
   changed after it. If the habit doesn't beat knowing nothing, the metrics screen says so.
+
+### 24. Both test sets with the habit in place of the old preference (Dec 22, 2026)
+
+- **Why** (Phase 5b, task 6): four of the 22 questions (10, 12, 16 and 21) now expect the household's habit to
+  be cited, where they expected the preference the option tags gave. The brief also changed: a waiting
+  proposal says whose words it rests on, and there is room for all Meko finds. The recordings of
+  Nov 27 and 28 no longer answer the requests Kako makes now.
+- **What runs:** the test set on the specialists, on the single agent, and those four questions on the
+  household without the habit. The recordings before these are kept as `*-run17.json`.
+- **Prediction (written before any run):**
+  - **Specialists:** 95% to 100%, against 100% (102 of 102 checks) before. The likeliest misses are the four
+    habit questions: a habit asks whether its situation is there now, so Kako may rightly say that it
+    doesn't apply and not cite it. That would cost up to four checks, about 4 points.
+  - **Single agent:** 88% to 95%, against 92.2% before.
+  - **The four questions without the habit:** the citation is missed on all four. Leaving out that check,
+    within five points of the same questions with it, as in entries 13 and 17.
+  - About US$1.40 for the specialists (longer briefs), US$1.20 for the single agent and US$0.35 for the four.
+- **Decided before running:** the first recording of each is kept and shown. One is made again only for a
+  fault in Kako or a question that is wrong, and this entry says which.
