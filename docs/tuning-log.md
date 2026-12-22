@@ -999,3 +999,19 @@ it led to.
   narrowing the situation, and nothing for h05. Each habit was found with its reason and exactly its
   `must` choices.
 - **Change made:** none. The prompts are fixed here, after one run, before the held-back part is run.
+- **Whole set, three runs** (`uv run kako dream habits --runs 3 --save --max-usd 1.50`;
+  `data/recorded/habits.json`, `data/dreaming/habits-results.json`): **FAIL**. 3, 4 and 4 of 5 habits
+  found, 0 false on the five traps in every run. Run 1 is one short of the pass mark. 45 calls,
+  **US$0.4769**, under the predicted US$0.60 to US$1.50.
+- **Against the prediction:** right on the traps, all clean. Wrong on the habits: 5 of 5 was predicted in
+  at least two runs, and none reached it.
+  - **h09, missed in all three runs.** The finder's habit was broader than the one hidden: they take on
+    a monthly cost only when the money for it also comes every month. It explains the two choices where
+    a raise pays for a monthly cost (c2, c5) as well, which the set lists under `never`. A person would
+    likely call it right, so the miss looks like the set's, but the set was fixed before the run and the
+    score stands.
+  - **h03, missed in run 1.** The finder had the right habit (they give to relatives instead of lending),
+    and the checker marked only one choice for it. In runs 2 and 3 it marked all three, for nearly the
+    same words. So one checker reading can lose a true habit.
+- **The score is kept as a fail.** The held-back households have now been seen, so any change made
+  because of them needs new unseen households to prove it.
