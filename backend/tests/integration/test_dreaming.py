@@ -11,6 +11,8 @@ household in Postgres, and the commands run from a recording.
 from __future__ import annotations
 
 import asyncio
+import os
+import sys
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -25,7 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from kako.agents.ask import Started, start_session
 from kako.agents.brief_store import gather_brief
-from kako.agents.chat import ModelError
+from kako.agents.chat import ChatReply, ChatRequest, ModelError
 from kako.agents.recorded import RecordingBackend
 from kako.api.app import create_app
 from kako.api.sessions import Services
@@ -34,7 +36,7 @@ from kako.db.meko_log import DbCallLog
 from kako.db.proposal_store import Evidence, approve, propose
 from kako.demo.files import read_demo
 from kako.demo.load import load_demo
-from kako.dreaming.job import DreamError, end_session, run_dream
+from kako.dreaming.job import DreamError, end_session, queued_runs, run_dream
 from kako.evals.dreaming import read_labelled, run_labelled
 from kako.facts.proposals import fact_payload, fact_target, idempotency_key
 from kako.meko.adapter import Meko, Turn
@@ -42,6 +44,7 @@ from kako.meko.mcp import open_meko
 from kako.settings import Settings, get_settings
 from tests.conftest import MakeSettings
 from tests.integration.test_session_api import _probes
+from tests.support.dream_worker import ASKING
 from tests.support.dreaming import IDEAL, ideal_script
 from tests.support.models import ScriptedBackend, calls
 
@@ -386,6 +389,130 @@ async def test_a_failed_run_says_why_and_runs_again(
     assert report.status == "done"
     assert len(report.proposed) == 3 + 3  # and the preference and two decisions offered to share
     assert len(report.promotions) == 3
+
+
+async def _run(engine: AsyncEngine, run_id: uuid.UUID) -> Any:
+    async with engine.connect() as conn:
+        return (
+            await conn.execute(
+                text("SELECT status, attempt, counts FROM dream_run WHERE id = :i"), {"i": run_id}
+            )
+        ).one()
+
+
+async def _made(engine: AsyncEngine, run_id: uuid.UUID) -> list[str]:
+    """The kind of every proposal the run made."""
+    async with engine.connect() as conn:
+        rows = await conn.execute(
+            text("SELECT kind FROM proposal WHERE dream_run_id = :r ORDER BY kind"), {"r": run_id}
+        )
+        return [r.kind for r in rows]
+
+
+FOUND = ["life_event", "replace_fact", "replace_fact"]  # in the session's words
+SHARED = ["promote"] * 3  # a preference and two decisions
+
+
+@pytest.mark.parametrize(
+    ("killed_at", "already_made"),
+    [("dream:s9:t1/extract/1", []), ("habits:2026-11-20/find/1", FOUND)],
+    ids=["reading-the-session", "after-its-proposals"],
+)
+async def test_a_run_whose_worker_is_killed_is_finished_by_the_next_with_each_proposal_once(
+    migrated: AsyncEngine,
+    test_meko_url: str,
+    test_database_url: str,
+    make_settings: MakeSettings,
+    killed_at: str,
+    already_made: list[str],
+) -> None:
+    settings = _settings(make_settings, test_meko_url)
+    session, _ = await _session(migrated, settings)
+    run_id = await end_session(migrated, session.session_id, ENDED)
+    worker = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-m",
+        "tests.support.dream_worker",
+        str(run_id),
+        killed_at,
+        stdout=asyncio.subprocess.PIPE,
+        cwd=Path(__file__).parents[2],
+        env={
+            "PATH": os.environ.get("PATH", ""),
+            "HOME": os.environ.get("HOME", ""),
+            "KAKO_DATABASE_URL": test_database_url,
+            "MEKO_MCP_URL": test_meko_url,
+            "KAKO_MODEL_STRONG": "kako-strong",
+            "KAKO_MODEL_FAST": "kako-fast",
+        },
+    )
+    try:
+        assert worker.stdout is not None
+        line = await asyncio.wait_for(worker.stdout.readline(), timeout=30)
+        assert line.decode().strip() == ASKING
+
+        # While it lives, the run is its own: nobody else is offered it or can start it.
+        assert await queued_runs(migrated) == []
+        busy = await _dream(migrated, settings, run_id, ScriptedBackend({}))
+        assert (busy.ran, busy.status, busy.attempt) == (False, "running", 1)
+        assert await _made(migrated, run_id) == already_made
+    finally:
+        worker.kill()  # SIGKILL: it can't clean up
+        await worker.wait()
+
+    # The run still says it is running, and is offered again as soon as Postgres sees it gone.
+    assert (await _run(migrated, run_id)).status == "running"
+    for _ in range(50):
+        if waiting := await queued_runs(migrated):
+            break
+        await asyncio.sleep(0.1)
+    assert waiting == [run_id]
+    report = await _dream(migrated, settings, run_id, ScriptedBackend(script()))
+    assert (report.ran, report.status, report.attempt) == (True, "done", 2)
+    assert [o.outcome for o in report.outcomes] == ["new", "replace", "replace", "refused"]
+    assert await _made(migrated, run_id) == sorted(FOUND + SHARED)
+    assert len(report.proposed) == len(FOUND + SHARED)  # what the first worker made is counted
+    run = await _run(migrated, run_id)
+    assert (run.status, run.attempt) == ("done", 2)
+    assert run.counts["proposals"] == {"life_event": 1, "replace_fact": 2}
+    assert await queued_runs(migrated) == []
+    # Each attempt's steps are kept, the second's beside the first's.
+    async with migrated.connect() as conn:
+        steps = await conn.execute(text("SELECT DISTINCT meko_turn_seed FROM agent_step"))
+        seeds = {row.meko_turn_seed for row in steps}
+    assert {"dream:s9:t1#2", "habits:2026-11-20#2"} <= seeds
+    assert ("dream:s9:t1" in seeds) == bool(already_made)
+
+
+async def test_a_worker_that_lost_its_hold_cannot_say_how_the_run_ended(
+    migrated: AsyncEngine, test_meko_url: str, make_settings: MakeSettings
+) -> None:
+    """Its connection drops while the model thinks, another worker takes the run up and finishes,
+    and then the first one's reply comes."""
+    settings = _settings(make_settings, test_meko_url)
+    session, _ = await _session(migrated, settings)
+    run_id = await end_session(migrated, session.session_id, ENDED)
+    second: list[Any] = []
+
+    class CutOff(ScriptedBackend):
+        async def chat(self, request: ChatRequest, *, deployment: str, key: str) -> ChatReply:
+            if not second:
+                await _exec(
+                    migrated,
+                    "SELECT pg_terminate_backend(pid) FROM pg_locks WHERE locktype = 'advisory' "
+                    "AND pid <> pg_backend_pid() AND CAST(:s AS uuid) IS NOT NULL",
+                    session.session_id,
+                )
+                second.append(await _dream(migrated, settings, run_id, ScriptedBackend(script())))
+            return await super().chat(request, deployment=deployment, key=key)
+
+    with pytest.raises(DreamError, match="attempt 1 lost its hold"):
+        await _dream(migrated, settings, run_id, CutOff(script()))
+    assert (second[0].status, second[0].attempt) == ("done", 2)
+    run = await _run(migrated, run_id)
+    assert (run.status, run.attempt) == ("done", 2)
+    assert run.counts["promotions"] == [str(p) for p in second[0].promotions]
+    assert await _made(migrated, run_id) == sorted(FOUND + SHARED)
 
 
 async def test_the_labelled_set_scores_full_marks_with_a_careful_extraction(

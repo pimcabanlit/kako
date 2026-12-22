@@ -1773,8 +1773,9 @@ async def _dream_run(session_id: uuid.UUID | None, at: datetime | None) -> int:
             if not report.ran:
                 print(f"Dreaming run {run_id}: {report.status} already, nothing to do.")
                 continue
+            again = f", attempt {report.attempt}" if report.attempt > 1 else ""
             print(
-                f"Dreaming run {run_id} (session {report.session_id}): "
+                f"Dreaming run {run_id} (session {report.session_id}{again}): "
                 f"{len(report.proposed)} proposal(s) waiting for a yes."
             )
             for o in report.outcomes:
