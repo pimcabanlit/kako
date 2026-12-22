@@ -1,16 +1,17 @@
 """Dreaming's habit set (`data/dreaming/habits.toml`): read, run and scored in code.
 
-Ten made-up households: five hide a habit nobody labelled, five are traps where none holds. A run
-is the finder, the blind checker and the counting rule (`dreaming.seek`) over each household. An
-accepted habit is scored by the choices the checker marked for it, never by its wording:
+Twenty made-up households: ten hide a habit nobody labelled, ten are traps where none holds. Half
+are for tuning the prompts; the other half are held back, and the pass mark is theirs. A run is the
+finder, the blind checker and the counting rule (`dreaming.seek`) over each household. An accepted
+habit is scored by the choices the checker marked for it, never by its wording:
 
 - **found**: a habit household where an accepted habit has every `must` choice and no `never` one;
 - **false**: any habit accepted on a trap household;
 - **other**: a habit accepted on a habit household that isn't the one hidden there, shown so a
   person can read it. It doesn't count against the pass mark.
 
-The set passes when, in every run, at least 4 of its 5 habits are found and no trap is accepted.
-Part of the set (`--split`, `--only`) is scored but never passes: the pass mark is the whole set's.
+The held-back half passes when, in every run, at least 4 of its 5 habits are found and no trap is
+accepted. The tuning half, or part of either (`--only`), is scored but never passes.
 """
 
 from __future__ import annotations
@@ -202,7 +203,10 @@ class HabitReport:
 
     @property
     def whole(self) -> bool:
-        return all(self.tally(n)[1::2] == (HOUSEHOLDS, HOUSEHOLDS) for n in self._runs())
+        """All of the held-back half and nothing else."""
+        return all(r.case.split == "held" for r in self.results) and all(
+            self.tally(n)[1::2] == (HOUSEHOLDS, HOUSEHOLDS) for n in self._runs()
+        )
 
     def _runs(self) -> range:
         return range(1, self.runs + 1)
@@ -244,7 +248,7 @@ def render_habits(report: HabitReport) -> str:
             "none false, in every run)."
         )
     else:
-        lines.append(f"Not scored for a pass: that needs all ten households, {RUNS} runs.")
+        lines.append(f"Not scored for a pass: that needs the held-back half, {RUNS} runs.")
     for r in report.results:
         verdict = r.found if r.case.kind == "habit" else not r.false
         state = "FAILED" if r.error else "ok" if verdict else "MISS"

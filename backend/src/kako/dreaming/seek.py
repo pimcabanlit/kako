@@ -2,7 +2,8 @@
 
 Each is one structured call with one tool and nothing else. The checker's brief holds the habits
 and every choice, never which choices the finder cited or what it quoted, so a habit has to be seen
-again from scratch. A wrong shape goes back to the model once. Refs are `c1`, `h1`, never database
+again from scratch. It is asked twice, on its own each time, and a third time only when the two
+disagree. A wrong shape goes back to the model once. Refs are `c1`, `h1`, never database
 ids, so a recording replays on any database.
 """
 
@@ -31,9 +32,11 @@ from kako.dreaming.habits import (
     PastChoice,
     Reading,
     Weighed,
+    agree,
     parse_habits,
     parse_readings,
     problems,
+    settle,
     weigh,
 )
 
@@ -164,6 +167,7 @@ async def _check(
     turn: TurnContext,
     habits: Sequence[Habit],
     choices: Sequence[PastChoice],
+    round_: int,
 ) -> tuple[tuple[Reading, ...] | None, int]:
     prompt = load_prompt("habit_checker")
     refs = [f"h{n}" for n in range(1, len(habits) + 1)]
@@ -176,7 +180,7 @@ async def _check(
         manager,
         turn,
         agent="dreaming",
-        path=CHECK,
+        path=f"{CHECK}#{round_}",
         tier="strong",
         system=SystemPrompt(system, (prompt.version,)),
         user="Read every habit against every choice and call submit_readings once.",
@@ -199,13 +203,15 @@ async def seek_habits(
     sound = [h for h in dict.fromkeys(found) if refused[h] is None]
     checked: dict[Habit, Weighed] = {}
     if sound:
-        readings, more = await _check(manager, turn, sound, choices)
-        calls += more
-        if readings is None:
-            return Sought((), calls, "the checker handed in nothing")
+        rounds: list[tuple[Reading, ...]] = []
+        while len(rounds) < 2 or (len(rounds) == 2 and not agree(*rounds)):
+            readings, more = await _check(manager, turn, sound, choices, len(rounds) + 1)
+            calls += more
+            if readings is None:
+                return Sought((), calls, "the checker handed in nothing")
+            rounds.append(readings)
         for n, habit in enumerate(sound, start=1):
-            own = [r for r in readings if r.habit == f"h{n}"]
-            checked[habit] = weigh(habit, own, choices)
+            checked[habit] = weigh(habit, settle(rounds, f"h{n}"), choices)
     return Sought(
         tuple(
             checked[h] if h in checked else Weighed(h, {}, refused[h]) for h in dict.fromkeys(found)

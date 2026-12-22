@@ -33,6 +33,9 @@ answer. Never hand in the same habit twice in other words, and at most three.
 - Plain words, short, about the household, never about one person and never by name. Describe, don't
   judge.
 - No numbers, amounts, dates or percentages.
+- Keep both parts as short as the reasons allow. `when` holds only what was there in every choice you
+  cite. `does` holds only what they chose, in one clause: not why, how they felt or what they expect
+  after. A detail that is true of one choice and not another makes the habit wrong for the other.
 - `evidence` lists each choice that shows it, with a `quote` copied exactly from their words in that
   choice.
 

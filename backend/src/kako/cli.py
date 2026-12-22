@@ -238,12 +238,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     dream_habits = dream_commands.add_parser(
         "habits",
-        help="dreaming's habit set: ten made-up households, five with a habit nobody labelled and "
-        "five traps, scored in code. It replays data/recorded/habits.json; only "
+        help="dreaming's habit set: made-up households, half with a habit nobody labelled and "
+        "half traps, scored in code. It replays data/recorded/habits.json; only "
         "KAKO_MODEL_MODE=record calls the models (and records)",
     )
     dream_habits.add_argument("--only", help="household ids, such as h01,h03")
-    dream_habits.add_argument("--split", choices=("tune", "held"), help="only this part of the set")
+    dream_habits.add_argument(
+        "--split",
+        choices=("tune", "held"),
+        default="held",
+        help="the held-back half, which the pass mark is for (the default), or the tuning half",
+    )
     dream_habits.add_argument("--runs", type=int, default=3, choices=range(1, 6), metavar="1-5")
     dream_habits.add_argument(
         "--max-usd",
@@ -254,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
     dream_habits.add_argument(
         "--save",
         action="store_true",
-        help="write the report to data/dreaming/habits-results.json (whole set only)",
+        help="write the report to data/dreaming/habits-results.json (the held-back half only)",
     )
 
     proposals = commands.add_parser(
@@ -1858,7 +1863,7 @@ async def _dream_eval(only: str | None, *, household_id: uuid.UUID | None, save:
 
 
 async def _dream_habits(
-    only: str | None, *, split: str | None, runs: int, max_usd: Decimal | None, save: bool
+    only: str | None, *, split: str, runs: int, max_usd: Decimal | None, save: bool
 ) -> int:
     import json
     from dataclasses import replace
@@ -1892,8 +1897,8 @@ async def _dream_habits(
         # The daily cap adds up what `llm_call` holds: without it, only a cap for this run is left.
         print("KAKO_DATABASE_URL is not set: give this run a limit, --max-usd.", file=sys.stderr)
         return 1
-    if save and (only or split):
-        print("--save writes the whole set: leave out --only and --split.", file=sys.stderr)
+    if save and (only or split != "held"):
+        print("--save writes the held-back half: leave out --only and --split.", file=sys.stderr)
         return 1
     try:
         cases = read_habit_set()
@@ -1907,7 +1912,7 @@ async def _dream_habits(
             print(f"No such households: {', '.join(sorted(unknown))}", file=sys.stderr)
             return 1
         cases = tuple(c for c in cases if c.id in wanted)
-    if split:
+    else:
         cases = tuple(c for c in cases if c.split == split)
     try:
         backend = chat_backend(settings)

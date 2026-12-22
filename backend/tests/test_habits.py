@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,7 @@ from kako.dreaming.habits import (
     parse_habits,
     parse_readings,
     problems,
+    settle,
     side,
     weigh,
 )
@@ -89,15 +91,32 @@ def test_a_choice_counts_only_where_the_situation_was_clearly_there() -> None:
     ],
 )
 def test_the_checkers_readings_are_counted_in_code(sides: str, refused: str | None) -> None:
-    weighed = weigh(_habit("c1", "c2", "c3"), _readings(sides), FOUR)
+    weighed = weigh(_habit("c1", "c2", "c3"), settle([_readings(sides)], "h1"), FOUR)
     assert weighed.refused == refused
     assert weighed.holds is (refused is None)
+
+
+@pytest.mark.parametrize(
+    ("rounds", "sides"),
+    [
+        (["f", "f"], "for"),
+        (["f", "u", "f"], "for"),  # one slip doesn't lose a true habit
+        (["f", "a", "a"], "against"),
+        (["f", "a", "u"], "unrelated"),  # nothing settled, nothing counted
+        (["f", "a"], "unrelated"),
+    ],
+)
+def test_the_side_most_readings_give_is_the_one_that_counts(rounds: list[str], sides: str) -> None:
+    assert settle([_readings(r) for r in rounds], "h1") == {"c1": sides}
 
 
 def test_one_sitting_is_never_a_habit() -> None:
     one = tuple(_choice(n, "same") for n in (1, 2, 3))
     assert problems(_habit("c1", "c2", "c3"), one) == "it shows in fewer than 2 sittings"
-    assert weigh(_habit("c1"), _readings("fff"), one).refused == "it shows in fewer than 2 sittings"
+    assert (
+        weigh(_habit("c1"), settle([_readings("fff")], "h1"), one).refused
+        == "it shows in fewer than 2 sittings"
+    )
 
 
 @pytest.mark.parametrize(
@@ -183,14 +202,16 @@ def test_a_habit_is_found_checked_blind_and_counted(make_settings: MakeSettings)
     good = _found(H01, ["c1", "c3", "c5"])
     script = {
         "t/find/1": calls(("submit_habits", {"habits": [good]})),
-        "t/check/1": calls(("submit_readings", {"readings": _marks(H01, {"c1", "c3", "c5"})})),
+        "t/check#1/1": calls(("submit_readings", {"readings": _marks(H01, {"c1", "c3", "c5"})})),
+        "t/check#2/1": calls(("submit_readings", {"readings": _marks(H01, {"c1", "c3", "c5"})})),
     }
     backend, sought = _run(make_settings, script, H01)
     (held,) = sought.held
     assert held.habit.statement == "When a cost is coming, the household keeps the cash."
     assert held.on_side("for") == ("c1", "c3", "c5")
-    assert sought.model_calls == 2
-    finder, checker = (r for _, _, r in backend.requests)
+    assert backend.keys() == ["t/find/1", "t/check#1/1", "t/check#2/1"]  # they agree: no third
+    finder, checker, again = (r for _, _, r in backend.requests)
+    assert again == checker  # asked afresh, not shown its first reading
     assert finder.prompts == (load_prompt("habit_finder").version,)
     assert checker.prompts == (load_prompt("habit_checker").version,)
     # Blind: the checker reads the habit and the choices as the finder did, and nothing else.
@@ -200,6 +221,20 @@ def test_a_habit_is_found_checked_blind_and_counted(make_settings: MakeSettings)
     rest = text.replace(render_choices(H01.choices), "")
     assert not any(c.ref in rest.split("## The habits suggested")[1] for c in H01.choices)
     assert not any(c.words in rest for c in H01.choices)
+
+
+def test_a_third_reading_settles_a_disagreement(make_settings: MakeSettings) -> None:
+    all_three, only_one = _marks(H01, {"c1", "c3", "c5"}), _marks(H01, {"c1"})
+    habits = {"habits": [_found(H01, ["c1", "c3", "c5"])]}
+    script = {
+        "t/find/1": calls(("submit_habits", habits)),
+        "t/check#1/1": calls(("submit_readings", {"readings": all_three})),
+        "t/check#2/1": calls(("submit_readings", {"readings": only_one})),
+        "t/check#3/1": calls(("submit_readings", {"readings": all_three})),
+    }
+    _, sought = _run(make_settings, script, H01)
+    assert sought.model_calls == 4
+    assert sought.held[0].on_side("for") == ("c1", "c3", "c5")
 
 
 def test_a_refused_habit_never_reaches_the_checker(make_settings: MakeSettings) -> None:
@@ -225,8 +260,8 @@ def test_a_wrong_shape_goes_back_once_then_nothing_is_proposed(make_settings: Ma
     script = {
         "t/find/1": calls(("submit_habits", {})),
         "t/find/2": calls(("submit_habits", habits)),
-        "t/check/1": calls(("submit_readings", short)),
-        "t/check/2": says("They all fit."),
+        "t/check#1/1": calls(("submit_readings", short)),
+        "t/check#1/2": says("They all fit."),
     }
     _, sought = _run(make_settings, script, H01)
     assert not sought.held
@@ -249,12 +284,10 @@ def test_both_tools_are_strict_on_claude() -> None:
 # --- The set ------------------------------------------------------------------------------------
 
 
-def test_the_set_is_five_habits_and_five_traps_and_some_are_held_back() -> None:
-    assert [c.kind for c in CASES].count("habit") == 5
-    assert [c.kind for c in CASES].count("trap") == 5
-    assert {(c.split, c.kind) for c in CASES} == {
-        ("tune", "habit"), ("tune", "trap"), ("held", "habit"), ("held", "trap"),
-    }  # fmt: skip
+def test_each_half_is_five_habits_and_five_traps() -> None:
+    assert Counter((c.split, c.kind) for c in CASES) == {
+        (split, kind): 5 for split in ("tune", "held") for kind in ("habit", "trap")
+    }
 
 
 @pytest.mark.parametrize("case", [c for c in CASES if c.kind == "habit"], ids=lambda c: c.id)
@@ -272,7 +305,9 @@ def _script(answers: dict[str, set[str]], runs: int = 3) -> dict[str, Any]:
             key = f"habits:{case.id}:r{run}"
             habits = [_found(case, sorted(shown))] if shown else []
             script[f"{key}/find/1"] = calls(("submit_habits", {"habits": habits}))
-            script[f"{key}/check/1"] = calls(("submit_readings", {"readings": _marks(case, shown)}))
+            for n in (1, 2):
+                marks = {"readings": _marks(case, shown)}
+                script[f"{key}/check#{n}/1"] = calls(("submit_readings", marks))
     return script
 
 
@@ -281,9 +316,10 @@ def _report(
 ) -> HabitReport:
     settings = make_settings(model_strong="strong", model_fast="fast")
     manager = ModelManager(settings, ScriptedBackend(_script(answers, runs)), MemoryLlmLog())
-    return asyncio.run(run_habits(manager, CASES, runs=runs, mode="replay", at=AT))
+    return asyncio.run(run_habits(manager, HELD, runs=runs, mode="replay", at=AT))
 
 
+HELD = [c for c in CASES if c.split == "held"]
 IDEAL = {c.id: set(c.must) for c in CASES if c.kind == "habit"}
 
 
@@ -298,18 +334,18 @@ def test_the_ideal_answers_pass(make_settings: MakeSettings) -> None:
 def test_one_miss_passes_two_dont_and_one_false_habit_never_does(
     make_settings: MakeSettings,
 ) -> None:
-    one = {k: v for k, v in IDEAL.items() if k != "h02"}
+    one = {k: v for k, v in IDEAL.items() if k != "h12"}
     assert _report(make_settings, one).passed
-    assert not _report(make_settings, {k: v for k, v in one.items() if k != "h03"}).passed
-    false = _report(make_settings, IDEAL | {"h05": {"c1", "c2", "c3"}})
+    assert not _report(make_settings, {k: v for k, v in one.items() if k != "h13"}).passed
+    false = _report(make_settings, IDEAL | {"h17": {"c1", "c2", "c3"}})
     assert false.tally(1)[2] == 1
     assert not false.passed
 
 
 def test_a_surface_habit_isnt_the_hidden_one(make_settings: MakeSettings) -> None:
-    """Giving money away in every case, family or not, misses the reason."""
-    report = _report(make_settings, IDEAL | {"h03": {"c1", "c2", "c3", "c5"}})
-    result = next(r for r in report.results if r.case.id == "h03")
+    """One that takes in a choice about something else isn't the one hidden there."""
+    report = _report(make_settings, IDEAL | {"h13": {"c1", "c3", "c5", "c6"}})
+    result = next(r for r in report.results if r.case.id == "h13")
     assert not result.found
     assert len(result.other) == 1
 

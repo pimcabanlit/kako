@@ -16,7 +16,10 @@ For every habit and every choice, answer two questions, each on its own:
   - `no`: that behaviour was on offer, or they could have done it, and they chose otherwise.
   - `not_about`: the choice is about something else, so the behaviour doesn't come up.
 
-Read the habit as it is written. Don't widen it to take in a choice, and don't narrow it to excuse one.
+Read the habit for its meaning, not its exact words: "a repair is due" and "the tap is leaking" are the
+same situation. When the habit adds a detail the choice says nothing about, judge its main behaviour.
+But don't widen the habit to take in a choice about something else, and don't narrow it to excuse a choice
+where the situation was there and they did otherwise.
 
 Hand in one reading for every habit with every choice, in one call to `submit_readings`.
 

@@ -5,7 +5,9 @@ proposes habits in plain words: when it applies and what the household does then
 that show it, each quoted. The **checker** then reads the same choices with the habits but none of
 the finder's evidence, and says for every choice whether the habit's situation applied and whether
 the household did what the habit says. It never says "for" or "against": code works that out
-(`side`), so neither model decides whether a habit holds.
+(`side`), so neither model decides whether a habit holds. One reading can slip, so the checker reads
+twice, and a third time where the two disagree: the side most readings give is the one that counts
+(`settle`).
 
 Code decides (`weigh`), with the counting rule of `patterns.py`: at least three choices for it,
 across at least two sittings, and none against. Before that, the finder's own evidence must hold up
@@ -170,6 +172,26 @@ def side(reading: Reading) -> Side:
     return "for" if reading.did == "yes" else "against"
 
 
+def agree(one: Sequence[Reading], two: Sequence[Reading]) -> bool:
+    """Whether two rounds of readings come to the same side for every habit and choice."""
+    return [side(r) for r in one] == [side(r) for r in two]
+
+
+def settle(rounds: Sequence[Sequence[Reading]], habit: str) -> dict[str, Side]:
+    """One habit's side for each choice: the one more than half the rounds give, or `unrelated`
+    when no side has that many, so a choice the checker can't settle never counts for a habit."""
+    sides: dict[str, list[Side]] = {}
+    for readings in rounds:
+        for r in readings:
+            if r.habit == habit:
+                sides.setdefault(r.choice, []).append(side(r))
+    every: tuple[Side, ...] = get_args(Side)
+    return {
+        choice: next((s for s in every if 2 * seen.count(s) > len(rounds)), "unrelated")
+        for choice, seen in sides.items()
+    }
+
+
 def _flat(text: str) -> str:
     return " ".join(text.split()).casefold()
 
@@ -201,10 +223,9 @@ def _too_few(refs: Sequence[str], by_ref: Mapping[str, PastChoice]) -> str | Non
     return None
 
 
-def weigh(habit: Habit, readings: Sequence[Reading], choices: Sequence[PastChoice]) -> Weighed:
-    """The counting rule over the checker's readings of one habit."""
+def weigh(habit: Habit, sides: Mapping[str, Side], choices: Sequence[PastChoice]) -> Weighed:
+    """The counting rule over one habit's side for each choice."""
     by_ref = {c.ref: c for c in choices}
-    sides = {r.choice: side(r) for r in readings}
     against = [ref for ref, s in sides.items() if s == "against"]
     if against:
         return Weighed(habit, sides, f"they did otherwise in {', '.join(against)}")
