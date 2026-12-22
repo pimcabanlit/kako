@@ -1,0 +1,19 @@
+# Session 3 (Oct 18, 2026): with a family trip coming, Jun asks whether everything extra should go on
+# the card. The household keeps the split it has, so no amount changes. Dreaming runs over this
+# session on Oct 20 and finds the pattern across Sessions 1 to 3 (learning.toml).
+
+title = "Session 3"
+on = 2026-10-18
+known_at = 2026-10-18T09:00:00+08:00  # after the October statements
+recording = "session-3.json"          # in data/recorded/
+
+[[turn]]
+speaker = "jun"
+seed = "s3:t1"
+message = "Jun here. Should everything extra go on the credit card, or should we keep the split we have?"
+
+[turn.accept]
+by = "jun"
+at = 2026-10-18T10:00:00+08:00
+words = "The family trip is coming in November, and we want cash for it."
+amounts = { card = "4000.00", fund = "5050.00" }

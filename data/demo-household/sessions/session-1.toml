@@ -1,0 +1,21 @@
+# Session 1 (Aug 15, 2026): Jun's car loan, or a bigger buffer. The household chooses the buffer,
+# because the roof needs fixing: ₱5,050 a month to the emergency fund (changes.csv row 19), until it is
+# fixed on Sep 12 (row 20, between the sessions).
+
+title = "Session 1"
+on = 2026-08-15
+known_at = 2026-08-15T09:00:00+08:00
+recording = "session-1.json"          # in data/recorded/
+writes = [19]
+ends = 2026-08-15T10:30:00+08:00
+
+[[turn]]
+speaker = "jun"
+seed = "s1:t1"
+message = "Jun here. Should we put ₱5,050 extra a month on the car loan, or into the emergency fund as a bigger buffer?"
+
+[turn.accept]
+by = "jun"
+at = 2026-08-15T10:00:00+08:00
+words = "The roof needs fixing before the big rains, and we want the cash ready for it."
+amounts = { fund = "5050.00" }

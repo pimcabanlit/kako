@@ -79,15 +79,15 @@ async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[s
     assert "replace_fact: Mara's salary: income.monthly_net = ₱68,000.00 from Dec 1, 2026" in out
     assert "== Session 4, turn s4:t2 ==\nThe new plan:" in out
     assert (
-        "What changed since the decision of Oct 18, 2026 in Session 3 (B: keep it for the trip):"
-        in out
+        "What changed since the decision of Oct 18, 2026 in Session 3 (B: keep the split):" in out
     )
     assert "- Take-home pay a month, all incomes: ₱100,000.00 → ₱116,000.00" in out
     assert "\nWhy:\n" in out
     for question in (
-        "Should we pay the car loan early or keep a bigger buffer?",
+        "Should we put ₱5,050 extra a month on the car loan, or into the emergency fund as a "
+        "bigger buffer?",
         "How hard should we pay down the credit card?",
-        "Should the bonus go to the card or the family trip?",
+        "Should everything extra go on the credit card, or should we keep the split we have?",
     ):
         assert f"- To revisit: “{question}”" in out
     # Before session 4, dreaming over Session 3 finds the preference (Phase 4, task 4): Mara
@@ -261,7 +261,7 @@ async def test_session_4_approves_what_it_proposed_and_writes_the_story(
     assert [p.kind for p in told.proposed] == ["life_event", "replace_fact"]
     assert replanned.replan is not None
     assert replanned.replan.since == (
-        "the decision of Oct 18, 2026 in Session 3 (B: keep it for the trip)"
+        "the decision of Oct 18, 2026 in Session 3 (B: keep the split)"
     )
     found = await written(migrated, demo, session, household_id)
     assert all(key and key.startswith(str(told.session_id)) for key in found.values())

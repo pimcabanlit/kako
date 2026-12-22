@@ -6,22 +6,28 @@ from (a file in `data/recorded/`), and each turn: who speaks, its seed and the m
 optionally what Kako knew at that turn (a later `known_at`) and an `approve` step after it: an adult
 approves what the turn proposed, at a time in the story.
 
-A session whose approval writes rows of `changes.csv` names them in `writes`: demo mode loads the
-story without them, the session writes them through its own proposals, and code checks that what
-it wrote is what those rows say (`check_writes`). `learning.toml` is what dreaming learns in the
-story between sessions (`read_learning`). Pure: no database, Meko or clock.
+A turn may instead end with an `accept` step: an adult accepts the option that leaves the household
+with the amounts named, and says why, as "Accept this option" does in the app. The decision that
+makes is the one `decisions.toml` has for the session. `ends` is when a session ended and was
+dreamed over, from the same recording.
+
+A session whose approval or choice writes rows of `changes.csv` names them in `writes`: demo mode
+tells the story without them, the session writes them through its own proposals, and code checks
+that what it wrote is what those rows say (`check_writes`). `learning.toml` is what dreaming learns
+in the story between sessions (`read_learning`). Pure: no database, Meko or clock.
 """
 
 from __future__ import annotations
 
 import re
 import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Final
 
-from kako.demo.files import DEMO_DIR, DemoHousehold
+from kako.demo.files import DEMO_DIR, DemoHousehold, parse_money
 
 SESSIONS_DIR: Final = DEMO_DIR / "sessions"
 LEARNING: Final = DEMO_DIR / "learning.toml"
@@ -43,12 +49,24 @@ class Approval:
 
 
 @dataclass(frozen=True)
+class Acceptance:
+    """After a turn: `by` (an adult's key) accepts the option of its plan that comes to `amounts` a
+    month (centavos by entity key; anything not named gets nothing), and says why."""
+
+    by: str
+    at: datetime
+    words: str
+    amounts: Mapping[str, int]
+
+
+@dataclass(frozen=True)
 class DemoTurn:
     speaker: str  # a person's key in people.csv
     seed: str
     message: str
     known_at: datetime | None = None  # None: the session's
     approve: Approval | None = None
+    accept: Acceptance | None = None
 
 
 @dataclass(frozen=True)
@@ -59,7 +77,8 @@ class DemoSession:
     known_at: datetime
     recording: Path
     turns: tuple[DemoTurn, ...]
-    writes: tuple[int, ...] = ()  # changes.csv rows its approvals write (their seq)
+    writes: tuple[int, ...] = ()  # changes.csv rows its approvals and choices write (their seq)
+    ends: datetime | None = None  # when it ended and was dreamed over; None: not in its file
 
     def known_at_of(self, turn: DemoTurn) -> datetime:
         return turn.known_at or self.known_at
@@ -84,7 +103,7 @@ def _session(path: Path, people: frozenset[str], recorded: Path) -> DemoSession:
         raw = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
         raise fail(str(exc)) from None
-    unknown = set(raw) - {"title", "on", "known_at", "recording", "turn", "writes"}
+    unknown = set(raw) - {"title", "on", "known_at", "recording", "turn", "writes", "ends"}
     if unknown:
         raise fail(f"unknown fields {sorted(unknown)}")
     title, on, known_at, recording = (raw.get(k) for k in ("title", "on", "known_at", "recording"))
@@ -107,19 +126,24 @@ def _session(path: Path, people: frozenset[str], recorded: Path) -> DemoSession:
     ):
         raise fail("writes is a list of changes.csv seq numbers, each once")
     read = tuple(_turn(t, people, fail) for t in turns)
-    if writes and not any(t.approve for t in read):
-        raise fail("a session that writes changes approves them in a turn (approve)")
+    if writes and not any(t.approve or t.accept for t in read):
+        raise fail("a session that writes changes approves them in a turn (approve or accept)")
     last = known_at
     for turn in read:  # the story moves forward: each turn knows at least what came before
         if turn.known_at is not None and turn.known_at < last:
             raise fail(f"turn {turn.seed}: known_at is before what the session knew already")
         last = turn.known_at or last
-        if turn.approve is not None:
-            if turn.approve.at < last:
-                raise fail(f"turn {turn.seed}: approve.at is before the turn")
-            last = turn.approve.at
+        for name, step in (("approve", turn.approve), ("accept", turn.accept)):
+            if step is None:
+                continue
+            if step.at < last:
+                raise fail(f"turn {turn.seed}: {name}.at is before the turn")
+            last = step.at
+    ends = raw.get("ends")
+    if ends is not None and (not isinstance(ends, datetime) or ends.tzinfo is None or ends < last):
+        raise fail("ends must be a time with its zone, after the last turn")
     return DemoSession(
-        path.stem, title.strip(), on, known_at, recorded / recording, read, tuple(writes)
+        path.stem, title.strip(), on, known_at, recorded / recording, read, tuple(writes), ends
     )
 
 
@@ -127,9 +151,12 @@ def _turn(raw: Any, people: frozenset[str], fail: Any) -> DemoTurn:
     if (
         not isinstance(raw, dict)
         or not {"speaker", "seed", "message"} <= set(raw)
-        or not set(raw) <= {"speaker", "seed", "message", "known_at", "approve"}
+        or not set(raw) <= {"speaker", "seed", "message", "known_at", "approve", "accept"}
     ):
-        raise fail("each [[turn]] has speaker, seed and message, and may have known_at and approve")
+        raise fail(
+            "each [[turn]] has speaker, seed and message, and may have known_at and approve or "
+            "accept"
+        )
     speaker, seed, message = raw["speaker"], raw["seed"], raw["message"]
     if speaker not in people:
         raise fail(f"{speaker!r} isn't a person in people.csv")
@@ -151,7 +178,31 @@ def _turn(raw: Any, people: frozenset[str], fail: Any) -> DemoTurn:
         if not isinstance(at, datetime) or at.tzinfo is None:
             raise fail(f"turn {seed}: approve.at must be a time with its zone")
         approval = Approval(by, at)
-    return DemoTurn(speaker, seed, message.strip(), known_at, approval)
+    acceptance = None
+    if (accept := raw.get("accept")) is not None:
+        if approve is not None:
+            raise fail(f"turn {seed}: it approves or accepts, not both")
+        acceptance = _acceptance(accept, people, lambda what: fail(f"turn {seed}: {what}"))
+    return DemoTurn(speaker, seed, message.strip(), known_at, approval, acceptance)
+
+
+def _acceptance(raw: Any, people: frozenset[str], fail: Any) -> Acceptance:
+    if not isinstance(raw, dict) or set(raw) != {"by", "at", "words", "amounts"}:
+        raise fail("accept has by, at, words and amounts")
+    by, at, words, amounts = raw["by"], raw["at"], raw["words"], raw["amounts"]
+    if by not in people:
+        raise fail(f"accept.by {by!r} isn't a person in people.csv")
+    if not isinstance(at, datetime) or at.tzinfo is None:
+        raise fail("accept.at must be a time with its zone")
+    if not isinstance(words, str) or not words.strip():
+        raise fail("accept.words must be a non-empty string")
+    if not isinstance(amounts, dict) or not amounts:
+        raise fail('accept.amounts names what goes where each month, such as { card = "4000.00" }')
+    try:
+        read = {entity: parse_money(str(value)) for entity, value in amounts.items()}
+    except ValueError as exc:
+        raise fail(f"accept.amounts: {exc}") from None
+    return Acceptance(by, at, words.strip(), read)
 
 
 def check_writes(sessions: tuple[DemoSession, ...], demo: DemoHousehold) -> None:
@@ -161,10 +212,11 @@ def check_writes(sessions: tuple[DemoSession, ...], demo: DemoHousehold) -> None
     adults = {p.key for p in demo.people if p.role == "adult"}
     seen: set[int] = set()
     for session in sessions:
-        approvals = [t.approve for t in session.turns if t.approve is not None]
+        approvals = [a for t in session.turns for a in (t.approve, t.accept) if a is not None]
         if any(a.by not in adults for a in approvals):
             raise DemoSessionError(f"{session.name}: approve.by must be an adult")
         times = {a.at for a in approvals}
+        _check_choices(session, demo)
         for seq in session.writes:
             change = changes.get(seq)
             if change is None:
@@ -191,6 +243,38 @@ def check_writes(sessions: tuple[DemoSession, ...], demo: DemoHousehold) -> None
                 )
 
 
+def _check_choices(session: DemoSession, demo: DemoHousehold) -> None:
+    """What a session accepts is the decision the story has for it, and the amounts it changes are
+    the rows it writes."""
+
+    def fail(what: str) -> DemoSessionError:
+        return DemoSessionError(f"{session.name}: {what}")
+
+    accepted = [t.accept for t in session.turns if t.accept is not None]
+    told = [d for d in demo.decisions if d.session == session.title]
+    if not accepted:
+        return
+    if len(accepted) != 1 or len(told) != 1:
+        raise fail("a session that accepts an option has one decision in decisions.toml")
+    (choice,), (decision,) = accepted, told
+    if (choice.by, choice.at, choice.words) != (
+        decision.decided_by,
+        decision.recorded_at,
+        decision.reasoning,
+    ):
+        raise fail("what it accepts isn't its decision in decisions.toml (by, at or words)")
+    entities = {e.key for e in demo.entities}
+    if unknown := sorted(set(choice.amounts) - entities):
+        raise fail(f"accept.amounts names unknown {', '.join(unknown)}")
+    changes = {c.seq: c for c in demo.changes}
+    for seq in session.writes:
+        change = changes.get(seq)
+        if change is None or change.attribute != "plan.allocation" or change.entity is None:
+            continue
+        if choice.amounts.get(change.entity, 0) != change.value:
+            raise fail(f"change {seq} isn't the amount it accepts for {change.entity}")
+
+
 @dataclass(frozen=True)
 class DemoLearning:
     """Dreaming over a session of the story, its pattern approved and what it offers shared."""
@@ -199,6 +283,7 @@ class DemoLearning:
     dreamt_at: datetime
     writes: int  # the changes.csv row the pattern is: approved by its decided_by, at its time
     promote: Approval  # who confirms the sharing, and when
+    recording: Path  # the dreaming run's model calls, in data/recorded/
 
     @property
     def at(self) -> datetime:
@@ -206,7 +291,9 @@ class DemoLearning:
         return self.promote.at
 
 
-def read_learning(path: Path = LEARNING, *, demo: DemoHousehold) -> DemoLearning | None:
+def read_learning(
+    path: Path = LEARNING, *, demo: DemoHousehold, recorded: Path = RECORDED_DIR
+) -> DemoLearning | None:
     """The story's learning step, checked against the story; None when there is no file."""
     if not path.exists():
         return None
@@ -218,8 +305,10 @@ def read_learning(path: Path = LEARNING, *, demo: DemoHousehold) -> DemoLearning
         raw = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as exc:
         raise fail(str(exc)) from None
-    if set(raw) != {"session", "dreamt_at", "writes", "promote"}:
-        raise fail("it has exactly session, dreamt_at, writes and promote")
+    if set(raw) != {"session", "dreamt_at", "writes", "promote", "recording"}:
+        raise fail("it has exactly session, dreamt_at, writes, promote and recording")
+    if not isinstance(raw["recording"], str) or not RECORDING.match(raw["recording"]):
+        raise fail("recording must be a file name in data/recorded/, such as learning.json")
     promote = raw["promote"]
     if not isinstance(promote, dict) or set(promote) != {"by", "at"}:
         raise fail("promote has exactly by and at")
@@ -241,5 +330,9 @@ def read_learning(path: Path = LEARNING, *, demo: DemoHousehold) -> DemoLearning
     if promote["at"] < change.recorded_at:
         raise fail("the sharing is confirmed after the preference is approved")
     return DemoLearning(
-        raw["session"], raw["dreamt_at"], writes, Approval(promote["by"], promote["at"])
+        raw["session"],
+        raw["dreamt_at"],
+        writes,
+        Approval(promote["by"], promote["at"]),
+        recorded / raw["recording"],
     )

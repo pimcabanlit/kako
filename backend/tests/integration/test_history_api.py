@@ -138,7 +138,7 @@ async def test_the_new_job_ahead_and_the_decisions_to_revisit(
     assert decided["as_of"] == "2026-11-20"
     found = decided["decisions"]
     assert [(d["session_title"], d["on"], d["chosen"]) for d in found] == [
-        ("Session 3", "2026-10-18", "B: keep it for the trip"),
+        ("Session 3", "2026-10-18", "B: keep the split"),
         ("Session 2", "2026-09-15", "B: split"),
         ("Session 1", "2026-08-15", "B: bigger buffer"),
     ]

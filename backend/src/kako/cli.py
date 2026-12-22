@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
     from sqlalchemy.ext.asyncio import AsyncConnection
 
-    from kako.demo.mode import Learned
+    from kako.demo.mode import Learned, Replayed
     from kako.engine.figures import Figure
     from kako.gaps.store import VerifyReport
 
@@ -600,12 +600,12 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
     from kako.demo.load import DemoLoadError
     from kako.demo.mode import (
         DemoModeError,
+        Story,
+        already_played,
         check_target,
         learn,
         prepare,
         replay_session,
-        written,
-        written_by_sessions,
     )
     from kako.demo.sessions import (
         RECORDED_DIR,
@@ -640,8 +640,9 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
             # without it: the story's rows it writes are loaded as they are instead.
             later = [s.title for s in sessions if s.known_at >= learning.at]
             sessions = tuple(s for s in sessions if s.known_at < learning.at)
-        skip = written_by_sessions(sessions) | ({learning.writes} if learning else set())
-        prepared = await prepare(engine, settings, demo, skip=skip)
+        skip = {learning.writes} if learning is not None else set()
+        prepared = await prepare(engine, settings, demo, left_out=len(skip))
+        story = Story(engine, demo, prepared, sessions, skip=skip)
         learned: Learned | None = None
         if without_learning:
             if not prepared.loaded:
@@ -666,13 +667,16 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
         async def learning_step() -> Learned | None:
             if learning is None or learned is not None:
                 return learned
-            step = await learn(engine, settings, demo, learning, prepared.household_id)
+            await story.until(learning.dreamt_at)
+            step = await learn(
+                engine, settings, demo, learning, prepared.household_id, strict=strict
+            )
             print(_learned(learning.session, step) + "\n")
             return step
 
         print(
             f"{demo.household.name}: "
-            + ("loaded with its whole story" if prepared.loaded else "already loaded")
+            + ("loaded" if prepared.loaded else "already loaded with its whole story")
             + f"; {prepared.documents} documents searchable in local Meko "
             f"({prepared.new_documents} new).\n"
         )
@@ -683,20 +687,13 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
             if not session.recording.exists():
                 print(f"{session.title}: no recording yet ({session.recording.name}), skipped.\n")
                 continue
-            if session.writes:
-                found = await written(engine, demo, session, prepared.household_id)
-                if all(found.values()):
-                    print(
-                        f"{session.title}: the changes it approves are in this database already "
-                        "(an earlier run), so it isn't replayed again; use an empty database to "
-                        "replay it.\n"
-                    )
-                    continue
-                if any(found.values()):
-                    raise DemoModeError(
-                        f"{session.title}: this database holds part of what it writes; use an "
-                        "empty database"
-                    )
+            if await already_played(engine, demo, session, prepared.household_id):
+                print(
+                    f"{session.title}: what it writes is in this database already (an earlier "
+                    "run), so it isn't replayed again; use an empty database to replay it.\n"
+                )
+                continue
+            await story.until(session.known_at)
 
             def show(asked: Any, title: str = session.title) -> None:
                 print(f"== {title}, turn {asked.seed} ==")
@@ -705,9 +702,10 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
             replayed = await replay_session(
                 engine, settings, demo, session, prepared.household_id, strict=strict, shown=show
             )
-            print(_drift(session.title, replayed.calls, replayed.drifted))
+            print(_choices(replayed) + _drift(session.title, replayed.calls, replayed.drifted))
             played += 1
         learned = await learning_step()
+        await story.rest()
         # After the sessions, so their turns replay against Meko as recorded, and before the test
         # set, which is recorded on a household demo mode has set up, upkeep included: Kako's own
         # memory of each fact, the replaced ones in the past tense (tuning-log entry 17).
@@ -770,12 +768,28 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
     return 0
 
 
+def _choices(replayed: Replayed) -> str:
+    """What the household did after a session's last answer, a line each."""
+    lines = [f"{c.by} accepted “{c.option}”: “{c.words}”" for c in replayed.accepted]
+    if replayed.dreamed is not None:
+        n = len(replayed.dreamed.proposed)
+        lines.append(
+            f"Dreamed over: {n or 'no'} proposal{'' if n == 1 else 's'} waiting for a yes."
+        )
+    return "".join(f"{line}\n" for line in lines)
+
+
 def _learned(session: str, step: Learned) -> str:
     if step.already:
         return f"Dreaming over {session}: learned in an earlier run, nothing to do."
     return (
         f"Dreaming over {session}: proposed the preference it found, approved as the story has "
         f"it; {step.promoted} promotion(s) confirmed, {step.shared} shared in Meko."
+        + (
+            f" {len(step.drifted)} of its model requests differed from the recording."
+            if step.drifted
+            else ""
+        )
     )
 
 
@@ -1271,7 +1285,7 @@ async def _demo_record(name: str) -> int:
     from kako.db.engine import make_engine
     from kako.demo.files import DemoDataError, read_demo
     from kako.demo.load import DemoLoadError
-    from kako.demo.mode import DemoModeError, learn, prepare, replay_session, written_by_sessions
+    from kako.demo.mode import DemoModeError, Story, learn, prepare, replay_session
     from kako.demo.sessions import DemoSessionError, check_writes, read_learning, read_sessions
     from kako.meko.client import MekoError
 
@@ -1284,11 +1298,13 @@ async def _demo_record(name: str) -> int:
     except (DemoDataError, DemoSessionError) as exc:
         print(f"Can't record: {exc}", file=sys.stderr)
         return 1
+    dreams = learning if name == "learning" else None
     session = next((s for s in sessions if s.name == name), None)
-    if session is None:
+    if session is None and dreams is None:
         print(f"No session {name!r} in data/demo-household/sessions/.", file=sys.stderr)
         return 1
-    path = settings.recorded_responses or session.recording
+    recording_file = dreams.recording if dreams is not None else session.recording  # type: ignore[union-attr]
+    path = settings.recorded_responses or recording_file
     if path.exists():
         print(f"{path} exists: move it aside first (keep it as a past run).", file=sys.stderr)
         return 1
@@ -1297,41 +1313,56 @@ async def _demo_record(name: str) -> int:
         return 1
     # The sessions before it are replayed from their recordings first, as demo mode plays them,
     # so its briefs hold what demo mode's will: their recaps and the rows they write.
-    before = [s for s in sessions[: sessions.index(session)] if s.recording.exists()]
+    until = dreams.dreamt_at if dreams is not None else session.known_at  # type: ignore[union-attr]
+    before = [s for s in sessions if s.known_at < until and s.recording.exists()]
     engine = make_engine(database_url)
     try:
-        skip = {*written_by_sessions(before), *session.writes}
-        if learning is not None:
-            skip.add(learning.writes)
-        prepared = await prepare(engine, settings, demo, skip=skip)
+        prepared = await prepare(engine, settings, demo)
         if not prepared.loaded:
             print("Record on an empty database: this one holds the household.", file=sys.stderr)
             return 1
-        learned = False
-        for earlier in [*before, session]:
-            if not learned and learning is not None and learning.at <= earlier.known_at:
-                step = await learn(engine, settings, demo, learning, prepared.household_id)
-                print(_learned(learning.session, step) + "\n")
-                learned = True
-            if earlier is session:
-                break
+        story = Story(
+            engine, demo, prepared, before, skip={learning.writes} if learning is not None else ()
+        )
+        for earlier in before:
+            if learning is not None and learning.at <= earlier.known_at:
+                raise DemoModeError("a session between what dreaming learned and this one")
+            await story.until(earlier.known_at)
             replayed = await replay_session(engine, settings, demo, earlier, prepared.household_id)
             print(_drift(f"{earlier.title} (replayed first)", replayed.calls, replayed.drifted))
         recording = settings.model_copy(update={"recorded_responses": path})
+        if learning is not None and learning.at <= until:
+            await story.until(learning.dreamt_at)
+            step = await learn(engine, settings, demo, learning, prepared.household_id)
+            print(_learned(learning.session, step) + "\n")
+        await story.until(until)
+        if dreams is not None:
+            step = await learn(
+                engine,
+                recording,
+                demo,
+                dreams,
+                prepared.household_id,
+                backend=chat_backend(recording),
+            )
+            print(_learned(dreams.session, step))
+        if session is not None:
+            title = session.title
 
-        def show(asked: Any) -> None:
-            print(f"== {session.title}, turn {asked.seed} ==")
-            print(render_answer(asked, settings) + "\n")
+            def show(asked: Any) -> None:
+                print(f"== {title}, turn {asked.seed} ==")
+                print(render_answer(asked, settings) + "\n")
 
-        await replay_session(
-            engine,
-            recording,
-            demo,
-            session,
-            prepared.household_id,
-            shown=show,
-            backend=chat_backend(recording),
-        )
+            done = await replay_session(
+                engine,
+                recording,
+                demo,
+                session,
+                prepared.household_id,
+                shown=show,
+                backend=chat_backend(recording),
+            )
+            print(_choices(done), end="")
         print(f"Recorded to {path}.")
         return 0
     except (

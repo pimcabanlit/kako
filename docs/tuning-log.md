@@ -1074,3 +1074,32 @@ it led to.
   US$15 approved for the plan.
 - **Next:** the full plan goes ahead. First the app has to record which option a household accepts, and
   why, because today it records neither, so dreaming would have nothing to read.
+
+### 20. Sessions 1 to 3 as real conversations, and dreaming over each (Dec 22, 2026)
+
+- **Why** (Pim, Dec 22: the full plan): Sessions 1 and 3 were only decisions in a file, so dreaming had
+  no conversation to read. They are now scripted sessions like 2 and 4: a person asks, Kako answers with
+  options, a person accepts one in their own words, and the session is dreamed over
+  (docs/data-model.md, "Demo dataset").
+- **What runs:** `kako demo record` for `session-1`, `session-2`, `session-3` and `learning`, in that
+  order, each on an empty database and a datapack of its own with the ones before it replayed. Claude
+  Opus 5.5 and Haiku 5.5, prompts unchanged. Run by the Record workflow on GitHub, the one place that
+  has both Claude and local Meko (docs/claude-setup.md, "The key").
+- **Session 2 is recorded again** because its brief changed: it now holds Session 1's decision and
+  recap. The recording before it is kept as `session-2-run17b.json`.
+- **Prediction (written before any run):**
+  - Session 1: two options, all ₱5,050 on the car loan or all of it in the emergency fund, ₱4,000 a month
+    left unallocated in both and said so. The likeliest miss is an option that also places that ₱4,000,
+    which the story's choice then can't match, so the recording stops.
+  - Session 2: A all on the card and B Jun's split, as before. The over-allocation caught in code comes
+    up in about half the runs (entry 17: once in two), so it may not this time.
+  - Session 3: all ₱9,050 on the card, or the split as it is. The answer cites the September decision.
+    The likeliest miss is a third option in between, which is harmless.
+  - Dreaming: nothing new from Sessions 1 and 2 that isn't already held. After Session 3, the
+    preference from the three choices (found by code, so certain if the three are accepted). The model
+    may also propose the roof or the trip as something planned; the family's words when accepting
+    aren't in the conversation, so I expect it not to.
+  - Cost: US$0.10 to US$0.15 a session and about US$0.03 a dreaming run: US$0.40 to US$0.60 in all.
+- **Decided before running:** a session whose choice can't be matched, or an answer that fails the number
+  check, is recorded again after a stated fix. Session 2 is recorded once more at most if nothing is
+  over-allocated, because the demo shows that conflict, and the log says so.

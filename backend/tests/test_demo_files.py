@@ -24,7 +24,7 @@ def test_the_demo_files_fit_the_data_model() -> None:
     assert {p.key for p in demo.people} == {"mara", "jun", "lia"}
     assert len(demo.entities) == 11
     assert len(demo.facts) == 25
-    assert [c.seq for c in demo.changes] == list(range(1, 19))
+    assert [c.seq for c in demo.changes] == [19, 20, *range(1, 19)]  # 19 and 20 joined later
     kinds = {c.kind for c in demo.changes}
     assert kinds == {"new_fact", "replace_fact", "preference_pattern", "life_event"}
     # Every change after the seed is something an adult decided.
@@ -107,19 +107,19 @@ def test_a_bad_value_names_its_file_and_line(folder: Path) -> None:
 
 def test_a_change_without_its_time_zone_is_refused(folder: Path) -> None:
     _edit(folder / "changes.csv", "2026-09-15T10:00:00+08:00", "2026-09-15T10:00:00")
-    with pytest.raises(DemoDataError, match=r"^changes\.csv:2: recorded_at needs its time zone"):
+    with pytest.raises(DemoDataError, match=r"^changes\.csv:4: recorded_at needs its time zone"):
         read_demo(folder)
 
 
 def test_a_change_can_not_come_from_the_seed(folder: Path) -> None:
     _edit(folder / "changes.csv", ",session,session-2:plan-v2,", ",seed,session-2:plan-v2,")
-    with pytest.raises(DemoDataError, match=r"^changes\.csv:2: 'seed' isn't a source"):
+    with pytest.raises(DemoDataError, match=r"^changes\.csv:4: 'seed' isn't a source"):
         read_demo(folder)
 
 
 def test_an_unknown_change_kind_is_refused(folder: Path) -> None:
     _edit(folder / "changes.csv", ",new_fact,card,", ",overwrite,card,")
-    with pytest.raises(DemoDataError, match=r"^changes\.csv:2: 'overwrite' isn't a change kind"):
+    with pytest.raises(DemoDataError, match=r"^changes\.csv:4: 'overwrite' isn't a change kind"):
         read_demo(folder)
 
 
@@ -157,7 +157,7 @@ def test_the_story_holds_three_decisions_in_time_order() -> None:
     """Jun in Sessions 1 and 3, Mara in Session 2, each choosing flexibility (Phase 4, task 4)."""
     decisions = read_demo().decisions
     assert [(d.session, d.decided_by, d.after) for d in decisions] == [
-        ("Session 1", "jun", None),
+        ("Session 1", "jun", 19),
         ("Session 2", "mara", 2),
         ("Session 3", "jun", None),
     ]
@@ -169,10 +169,10 @@ def test_the_story_holds_three_decisions_in_time_order() -> None:
 def test_a_decision_in_its_own_moment_cant_share_a_changes_time(folder: Path) -> None:
     _edit(
         folder / "decisions.toml",
-        "recorded_at = 2026-08-15T10:00:00+08:00",
-        "recorded_at = 2026-09-15T10:00:00+08:00",
+        "recorded_at = 2026-10-18T10:00:00+08:00",
+        "recorded_at = 2026-10-20T21:00:00+08:00",
     )
-    with pytest.raises(DemoDataError, match="decision 1 is recorded with a change: name it"):
+    with pytest.raises(DemoDataError, match="decision 3 is recorded with a change: name it"):
         read_demo(folder)
 
 

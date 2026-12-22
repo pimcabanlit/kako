@@ -14,6 +14,7 @@ from kako.demo.files import read_demo
 from kako.demo.sessions import (
     RECORDED_DIR,
     Approval,
+    DemoSession,
     DemoSessionError,
     check_writes,
     read_learning,
@@ -27,11 +28,28 @@ MANILA = timezone(timedelta(hours=8))
 def test_the_repos_sessions_each_have_their_recording() -> None:
     sessions = read_sessions(people=PEOPLE)
     check_writes(sessions, read_demo())
-    assert [s.name for s in sessions] == ["session-2", "session-4"]
-    two, four = sessions
-    assert (two.title, two.on) == ("Session 2", date(2026, 9, 15))
+    assert [s.name for s in sessions] == ["session-1", "session-2", "session-3", "session-4"]
+    one, two, three, four = sessions
+    assert (one.title, one.on, one.writes) == ("Session 1", date(2026, 8, 15), (19,))
+    assert (two.title, two.on, two.writes) == ("Session 2", date(2026, 9, 15), (1, 2))
+    assert (three.title, three.on, three.writes) == ("Session 3", date(2026, 10, 18), ())
     assert two.known_at.isoformat() == "2026-09-15T09:00:00+08:00"
-    assert [(t.speaker, t.seed) for t in two.turns] == [("mara", "s2:t1")]
+    assert [(t.speaker, t.seed) for s in sessions for t in s.turns] == [
+        ("jun", "s1:t1"),
+        ("mara", "s2:t1"),
+        ("jun", "s3:t1"),
+        ("mara", "s4:t1"),
+        ("jun", "s4:t2"),
+    ]
+    # Each of the first three ends with a choice, in the words of its decision (`check_writes`).
+    # Sessions 1 and 2 are dreamed over that morning; Session 3 on Oct 20, by learning.toml.
+    chosen = [s.turns[0].accept for s in (one, two, three)]
+    assert [(c.by, c.amounts) for c in chosen if c is not None] == [
+        ("jun", {"fund": 505_000}),
+        ("mara", {"card": 400_000, "fund": 505_000}),
+        ("jun", {"card": 400_000, "fund": 505_000}),
+    ]
+    assert [s.ends is not None for s in sessions] == [True, True, False, False]
     assert (four.title, four.on, four.writes) == ("Session 4", date(2026, 11, 20), (10, 11))
     told, asked = four.turns
     assert told.approve == Approval("mara", datetime(2026, 11, 20, 20, tzinfo=MANILA))
@@ -42,12 +60,20 @@ def test_the_repos_sessions_each_have_their_recording() -> None:
         recorded = read_recording(session.recording)
         for turn in session.turns:
             assert any(key.startswith(f"{turn.seed}/") for key in recorded), turn.seed
+            if session.ends is not None:
+                assert any(key.startswith(f"dream:{turn.seed}/") for key in recorded), turn.seed
 
 
 GOOD = (
     'title = "S"\non = 2026-09-15\nknown_at = 2026-09-15T09:00:00+08:00\n'
     'recording = "s.json"\n'
     '[[turn]]\nspeaker = "mara"\nseed = "s9:t1"\nmessage = "Hi"\n'
+)
+
+
+ACCEPT = (
+    'accept = { by = "mara", at = 2026-09-15T10:00:00+08:00, words = "Cash first.", '
+    'amounts = { card = "4000.00" } }\n'
 )
 
 
@@ -73,7 +99,7 @@ def test_session_4s_debt_specialist_cites_the_learned_preference() -> None:
     ("text", "error"),
     [
         ("tone = 1\n" + GOOD, "unknown fields"),
-        (GOOD + "tone = 1\n", "may have known_at and approve"),  # a field of the turn
+        (GOOD + "tone = 1\n", "may have known_at and approve or accept"),  # a field of the turn
         (GOOD.replace('title = "S"', 'title = " "'), "title must be a non-empty string"),
         (GOOD.replace("on = 2026-09-15\n", "on = 2026-09-15T00:00:00\n"), "on must be a date"),
         (GOOD.replace("+08:00", ""), "known_at must be a time with its zone"),
@@ -100,6 +126,19 @@ def test_session_4s_debt_specialist_cites_the_learned_preference() -> None:
             + "known_at = 2026-09-15T09:30:00+08:00\n",
             "s9:t2: known_at is before",
         ),
+        (GOOD + ACCEPT.replace(', words = "Cash first."', ""), "accept has by, at, words and"),
+        (GOOD + ACCEPT.replace('"mara"', '"lola"'), "accept.by 'lola'"),
+        (GOOD + ACCEPT.replace("+08:00", ""), "accept.at must be a time with its zone"),
+        (GOOD + ACCEPT.replace("Cash first.", " "), "accept.words must be a non-empty string"),
+        (GOOD + ACCEPT.replace('{ card = "4000.00" }', "{ }"), "accept.amounts names what goes"),
+        (GOOD + ACCEPT.replace("4000.00", "4,000"), "accept.amounts: "),
+        (GOOD + ACCEPT.replace("T10", "T08"), "accept.at is before the turn"),
+        (
+            GOOD + ACCEPT + 'approve = { by = "mara", at = 2026-09-15T10:00:00+08:00 }\n',
+            "it approves or accepts, not both",
+        ),
+        ("ends = 2026-09-15T10:30:00\n" + GOOD, "ends must be a time with its zone"),
+        ("ends = 2026-09-15T09:30:00+08:00\n" + GOOD + ACCEPT, "after the last turn"),
         ("title = [", "s.toml"),
     ],
 )
@@ -143,10 +182,33 @@ def test_what_a_session_writes_is_checked_against_the_story() -> None:
         check_writes((four, replace(four, name="again")), demo)
 
 
+def test_what_a_session_accepts_is_its_decision_in_the_story() -> None:
+    demo = read_demo()
+    two = next(s for s in read_sessions(people=PEOPLE) if s.name == "session-2")
+    (turn,) = two.turns
+    assert turn.accept is not None
+
+    def accepting(**changed: object) -> DemoSession:
+        accept = replace(turn.accept, **changed)  # type: ignore[type-var]
+        return replace(two, turns=(replace(turn, accept=accept),))
+
+    cases = [
+        (accepting(words="Because."), "isn't its decision in decisions.toml"),
+        (accepting(by="jun"), "isn't its decision in decisions.toml"),
+        (accepting(amounts={"card": 400_000, "roof": 1}), "accept.amounts names unknown roof"),
+        (accepting(amounts={"card": 905_000}), "isn't the amount it accepts for card"),
+        (replace(two, title="Session 9"), "has one decision in decisions.toml"),
+    ]
+    for session, error in cases:
+        with pytest.raises(DemoSessionError, match=error):
+            check_writes((session,), demo)
+
+
 LEARNING = """session = "Session 3"
 dreamt_at = 2026-10-20T20:30:00+08:00
 writes = 6
 promote = { by = "jun", at = 2026-10-20T21:30:00+08:00 }
+recording = "learning.json"
 """
 
 
@@ -159,6 +221,7 @@ def test_the_storys_learning_step() -> None:
     assert learning.dreamt_at == datetime(2026, 10, 20, 20, 30, tzinfo=MANILA)
     assert learning.promote == Approval("jun", datetime(2026, 10, 20, 21, 30, tzinfo=MANILA))
     assert learning.at == learning.promote.at
+    assert learning.recording == RECORDED_DIR / "learning.json"
 
 
 def test_no_learning_file_means_no_step(tmp_path: Path) -> None:
@@ -176,6 +239,7 @@ def test_no_learning_file_means_no_step(tmp_path: Path) -> None:
         ("2026-10-20T20:30:00+08:00", "2026-10-21T20:30:00+08:00", "dreaming runs after"),
         ("2026-10-20T21:30:00+08:00", "2026-10-20T20:45:00+08:00", "sharing is confirmed after"),
         ("writes = 6", "writes = [", "learning.toml"),
+        ('"learning.json"', '"../learning.json"', "recording must be a file name"),
     ],
 )
 def test_a_broken_learning_step_says_what(tmp_path: Path, old: str, new: str, error: str) -> None:

@@ -49,7 +49,7 @@ class DecisionRecord:
     approved_on: date
     options: tuple[OptionRecord, ...]  # every option, the chosen one included
     rests_on: tuple[FactRow, ...]
-    revises: Revised | None = None
+    revises: tuple[Revised, ...] = ()
 
 
 def record_filename(record: DecisionRecord) -> str:
@@ -95,13 +95,16 @@ def decision_record(
                 f"- {_sentence_case(subject(fact, entity))}: {fact_value(fact)}, from "
                 f"{day(fact.valid_from)}"
             )
-    if record.revises is not None:
+    if record.revises:
         lines += [
             "",
             "## What it revises",
             "",
-            f"It replaces the decision made in {_quoted(record.revises.session_title)}: "
-            f"{_quoted(record.revises.question)} (chosen then: {_quoted(record.revises.chosen)}).",
+            *(
+                f"It replaces the decision made in {_quoted(r.session_title)}: "
+                f"{_quoted(r.question)} (chosen then: {_quoted(r.chosen)})."
+                for r in record.revises
+            ),
         ]
     lines += [
         "",

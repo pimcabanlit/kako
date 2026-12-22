@@ -179,7 +179,7 @@ def _decision(**changes: Any) -> dict[str, Any]:
         ],
         "assumptions": [str(OLD)],
         "plan_id": None,
-        "revises": None,
+        "revises": [],
     }
     payload.update(changes)
     return payload
