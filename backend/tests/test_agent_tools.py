@@ -213,10 +213,8 @@ async def test_a_move_says_which_allocations_it_leaves_as_they_are(house: Villan
     proposal = SpecialistProposal("debt", "All on the card.", allocations, "debt1-W1", ())
     assert still in render_proposal(proposal, kept)
     option = Option("B: the card", "Card first.", "debt1-W1", allocations, (), ("debt",))
-    asked = Asked(
-        TurnAnswer("Two ways.", (option,), None, ()), uuid.uuid4(), "t", 0, 0, 0, Decimal(0)
-    )
-    asked.state = state
+    answer = TurnAnswer("Two ways.", (option,), None, ())
+    asked = Asked(answer, uuid.uuid4(), "t", 0, 0, 0, Decimal(0), state=state)
     (card, fund) = turn_shown(asked, Settings(_env_file=None)).options[0].allocations
     assert (card.name, card.shown, card.spec) == ("Credit card", "₱4,000.00", "rest")
     assert (fund.name, fund.shown, fund.spec) == ("Emergency fund", "₱5,050.00", "as now")
