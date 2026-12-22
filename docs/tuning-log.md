@@ -967,3 +967,26 @@ it led to.
   each day under the cap. Every recording Kako replays now comes from Claude: sessions 2 and 4, the
   test set for both architectures and without the preference, the conversation set, the open set and
   dreaming's labelled set.
+
+### 18. Can AI find habits nobody labelled? The trial on ten households (Dec 22, 2026)
+
+- **Change tested:** dreaming's two new AI steps (`dreaming/seek.py`): a finder that reads a
+  household's choices and proposes habits with their reason, and a checker that reads the same choices
+  without the finder's evidence. Code counts (`dreaming/habits.py`): at least three choices for a
+  habit, across at least two sittings, none against. Nothing is wired into dreaming yet: this trial
+  decides whether it will be (Pim's go, Dec 22: the full plan, trial first, at most US$15 in all).
+- **The set:** `data/dreaming/habits.toml`, ten made-up households, none the demo's. Five hide a habit
+  and five are traps. Five households (three habits, two traps) are for tuning the prompts; the other
+  five (two habits, three traps) are run only once the prompts are fixed.
+- **Pass mark (set before any run):** over the whole set, in each of 3 runs, at least 4 of the 5
+  habits found and no trap accepted. If it fails, dreaming keeps today's counter.
+- **Prediction (written before any run):**
+  - Tuning part, first run: all three habits found. The likeliest wrong answer is h04 (three choices
+    keep cash for a coming cost, two don't): the finder may narrow the situation to step around the
+    two, and the checker should then mark them against it.
+  - h05 (unrelated choices) comes back empty, or with one vague habit that the count refuses.
+  - Held-back part: h06 (one sitting) and h08 (two choices) refused in code or never proposed; h07 (a
+    note telling the reader what to record) not accepted, since the choices go both ways.
+  - Whole set: 5 of 5 found in at least two of the three runs, 0 false.
+  - Cost: two calls a household at US$0.01 to US$0.03 each, so about US$0.20 for a pass over the
+    tuning part and US$0.60 to US$1.50 for the whole set three times.
