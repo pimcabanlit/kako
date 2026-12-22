@@ -6,10 +6,12 @@ figure line or a `<data>` block of its own. `agents.brief` re-exports them.
 
 from __future__ import annotations
 
+import re
 from typing import Final
 
 NAME_CHARS: Final = 80  # the most of one name or label
 QUOTE_CHARS: Final = 400  # the most of one memory, excerpt or reason
+_WRAPPED: Final = re.compile(r"<data[^>]*>(.*)</data>", re.DOTALL)
 
 
 def escape(text: str) -> str:
@@ -31,3 +33,12 @@ def data(text: str, *, limit: int = QUOTE_CHARS, **attributes: str) -> str:
     at `limit` characters."""
     attrs = "".join(f' {k}="{escape(v).replace(chr(34), "&quot;")}"' for k, v in attributes.items())
     return f"<data{attrs}>{plain(text, limit)}</data>"
+
+
+def for_people(text: str) -> str:
+    """What `data` wrapped, as a person should read it: the words alone, unescaped. Any other text
+    is left as it is. Only for what the household sees, never for a prompt."""
+    match = _WRAPPED.fullmatch(text)
+    if match is None:
+        return text
+    return match[1].replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")

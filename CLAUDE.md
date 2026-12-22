@@ -212,6 +212,7 @@ uv run kako ask "How hard should we pay down the card?" --on 2026-09-15 --seed s
 KAKO_MODEL_MODE=replay KAKO_RECORDED_RESPONSES=../data/recorded/session-2.json uv run kako ask …   # the same turn from a recording, no model call
 uv run kako demo run                      # demo mode: migrate, upload the documents, tell the story in time order: replay the scripted sessions, each choice accepted, with dreaming over Session 3 before session 4 (local Meko, no Azure)
 uv run kako demo run --test-set           # … and replay the agent test set for each recorded architecture (--strict: refuse a request that differs from its recording)
+uv run kako demo run --your-turn          # … and stop at Session 4's plan, its choice left to whoever runs it (the README's command; accepting needs no model)
 uv run kako demo run --without-learning   # … the household as if dreaming had learned nothing (no habit; Session 4 from its recording made without it), on an empty database
 uv run kako demo run --save-effect        # … and keep what Session 4 recommends in data/test-set/results/session-habit.json (this side; with --without-learning, the other)
 KAKO_MODEL_MODE=record uv run kako demo record session-4   # record one scripted session (or `learning`, dreaming over Session 3) on the models, on an empty database (--without-learning: Session 4 on a household that learned nothing; spends; log a prediction in docs/tuning-log.md first)
@@ -254,6 +255,9 @@ CI (`.github/workflows/ci.yml`) runs the same lint, type check and tests on ever
 against a Postgres service and local Meko installed from its GitHub release at the version pinned
 there, or its newest when that one is gone. It sets `KAKO_REQUIRE_INTEGRATION=1`, so a
 missing test variable fails instead of skipping. It never touches Meko Cloud and uses no secrets.
+Its README job runs `.github/scripts/run_readme.py`: every `sh` block under the README's "Run it", as
+written, then accepts an option through the web app. So a change to those blocks is tested; keep them
+free of steps a clean machine can't do.
 
 `.github/workflows/record.yml` (Record) is the one workflow that calls Claude: it runs `kako demo record`,
 the next-choice test or a test set, for the names in `.github/record.txt` when that file changes on the development branch, with local Meko,
@@ -345,7 +349,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   and a note from code between rounds),
   `present.py` (what agents see: stable
   refs such as `debt:credit-card`, figures and facts written out as ₱9,050.00, 12 months, Feb 15,
-  2028), `quoting.py` (people's and Meko's words wrapped as `<data>`, escaped), `kept.py` (a
+  2028), `quoting.py` (people's and Meko's words wrapped as `<data>`, escaped; `for_people` takes the wrapping off for the screen), `kept.py` (a
   session's turns as kept, the types only), `conversation.py` (pure: the session's earlier turns as
   chat messages within `KAKO_HISTORY_TOKEN_BUDGET`, compacted by code beyond it, the turn's new
   message, the search query, and an earlier session's recap; docs/architecture.md, "The
@@ -672,7 +676,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `metrics.ts` (the metrics screen's words and formats), `money.ts` (the money screen's views, signed
   amounts, months and the donut's arcs), `compare.ts` (a change's chip, an option's card rows), `accept.ts` (whether an option can be accepted, or was), `turns.ts` (whether a turn whose request ended with no answer was kept after all),
   `noticed.ts` (what the Noticed screen shows, each in one plain line, and the words behind it),
-  `text.ts`, `words.ts`, `sidebar.ts` (open or collapsed) and `hosts.ts` (the loopback Host check,
+  `text.ts` (a reply in paragraphs, lists and bold), `words.ts`, `sidebar.ts` (open or collapsed) and `hosts.ts` (the loopback Host check,
   and the pictures in `public/` it lets through, since Next.js's image optimizer asks for them with no Host),
   each with a `*.test.ts`; `docs/` the documentation's pages as data (`types.ts` the
   blocks, `pages/` one module per page, `index.ts` the menu, `inline.ts` code, bold and links in a line, `markdown.ts`

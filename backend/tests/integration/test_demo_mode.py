@@ -8,9 +8,10 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import uuid
 import warnings
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from kako.agents.recorded import RecordingBackend, RecordingError
+from kako.db.accept_store import Accepted, accept_option
 from kako.db.meko_log import DbCallLog
 from kako.demo.files import read_demo
 from kako.demo.load import load_demo
@@ -176,7 +178,7 @@ async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[s
     assert await asyncio.to_thread(_main, ["demo", "run"]) == 0
     out = capsys.readouterr().out
     assert (
-        "Villanueva household: already loaded with its whole story; 16 documents searchable in "
+        "Villanueva household: already loaded with its story; 16 documents searchable in "
         "local Meko (0 new)"
     ) in out
     for n in (1, 2, 3, 4):
@@ -225,6 +227,66 @@ async def test_demo_run_refuses_part_of_the_story(
     assert await asyncio.to_thread(_main, ["demo", "run"]) == 1
     err = capsys.readouterr().err
     assert "demo mode needs the whole story, so use an empty database" in err
+
+
+async def test_your_turn_leaves_the_last_choice_open(
+    migrated: AsyncEngine,
+    demo_env: None,
+    test_meko_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The story stops at Session 4's plan, and the option its reader picks is kept as theirs."""
+
+    async def last_plan() -> tuple[uuid.UUID, uuid.UUID, str]:
+        async with migrated.connect() as conn:
+            row = await conn.execute(
+                text(
+                    "select p.id, p.household_id, min(r.option) from plan p "
+                    "join recommendation r on r.plan_id = p.id where p.status = 'proposed' "
+                    "group by p.id, p.household_id"
+                )
+            )
+            plan_id, household_id, option = row.one()
+            return plan_id, household_id, option
+
+    async def choose(plan_id: uuid.UUID, household_id: uuid.UUID, option: str) -> Accepted:
+        async with migrated.begin() as conn:
+            jun = await conn.execute(text("select id from person where display_name = 'Jun'"))
+            return await accept_option(
+                conn,
+                household_id=household_id,
+                plan_id=plan_id,
+                option=option,
+                person_id=jun.scalar_one(),
+                words="We keep the buffer first.",
+                now=datetime.now(UTC),
+            )
+
+    async with throwaway_datapack(test_meko_url) as datapack_id:
+        monkeypatch.setenv("KAKO_MEKO_DATAPACK_ID", datapack_id)
+        get_settings.cache_clear()
+        assert await asyncio.to_thread(_main, ["demo", "run", "--your-turn"]) == 0
+        out = capsys.readouterr().out
+        assert "== Session 4, turn s4:t2 ==" in out
+        assert "The last plan waits for your choice: accept an option on it." in out
+        plan = await last_plan()
+        assert plan[2].startswith("A: ₱10,000 on the card")
+        done = await choose(*plan)
+        assert (done.already, done.accepted.words) == (False, "We keep the buffer first.")
+        # Again: the household is there and every session is played, so nothing is written twice.
+        assert await asyncio.to_thread(_main, ["demo", "run", "--your-turn"]) == 0
+        out = capsys.readouterr().out
+        assert "already loaded with its story" in out
+        assert "== Session" not in out
+    get_settings.cache_clear()
+
+
+async def test_your_turn_refuses_the_test_set(
+    demo_env: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert await asyncio.to_thread(_main, ["demo", "run", "--your-turn", "--test-set"]) == 1
+    assert "--your-turn can't replay the test set" in capsys.readouterr().err
 
 
 async def test_demo_run_refuses_meko_cloud(
