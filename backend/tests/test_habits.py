@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from kako.agents.model_manager import ModelManager, _claude_tool
+from kako.agents.model_manager import ModelError, ModelManager, _claude_tool
 from kako.agents.prompt_registry import load_prompt
 from kako.agents.spend import MemoryLlmLog
 from kako.dreaming.habits import (
@@ -314,6 +314,16 @@ def test_a_surface_habit_isnt_the_hidden_one(make_settings: MakeSettings) -> Non
     assert len(result.other) == 1
 
 
+def test_a_trap_whose_call_failed_is_never_ok(make_settings: MakeSettings) -> None:
+    settings = make_settings(model_strong="strong", model_fast="fast", model_max_retries=0)
+    trap = next(c for c in CASES if c.id == "h05")
+    script = {"habits:h05:r1/find/1": ModelError("refused")}
+    manager = ModelManager(settings, ScriptedBackend(script), MemoryLlmLog())
+    report = asyncio.run(run_habits(manager, [trap], runs=1, mode="replay", at=AT))
+    assert not report.passed
+    assert "h05 run 1 (trap): FAILED" in render_habits(report)
+
+
 def test_fewer_runs_never_pass(make_settings: MakeSettings) -> None:
     report = _report(make_settings, IDEAL, runs=1)
     assert not report.passed
@@ -338,3 +348,22 @@ def test_a_broken_set_is_refused(tmp_path: Path, old: str, new: str) -> None:
     path.write_text(HABITS.read_text(encoding="utf-8").replace(old, new, 1), encoding="utf-8")
     with pytest.raises(HabitSetError):
         read_habit_set(path)
+
+
+def test_recording_with_no_database_needs_a_limit(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The day's spend is in Postgres: without it, a run is refused before any model is opened."""
+    from kako import cli
+
+    monkeypatch.setenv("KAKO_MODEL_MODE", "record")
+    monkeypatch.delenv("KAKO_DATABASE_URL", raising=False)
+    monkeypatch.setattr(cli, "get_settings", lambda: _plain_settings())
+    assert cli.main(["dream", "habits"]) == 1
+    assert "--max-usd" in capsys.readouterr().err
+
+
+def _plain_settings() -> Any:
+    from kako.settings import Settings
+
+    return Settings(_env_file=None)  # type: ignore[call-arg]

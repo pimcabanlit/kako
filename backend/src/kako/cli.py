@@ -246,6 +246,12 @@ def main(argv: list[str] | None = None) -> int:
     dream_habits.add_argument("--split", choices=("tune", "held"), help="only this part of the set")
     dream_habits.add_argument("--runs", type=int, default=3, choices=range(1, 6), metavar="1-5")
     dream_habits.add_argument(
+        "--max-usd",
+        type=Decimal,
+        help="stop before this run's model calls pass this many US dollars, never above the daily "
+        "cap; needed to record without a database, which holds the day's spend",
+    )
+    dream_habits.add_argument(
         "--save",
         action="store_true",
         help="write the report to data/dreaming/habits-results.json (whole set only)",
@@ -450,7 +456,13 @@ def main(argv: list[str] | None = None) -> int:
             return asyncio.run(_dream_check(args.household))
         if args.dream_command == "habits":
             return asyncio.run(
-                _dream_habits(args.only, split=args.split, runs=args.runs, save=args.save)
+                _dream_habits(
+                    args.only,
+                    split=args.split,
+                    runs=args.runs,
+                    max_usd=args.max_usd,
+                    save=args.save,
+                )
             )
         return asyncio.run(_dream_eval(args.only, household_id=args.household, save=args.save))
     parser.error(f"unknown command {args.command}")
@@ -1845,11 +1857,11 @@ async def _dream_eval(only: str | None, *, household_id: uuid.UUID | None, save:
     return 0 if report.passed else 1
 
 
-async def _dream_habits(only: str | None, *, split: str | None, runs: int, save: bool) -> int:
+async def _dream_habits(
+    only: str | None, *, split: str | None, runs: int, max_usd: Decimal | None, save: bool
+) -> int:
     import json
     from dataclasses import replace
-    from datetime import UTC
-    from decimal import Decimal
 
     from kako.agents.chat import ModelError
     from kako.agents.model_manager import ModelManager, chat_backend
@@ -1870,9 +1882,15 @@ async def _dream_habits(only: str | None, *, split: str | None, runs: int, save:
     recording = settings.recorded_responses or RECORDED_DIR / "habits.json"
     mode = "record" if settings.model_mode == "record" else "replay"
     settings = settings.model_copy(update={"model_mode": mode, "recorded_responses": recording})
-    if mode == "record" and settings.database_url is None:
-        # The daily cap adds up what `llm_call` holds: without it a run could overspend.
-        print("KAKO_DATABASE_URL is not set: recording needs the spend log.", file=sys.stderr)
+    if max_usd is not None:
+        if max_usd <= 0:
+            print("--max-usd is above 0.", file=sys.stderr)
+            return 1
+        cap = min(max_usd, settings.daily_spend_cap_usd)
+        settings = settings.model_copy(update={"daily_spend_cap_usd": cap})
+    elif mode == "record" and settings.database_url is None:
+        # The daily cap adds up what `llm_call` holds: without it, only a cap for this run is left.
+        print("KAKO_DATABASE_URL is not set: give this run a limit, --max-usd.", file=sys.stderr)
         return 1
     if save and (only or split):
         print("--save writes the whole set: leave out --only and --split.", file=sys.stderr)
@@ -1901,14 +1919,15 @@ async def _dream_habits(only: str | None, *, split: str | None, runs: int, save:
         print(f"{r.case.id} run {r.run}: {len(r.held)} accepted", file=sys.stderr, flush=True)
 
     started = datetime.now(UTC)
-    engine = make_engine(settings.database_url) if mode == "record" else None  # type: ignore[arg-type]
+    url = settings.database_url if mode == "record" else None
+    engine = make_engine(url) if url is not None else None
     try:
         log = DbLlmLog(engine) if engine is not None else MemoryLlmLog()
         manager = ModelManager(settings, backend, log)
         report = await run_habits(
             manager, cases, runs=runs, mode=mode, at=started, progress=progress
         )
-        spent = await log.spent_since(started) if engine is not None else Decimal(0)
+        spent = await log.spent_since(started)
     finally:
         if engine is not None:
             await engine.dispose()

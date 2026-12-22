@@ -247,7 +247,8 @@ def render_habits(report: HabitReport) -> str:
         lines.append(f"Not scored for a pass: that needs all ten households, {RUNS} runs.")
     for r in report.results:
         verdict = r.found if r.case.kind == "habit" else not r.false
-        lines.append(f"{r.case.id} run {r.run} ({r.case.kind}): {'ok' if verdict else 'MISS'}")
+        state = "FAILED" if r.error else "ok" if verdict else "MISS"
+        lines.append(f"{r.case.id} run {r.run} ({r.case.kind}): {state}")
         if r.error:
             lines.append(f"  failed: {r.error}")
         for w in r.weighed:
