@@ -4,6 +4,7 @@ import { ArrowRight, CircleAlert, CircleX, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AcceptOption } from "@/components/accept-option";
 import type { Loaded } from "@/components/app-shell";
 import { AnswerLabels, CalculationCard, ScenarioCard, SourceChips } from "@/components/answer-parts";
 import { ApprovalCard } from "@/components/approval-card";
@@ -13,6 +14,7 @@ import { blocks, optionParts, parseChange, splitLabel } from "@/lib/text";
 import type {
   KeptTurn,
   Option,
+  PlanSummary,
   Proposal,
   Replan,
   Resolution,
@@ -58,7 +60,15 @@ export function Text({ text, className = "" }: { text: string; className?: strin
   );
 }
 
-function OptionCard({ option, compared }: { option: Option; compared?: ReactNode }) {
+function OptionCard({
+  option,
+  compared,
+  accept,
+}: {
+  option: Option;
+  compared?: ReactNode;
+  accept?: ReactNode;
+}) {
   const { letter, words } = optionParts(option.label);
   return (
     <article className="panel flex min-w-0 flex-col gap-3.5" aria-label={`Option ${option.label}`}>
@@ -99,6 +109,7 @@ function OptionCard({ option, compared }: { option: Option; compared?: ReactNode
           {option.specialists.length === 1 ? "specialist" : "specialists"}
         </p>
       )}
+      {accept}
     </article>
   );
 }
@@ -220,16 +231,19 @@ export function KakoAnswer({
   answer,
   steps,
   proposals,
+  plans,
   onDecided,
 }: {
   answer: TurnAnswer;
   steps: Step[];
   proposals: Loaded<Proposal[]>;
+  plans: PlanSummary[];
   onDecided: () => void;
 }) {
   // Each option beside today's plan, worked out by the engine for the plan this turn proposed.
   const compared = useCompare(answer.options.length > 0 ? (answer.plan?.id ?? null) : null);
   const months = useMonthsOpen();
+  const plan = plans.find((p) => p.id === answer.plan?.id);
   return (
     <div className="flex">
       <div className="min-w-0 flex-1 space-y-4">
@@ -269,6 +283,7 @@ export function KakoAnswer({
                 key={o.label}
                 option={o}
                 compared={<BeforeAfter state={compared} label={o.label} months={months} />}
+                accept={<AcceptOption plan={plan} label={o.label} onAccepted={onDecided} />}
               />
             ))}
           </div>
@@ -308,16 +323,24 @@ export function KakoAnswer({
 export function KeptTurnView({
   turn,
   proposals,
+  plans,
   onDecided,
 }: {
   turn: KeptTurn;
   proposals: Loaded<Proposal[]>;
+  plans: PlanSummary[];
   onDecided: () => void;
 }) {
   return (
     <div className="space-y-6">
       <PersonMessage name={turn.said_by?.display_name ?? null} text={turn.message} />
-      <KakoAnswer answer={turn.answer} steps={turn.steps} proposals={proposals} onDecided={onDecided} />
+      <KakoAnswer
+        answer={turn.answer}
+        steps={turn.steps}
+        proposals={proposals}
+        plans={plans}
+        onDecided={onDecided}
+      />
     </div>
   );
 }

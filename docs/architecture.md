@@ -171,7 +171,18 @@ flowchart LR
    plan, run, recommendation, reconciliation and what-if run ids, the prompt versions the turn ran with (and any numbers the check flagged), so the Meko trace and Kako's own
    sources say the same thing. The session's Meko calls are its trace: spans in Meko Cloud's Observe
    hub, or local Meko's call log (`GET /api/v1/sessions/{id}/trace`). The plan is `proposed` until the
-   household accepts one option; accepting writes its `plan.allocation` facts (Phase 4).
+   household accepts one option (below).
+
+**Accepting an option.** An adult presses "Accept this option" on a plan's option and says why
+(`POST /api/v1/plans/{id}/accept`, `db/accept_store.py`). No model runs. In one transaction, through
+the proposal store and approved in their name, code writes a `plan.allocation` fact for each amount
+the option changes, from the household's date, and the `decision`: the question asked in the session,
+every option, the one chosen, their own words as the reason, and the facts it rests on. The plan
+becomes `accepted`, the one before it `replaced`, and the decision that had accepted that one is
+revised. It is refused for a child, for an option the plan doesn't have, for a plan already accepted
+with another option, when the household's facts have changed since the plan was worked out (a learned
+preference aside: the engine reads none), or when another plan already starts that day. Accepting the
+same option again changes nothing.
 
 
 ## Answering any question
@@ -397,8 +408,9 @@ queues the run; `kako dream run` runs what is queued, one at a time. The code is
    ask). Within one session the same value said twice is proposed once, two values for one day are a
    conflict, and a second change to the same thing waits for the first (**deferred**).
 4. **Patterns.** Code counts the household's decisions by the tags of the option they chose (such as
-   `favours_flexibility`, from a fixed list in `decision_option.tags`; the orchestrator tags options when
-   it proposes them, and code rejects a tag that is not on the list). Three choices the same way across at least two sessions, with none the other
+   `favours_flexibility`, from a fixed list in `decision_option.tags`; when an option is accepted, code
+   tags each one from what it puts on debts and keeps each month, `decisions/sides.py`, and rejects a
+   tag that is not on the list). Three choices the same way across at least two sessions, with none the other
    way, produce a `preference_pattern` proposal, citing each decision in the household's words and
    naming each session (`dreaming/patterns.py`, pure; `dreaming/promotion.py`). A pattern the household
    already holds proposes nothing; the same decisions never propose it again, even after a no; and
@@ -511,6 +523,10 @@ new to learn about where things are:
   rolls in marked, and the emergency fund climbing to its target. Every value and change is the
   engine's (docs/data-model.md, "Before and after an option", C-1 to C-3), read from
   `GET /plans/{id}/compare`; an older turn whose snapshot can't be taken again says so plainly.
+- **Accept this option.** Each option of a proposed plan has the button. It asks one thing, "Why this
+  one?", and accepts as the adult chosen in the composer; a child can't. The card then says
+  "Accepted", who by, from when, and their words, and the other options lose the button. A refusal
+  says why in plain words (the figures have changed: ask Kako to plan again).
 - **Approval cards inline.** A change the household stated waits on a gold card with the value it
   replaces struck through, who said it and their words. Approve or reject acts as the adult chosen
   in the composer; a child can't. Once decided it turns emerald ("Current") or rose ("Rejected").
@@ -577,8 +593,8 @@ different from before?" from the rows, never from a model:
 
 The words are written by code (`planning/why.py`: formulas, names, the number check's matches,
 what changed) from the rows `db/plan_read.py` reads, only the household's. The screen has loading,
-empty ("No plan yet"), error (try again) and missing ("No such plan") states. It shows a plan's
-status and never changes it: accepting a plan is a decision the household approves. Plan reports
+empty ("No plan yet"), error (try again) and missing ("No such plan") states. A
+proposed plan's options have "Accept this option", as on the session screen. Plan reports
 (Meko artifacts) are not built yet.
 
 ## The timeline and decisions screens
@@ -734,7 +750,7 @@ No API of its own.
 | Engine | `backend/src/kako/engine/` | Pure functions from a snapshot (and optional hypothetical allocations or overrides) to figures, each citing the facts and figures it read, and the diff between two runs (F-DIFF-1, with the decisions to revisit). No database, network, clock or randomness; `tests/test_purity.py` enforces it |
 | Fact store | `backend/src/kako/facts/` (pure rules) and `backend/src/kako/db/fact_store.py` (the writes) | The attribute catalog, snapshots (`on`, `known_at`), the validation rules, replace and retract, what an event touches |
 | Planning | `backend/src/kako/planning/` | Plans, recommendations and sources, reconciliation rules (`reconcile.py`, pure like the engine), diff, what-ifs |
-| Decisions | `backend/src/kako/decisions/` (pure) and `backend/src/kako/db/proposal_store.py` (the writes) | The fixed list of option tags, the facts a decision rests on (`assumptions.py`), and decision records written on approval with their options and assumptions; "to revisit" is F-DIFF-1 |
+| Decisions | `backend/src/kako/decisions/` (pure) and `backend/src/kako/db/proposal_store.py` (the writes) | The fixed list of option tags, the facts a decision rests on (`assumptions.py`), which side of a preference each option takes (`sides.py`), accepting an option of a plan (`db/accept_store.py`), and decision records written on approval with their options and assumptions; "to revisit" is F-DIFF-1 |
 | Agents | `backend/src/kako/agents/` | `model_manager.py` (the only module that imports a model SDK: the Anthropic SDK for Claude, with Kako's own key, or the OpenAI SDK against Azure AI Foundry, signed in with Entra ID), the tool loop with its bounds and the step log, recorded responses, orchestrator, the four specialists, brief builder, tools, number check, prompts |
 | Dreaming | `backend/src/kako/dreaming/` | The job (`job.py`), extraction (`extract.py`), the claims and the checks and classification in code (`claims.py`, `classify.py`, pure), proposals; patterns with task 4 |
 | Meko upkeep | `backend/src/kako/upkeep/` | Kako's own memory of each fact: the sentence (`sentences.py`) and the steps owed (`plan.py`), both pure; carrying them out as `kako:upkeep` (`sync.py`: after every approval, at the end of demo mode, `kako meko sync`); sharing what was approved for it, a promoted preference or a decision record (`promote.py`, `records.py`); V-13 (`check.py`, `kako meko check`) |

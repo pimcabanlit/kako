@@ -227,7 +227,10 @@ function BookOnShelf({ decision: d, cover, at }: { decision: Decision; cover: nu
       {d.status !== "active" && (
         <span className={`chip mt-3 w-fit ${tone(status.tone)}`}>{status.label}</span>
       )}
-      <span className="display mt-auto text-[14.5px] leading-snug font-semibold sm:text-[18px]">
+      <span
+        title={d.question}
+        className="display mt-auto line-clamp-5 text-[14.5px] leading-snug font-semibold sm:text-[18px]"
+      >
         {d.question}
       </span>
       <span className="mt-3 text-[13px] italic sm:text-[14px]" style={{ color: "var(--cover-ink)" }}>

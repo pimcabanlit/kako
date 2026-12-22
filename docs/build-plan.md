@@ -547,6 +547,30 @@ reads, never what Kako works out.
     `ClaudeBackend` in `agents/model_manager.py`, `ChatReply.blocks` and `cache_write_tokens` in
     `agents/chat.py`, the settings, and `tests/test_claude_chat.py`. Recording waits for the key.
 
+#### Phase 5b: Habits nobody labelled, found by AI (Pim, Dec 22)
+
+Dreaming's pattern rule counts one pair of tags written by hand, so it can find one habit. Pim chose
+the full plan, with a trial first, and up to US$15 of models in all. The model finds and checks
+habits; code still counts, and a person still says yes. Each task is its own PR.
+
+1. **Trial (Dec 24).** Done when: on held-back households, every hidden habit is found and no trap
+   accepted. Passed Dec 22: 5 of 5 and none false, three runs (docs/tuning-log.md, entry 19).
+2. **Accept an option in the app (Dec 28).** Done when: a choice made in the app is saved as a
+   decision with the household's words. Built Dec 22: `db/accept_store.py`, `decisions/sides.py`,
+   `POST /plans/{id}/accept`, and "Accept this option" on the session and plan screens
+   (docs/architecture.md, "Accepting an option").
+3. **Sessions 1 and 3 as real conversations (Dec 30).** Done when: both replay in the demo like
+   sessions 2 and 4.
+4. **Finder, checker and count in dreaming (Jan 3).** Done when: dreaming after Session 3 proposes
+   the habit with its quotes.
+5. **Habits approved in the app (Jan 5).** Done when: Mara can approve or reject one without the
+   command line.
+6. **Habits used, checked again and measured (Jan 8).** Done when: three tests are on the metrics
+   screen: real habits found and false ones refused; a hidden last choice predicted better with the
+   habit than without; session 4's recommended option with and without it.
+
+If time runs short, checking old habits again goes first, then task 5.
+
 ### Phase 6: Video and submission (Mon Jan 11 to Sat Jan 16)
 
 1. **Video** under 5 minutes, following the storyboard.

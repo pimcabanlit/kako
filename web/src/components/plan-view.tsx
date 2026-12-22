@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useId, useState } from "react";
 
+import { AcceptOption } from "@/components/accept-option";
 import type { Loaded } from "@/components/app-shell";
 import { BeforeAfter, ComparePanels, type MonthsOpen, useCompare, useMonthsOpen } from "@/components/compare-view";
 import { Disclaimer } from "@/components/composer";
@@ -139,7 +140,7 @@ export function PlanView({ id }: { id: string }) {
             {plan.options.length === 0 && (
               <p className="text-muted">This plan holds no options.</p>
             )}
-            <PlanOptions plan={plan} />
+            <PlanOptions plan={plan} onAccepted={() => setAttempt((n) => n + 1)} />
           </section>
           {plan.reconciliations.length > 0 && (
             <Reconciliations items={plan.reconciliations} />
@@ -326,13 +327,20 @@ export function ChangedFactRow({ fact }: { fact: ChangedFact }) {
 // --- An option and its why ------------------------------------------------------------------
 
 /** The plan's options, each set beside today's plan, then the comparison and the months. */
-function PlanOptions({ plan }: { plan: Plan }) {
+function PlanOptions({ plan, onAccepted }: { plan: Plan; onAccepted: () => void }) {
   const compared = useCompare(plan.options.length > 0 ? plan.plan.id : null);
   const months = useMonthsOpen();
   return (
     <>
       {plan.options.map((o) => (
-        <OptionPanel key={o.label} option={o} plan={plan} compared={compared} months={months} />
+        <OptionPanel
+          key={o.label}
+          option={o}
+          plan={plan}
+          compared={compared}
+          months={months}
+          onAccepted={onAccepted}
+        />
       ))}
       <ComparePanels state={compared} months={months} />
     </>
@@ -344,11 +352,13 @@ function OptionPanel({
   plan,
   compared,
   months,
+  onAccepted,
 }: {
   option: PlanOption;
   plan: Plan;
   compared: ReturnType<typeof useCompare>;
   months: MonthsOpen;
+  onAccepted: () => void;
 }) {
   const { letter, words } = optionParts(option.label);
   const { why } = option;
@@ -403,6 +413,7 @@ function OptionPanel({
           {option.specialists.length === 1 ? "specialist" : "specialists"}
         </p>
       )}
+      <AcceptOption plan={plan.plan} label={option.label} onAccepted={onAccepted} />
       <details open={option.recommended} className="group rounded-2xl border border-line bg-surface/70">
         <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-[13.5px] [&::-webkit-details-marker]:hidden">
           <ChevronDown className="size-4 shrink-0 -rotate-90 text-muted transition-transform group-open:rotate-0" aria-hidden />

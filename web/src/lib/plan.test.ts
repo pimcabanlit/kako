@@ -29,6 +29,7 @@ test("the version picker's label", () => {
     as_of: "2026-12-01",
     recommended_option: null,
     options: 2,
+    accepted: null,
   };
   assert.equal(versionLabel(p), "v2 · Dec 1, 2026 · Current");
 });

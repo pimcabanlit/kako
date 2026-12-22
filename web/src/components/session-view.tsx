@@ -10,7 +10,7 @@ import { TopBar } from "@/components/top-bar";
 import { KeptTurnView, PendingTurnView } from "@/components/turn";
 import { api, ApiError } from "@/lib/api";
 import { formatDay } from "@/lib/text";
-import type { Proposal, SessionTurns } from "@/lib/types";
+import type { PlanSummary, Proposal, SessionTurns } from "@/lib/types";
 
 type View = Loaded<SessionTurns> | { kind: "missing" };
 
@@ -23,6 +23,7 @@ export function SessionView({ id }: { id: string }) {
     useShell();
   const [view, setView] = useState<View>({ kind: "loading" });
   const [proposals, setProposals] = useState<Loaded<Proposal[]>>({ kind: "loading" });
+  const [plans, setPlans] = useState<PlanSummary[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [proposalsVersion, setProposalsVersion] = useState(0);
   const mine = pending?.sessionId === id ? pending : null;
@@ -70,6 +71,11 @@ export function SessionView({ id }: { id: string }) {
         });
       },
     );
+    // The household's plans: whether each option can be accepted, or was. A failed read keeps what
+    // is on screen; without any, the options show with no way to accept them here.
+    api.plans(controller.signal).then(setPlans, (error: unknown) => {
+      if (!controller.signal.aborted) console.error("Reading the plans failed", error);
+    });
     return () => controller.abort();
   }, [proposalsVersion, turnsVersion]);
 
@@ -155,7 +161,13 @@ export function SessionView({ id }: { id: string }) {
             </div>
           )}
           {turns.map((t) => (
-            <KeptTurnView key={t.seed} turn={t} proposals={proposals} onDecided={onDecided} />
+            <KeptTurnView
+              key={t.seed}
+              turn={t}
+              proposals={proposals}
+              plans={plans}
+              onDecided={onDecided}
+            />
           ))}
           {mine && !kept && (
             <PendingTurnView

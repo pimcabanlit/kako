@@ -222,6 +222,16 @@ export type PlanSummary = {
   as_of: string; // YYYY-MM-DD: the household's date the plan is for
   recommended_option: string | null;
   options: number;
+  accepted: AcceptedOption | null;
+};
+
+/** The option the household chose, and why in their own words. */
+export type AcceptedOption = {
+  decision_id: string;
+  option: string;
+  words: string;
+  by: string | null;
+  on: string; // YYYY-MM-DD: the day it starts
 };
 
 export type FigureWhy = {

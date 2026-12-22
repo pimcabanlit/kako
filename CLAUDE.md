@@ -200,7 +200,7 @@ uv run pytest                             # unit tests; integration tests skip u
 KAKO_TEST_DATABASE_URL=postgresql://<user>:<password>@127.0.0.1:5432/kako_test \
 KAKO_TEST_MEKO_URL=http://127.0.0.1:7777/mcp uv run pytest   # also against local Postgres and local Meko (never Meko Cloud)
 uv run kako migrate                       # Alembic upgrade to the latest schema (KAKO_DATABASE_URL)
-uv run kako api                           # /api/v1 on 127.0.0.1:8000 (loopback only: no sign-in yet); /api/v1/health, /api/v1/sessions (turns, trace), /api/v1/plans (each with its why, and /compare: its options beside today's plan), /api/v1/timeline, /api/v1/decisions, /api/v1/metrics (and /metrics/meko), /api/v1/money, docs at /api/v1/docs
+uv run kako api                           # /api/v1 on 127.0.0.1:8000 (loopback only: no sign-in yet); /api/v1/health, /api/v1/sessions (turns, trace), /api/v1/plans (each with its why, /accept: an adult takes an option and says why, and /compare: its options beside today's plan), /api/v1/timeline, /api/v1/decisions, /api/v1/metrics (and /metrics/meko), /api/v1/money, docs at /api/v1/docs
 uv run kako check-models                  # the provider's settings, sign-in (Claude: KAKO_ANTHROPIC_API_KEY; Foundry: Entra ID), one tiny call per model; exit 1 on a FAIL
 uv run kako demo load --through 2026-12-01T12:00+08:00   # the demo household: its seed, then each approved change up to then
 uv run kako validate                      # V-01 to V-08 and V-16 over the household's facts; exit 1 on any (--household)
@@ -291,8 +291,11 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   reaches, what the option changes and whether that is better, and each debt and the emergency fund
   month by month beside today's plan); `decisions/`, pure too (`tags.py` the fixed option tags, V-15;
   `assumptions.py` the facts a decision rests on: not balances, savings or allocations; `revisit.py`
-  what has moved under a decision since, by everything Kako knows now). `db/calc_store.py` stores a run with the facts it read and its
-  figures, and reads it back; `db/plan_store.py` keeps a turn's what-ifs (a scenario, its overrides,
+  what has moved under a decision since, by everything Kako knows now; `sides.py` each option's tags, from
+  what it puts on debts and keeps each month). `db/calc_store.py` stores a run with the facts it read and its
+  figures, and reads it back; `db/accept_store.py` accepts one option of a plan (`accept_option`: its `plan.allocation` facts and the
+  decision in the household's words, one transaction, refused once the facts have changed);
+  `db/plan_store.py` keeps a turn's what-ifs (a scenario, its overrides,
   its run, and the `agent_step` rows that ran it then name it; the tools write nothing) and the plan
   it proposes (recommendations per option with their sources, reconciliation), in one transaction; `demo/` the demo household (`files.py` reads and checks
   `data/demo-household/`, `load.py` loads it through the fact store, each change as an approved
@@ -449,7 +452,7 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   recomputed), with the decisions to revisit; `db/compare_read.py` reads a plan's options beside
   today's plan (the turn's snapshot taken again, its hash checked, each option's allocations as
   overrides; `NotComparable` when the snapshot differs); `api/plans.py` is `/api/v1/plans` and
-  `/api/v1/plans/{id}/compare`. `db/provenance.py`
+  `/api/v1/plans/{id}/compare`, and `POST /api/v1/plans/{id}/accept`. `db/provenance.py`
   says where each fact came from and who approved it, for both screens. `db/history_read.py` reads
   the timeline (`read_timeline`: every fact in every status, life events, decisions, plans, sessions)
   and the decisions (`read_decisions`: every option, the household's words, the facts each rests
@@ -506,6 +509,9 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   `tests/integration/test_meko_off.py` runs session 4 through the API with `KAKO_MEKO_OFF` (a session
   kept in Kako only, the turn, the approval with no upkeep, the comparison, Meko's screens' 503s, a
   session kept in Meko refused, and no `meko_call` row); `test_api_health.py` the probe saying off;
+  `test_sides.py` which options are tagged, and `tests/integration/test_accept_option.py` an option
+  accepted through the API (the facts, the decision, the plan before it replaced, twice the same) and
+  every refusal;
   `test_demo_files.py` the demo files and each mistake they can hold (the three decisions of
   Sessions 1 to 3 among them);
   `tests/integration/test_demo_load.py` the demo loaded into Postgres: every rule passes, its figures
@@ -615,7 +621,8 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   "synthetic data, not financial advice" line at the foot of the screens with the household's figures), `new-session.tsx`,
   `session-view.tsx` (the conversation, polled only while a turn runs), `turn.tsx` (a message and
   Kako's answer: options, replan, resolution), `approval-card.tsx` (a turn's changes, approved or
-  rejected inline by an adult), `working.tsx` ("Show the working": the agents' steps, live while a
+  rejected inline by an adult), `accept-option.tsx` ("Accept this option" and its "Why this one?", on the session and plan screens),
+  `working.tsx` ("Show the working": the agents' steps, live while a
   turn runs), `plan-view.tsx` (the plan screen: what changed, each option's why down to the facts,
   the number check, the turn's Meko calls; docs/architecture.md, "The plan screen"),
   `timeline-view.tsx` (what happened as a list and each thing as cards, details in a sheet),
@@ -641,7 +648,7 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   a decision's standing, an older `#decision-<id>` link), `shelf.ts` (the decisions shelf: its chips,
   each book's cover and picture, the pattern across the shelf, the bookmarks, the facts by kind),
   `metrics.ts` (the metrics screen's words and formats), `money.ts` (the money screen's views, signed
-  amounts, months and the donut's arcs), `compare.ts` (a change's chip, an option's card rows), `turns.ts` (whether a turn whose request ended with no answer was kept after all),
+  amounts, months and the donut's arcs), `compare.ts` (a change's chip, an option's card rows), `accept.ts` (whether an option can be accepted, or was), `turns.ts` (whether a turn whose request ended with no answer was kept after all),
   `text.ts`, `words.ts`, `sidebar.ts` (open or collapsed) and `hosts.ts` (the loopback Host check,
   and the pictures in `public/` it lets through, since Next.js's image optimizer asks for them with no Host),
   each with a `*.test.ts`; `docs/` the documentation's pages as data (`types.ts` the
