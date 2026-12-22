@@ -1389,3 +1389,15 @@ it led to.
 - **Cut off once** (US$0.1753): the limit for each recording was set to US$0.38, and Kako refuses a call whose
   worst case would pass the limit, so it stopped before the answer. With US$0.59 left of Dec 22's US$9,
   the side with the habit is recorded again today and the side without it on Dec 23.
+- **Result, with the habit** (US$0.1736, 11 calls; kept as `session-4-run25b.json`): half better. The answer now says
+  the fund "would only keep growing at its current ₱5,050.00 a month", which is true. But option B is still
+  called "all ₱25,050.00 on the card", and its what-if puts ₱20,000.00 there. The number check passes it,
+  because ₱25,050.00 is a real figure: the surplus.
+- **Changed again:** code now refuses an amount in an option's label that the option puts nowhere (V-17 in
+  data-model.md), and says what the option does. When a what-if takes "the rest" and something else keeps
+  its money, the tool says that the rest isn't the whole surplus and how to move all of it. Replayed with
+  both changes, the three test sets score exactly as saved (98.0%, 92.2% and 80.2%).
+- **Next:** Session 4 on both sides and the conversation set on Dec 23, and the open set on Dec 24, so that each
+  day's limits add up to less than US$3. The predictions above stand. For option B, code now leaves only a
+  label that matches what the option does.
+- **Spent on the plan so far:** US$8.58 of the US$15 approved, US$0.78 of it for this entry.

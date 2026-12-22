@@ -18,7 +18,7 @@ import pytest
 from kako.agents.answers import Option, SpecialistProposal, TurnAnswer
 from kako.agents.ask import Asked, render_answer
 from kako.agents.brief import BriefInputs, DecisionView, OptionView, render_brief
-from kako.agents.orchestrator import render_proposal
+from kako.agents.orchestrator import AskedSpecialists, _option, render_proposal
 from kako.agents.shown import turn_shown
 from kako.agents.specialists import proposal_tool
 from kako.agents.tool_loop import ToolInputError
@@ -204,7 +204,9 @@ async def test_a_move_says_which_allocations_it_leaves_as_they_are(house: Villan
     tool = what_if_tool(state, "debt#1")
     card_only = await tool.run({"allocations": [_alloc(CARD, "rest")]})
     still = "Kept as now: account:emergency-fund still gets ₱5,050.00 a month."
-    assert f"{still} To change one, name it too (none: nothing a month)." in card_only.content
+    assert f"{still} So the rest is ₱4,000.00, not the whole surplus." in card_only.content
+    fixed = await tool.run({"allocations": [_alloc(CARD, "said:4000")]})
+    assert f"{still} To change one, name it too (none: nothing a month)." in fixed.content
     allocations = state.what_ifs["debt1-W1"].allocations
     kept = state.kept(allocations)
     assert [(a.entity_ref, a.centavos, a.spec) for a in kept] == [
@@ -227,6 +229,39 @@ async def test_a_move_says_which_allocations_it_leaves_as_they_are(house: Villan
         {"allocations": [_alloc(CARD, "rest")]}
     )
     assert "Other allocations stay as they are." in before.content
+
+
+async def test_a_label_names_only_amounts_its_option_puts_somewhere(house: Villanueva) -> None:
+    """Session 4's slip: "all ₱25,050.00 on the card" for a what-if that put ₱20,000.00 there and
+    kept the fund's ₱5,050.00. Here plan v2 is in force: ₱4,000 on the card, ₱5,050 in the fund."""
+    state = _state(house, known_at=None)
+    tool = what_if_tool(state, "debt#1")
+    await tool.run({"allocations": [_alloc(CARD, "said:4000")]})
+    await tool.run({"allocations": [_alloc(CARD, "rest"), _alloc(FUND, "none")]})
+    asked = AskedSpecialists(times={"debt": 1})
+
+    def option(label: str, ref: str) -> Option:
+        raw = {
+            "label": label,
+            "summary": "The card first.",
+            "what_if": ref,
+            "sources": [
+                f"figure:{ref}:debt.payoff_months@debt:credit-card",
+                "fact:preference.debt_strategy",
+            ],
+            "specialists": ["debt"],
+        }
+        return _option(state, raw, asked)
+
+    with pytest.raises(ToolInputError, match=r"doesn't put ₱9,050\.00 anywhere") as refused:
+        option("B: all ₱9,050.00 on the card", "debt1-W1")
+    assert "It puts debt:credit-card ₱4,000.00 a month." in str(refused.value)
+    assert "account:emergency-fund still gets ₱5,050.00 a month." in str(refused.value)
+    # What each gets, what stays, and how much more or less than now are all what it does.
+    assert option("A: ₱4,000 on the card, ₱5,050 stays in the fund", "debt1-W1").label
+    assert option("B: all ₱9,050.00 on the card", "debt1-W2").label
+    assert option("B: the fund's ₱5,050 moves to the card", "debt1-W2").label
+    assert option("B: everything on the card", "debt1-W2").label
 
 
 async def test_read_tools(house: Villanueva) -> None:

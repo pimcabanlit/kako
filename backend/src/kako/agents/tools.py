@@ -690,7 +690,16 @@ def what_if_tool(state: TurnState, path: str = ORCHESTRATOR, *, changes: bool = 
                 lines.append("Assumed values are yours, not the household's: say so in the reply.")
         kept = state.kept(allocations) if named else ()
         if kept:
-            lines.append(f"{kept_line(kept)} To change one, name it too (none: nothing a month).")
+            rest = next((a for a in allocations if a.spec == "rest"), None)
+            lines.append(
+                kept_line(kept)
+                + (
+                    f" So the rest is {money(rest.centavos)}, not the whole surplus. To put all of "
+                    "it on one thing, name the others too, with none."
+                    if rest is not None
+                    else " To change one, name it too (none: nothing a month)."
+                )
+            )
         else:
             lines.append(
                 "Other allocations stay as they are." if named else "Allocations stay as they are."

@@ -954,6 +954,7 @@ Checked by code before a write, and as a suite over the whole database in CI.
 | V-14 | Every memory Meko extracted from a session that dreaming has run on is either linked to an approved fact in `meko_link` or deleted; one still waiting on a pending proposal is not yet a failure (`kako dream check`, against Meko, not on every write; it also finds a memory extracted after the run) |
 | V-15 | Every `decision_option.tags` value is on the fixed tag list |
 | V-16 | At most one active `account.purpose` = `emergency` fact per household on any date |
+| V-17 | An amount in an option's label is one its what-if puts somewhere: what a thing gets a month (named, or kept as now), or how much more or less than now. Checked when the answer is handed in: "all ₱25,050.00 on the card" is sent back when the card gets ₱20,000.00 and the fund keeps its ₱5,050.00 |
 
 ## Worked example: a new job
 

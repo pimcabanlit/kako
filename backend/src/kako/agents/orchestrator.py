@@ -48,7 +48,7 @@ from kako.agents.checks import Subject, record
 from kako.agents.conversation import ASKS_CHARS, TOPIC_CHARS, new_message
 from kako.agents.lookups import document_tool, figures_on_tool, history_tool
 from kako.agents.model_manager import ModelManager
-from kako.agents.numbers import check_texts, mismatch
+from kako.agents.numbers import check_texts, mismatch, names_of
 from kako.agents.present import day, money
 from kako.agents.proposing import proposal_tool
 from kako.agents.reconciling import RESOLUTION_SCHEMA, Reconciler
@@ -58,6 +58,7 @@ from kako.agents.tools import (
     MESSAGE_CHARS,
     ORCHESTRATOR,
     TurnState,
+    WhatIf,
     decisions_tool,
     kept_line,
     object_schema,
@@ -66,6 +67,7 @@ from kako.agents.tools import (
     what_if_tool,
 )
 from kako.agents.turn import TurnContext, short
+from kako.facts.reading import scan
 
 PATH: Final = ORCHESTRATOR
 MAX_SPECIALIST_CALLS: Final = 4
@@ -186,6 +188,29 @@ def _ask_tool(
     )
 
 
+def _check_label(state: TurnState, label: str, what_if: WhatIf) -> None:
+    """An amount in an option's label is one the option really puts somewhere: what a thing gets
+    a month, or how much more or less than now. "All ₱25,050.00 on the card" is refused when the
+    card gets ₱20,000.00 and the fund keeps its ₱5,050.00."""
+    now = state.current_allocations()
+    kept = state.kept(what_if.allocations)
+    amounts = {a.centavos for a in (*what_if.allocations, *kept)}
+    amounts |= {abs(a.centavos - now.get(a.entity_id, 0)) for a in what_if.allocations}
+    wrong = [
+        t.text
+        for t in scan(label, names_of(state))
+        if t.kind == "money" and t.value is not None and int(t.value * 100) not in amounts
+    ]
+    if wrong:
+        puts = "; ".join(f"{a.entity_ref} {money(a.centavos)}" for a in what_if.allocations)
+        raise ToolInputError(
+            f"option {label!r}: {what_if.ref} doesn't put {wrong[0]} anywhere. It puts {puts} a "
+            "month."
+            + (f" {kept_line(kept)}" if kept else "")
+            + " Name what it does, or use a what-if that does what the label says."
+        )
+
+
 def _option(state: TurnState, raw: Any, asked: AskedSpecialists) -> Option:
     if not isinstance(raw, dict):
         raise ToolInputError("each option is an object")
@@ -202,6 +227,7 @@ def _option(state: TurnState, raw: Any, asked: AskedSpecialists) -> Option:
         )
     if what_if.over_allocated:
         raise ToolInputError(f"option {label!r}: {ref} allocates more than the surplus")
+    _check_label(state, label, what_if)
     citations = state.citations(raw.get("sources"), PATH)
     for c in citations:
         if c.kind not in STORED_KINDS or (
