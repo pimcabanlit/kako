@@ -198,7 +198,7 @@ async def test_dreaming_proposes_the_habit_and_upkeep_shares_what_was_approved(
     assert (kept.shared, kept.waiting, kept.problems) == (2, 0, [])
     assert [m.text for m in meko.promoted.values()] == [PREFERENCE]
     ((key, record),) = meko.documents.items()
-    assert key.endswith(".md")
+    assert key.endswith("-how-hard-should-we-pay-down-the-credit-card.md")
     assert record.text.startswith("# Decision record: How hard should we pay down the credit card?")
     assert "- A: all extra on the card: Lia starts school and we want cash on hand." in record.text
     assert await check_links(migrated, meko, household_id) == []

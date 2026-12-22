@@ -1343,3 +1343,29 @@ it led to.
   decision's database id, which is new on each database, and the brief shows it. The recorded replies are
   replayed all the same (by call key), so no answer or score changes. The name leaves the brief with the
   next recordings.
+
+### 25. A record's name without a database id, Session 4 again, and the last two sets (Dec 22 and 23, 2026)
+
+- **The fault, in Kako and not in an answer:** a shared decision record was named after its decision's
+  database id, and it listed the facts it rests on in the order of their ids. Meko puts both in what a
+  search returns, so the brief read differently on every database (entry 24). A judge who replays the
+  demo is told that all 12 of Session 4's requests differ from their recording.
+- **Changed** (`upkeep/records.py`): the name is the decision's day and question, and the facts are ordered
+  by what each line says. On three fresh databases, all five briefs of the demo now come out the same,
+  character for character. Before, Session 4's were different each time.
+- **What runs:** Session 4 with the habit and without it, today; the conversation set and the open-question
+  set (specialists) once the daily cap allows, on Dec 23. Before this, the last two were recorded on Nov
+  28. The test sets of entry 24 are not recorded again: their replies replay by call key, and US$3 for the
+  same scores isn't worth it. Session 4's recordings before these are kept as `session-4-run22b.json` and
+  `session-4-without-habit-run22b.json`.
+- **Prediction (written before any run):**
+  - **Session 4:** as in entry 22 on both sides: no recommendation, and the answer with the habit cites it and
+    asks what is still coming. Nothing Kako is told has changed except a file's name and the order of a
+    list. I give one in five that one side recommends an option, since each answer is one reading. About
+    US$0.27 and US$0.24.
+  - **Conversation set:** 90% to 100%, against 100% (58 of 58) before. The likeliest miss is c01, where
+    Kako may ask a question back before working out a lost job. About US$0.55.
+  - **Open set:** 95% to 99%, against 99.7% before. The likeliest misses are o26 again (one
+    option where the set expects two) and a `sources` check. About US$1.80, more than before for the longer brief.
+- **Decided before running:** the first recording of each is kept and shown, whatever it says. If Session 4
+  now recommends something on one side, the metrics screen says so.

@@ -16,9 +16,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 
-from kako.agents.present import day, fact_value
+from kako.agents.present import day, fact_value, slug
 from kako.facts.model import EntityRow, FactRow
 from kako.upkeep.sentences import subject
+
+QUESTION_CHARS = 60  # of the question, in a record's file name
 
 
 @dataclass(frozen=True)
@@ -39,7 +41,6 @@ class Revised:
 
 @dataclass(frozen=True)
 class DecisionRecord:
-    id: uuid.UUID
     question: str
     chosen: str
     reasoning: str  # the household's own words
@@ -53,7 +54,13 @@ class DecisionRecord:
 
 
 def record_filename(record: DecisionRecord) -> str:
-    return f"kako-decision-{record.id}.md"
+    """Named by its day and question, never by a database id: Meko puts a document's name in what
+    a search returns, so an id would make the same household read differently on every database.
+    Two records can share a name: Meko's key for a document also holds the hash of its content."""
+    question = slug(record.question)
+    if len(question) > QUESTION_CHARS:  # cut at a whole word, where there is one
+        question = question[: QUESTION_CHARS + 1].rpartition("-")[0] or question[:QUESTION_CHARS]
+    return f"decision-{record.valid_from.isoformat()}-{question}.md"
 
 
 def _sentence_case(text: str) -> str:
@@ -63,6 +70,16 @@ def _sentence_case(text: str) -> str:
 def _quoted(text: str) -> str:
     """The household's words on one line, so they can't start a heading or a list of their own."""
     return " ".join(text.split())
+
+
+def _rests_on(fact: FactRow, entities: Mapping[uuid.UUID, EntityRow]) -> tuple[str, str]:
+    """A fact's attribute, and its line in the record."""
+    entity = entities.get(fact.entity_id) if fact.entity_id is not None else None
+    line = (
+        f"- {_sentence_case(subject(fact, entity))}: {fact_value(fact)}, from "
+        f"{day(fact.valid_from)}"
+    )
+    return fact.attribute, line
 
 
 def decision_record(
@@ -89,12 +106,8 @@ def decision_record(
         ]
     if record.rests_on:
         lines += ["", "## What it rests on", ""]
-        for fact in sorted(record.rests_on, key=lambda f: (f.attribute, str(f.id))):
-            entity = entities.get(fact.entity_id) if fact.entity_id is not None else None
-            lines.append(
-                f"- {_sentence_case(subject(fact, entity))}: {fact_value(fact)}, from "
-                f"{day(fact.valid_from)}"
-            )
+        # By what each line says, never by a fact's id: the same words on every database.
+        lines += [line for _, line in sorted(_rests_on(f, entities) for f in record.rests_on)]
     if record.revises:
         lines += [
             "",
