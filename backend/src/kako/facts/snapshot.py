@@ -50,10 +50,18 @@ class Snapshot:
         """The same household on another day, as known at the same time."""
         return take_snapshot(self.household_id, self.rows, on, self.known_at)
 
+    def known(self) -> tuple[FactRow, ...]:
+        """Every fact held as true at the snapshot's time, whatever days it covers, by id."""
+        held = [r for r in self.rows if known(r, self.known_at)]
+        return tuple(sorted(held, key=lambda f: f.id))
+
     def ahead(self) -> tuple[FactRow, ...]:
         """The facts known then that start after this day, sorted by id."""
-        later = [r for r in self.rows if r.valid_from > self.on and known(r, self.known_at)]
-        return tuple(sorted(later, key=lambda f: f.id))
+        return tuple(r for r in self.known() if r.valid_from > self.on)
+
+    def ends(self, fact: FactRow) -> date | None:
+        """The day a fact's window ends, as known then (None: it is open)."""
+        return window_end(fact, [r for r in self.rows if r.replaces == fact.id], self.known_at)
 
     def changes_after(self) -> tuple[date, ...]:
         """The days after this one on which a fact known then starts or ends, in order."""

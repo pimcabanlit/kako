@@ -8,7 +8,7 @@ recap of each ended session (`recaps.py`). Each step is a Meko call, then its li
 removed in its own transaction, so a run that stops leaves only finished steps behind and the next
 run picks up the rest. A memory is changed or deleted as the agent that wrote it, the only one Meko
 allows; one Meko no longer holds counts as gone. At most `max_steps` steps a run, and none at all
-while another run holds the household (a Postgres advisory lock), so two runs can't both add a
+while another run holds the household (`db/hold.py`), so two runs can't both add a
 fact's memory.
 
 It runs after every approval (the approvals API and `kako proposals approve`), in `kako demo run`,
@@ -22,10 +22,11 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final, cast
 
-from sqlalchemy import Table, and_, delete, select, text, update
+from sqlalchemy import Table, and_, delete, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from kako.db.fact_store import load_entities, load_facts
+from kako.db.hold import hold
 from kako.db.models import Fact, Household, MekoLink
 from kako.dreaming.memories import forgotten
 from kako.health import safe_error
@@ -42,7 +43,6 @@ FACT = cast(Table, Fact.__table__)
 MEKO_LINK = cast(Table, MekoLink.__table__)
 AGENT: Final = "kako:upkeep"
 MAX_STEPS: Final = 60  # Meko calls one run makes for its steps, besides its conversation
-LOCK: Final = 0x4B414B4F  # "KAKO": the advisory lock's first key; the household's is the second
 
 
 class UpkeepError(Exception):
@@ -113,6 +113,11 @@ def metadata(fact_id: uuid.UUID, attribute: str, valid_from: str) -> dict[str, A
     }
 
 
+def upkeep_work(household_id: uuid.UUID) -> str:
+    """What one run at a time holds (`db/hold.py`) while it keeps this household's memories."""
+    return f"meko upkeep of household {household_id}"
+
+
 async def keep_up(
     engine: AsyncEngine,
     meko: Meko,
@@ -123,20 +128,11 @@ async def keep_up(
 ) -> UpkeepReport:
     """Bring Meko in line with the household's facts, at most `max_steps` steps this run."""
     report = UpkeepReport()
-    async with engine.connect() as lock:
-        key = int.from_bytes(household_id.bytes[:4], "big", signed=True)
-        held = (
-            await lock.execute(text("SELECT pg_try_advisory_lock(:a, :b)"), {"a": LOCK, "b": key})
-        ).scalar_one()
-        await lock.commit()
-        if not held:
-            report.busy = True
-            return report
-        try:
+    async with hold(engine, upkeep_work(household_id)) as ours:
+        if ours:
             await _run(engine, meko, household_id, now, max_steps, report)
-        finally:
-            await lock.execute(text("SELECT pg_advisory_unlock(:a, :b)"), {"a": LOCK, "b": key})
-            await lock.commit()
+        else:
+            report.busy = True
     return report
 
 

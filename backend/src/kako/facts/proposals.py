@@ -20,7 +20,7 @@ from typing import Any, Final
 
 from kako.facts.attributes import Attribute, attribute
 from kako.facts.model import FactValue
-from kako.facts.values import FactValueError, check_value
+from kako.facts.values import FactValueError, check_value, check_window
 
 # Which approved proposals can create, replace or retract a fact.
 RECORD_KINDS: Final = frozenset({"new_fact", "preference_pattern"})
@@ -434,14 +434,19 @@ def parse_fact(kind: str, payload: Any) -> FactWrite:
     except FactValueError as exc:
         raise PayloadError(str(exc)) from exc
     entity = payload["entity_id"]
-    valid_to = payload["valid_to"]
+    valid_from = _date(payload["valid_from"], "valid_from")
+    valid_to = None if payload["valid_to"] is None else _date(payload["valid_to"], "valid_to")
     event = payload["life_event_id"]
+    try:
+        check_window(attr, valid_from, valid_to)
+    except FactValueError as exc:
+        raise PayloadError(str(exc)) from exc
     return FactWrite(
         None if entity is None else _uuid(entity, "entity_id"),
         attr.key,
         value,
-        _date(payload["valid_from"], "valid_from"),
-        None if valid_to is None else _date(valid_to, "valid_to"),
+        valid_from,
+        valid_to,
         _uuid(payload["replaces"], "replaces") if "replaces" in expected else None,
         None if event is None else _uuid(event, "life_event_id"),
     )

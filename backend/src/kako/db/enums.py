@@ -18,7 +18,14 @@ ENUMS: Final[dict[tuple[str, str], tuple[str, ...]]] = {
     ("person", "role"): ("adult", "child"),
     ("entity", "kind"): ("income", "expense", "debt", "account", "goal"),
     ("fact", "status"): ("active", "replaced", "retracted"),
-    ("fact", "source_kind"): ("seed", "session", "statement", "household_entry", "dreaming"),
+    ("fact", "source_kind"): (
+        "seed",
+        "session",
+        "statement",
+        "household_entry",
+        "dreaming",
+        "months",
+    ),
     ("life_event", "kind"): (
         "new_job",
         "job_loss",
@@ -75,6 +82,7 @@ ENUMS: Final[dict[tuple[str, str], tuple[str, ...]]] = {
         "learning",
         "fact",
         "decision",
+        "worked_out",
     ),
     ("context_gap", "band_before"): ("mid", "low"),
     ("context_gap", "verify_outcome"): ("improved", "no_change", "worse", "no_baseline"),

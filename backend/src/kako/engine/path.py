@@ -172,6 +172,7 @@ class _Walk:
         self.overrides = tuple(overrides)
         edges = set(snapshot.changes_after())
         edges |= {o.valid_from for o in self.overrides}
+        edges |= {o.until for o in self.overrides if o.until is not None}
         for e in self.entities:
             edges |= {d for d in (e.opened_on, e.closed_on) if d is not None}
         self.edges = sorted(d for d in edges if d > snapshot.on)

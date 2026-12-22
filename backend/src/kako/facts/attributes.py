@@ -38,6 +38,8 @@ class Attribute:
     maximum: int | None = None
     # Whether several may hold at once, each about its own situation (`slot_of`).
     several: bool = False
+    # Whether it is about one calendar month: from its first day to the next month's (V-19).
+    one_month: bool = False
 
     @property
     def household_wide(self) -> bool:
@@ -53,6 +55,7 @@ def _a(
     minimum: int | None = None,
     maximum: int | None = None,
     several: bool = False,
+    one_month: bool = False,
 ) -> Attribute:
     return Attribute(
         key,
@@ -62,6 +65,7 @@ def _a(
         minimum,
         maximum,
         several,
+        one_month,
     )
 
 
@@ -74,8 +78,10 @@ CATALOG: Final[dict[str, Attribute]] = {
         _a("income.thirteenth_month", ("income",), "money"),
         _a("income.pay_day", ("income",), "int", minimum=1, maximum=31),
         _a("income.after_goal", ("income",), "money"),
+        _a("income.actual", ("income",), "money", one_month=True),
         _a("expense.monthly_amount", ("expense",), "money"),
         _a("expense.after_goal", ("expense",), "money"),
+        _a("expense.actual", ("expense",), "money", one_month=True),
         _a("expense.essential", ("expense",), "text", choices=YES_NO),
         _a("debt.balance", ("debt",), "money"),
         _a("debt.monthly_rate", ("debt",), "rate"),
@@ -106,10 +112,17 @@ CATALOG: Final[dict[str, Attribute]] = {
 }
 
 
-# What only the path reads. A household's own file writes them: no agent proposes one yet, so the
-# tools the agents are given (and the recordings made with them) stay as they are.
+# What only the path and the real months read. A household's own file writes them: no agent proposes
+# one yet, so the tools the agents are given (and the recordings made with them) stay as they are.
 FILE_ONLY: Final = frozenset(
-    {"goal.waits_for", "income.after_goal", "expense.after_goal", "plan.leftover"}
+    {
+        "goal.waits_for",
+        "income.after_goal",
+        "expense.after_goal",
+        "plan.leftover",
+        "income.actual",
+        "expense.actual",
+    }
 )
 
 

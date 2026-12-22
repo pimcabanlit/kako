@@ -30,6 +30,7 @@ class Override:
     attribute: str
     value: FactValue
     valid_from: date
+    until: date | None = None  # the first day it no longer holds (only the path looks that far)
 
 
 @dataclass(frozen=True)
@@ -78,17 +79,13 @@ class Inputs:
                 raise EngineInputError(f"what-if value: {exc}") from exc
             if override.entity_id is not None and override.entity_id not in self.entities:
                 raise EngineInputError(f"what-if {override.id} is about an unknown entity")
-            if override.valid_from <= self.on:
+            ended = override.until is not None and self.on >= override.until
+            if override.valid_from <= self.on and not ended:
                 self._values[key] = Value(override.value, override_id=override.id)
-
-    def is_open(self, entity: EntityRow) -> bool:
-        """Open on the as-of date: opened by then and not yet closed (closed_on is exclusive)."""
-        opened = entity.opened_on is None or entity.opened_on <= self.on
-        return opened and (entity.closed_on is None or self.on < entity.closed_on)
 
     def open_entities(self, kind: str) -> list[EntityRow]:
         """The open entities of one kind, in a fixed order (name, then id)."""
-        found = [e for e in self.entities.values() if e.kind == kind and self.is_open(e)]
+        found = [e for e in self.entities.values() if e.kind == kind and e.open_on(self.on)]
         return sorted(found, key=lambda e: (e.name, str(e.id)))
 
     def get(self, entity_id: uuid.UUID | None, attribute_key: str) -> Value | None:

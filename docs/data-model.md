@@ -1,4 +1,4 @@
-# Kako data model v0.27
+# Kako data model v0.28
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -82,7 +82,11 @@ step-up's first part (Phase 5c, task 1): the database itself refuses two values 
 household month by month, F-PATH-1 and F-PATH-2 give the month such a goal is reached and what is left
 a month from then, four attributes say what it waits for, what comes in and goes out afterwards, and
 whether what a month leaves over goes on, V-18 allows one at a time, and `figure.flag` gains `runs_out`
-and `short_after` (migration 0011).
+and `short_after` (migration 0011). v0.28 (Dec 23) is real months against the plan (Phase 5c, task 4):
+`expense.actual` and `income.actual` hold what one calendar month came to (V-19), "Real months against
+the plan" (R-1 to R-5) sets them beside what Kako held and says when the months are the better guide,
+and a number worked out from them has `fact.source_kind` `months` and `proposal_evidence.kind`
+`worked_out` (migration 0012).
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -203,8 +207,8 @@ One row per value per period. The heart of "nothing is silently overwritten".
 | `recorded_at` | TIMESTAMPTZ | When Kako recorded it |
 | `retracted_at` | TIMESTAMPTZ, null | When it was found to be wrong |
 | `retraction_reason` | TEXT, null | Required when retracted |
-| `source_kind` | TEXT | `seed`, `session`, `statement`, `household_entry`, `dreaming` |
-| `source_ref` | TEXT | A Meko conversation id and turn seed, a knowledge-base document id, or a form submission id |
+| `source_kind` | TEXT | `seed`, `session`, `statement`, `household_entry`, `dreaming`, `months` (worked out from real months, R-4) |
+| `source_ref` | TEXT | A Meko conversation id and turn seed, a knowledge-base document id, a form submission id, or the real months it was worked out from (`months:2026-05:2026-10`) |
 | `proposal_id` | UUID FK, null | The approved proposal that created it (null for the seed). Unique: a proposal writes one fact at most |
 | `life_event_id` | UUID FK, null | The life event that caused it, if any |
 
@@ -258,9 +262,11 @@ same change.
 | `income.monthly_net` | income | money | Take-home pay per month, after the deductions on the payslip (withholding tax, SSS, PhilHealth, Pag-IBIG). Kako reads the net figure; it never computes the deductions |
 | `income.thirteenth_month` | income | money | The 13th-month pay amount, received in December |
 | `income.after_goal` | income | money | Take-home pay per month once the goal that waits is reached, such as a job at home. A pay with none isn't counted afterwards |
+| `income.actual` | income | money | What came in during one calendar month, once it is over. It holds from the month's first day to the next month's (V-19). Only a household's own file writes it so far |
 | `income.pay_day` | income | int | Day of the month, 1 to 31 |
 | `expense.monthly_amount` | expense | money | Budgeted amount per month |
 | `expense.after_goal` | expense | money | Amount per month once the goal that waits is reached. An expense with none goes on as it is |
+| `expense.actual` | expense | money | What it came to in one calendar month, once it is over; as `income.actual`. No figure or plan reads the two: only "Real months against the plan" does |
 | `expense.essential` | expense | text | `yes` or `no`. Essential expenses count toward the emergency-fund runway |
 | `debt.balance` | debt | money | Balance on `valid_from`, from a statement or the household |
 | `debt.monthly_rate` | debt | rate | Interest per month (credit cards in the Philippines quote a monthly rate) |
@@ -675,7 +681,7 @@ recorded at the approval's time.
 | --- | --- | --- |
 | `id` | UUID PK | |
 | `proposal_id` | UUID FK | |
-| `kind` | TEXT | `turn`, `memory`, `extracted_memory` (one Meko extracted on its own, shown with what dreaming proposed; its words never hold a number for V-09), `learning` (one of Meko's Learnings; never a quote for V-09 either), `fact` (such as the fact a correction takes the place of, from its start date), `decision` |
+| `kind` | TEXT | `turn`, `memory`, `extracted_memory` (one Meko extracted on its own, shown with what dreaming proposed; its words never hold a number for V-09), `learning` (one of Meko's Learnings; never a quote for V-09 either), `fact` (such as the fact a correction takes the place of, from its start date, or one real month), `decision`, `worked_out` (what code worked out from the real months named beside it, R-4) |
 | `ref` | TEXT | Turn seed, memory id, or Kako id |
 | `person_id` | UUID FK, null | Who said it, for a turn |
 | `quote` | TEXT | The words the proposal rests on |
@@ -692,6 +698,12 @@ in any form; a day with no year (Dec 1) counts within a year of the household's 
 year (December 2026) counts for its first day, and a start date may be the household's date itself
 (a statement of how things are now). A decision's options come from a stored plan whose texts passed
 the number check (V-10); its reasoning is checked here.
+
+One kind of number is nobody's words: an amount a month worked out from real months (R-4). Its
+proposal names each month (`fact`) and carries one `worked_out` quote, written by code, with the
+average and the day it starts. Code works the average out again from the months named, when it is
+proposed and again when it is approved, and refuses a number that isn't it, a month that has been
+retracted since, or any other evidence beside them. No agent can hand one in.
 
 ## Self-learning
 
@@ -843,7 +855,7 @@ Meko is where agents find context. Postgres stays the record. The mapping:
 | A fact (approved, or the seed) | A **memory** in Kako's words, one sentence, written by `kako:upkeep` with metadata `{kako_source: "fact", fact_id, attribute, valid_from}`, linked in `meko_link` with the text written | `memory_add` by Meko upkeep (`kako/upkeep/`): after every approval, at the end of `kako demo run`, and with `kako meko sync` | A plain sentence naming the household and the thing, because Meko's search boosts named entities: "In the Villanueva household, from Dec 1, 2026, Mara's salary (take-home pay a month) is ₱68,000.00." Upkeep compares each fact's sentence now with the link's `text`, so a run does only what is owed, at most 60 steps (the rest waits for the next run), one run per household at a time. Memories are never the source of a number: agents read numbers from figures. A memory Meko extracted stays linked as well while its fact holds |
 | What the household said, extracted by Meko | A **memory** Meko added on its own (`source` = `extract`; Meko Cloud runs this automatically) | Not written by Kako | A **candidate** for dreaming, never knowledge by itself (any memory without Kako's `kako_` metadata). Each ends linked to the facts and life events its claim wrote (`meko_link`), once a person has approved every proposal that showed its words, or deleted as the agent that wrote it: when the household turns any of them down, or when no new proposal shows it (V-14) |
 | A replaced fact | Kako's memory, **rewritten in the past tense**; a memory Meko extracted for it is deleted | `memory_update` and `memory_delete_by_id`, each as the agent that wrote the memory (`meko_link.agent_id`; Meko allows no other) | Meko keeps a memory's metadata on update but cannot change it, so the text carries the dates: "In the Villanueva household, from Mar 1, 2026 until Nov 30, 2026, Mara's salary (take-home pay a month) was ₱52,000.00." Meko's own words told of the old value as current; its dreaming run's entry becomes `deleted`, so V-14 still holds. A fact back in force (its replacement retracted) is rewritten in the present tense |
-| A retracted fact | Every memory linked to it is **deleted**, and its links with it | `memory_delete_by_id` | The fact row keeps the history; a wrong memory must not be found again. Deleting a memory removes every link to it, so V-13 holds |
+| A retracted fact | Every memory linked to it is **deleted**, and its links with it | `memory_delete_by_id` | The fact row keeps the history; a wrong memory must not be found again. What one month came to (`income.actual`, `expense.actual`) has no memory either: it is a statement's row, and what the months taught is a fact of its own. Deleting a memory removes every link to it, so V-13 holds |
 | A household preference the household approves for sharing | A **promoted memory** (collective memory): the preference's sentence while in force, written by `kako:upkeep` ("In the Villanueva household, from Oct 18, 2026, the household's preference between paying debt off faster (speed) and keeping cash on hand (flexibility) is flexibility."), linked as `promoted_memory` with the words shared | Meko upkeep, after an approval with its second confirmation: `memory_add`, then `memory_promote`. Before adding, it reads `memory_get_all` with `promoted` (Meko lists the newest 20): a memory `kako:upkeep` already promoted with the same words (a run stopped before its link) is linked, never promoted twice. A memory Meko didn't promote is deleted again | One-way: a promoted memory can't be edited or deleted through MCP, memory search no longer finds it, and promotion drops its metadata (`meko_link` keeps what it is). So Kako promotes only preferences, and a later change is shared as a new promoted memory with its own date. A preference replaced before upkeep gets to it isn't shared. Agents find it through `context_search` and `knowledgebase_search`; the brief marks the preference promoted once its sharing was approved by the brief's `known_at` |
 | A decision the household approves for sharing | A **decision record** in the knowledge base (`decision-<date>-<question>.md`), linked as `document` by its upload key | Meko upkeep, after an approval with its second confirmation: `knowledgebase_upload_document` (`upkeep/records.py` writes the Markdown) | The question, who approved it and when, the option chosen with the household's reasoning, the options turned down with their reasons, the facts it rests on (as they were), and the decision it revises. The same decision always gives the same record, name included (no database id: Meko's search shows a document's name to the agents), and Meko takes the same content once. A decision revised before upkeep gets to it isn't shared |
 | An ended session | A **memory**: Kako's recap of the session, written by code from its kept turns (`agents.conversation.recap`: what it was about, the household's words, the options offered, the changes filed with where they stood, what it decided, Kako's last question), by `kako:upkeep` with metadata `{kako_source: "session_recap", kako_session_id}`, linked in `meko_link` as `session` with the text written | `memory_add` by Meko upkeep, once the session has ended: once ever, a recap is the session as it ended ("In the Villanueva household, Session 2 (Sep 15, 2026): …") | So a later session's `context_search` finds a session older than the three the brief recaps. Kako's record of what was said, never household knowledge: the brief marks it "Kako's recap of an earlier session", dreaming leaves it alone (it carries Kako's `kako_` metadata), and no number in it is a figure. The agent test set's sessions are never recapped. V-13 reports an ended session whose recap is owed |
@@ -921,6 +933,38 @@ every fact month 14 read.
 With no goal that waits, `kako path` walks until every debt is paid and the fund and goals are full, and
 no figure rests on it.
 
+### Real months against the plan
+
+What a household says it spends and what it spends are two numbers. When a month is over, its
+statements say what each line really came to (`expense.actual`, `income.actual`). Code sets each real
+month beside what Kako held for it at the time, and decides when the months are the better guide
+(`kako/engine/months.py`, pure). No model is asked, and nothing changes until a person says yes.
+`kako months` prints it all.
+
+| Rule | What it is |
+| --- | --- |
+| `R-1` | **A real month.** One line's `actual` for one calendar month that is over by the as-of date, held as true at the snapshot's `known_at` |
+| `R-2` | **What was expected** is the line's `expense.monthly_amount` or `income.monthly_net` on the month's first day, as Kako knew it at the end of that day in the household's time zone. A number told in July about June changes nothing about what June was expected to be. With no amount held then, the month has an actual and no expectation |
+| `R-3` | **Is the average the better guide?** The number held now is meant for the months that start on or after the day it took effect (or, if it was itself worked out from months, for those months too); of these the latest twelve count. Each one since the number took effect that has a month before it is guessed twice: by the number, and by the average of the months before it. The average is the better guide when at least two months could be tried and its misses add up to less than nine tenths of the number's |
+| `R-4` | **What is proposed.** The average of the months R-3 counts, half up to the centavo, from the first month that starts on or after the as-of date, as a `replace_fact` proposal that names every month it rests on. Not proposed: with fewer than two months tried (`few_months`), when the average isn't clearly better (`no_better`) or is the number held (`same`), or when a new amount is already agreed (`agreed_ahead`). Nor while an earlier question about the line waits, nor, after a no, until two more months are in |
+| `R-5` | **A range, not one date.** With at least four months that every line with four of its own shares, the months are ranked by what they left (pay − spending over those lines) and split in a better and a worse half; the middle one of an odd number is in neither. The path is walked with each line at its average over the better half, and again over the worse half, up to any change already agreed. So "if every month were like the better half" is a statement about months that happened; it is not a probability |
+
+A rule like this can only be judged on families whose later months are known, so `kako months --test`
+makes some up (`kako/evals/months.py`, seeded, no model): 300 that really spend 3 to 15% more than
+they said and 300 whose number was right, each asked after six real months when an amount will be
+saved. How far off the engine's date was, in months, on average:
+
+| The number used for spending | Spends more than it told | Told it right |
+| --- | --- | --- |
+| The number told | 7.7 | 0.7 |
+| **Kako's rule (R-3, R-4)** | **5.4** | **0.9** |
+| Always the average | 4.3 | 1.7 |
+| Always the last month | 8.8 | 5.0 |
+
+The rule changed the number for 168 of the 300 that spend more and for 28 of the 300 that were right.
+It waits for proof, so always taking the average is nearer for a family that drifts, and further off
+for one that doesn't. The real date fell between R-5's two dates for 517 of the 600.
+
 ### The money screen
 
 `GET /api/v1/money` lays out where the household's money stands on its date
@@ -984,7 +1028,7 @@ Checked by code before a write, and as a suite over the whole database in CI.
 | V-06 | `valid_from` is on or after the entity's `opened_on`, and before its `closed_on` |
 | V-07 | Money facts are never negative (a debt is a positive balance). Rates are between 0 and 1 |
 | V-08 | Every non-seed fact, decision and life event has an approved proposal; a fact is exactly the write its proposal names, and a proposal writes one fact at most. A seed fact has no proposal and replaces nothing |
-| V-09 | Every number in a proposal appears in its quoted evidence (checked before a proposal is stored; what counts as the same number is under `proposal_evidence`) |
+| V-09 | Every number in a proposal appears in its quoted evidence (checked before a proposal is stored; what counts as the same number is under `proposal_evidence`). A number worked out from real months is also worked out again from the months it names, then and when it is approved |
 | V-10 | Every number in a reply, recommendation, summary or reconciliation text matches a figure of the plan's run or of one of its turn's what-ifs, a fact in its snapshot, a what-if's allocation, or a number the household wrote in the turn (the number check, `agents/numbers.py`). Dates (in any common form, each read as one date), months, years, percentages, counts and spelled-out numbers with a unit ("nine months") are checked too; a value written at a lower precision is the figure rounded half up to it, and a negative figure matches its amount. Other spelled-out numbers aren't checked. Never a match: a number run into letters, one with a multiplier (`150k`, `₱2M`, "12 thousand") or more than 6 decimals. A bare number from the household's message is a count, and an amount only from ₱100. A fact matches by its value and by the date it took effect. In a turn that proposed a change (`propose_change`), its values and dates match too: they are the household's words, checked. In a replan, so do the figures of the run the household last decided on and the old and new facts of each change and decision to revisit. A specialist's summary (read by the orchestrator, and shown in the agents' steps) may name the turn's own refs exactly; the reply, the options and the reason may not. An answer also matches what its turn worked out: a what-if's changed values, another date's figures (`get_figures_on`), history lines (`get_history`), a calculation's result, inputs and constants (`calculate`), and the numbers of a document the answer cites in its sources (only then); a sum written in prose matches nothing |
 | V-11 | Every recommendation has at least one `figure` source and one non-figure source (a fact, memory, decision or document) |
 | V-12 | `plan.unallocated` is not negative |
@@ -994,6 +1038,7 @@ Checked by code before a write, and as a suite over the whole database in CI.
 | V-16 | At most one active `account.purpose` = `emergency` fact per household on any date |
 | V-17 | An amount in an option's label is one its what-if puts somewhere: what a thing gets a month (named, or kept as now), or how much more or less than now. Checked when the answer is handed in: "all ₱25,050.00 on the card" is sent back when the card gets ₱20,000.00 and the fund keeps its ₱5,050.00 |
 | V-18 | At most one active `goal.waits_for` fact per household on any date |
+| V-19 | An `income.actual` or `expense.actual` fact holds for exactly one calendar month: `valid_from` is its first day and `valid_to` the next month's |
 
 ## Worked example: a new job
 

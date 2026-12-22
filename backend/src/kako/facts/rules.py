@@ -1,5 +1,5 @@
-"""The validation rules over facts (docs/data-model.md, "Validation rules"): V-01 to V-08, V-16
-and V-18.
+"""The validation rules over facts (docs/data-model.md, "Validation rules"): V-01 to V-08, V-16,
+V-18 and V-19.
 
 The store checks a write before it makes it; `validate` checks a whole household's rows, for the
 validation suite (`kako validate`, and CI). Pure: it reads rows it is given.
@@ -17,7 +17,7 @@ from typing import Final
 from kako.facts.attributes import CATALOG, VALUE_COLUMN
 from kako.facts.model import EntityRow, FactRow
 from kako.facts.snapshot import take_snapshot
-from kako.facts.values import FactValueError, check_value
+from kako.facts.values import FactValueError, check_value, check_window
 
 
 @dataclass(frozen=True)
@@ -92,7 +92,7 @@ def validate(
     approved_proposal_ids: set[uuid.UUID],
     approved_rows: Iterable[ApprovedRow] = (),
 ) -> list[Violation]:
-    """Every violation of V-01 to V-08, V-16 and V-18 in these rows (an empty list: all pass)."""
+    """Every violation of the rules above in these rows (an empty list: all pass)."""
     rows = list(facts)
     by_id = {f.id: f for f in rows}
     entity_by_id = {e.id: e for e in entities}
@@ -106,6 +106,11 @@ def validate(
         if (problem := _v01(fact, entity_by_id)) is not None:
             rule = "V-07" if "(V-07)" in problem else "V-01"
             add(rule, fact, problem)
+        else:
+            try:
+                check_window(CATALOG[fact.attribute], fact.valid_from, fact.valid_to)
+            except FactValueError as exc:
+                add("V-19", fact, str(exc))
 
     # V-02: no overlapping windows for one entity and attribute (for a habit, one situation).
     groups: dict[tuple[uuid.UUID, uuid.UUID | None, str], list[FactRow]] = defaultdict(list)

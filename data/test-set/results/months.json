@@ -1,0 +1,26 @@
+{
+ "seed": 20261223,
+ "real_months": 6,
+ "spends_more_than_told": {
+  "families": 300,
+  "months_off": {
+   "told": 7.7,
+   "learned": 5.4,
+   "average": 4.3,
+   "last month": 8.8
+  },
+  "number_changed": 168,
+  "inside_the_range": 254
+ },
+ "told_right": {
+  "families": 300,
+  "months_off": {
+   "told": 0.7,
+   "learned": 0.9,
+   "average": 1.7,
+   "last month": 5.0
+  },
+  "number_changed": 28,
+  "inside_the_range": 263
+ }
+}

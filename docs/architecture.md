@@ -466,6 +466,12 @@ but not write beside or over the one that took its place.
    sentence, which every agent retrieves). A decision goes to the **knowledge base** as a decision
    record: the question, the option chosen, the options rejected with their reasons, and what it rests
    on. Meko upkeep carries both out (step 8).
+
+   **Real months.** At the end of a run, code also sets the household's real months beside what Kako
+   held for them (`dreaming/months.py`; docs/data-model.md, "Real months against the plan"). Where the
+   average of a line's months would have predicted unseen months clearly better than the number
+   somebody told Kako, it is proposed in that number's place, with every month it rests on. No model
+   is asked. The same look runs with `kako months --propose`.
 6. **Propose.** Everything lands in the approvals inbox with an explanation and its evidence: the quote,
    the turn it was said in (`<conversation id>:<seed>`) and who said it, with the run's id. A claim's
    proposals are stored together (a life event with its facts, a retraction with the value that takes

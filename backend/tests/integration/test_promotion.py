@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from kako.agents.brief_store import gather_brief
 from kako.cli import main as _main
+from kako.db.hold import hold
 from kako.db.meko_log import DbCallLog
 from kako.db.proposal_store import approve, reject
 from kako.demo.files import read_demo
@@ -33,7 +34,7 @@ from kako.meko.fake import FakeMeko
 from kako.meko.mcp import open_meko
 from kako.settings import get_settings
 from kako.upkeep.check import check_links
-from kako.upkeep.sync import AGENT, keep_up, keep_up_with, session_key
+from kako.upkeep.sync import AGENT, keep_up, keep_up_with, session_key, upkeep_work
 from tests.conftest import MakeSettings
 from tests.integration.test_meko_adapter import throwaway_datapack
 from tests.integration.test_proposals_api import _api
@@ -194,6 +195,10 @@ async def test_dreaming_proposes_the_habit_and_upkeep_shares_what_was_approved(
         )
 
     # Meko upkeep: every fact's memory, the habit promoted, the decision record uploaded.
+    # One run at a time: while another holds the household, a run does nothing and says so.
+    async with hold(migrated, upkeep_work(household_id)):
+        busy = await keep_up(migrated, meko, household_id, now=datetime.now(MANILA))
+    assert (busy.busy, busy.steps, meko.promoted) == (True, 0, {})
     kept = await keep_up(migrated, meko, household_id, now=datetime.now(MANILA))
     assert (kept.shared, kept.waiting, kept.problems) == (2, 0, [])
     assert [m.text for m in meko.promoted.values()] == [PREFERENCE]
