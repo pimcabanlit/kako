@@ -990,3 +990,12 @@ it led to.
   - Whole set: 5 of 5 found in at least two of the three runs, 0 false.
   - Cost: two calls a household at US$0.01 to US$0.03 each, so about US$0.20 for a pass over the
     tuning part and US$0.60 to US$1.50 for the whole set three times.
+- **First try (Dec 22, 11:35 AM):** refused before any call was answered, US$0: from a cloud session
+  Claude's API answers Kako's key with 403 "Access restricted by network policy". The runs below were
+  made on the laptop, with no database and a limit for each run (`--max-usd`).
+- **Tuning part, one run** (`KAKO_MODEL_MODE=record uv run kako dream habits --split tune --runs 1
+  --max-usd 0.50`): **3 of 3 habits found, 0 false on 2 traps**. 8 calls, **US$0.1260**, under the
+  predicted US$0.20. Against the prediction: the finder handed in nothing for h04, rather than
+  narrowing the situation, and nothing for h05. Each habit was found with its reason and exactly its
+  `must` choices.
+- **Change made:** none. The prompts are fixed here, after one run, before the held-back part is run.
