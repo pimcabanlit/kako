@@ -112,8 +112,9 @@ async def test_dreaming_after_session_3_proposes_the_habit_with_its_quotes(
     assert (row.kind, row.status) == ("preference_pattern", "pending")
     assert (row.payload["attribute"], row.payload["value"]) == ("preference.habit", HABIT)
     assert (row.payload["entity_id"], row.payload["valid_from"]) == (None, "2026-10-18")
-    assert row.explanation.startswith(
-        "Dreaming noticed it in the household's choices in Session 1, Session 2 and Session 3."
+    assert row.explanation == (
+        "Dreaming noticed it in the household's choices in Session 1, Session 2 and Session 3, "
+        "and none goes against it."
     )
     assert [(e.kind, e.quote, e.display_name) for e in evidence] == [
         (

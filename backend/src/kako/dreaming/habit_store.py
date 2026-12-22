@@ -158,10 +158,7 @@ def _why(seen: Sequence[Decided]) -> str:
     """Why, in plain words, naming each session (no number is worked out)."""
     titles = list(dict.fromkeys(d.session_title for d in seen))
     named = titles[0] if len(titles) == 1 else ", ".join(titles[:-1]) + f" and {titles[-1]}"
-    return (
-        f"Dreaming noticed it in the household's choices in {named}. A second step read every "
-        "choice again without being told which ones showed it, and none goes against it."
-    )
+    return f"Dreaming noticed it in the household's choices in {named}, and none goes against it."
 
 
 async def _proposed_before(

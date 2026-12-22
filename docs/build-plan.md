@@ -568,7 +568,9 @@ habits; code still counts, and a person still says yes. Each task is its own PR.
    the habit with its quotes. A habit is a `preference.habit` fact once approved, several at once, one
    for each situation (`dreaming/habit_store.py`, docs/architecture.md, "How dreaming works", step 4).
    The hand-written pair of tags stays until task 6, because session 4 and the test sets were
-   recorded with the preference it finds.
+   recorded with the preference it finds. Built Dec 22: recorded on Claude, and the demo proposes "When a
+   known expense is coming up soon, the household keeps part of the extra money in the cash fund
+   instead of putting it all on debt" with the three choices quoted (docs/tuning-log.md, entry 21).
 5. **Habits approved in the app (Jan 5).** Done when: Mara can approve or reject one without the
    command line.
 6. **Habits used, checked again and measured (Jan 8).** Done when: three tests are on the metrics

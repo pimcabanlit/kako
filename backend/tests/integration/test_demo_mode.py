@@ -97,6 +97,13 @@ async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[s
         "Dreaming over Session 3: proposed the preference it found, approved as the story has it; "
         "2 promotion(s) confirmed, 2 shared in Meko."
     ) in out
+    # It also notices why: a habit nobody labelled, found and checked by the two AI steps, waiting
+    # for a yes with each choice's words (Phase 5b, task 4).
+    assert (
+        "It also noticed a habit, waiting for a yes: “When a known expense is coming up soon, the "
+        "household keeps part of the extra money in the cash fund instead of putting it all on "
+        "debt.”"
+    ) in out
     assert out.index("Dreaming over Session 3") < out.index("== Session 4, turn s4:t1 ==")
     assert "US$0.0000." in out  # replayed, so nothing spent
     # The test set replays on this database to the score its saved run reports.

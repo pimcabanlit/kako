@@ -99,4 +99,5 @@ agent's call, so a model or account that refuses them fails here first. Exit 1 o
   dreaming's labelled set (15 of 15), about US$5.51 in all. Details: [tuning-log.md](tuning-log.md)
   entry 17.
 - Dec 22: Sessions 1 to 3 and dreaming over Session 3, recorded by the Record workflow for US$0.42 in
-  all, with the first try at Session 1. Details: [tuning-log.md](tuning-log.md) entry 20.
+  all, with the first try at Session 1. Details: [tuning-log.md](tuning-log.md) entry 20. Then dreaming
+  over Session 3 again, now with the habit finder and checker, for US$0.05 (entry 21).
