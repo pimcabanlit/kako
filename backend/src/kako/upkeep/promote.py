@@ -240,8 +240,9 @@ async def decision_record_for(
             .join(chosen_then, chosen_then.c.id == earlier.c.chosen_option_id)
             .join(SESSION, SESSION.c.id == earlier.c.session_id)
             .where(earlier.c.replaced_by == decision_id)
+            .order_by(earlier.c.valid_from, earlier.c.id)
         )
-    ).first()
+    ).all()
     chosen = next((o.label for o in options if o.id == row.chosen_option_id), "?")
     record = DecisionRecord(
         id=row.id,
@@ -256,7 +257,7 @@ async def decision_record_for(
             OptionRecord(o.label, o.id == row.chosen_option_id, o.rejected_reason) for o in options
         ),
         rests_on=facts,
-        revises=Revised(*revised) if revised is not None else None,
+        revises=tuple(Revised(*r) for r in revised),
     )
     return record_filename(record), decision_record(name, record, entities)
 

@@ -134,7 +134,7 @@ def test_a_decision_record_names_the_choice_what_was_turned_down_and_what_it_res
             OptionRecord("C: minimum only", False, None),
         ),
         rests_on=rests_on,
-        revises=Revised("Should we keep a buffer?", "Yes", "Session 1"),
+        revises=(Revised("Should we keep a buffer?", "Yes", "Session 1"),),
     )
     text = decision_record("Villanueva household", record, {salary.id: salary})
     assert text == decision_record("Villanueva household", record, {salary.id: salary})

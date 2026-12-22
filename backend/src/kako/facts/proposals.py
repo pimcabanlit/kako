@@ -273,6 +273,7 @@ DECISION_FIELDS: Final = {
     "plan_id",
     "revises",
 }
+MAX_REVISED: Final = 20
 OPTION_FIELDS: Final = {"id", "label", "calc_run_id", "rejected_reason", "tags"}
 
 
@@ -296,7 +297,7 @@ class DecisionWrite:
     options: tuple[OptionWrite, ...]
     assumptions: tuple[uuid.UUID, ...]  # the facts it rests on (`decision_assumption`)
     plan_id: uuid.UUID | None  # the plan it accepts, if it came from one
-    revises: uuid.UUID | None  # the active decision it revises, if any
+    revises: tuple[uuid.UUID, ...]  # the active decisions it revises, if any
 
     @property
     def chosen_option(self) -> OptionWrite:
@@ -321,6 +322,15 @@ def _option(raw: Any, tag_list: tuple[str, ...]) -> OptionWrite:
         None if reason is None else _words(reason, "rejected_reason"),
         tuple(dict.fromkeys(tags)),
     )
+
+
+def _revises(raw: Any) -> tuple[uuid.UUID, ...]:
+    """The decisions named: a list, or (as written before a choice could revise several) one id or
+    nothing."""
+    ids = raw if isinstance(raw, list) else [] if raw is None else [raw]
+    if len(ids) > MAX_REVISED:
+        raise PayloadError(f"a decision revises at most {MAX_REVISED} others")
+    return tuple(dict.fromkeys(_uuid(i, "revises") for i in ids))
 
 
 def parse_decision(payload: Any, tag_list: tuple[str, ...]) -> DecisionWrite:
@@ -361,7 +371,7 @@ def parse_decision(payload: Any, tag_list: tuple[str, ...]) -> DecisionWrite:
         options,
         assumptions,
         None if payload["plan_id"] is None else _uuid(payload["plan_id"], "plan_id"),
-        None if payload["revises"] is None else _uuid(payload["revises"], "revises"),
+        _revises(payload["revises"]),
     )
 
 
@@ -386,7 +396,7 @@ def decision_payload(write: DecisionWrite) -> dict[str, Any]:
         ],
         "assumptions": [str(a) for a in write.assumptions],
         "plan_id": _id(write.plan_id),
-        "revises": _id(write.revises),
+        "revises": [str(i) for i in write.revises],
     }
 
 

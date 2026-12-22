@@ -1,0 +1,117 @@
+# Records the demo's scripted sessions on Claude: the one workflow that calls a model.
+#
+# A recording needs Claude and local Meko on one machine, and only a runner has both (docs/
+# claude-setup.md, "The key"). It runs only when .github/record.txt changes on the branch named
+# below, never on a pull request, so no fork can reach the key. The key is Kako's own, for a
+# workspace with a low monthly limit, and only the step that records can read it. The branch's code
+# runs with it: that is the trust given to whoever may push here. Pim deletes the key after
+# Jan 10, 2027, and this file goes with it.
+#
+# Nothing is written back to the repository: each recording is an artifact and in the run's log, read
+# before it is committed. Like CI, it uses local Meko only, never Meko Cloud.
+name: Record
+
+on:
+  push:
+    branches: [claude/project-thread-5u9g2k]
+    paths: [.github/record.txt]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: record
+  cancel-in-progress: false
+
+env:
+  MEKO_VERSION: 1.20261215.0
+
+jobs:
+  record:
+    name: Record on Claude (spends)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Throwaway databases on the runner, reachable only from this job: no password needed.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      MEKO_MCP_URL: http://127.0.0.1:7777/mcp
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install and start local Meko ${{ env.MEKO_VERSION }}
+        run: |
+          releases="https://github.com/yugabyte/meko/releases"
+          curl -fsSL "$releases/download/meko-v${MEKO_VERSION}/install.sh" -o "$RUNNER_TEMP/meko.sh"
+          sh "$RUNNER_TEMP/meko.sh" --version "${MEKO_VERSION}" --no-service --non-interactive
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          ~/.local/bin/meko start
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Install dependencies (locked)
+        run: uv sync --locked
+
+      - name: Record
+        env:
+          KAKO_ANTHROPIC_API_KEY: ${{ secrets.KAKO_ANTHROPIC_API_KEY }}
+          KAKO_MODEL_MODE: record
+          # Per recording: each has its own database, so the daily cap starts again with each.
+          KAKO_DAILY_SPEND_CAP_USD: "0.60"
+        run: |
+          mkdir -p "$RUNNER_TEMP/recorded"
+          server=postgresql://postgres@127.0.0.1:5432
+          n=0; failed=0
+          for name in $(grep -v '^#' ../.github/record.txt); do
+            case "$name" in
+              check) KAKO_MODEL_MODE=live uv run kako check-models; continue ;;
+              session-[1-4]|learning) ;;
+              *) echo "Unknown name in record.txt: $name"; exit 1 ;;
+            esac
+            n=$((n + 1))
+            echo "::group::$name"
+            # The one committed before goes first, so an old recording is never taken for the new one.
+            rm -f "../data/recorded/$name.json"
+            # A database and a datapack of its own, as on a judge's machine: nothing from the
+            # recording before it.
+            psql -q "$server/postgres" -c "create database record_$n"
+            KAKO_MEKO_DATAPACK_ID=$(meko-cli create_datapack "record-$n" --json | jq -er .datapack_id)
+            export KAKO_MEKO_DATAPACK_ID
+            KAKO_DATABASE_URL="$server/record_$n" uv run kako demo record "$name" || failed=1
+            # Kept even when it stopped halfway: what was paid for is read, not lost.
+            # Also printed, compressed: the sessions that commit it can read a run's log, but not
+            # its artifacts. It holds the demo's made-up household and nothing else.
+            cp "../data/recorded/$name.json" "$RUNNER_TEMP/recorded/" || failed=1
+            echo "== recording $name =="
+            gzip -9c "../data/recorded/$name.json" | base64 -w 1000 || true
+            echo "== end $name =="
+            psql "$server/record_$n" -c "select agent, count(*) calls, sum(input_tokens) input,
+              sum(output_tokens) output, sum(cost_usd) usd from llm_call where not recorded_replay
+              group by rollup (agent) order by agent"
+            echo "::endgroup::"
+            if [ "$failed" = 1 ]; then echo "$name wasn't recorded"; exit 1; fi
+          done
+
+      - name: Keep the recordings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: recorded
+          path: ${{ runner.temp }}/recorded
+          if-no-files-found: ignore
+          retention-days: 5

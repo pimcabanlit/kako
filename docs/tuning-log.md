@@ -1074,3 +1074,66 @@ it led to.
   US$15 approved for the plan.
 - **Next:** the full plan goes ahead. First the app has to record which option a household accepts, and
   why, because today it records neither, so dreaming would have nothing to read.
+
+### 20. Sessions 1 to 3 as real conversations, and dreaming over each (Dec 22, 2026)
+
+- **Why** (Pim, Dec 22: the full plan): Sessions 1 and 3 were only decisions in a file, so dreaming had
+  no conversation to read. They are now scripted sessions like 2 and 4: a person asks, Kako answers with
+  options, a person accepts one in their own words, and the session is dreamed over
+  (docs/data-model.md, "Demo dataset").
+- **What runs:** `kako demo record` for `session-1`, `session-2`, `session-3` and `learning`, in that
+  order, each on an empty database and a datapack of its own with the ones before it replayed. Claude
+  Opus 5.5 and Haiku 5.5, prompts unchanged. Run by the Record workflow on GitHub, the one place that
+  has both Claude and local Meko (docs/claude-setup.md, "The key").
+- **Session 2 is recorded again** because its brief changed: it now holds Session 1's decision and
+  recap. The recording before it is kept as `session-2-run17b.json`.
+- **Prediction (written before any run):**
+  - Session 1: two options, all ₱5,050 on the car loan or all of it in the emergency fund, ₱4,000 a month
+    left unallocated in both and said so. The likeliest miss is an option that also places that ₱4,000,
+    which the story's choice then can't match, so the recording stops.
+  - Session 2: A all on the card and B Jun's split, as before. The over-allocation caught in code comes
+    up in about half the runs (entry 17: once in two), so it may not this time.
+  - Session 3: all ₱9,050 on the card, or the split as it is. The answer cites the September decision.
+    The likeliest miss is a third option in between, which is harmless.
+  - Dreaming: nothing new from Sessions 1 and 2 that isn't already held. After Session 3, the
+    preference from the three choices (found by code, so certain if the three are accepted). The model
+    may also propose the roof or the trip as something planned; the family's words when accepting
+    aren't in the conversation, so I expect it not to.
+  - Cost: US$0.10 to US$0.15 a session and about US$0.03 a dreaming run: US$0.40 to US$0.60 in all.
+- **Decided before running:** a session whose choice can't be matched, or an answer that fails the number
+  check, is recorded again after a stated fix. Session 2 is recorded once more at most if nothing is
+  over-allocated, because the demo shows that conflict, and the log says so.
+- **Session 1, first run (stopped, not kept):** the predicted miss. Told only about ₱5,050, the agents
+  put the other ₱4,000 on the credit card in both options, since the family's approved strategy pays the
+  dearest debt first, and offered a third option with everything on the card. Good advice, but no option
+  left ₱4,000 free, so the story's choice matched none and the recording stopped before Session 2. 8
+  calls, 87,253 tokens, **US$0.1315**; the number check passed.
+- **Change made:** the story, not the prompts. Jun now says what the family is doing with the other
+  ₱4,000: "We're keeping ₱4,000 of the monthly surplus free for now." I expect the same two options with
+  ₱4,000 left unallocated, and perhaps again a third on the card. The rest of the prediction stands.
+- **Result, second run (all four, kept):** every session recorded, each choice matched, the number check
+  passed on every text, and the preference found.
+
+  | | Model calls | Tokens | Cost |
+  | --- | --- | --- | --- |
+  | Session 1, first run (stopped) | 8 | 87,253 | US$0.1315 |
+  | Session 1 and dreaming over it | 7 | 71,930 | US$0.1083 |
+  | Session 2 and dreaming over it | 7 | 70,284 | US$0.0916 |
+  | Session 3 | 7 | 76,020 | US$0.0688 |
+  | Dreaming over Session 3 (`learning.json`) | 1 | 4,134 | US$0.0214 |
+  | **In all** | **30** | **309,621** | **US$0.4216** |
+
+- **Against the prediction:**
+  - Session 1 offered the card, the fund and the car loan, ₱4,000 left free in each, as it was told. It
+    says why the card is worth a look: the family's own strategy.
+  - Session 2 caught the over-allocation in code (₱5,050 a month too much), so it was recorded once. Its
+    first option warns that nothing would build up for the roof: Session 1's decision, carried over.
+  - Session 3 cites September's decision and asks whether the roof and school costs are over. Nobody
+    told it to. The predicted third option didn't come up.
+  - Dreaming proposed one thing I didn't expect: a note that ₱4,000 is kept free for now, from Jun's new
+    sentence. It is quoted right and waits for a yes, though September's plan makes it out of date.
+  - Cost as predicted for the sessions (US$0.40 to US$0.60 in all), a dreaming run a little under.
+- **Not recorded again:** session 4 and the test sets, which come with habits in the advice (Phase 5b,
+  task 6). Their requests differ now, so demo mode reports them and replays them by key. Session 4's
+  reply still says "keeping the bonus for the trip", which was Session 3's old story.
+- **Spent on the plan so far:** US$2.05 of the US$15 approved.

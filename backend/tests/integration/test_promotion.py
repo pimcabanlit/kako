@@ -165,9 +165,17 @@ async def test_dreaming_proposes_the_preference_and_upkeep_shares_what_was_appro
         "rather than paying debt off faster, and it never chose the other way."
     )
     assert [(e.kind, e.quote, e.display_name) for e in evidence] == [
-        ("decision", "Keep cash for the family trip.", "Jun"),
         ("decision", "Lia starts school and we want cash on hand.", "Mara"),
-        ("decision", "We'd rather have a bigger cash buffer.", "Jun"),
+        (
+            "decision",
+            "The family trip is coming in November, and we want cash for it.",
+            "Jun",
+        ),
+        (
+            "decision",
+            "The roof needs fixing before the big rains, and we want the cash ready for it.",
+            "Jun",
+        ),
     ]
     # Session 1's decision has held through two sessions since: offered for sharing, once.
     offers = await _promotes(migrated, household_id)

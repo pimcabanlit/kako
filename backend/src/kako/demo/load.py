@@ -5,8 +5,9 @@ write that proposal names, so V-08 holds for every fact after the seed (Pim, Nov
 of the story (`decisions.toml`) follows the change it names, or comes in its own moment in time
 order with the changes, in a session row of its own, proposed and approved through the proposal
 store like any other decision. `through` stops the replay at a point in the story; without it, only
-the seed is loaded. `skip` leaves out changes a scripted session makes itself in demo mode
-(`demo/mode.py`).
+the seed is loaded. Demo mode tells the story in pieces around the sessions it plays
+(`tell_story`): `skip` leaves out the changes a session makes itself, `played` the decisions of the
+sessions played (`demo/mode.py`).
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from collections.abc import Collection, Mapping
 from datetime import UTC, datetime, time
 from typing import Any, cast
 
-from sqlalchemy import Table, select
+from sqlalchemy import Table, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.ask import LOCAL_PREFIX
@@ -64,9 +65,10 @@ async def load_demo(
     *,
     through: datetime | None = None,
     skip: Collection[int] = (),
+    played: Collection[str] = (),
 ) -> uuid.UUID:
-    """Load the household, its seed, and every change recorded up to `through` (but those in
-    `skip`), each decision after the change it follows. One transaction."""
+    """Load the household, its seed, and the story up to `through` (`tell_story`; without it, only
+    the seed). One transaction."""
     if through is not None and through.tzinfo is None:
         raise DemoLoadError("--through needs its time zone, such as 2026-12-01T12:00+08:00")
     async with conn.begin_nested() if conn.in_transaction() else conn.begin():
@@ -77,14 +79,13 @@ async def load_demo(
             raise DemoLoadError(f"{demo.household.name} is already loaded")
         h = demo.household
         household_id = uuid.uuid4()
-        as_of = through.date() if through is not None else h.as_of_date
         await conn.execute(
             HOUSEHOLD.insert().values(
                 id=household_id,
                 name=h.name,
                 currency=h.currency,
                 timezone=h.timezone,
-                as_of_date=max(as_of, h.as_of_date),
+                as_of_date=h.as_of_date,
                 created_at=seed_time(demo),
             )
         )
@@ -128,25 +129,63 @@ async def load_demo(
                 ),
                 recorded_at=seed_time(demo),
             )
-        events: dict[str, uuid.UUID] = {}
-        # Decisions in their own moment (no `after`), by time, each before the next change.
-        own = sorted(
-            ((n, d) for n, d in enumerate(demo.decisions, start=1) if d.after is None),
-            key=lambda nd: nd[1].recorded_at,
-        )
-        for change in demo.changes if through is not None else ():
-            if change.recorded_at > through:  # type: ignore[operator]
-                break
-            while own and own[0][1].recorded_at < change.recorded_at:
-                await _decide(conn, household_id, *own.pop(0), people)
-            if change.seq not in skip:
-                await _apply(conn, household_id, change, people, entities, events)
-            for n, decision in enumerate(demo.decisions, start=1):
-                if decision.after == change.seq:
-                    await _decide(conn, household_id, n, decision, people)
-        while through is not None and own and own[0][1].recorded_at <= through:
-            await _decide(conn, household_id, *own.pop(0), people)
+        if through is not None:
+            await tell_story(conn, demo, household_id, through=through, skip=skip, played=played)
         return household_id
+
+
+async def tell_story(
+    conn: AsyncConnection,
+    demo: DemoHousehold,
+    household_id: uuid.UUID,
+    *,
+    after: datetime | None = None,
+    through: datetime,
+    skip: Collection[int] = (),
+    played: Collection[str] = (),
+) -> None:
+    """What happened after `after` (None: from the start) up to `through`, in time order, in the
+    caller's transaction: every change but those in `skip`, and every decision but those of the
+    sessions in `played` (their titles), each after the change it follows. The household's date
+    moves on to `through`'s day."""
+
+    async def ids(table: Table, name: str) -> dict[str, uuid.UUID]:
+        rows = await conn.execute(
+            select(table.c[name], table.c.id).where(table.c.household_id == household_id)
+        )
+        return {row[0]: row[1] for row in rows}
+
+    by_name, entity_names = await ids(PERSON, "display_name"), await ids(ENTITY, "name")
+    people = {p.key: by_name[p.display_name] for p in demo.people}
+    entities = {e.key: entity_names[e.name] for e in demo.entities}
+    events: dict[str, uuid.UUID] = {}
+
+    def due(at: datetime) -> bool:
+        return at <= through and (after is None or at > after)
+
+    decisions = [
+        (n, d) for n, d in enumerate(demo.decisions, start=1)
+        if d.session not in played and due(d.recorded_at)
+    ]  # fmt: skip
+    # Decisions in their own moment (no `after`), by time, each before the next change.
+    own = sorted((nd for nd in decisions if nd[1].after is None), key=lambda nd: nd[1].recorded_at)
+    for change in demo.changes:
+        if not due(change.recorded_at):
+            continue
+        while own and own[0][1].recorded_at < change.recorded_at:
+            await _decide(conn, household_id, *own.pop(0), people)
+        if change.seq not in skip:
+            await _apply(conn, household_id, change, people, entities, events)
+        for n, decision in decisions:
+            if decision.after == change.seq:
+                await _decide(conn, household_id, n, decision, people)
+    while own:
+        await _decide(conn, household_id, *own.pop(0), people)
+    await conn.execute(
+        update(HOUSEHOLD)
+        .where(HOUSEHOLD.c.id == household_id, HOUSEHOLD.c.as_of_date < through.date())
+        .values(as_of_date=through.date())
+    )
 
 
 async def _decide(
@@ -184,7 +223,7 @@ async def _decide(
         ),
         assumptions=assumptions(snap),
         plan_id=None,
-        revises=None,
+        revises=(),
     )
     person = people[decision.decided_by]
     proposed = await propose(

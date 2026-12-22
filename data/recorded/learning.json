@@ -1,0 +1,36 @@
+{
+ "format": 1,
+ "calls": [
+  {
+   "key": "dream:s3:t1/extract/1",
+   "request_sha256": "3740f7be865eddec436cf7d54e5e8aba3198407c14d6f528c8e5185745640372",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01Qpo6N1QukRQHWLUMfHsmDp",
+      "name": "submit_claims",
+      "arguments": "{\"claims\": []}"
+     }
+    ],
+    "input_tokens": 4083,
+    "output_tokens": 51,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 1989,
+    "cache_write_tokens": 4079,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01Qpo6N1QukRQHWLUMfHsmDp",
+      "name": "submit_claims",
+      "input": {
+       "claims": []
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -5,25 +5,30 @@
 # so a later new job sends it back to the household as "to revisit". A decision with no `after` is
 # written in its own moment, in time order with the changes.
 #
-# Three times, in three sessions, the household kept cash on hand rather than paying debt off faster:
-# Jun in sessions 1 and 3, Mara in session 2. That is the pattern dreaming finds after session 3
-# (changes.csv row 6, which demo mode leaves to dreaming: docs/build-plan.md, Phase 4, task 4).
+# Three times, in three sessions, a family cost was coming and the household kept cash on hand rather
+# than paying debt off faster: the roof in Session 1 (Jun), Lia's school in Session 2 (Mara), the trip
+# in Session 3 (Jun). That is the pattern dreaming finds after Session 3 (changes.csv row 6, which
+# demo mode leaves to dreaming). Demo mode plays the three sessions from their recordings
+# (sessions/): each makes its decision itself, by accepting an option, and this file is what it is
+# checked against. `kako demo load` writes them from here.
 
-# Session 1 (Aug 15, 2026): Jun keeps a bigger buffer rather than paying the car loan early.
+# Session 1 (Aug 15, 2026): Jun keeps a bigger buffer rather than paying the car loan early. The
+# amount is changes.csv row 19; it stops on Sep 12, in Lia's enrolment month (row 20).
 [[decision]]
+after = 19
 recorded_at = 2026-08-15T10:00:00+08:00
 session = "Session 1"
 session_date = 2026-08-15
 decided_by = "jun"
-question = "Should we pay the car loan early or keep a bigger buffer?"
-reasoning = "We'd rather have a bigger cash buffer."
-quote = "Let's keep the bigger buffer. We'd rather have a bigger cash buffer."
+question = "Should we put the other ₱5,050 a month on the car loan, or into the emergency fund as a bigger buffer?"
+reasoning = "The roof needs fixing before the big rains, and we want the cash ready for it."
+quote = "The roof needs fixing before the big rains, and we want the cash ready for it."
 chosen = "B: bigger buffer"
 valid_from = 2026-08-15
 
 [[decision.option]]
 label = "A: car loan early"
-rejected_reason = "We'd rather have a bigger cash buffer."
+rejected_reason = "The roof needs fixing before the big rains, and we want the cash ready for it."
 tags = ["favours_speed"]
 
 [[decision.option]]
@@ -40,7 +45,7 @@ session_date = 2026-09-15
 decided_by = "mara"
 question = "How hard should we pay down the credit card?"
 reasoning = "Lia starts school and we want cash on hand."
-quote = "We'll take the split. Lia starts school and we want cash on hand."
+quote = "Lia starts school and we want cash on hand."
 chosen = "B: split"
 valid_from = 2026-09-15
 
@@ -53,24 +58,24 @@ tags = ["favours_speed"]
 label = "B: split"
 tags = ["favours_flexibility"]
 
-# Session 3 (Oct 18, 2026): Jun keeps the bonus as cash for the family trip rather than putting it
-# all on the card. Dreaming runs over this session that evening.
+# Session 3 (Oct 18, 2026): Jun keeps the split, with the family trip coming in November, rather than
+# putting everything on the card. No amount changes. Dreaming runs over this session two days later.
 [[decision]]
 recorded_at = 2026-10-18T10:00:00+08:00
 session = "Session 3"
 session_date = 2026-10-18
 decided_by = "jun"
-question = "Should the bonus go to the card or the family trip?"
-reasoning = "Keep cash for the family trip."
-quote = "Keep cash for the family trip."
-chosen = "B: keep it for the trip"
+question = "Should everything extra go on the credit card, or should we keep the split we have?"
+reasoning = "The family trip is coming in November, and we want cash for it."
+quote = "The family trip is coming in November, and we want cash for it."
+chosen = "B: keep the split"
 valid_from = 2026-10-18
 
 [[decision.option]]
 label = "A: all on the card"
-rejected_reason = "Keep cash for the family trip."
+rejected_reason = "The family trip is coming in November, and we want cash for it."
 tags = ["favours_speed"]
 
 [[decision.option]]
-label = "B: keep it for the trip"
+label = "B: keep the split"
 tags = ["favours_flexibility"]

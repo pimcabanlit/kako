@@ -279,12 +279,12 @@ async def test_session_4_proposes_the_new_job_then_replans_in_three_parts(
     assert replan is not None
     assert replanned.state is not None
     assert replanned.state.snapshot.on == date(2026, 12, 1)
-    assert replan.since == "the decision of Oct 18, 2026 in Session 3 (B: keep it for the trip)"
+    assert replan.since == "the decision of Oct 18, 2026 in Session 3 (B: keep the split)"
     assert replan.areas == ("budget", "debt", "savings")
     assert [(r.session_title, r.chosen) for r in replan.revisit] == [
         ("Session 1", "B: bigger buffer"),
         ("Session 2", "B: split"),
-        ("Session 3", "B: keep it for the trip"),
+        ("Session 3", "B: keep the split"),
     ]
     for revisit in replan.revisit:
         assert [
@@ -294,8 +294,7 @@ async def test_session_4_proposes_the_new_job_then_replans_in_three_parts(
     shown = render_answer(replanned)
     # The three parts: the new plan, what changed (from the diff), why (the agent's, then code's).
     plan, _, rest = shown.partition(
-        "\nWhat changed since the decision of Oct 18, 2026 in Session 3 "
-        "(B: keep it for the trip):\n"
+        "\nWhat changed since the decision of Oct 18, 2026 in Session 3 (B: keep the split):\n"
     )
     changed, _, why = rest.partition("\nWhy:\n")
     assert plan.startswith("The new plan:\nThe new job leaves a lot more each month.")
@@ -473,7 +472,7 @@ async def test_session_4_through_the_api(
     answer = asked.json()
     assert answer["changes"] == []
     replan = answer["replan"]
-    assert replan["since"] == "the decision of Oct 18, 2026 in Session 3 (B: keep it for the trip)"
+    assert replan["since"] == "the decision of Oct 18, 2026 in Session 3 (B: keep the split)"
     assert replan["what_changed"][0] == (
         "Take-home pay a month, all incomes: ₱100,000.00 → ₱116,000.00"
     )
@@ -482,7 +481,9 @@ async def test_session_4_through_the_api(
         "Mara's salary (take-home pay a month): ₱52,000.00 → ₱68,000.00 from Dec 1, 2026 (replaced)"
         in replan["because"]
     )
-    assert replan["because"][-1].startswith("To revisit: “Should the bonus go to the card")
+    assert replan["because"][-1].startswith(
+        "To revisit: “Should everything extra go on the credit card"
+    )
     assert len(replan["revisit_decision_ids"]) == 3
     assert replan["before_run_id"]
     assert [o["label"] for o in answer["options"]] == ["A: all extra on the card", "B: split"]

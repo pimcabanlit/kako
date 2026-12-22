@@ -52,7 +52,7 @@ def demo_env(test_database_url: str, test_meko_url: str, monkeypatch: pytest.Mon
     assert settings.foundry_endpoint is None
 
 
-async def test_demo_run_replays_session_2_and_the_test_set(
+async def test_demo_run_tells_the_whole_story_and_replays_the_test_set(
     migrated: AsyncEngine,
     demo_env: None,
     test_meko_url: str,
@@ -70,24 +70,25 @@ async def test_demo_run_replays_session_2_and_the_test_set(
 async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[str]) -> None:
     assert await asyncio.to_thread(_main, ["demo", "run", "--test-set"]) == 0
     out = capsys.readouterr().out
-    assert "Villanueva household: loaded with its whole story; 16 documents" in out
+    assert "Villanueva household: loaded; 16 documents" in out
     assert "== Session 2, turn s2:t1 ==" in out
-    assert "A: all surplus on the card: ₱9,050.00 a month on the card" in out
-    assert "B: ₱4,000 extra on the card, rest to the fund: Card paid off in 17 months" in out
+    assert "A: all ₱9,050.00 on the card: Card paid off in 9 months" in out
+    assert "B: ₱4,000.00 on the card, ₱5,050.00 to the fund: Card paid off in 17 months" in out
     # Session 4: the new job proposed, approved by Mara in the story, then the three-part replan.
     assert "== Session 4, turn s4:t1 ==" in out
     assert "replace_fact: Mara's salary: income.monthly_net = ₱68,000.00 from Dec 1, 2026" in out
     assert "== Session 4, turn s4:t2 ==\nThe new plan:" in out
     assert (
-        "What changed since the decision of Oct 18, 2026 in Session 3 (B: keep it for the trip):"
-        in out
-    )
+        "What changed since the decision of Oct 18, 2026 in Session 3 (B: keep ₱4,000.00 on the "
+        "card, ₱5,050.00 to the fund):"
+    ) in out
     assert "- Take-home pay a month, all incomes: ₱100,000.00 → ₱116,000.00" in out
     assert "\nWhy:\n" in out
     for question in (
-        "Should we pay the car loan early or keep a bigger buffer?",
+        "Should we put the other ₱5,050 a month on the car loan, or into the emergency fund as a "
+        "bigger buffer?",
         "How hard should we pay down the credit card?",
-        "Should the bonus go to the card or the family trip?",
+        "Should everything extra go on the credit card, or should we keep the split we have?",
     ):
         assert f"- To revisit: “{question}”" in out
     # Before session 4, dreaming over Session 3 finds the preference (Phase 4, task 4): Mara
@@ -104,7 +105,18 @@ async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[s
     checks = f"({saved['checks_passed']}/{saved['checks_total']} checks), {n} answered"
     line = next(x for x in out.splitlines() if x.startswith("Agent test set (specialists): "))
     assert f"over {n} questions {checks}" in line
-    assert "Demo mode replayed 2 session(s) from recordings" in out
+    # Sessions 1 to 3 each end with a choice in the household's words, and are dreamed over.
+    for who, words in (
+        ("Jun", "The roof needs fixing before the big rains, and we want the cash ready for it."),
+        ("Mara", "Lia starts school and we want cash on hand."),
+        ("Jun", "The family trip is coming in November, and we want cash for it."),
+    ):
+        assert any(
+            x.startswith(f"{who} accepted “") and x.endswith(f": “{words}”")
+            for x in out.splitlines()
+        )
+    assert out.count("\nDreamed over: ") == 2  # Session 3's is the learning step
+    assert "Demo mode replayed 4 session(s) from recordings" in out
     for line in out.splitlines():  # shown in the run's warnings, so a machine's drift is seen
         if "requests differed from the recording" in line:
             warnings.warn(line, stacklevel=1)
@@ -137,7 +149,9 @@ async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[s
 
     # After the sessions, Meko upkeep keeps every fact; a memory search for Mara's salary finds
     # the new one and the old one in the past tense (Phase 4, task 5), and V-13 passes.
-    assert f"Meko upkeep: {facts} memories added, 0 rewritten, 0 deleted." in out
+    assert (  # Sessions 1 to 3 have ended, so each leaves its recap
+        f"Meko upkeep: {facts} memories added, 0 rewritten, 0 deleted, 3 session recaps added."
+    ) in out
     async with open_meko(get_settings(), DbCallLog(migrated), max_calls=2) as meko:
         conversation_id = await meko.create_conversation(agent_id="kako:test", title="check")
         found = [
@@ -157,18 +171,18 @@ async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[s
     assert await asyncio.to_thread(_main, ["meko", "check"]) == 0
     assert "V-13 passes" in capsys.readouterr().out
 
-    # A second run keeps the household and the documents, and replays session 2 again; session 4
-    # wrote its changes in the first run, so it isn't replayed.
+    # A second run keeps the household and the documents. Every session wrote something in the first
+    # run (its changes, or the decision it accepted), so none is replayed again.
     assert await asyncio.to_thread(_main, ["demo", "run"]) == 0
     out = capsys.readouterr().out
     assert (
-        "Villanueva household: already loaded; 16 documents searchable in local Meko (0 new)" in out
-    )
-    assert "== Session 2, turn s2:t1 ==" in out
-    assert any(x.startswith("Session 2: ") for x in out.splitlines())  # matched, or reported
-    assert "Session 4: the changes it approves are in this database already" in out
+        "Villanueva household: already loaded with its whole story; 16 documents searchable in "
+        "local Meko (0 new)"
+    ) in out
+    for n in (1, 2, 3, 4):
+        assert f"Session {n}: what it writes is in this database already" in out
     assert "Dreaming over Session 3: learned in an earlier run, nothing to do." in out
-    assert "== Session 4" not in out
+    assert "== Session" not in out
     assert "Meko upkeep: 0 memories added, 0 rewritten, 0 deleted." in out
 
 
@@ -179,7 +193,8 @@ async def test_a_request_that_differs_is_reported_or_refused(
     recorded reply and reports the call; `--strict` refuses it."""
     demo = read_demo()
     async with migrated.connect() as conn:
-        household_id = await load_demo(conn, demo, through=max(c.recorded_at for c in demo.changes))
+        # The story up to Session 2: it accepts its option that morning.
+        household_id = await load_demo(conn, demo, through=datetime(2026, 9, 15, 9, tzinfo=MANILA))
         await conn.commit()
     (session,) = [s for s in read_sessions(people=PEOPLE) if s.name == "session-2"]
     recording = json.loads(session.recording.read_text(encoding="utf-8"))
@@ -194,7 +209,7 @@ async def test_a_request_that_differs_is_reported_or_refused(
     # The planted call at least: on a machine whose Meko ranks the excerpts differently, more.
     assert "s2:t1/orchestrator/1" in replayed.drifted
     assert replayed.calls == 7
-    assert [a.answer.options[0].label for a in replayed.asked] == ["A: all surplus on the card"]
+    assert [a.answer.options[0].label for a in replayed.asked] == ["A: all ₱9,050.00 on the card"]
     with pytest.raises(RecordingError, match="'s2:t1/orchestrator/1' has changed"):
         await replay_session(migrated, settings, demo, session, household_id, strict=True)
 
@@ -261,7 +276,7 @@ async def test_session_4_approves_what_it_proposed_and_writes_the_story(
     assert [p.kind for p in told.proposed] == ["life_event", "replace_fact"]
     assert replanned.replan is not None
     assert replanned.replan.since == (
-        "the decision of Oct 18, 2026 in Session 3 (B: keep it for the trip)"
+        "the decision of Oct 18, 2026 in Session 3 (B: keep the split)"
     )
     found = await written(migrated, demo, session, household_id)
     assert all(key and key.startswith(str(told.session_id)) for key in found.values())

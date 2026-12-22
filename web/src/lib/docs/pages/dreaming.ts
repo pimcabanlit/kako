@@ -56,7 +56,7 @@ export const DREAMING: DocPage = {
         {
           kind: "story",
           when: "Oct 20",
-          text: "Session 1 (keep a bigger buffer), Session 2 (the split) and Session 3 (keep the bonus for the trip) each chose the option that keeps cash on hand. Dreaming proposes the preference for flexibility; **Mara approves** it; **Jun confirms** sharing it, and Session 1's decision record. In Session 4 the debt specialist cites it though nobody mentions it.",
+          text: "Session 1 (keep a bigger buffer), Session 2 (the split) and Session 3 (keep the split, for the trip) each chose the option that keeps cash on hand. Dreaming proposes the preference for flexibility; **Mara approves** it; **Jun confirms** sharing it, and Session 1's decision record. In Session 4 the debt specialist cites it though nobody mentions it.",
         },
         {
           kind: "story",

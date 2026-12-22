@@ -283,13 +283,13 @@ async def _check_decision_rows(
         missing_facts = set(write.assumptions) - set(found.scalars())
         if missing_facts:
             raise ProposalError(f"fact {sorted(map(str, missing_facts))[0]} isn't this household's")
-    if write.revises is not None:
-        old = await _one(conn, select(DECISION).where(DECISION.c.id == write.revises))
+    for revised in write.revises:
+        old = await _one(conn, select(DECISION).where(DECISION.c.id == revised))
         if old is None or old["household_id"] != household_id:
-            raise ProposalError(f"decision {write.revises} isn't this household's")
+            raise ProposalError(f"decision {revised} isn't this household's")
         if old["status"] != "active" or old["valid_from"] >= write.valid_from:
             raise ProposalError(
-                f"decision {write.revises} must be active and start before this one to be revised"
+                f"decision {revised} must be active and start before this one to be revised"
             )
 
 
@@ -585,10 +585,10 @@ async def _write_decision(conn: AsyncConnection, proposal: Any) -> Written:
             ASSUMPTION.insert(),
             [{"decision_id": write.id, "fact_id": f} for f in write.assumptions],
         )
-    if write.revises is not None:
+    if write.revises:
         await conn.execute(
             update(DECISION)
-            .where(DECISION.c.id == write.revises, DECISION.c.status == "active")
+            .where(DECISION.c.id.in_(list(write.revises)), DECISION.c.status == "active")
             .values(status="revised", valid_to=write.valid_from, replaced_by=write.id)
         )
     if write.plan_id is not None:

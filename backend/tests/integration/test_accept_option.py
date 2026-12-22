@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from kako.api.app import create_app
 from kako.api.sessions import Services
-from kako.db.accept_store import Accepted, AcceptError, accept_option
+from kako.db.accept_store import Accepted, AcceptError, accept_option, asked
 from kako.db.fact_store import validate_household
 from tests.conftest import MakeSettings
 from tests.integration.test_plans_api import _no_meko
@@ -120,7 +120,7 @@ async def test_a_choice_in_the_app_becomes_a_decision_in_their_words(
             "JOIN proposal_evidence e ON e.proposal_id = d.proposal_id WHERE d.id = :d",
             d=accepted["decision_id"],
         )
-        assert (question, reasoning, status, said) == (ASK, WHY, "active", WHY)
+        assert (question, reasoning, status, said) == (asked(ASK), WHY, "active", WHY)
         options = await offered.rows(
             "SELECT o.label, o.rejected_reason, o.tags, r.scenario_id IS NOT NULL "
             "FROM decision_option o LEFT JOIN calc_run r ON r.id = o.calc_run_id "

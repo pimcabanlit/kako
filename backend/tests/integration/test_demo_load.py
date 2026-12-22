@@ -67,7 +67,7 @@ async def test_the_demo_loads_and_every_rule_passes(migrated: AsyncEngine) -> No
         assert len(seed) == 25
         assert all(f.proposal_id is None for f in seed)
         later = [f for f in facts if f.source_kind != "seed"]
-        assert len(later) == 17  # 18 changes, one of them the life event
+        assert len(later) == 19  # 20 changes, one of them the life event
         assert all(f.proposal_id is not None for f in later)
         proposals = Proposal.__table__
         statuses = await conn.execute(
@@ -75,8 +75,8 @@ async def test_the_demo_loads_and_every_rule_passes(migrated: AsyncEngine) -> No
             .where(proposals.c.household_id == household_id)
             .group_by(proposals.c.status)
         )
-        # The 18 changes and the decisions of Sessions 1, 2 and 3.
-        assert dict(statuses.all()) == {"approved": 21}
+        # The 20 changes and the decisions of Sessions 1, 2 and 3.
+        assert dict(statuses.all()) == {"approved": 23}
         new_job = next(f for f in later if f.attribute == "income.monthly_net")
         assert new_job.life_event_id is not None
         assert new_job.replaces is not None
@@ -252,7 +252,7 @@ async def test_the_commands(
 
     through = "2026-12-01T12:00+08:00"
     assert await asyncio.to_thread(main, ["demo", "load", "--through", through]) == 0
-    assert "25 seed facts, 18 approved changes" in capsys.readouterr().out
+    assert "25 seed facts, 20 approved changes" in capsys.readouterr().out
     assert await asyncio.to_thread(main, ["demo", "load"]) == 1
     assert "already loaded" in capsys.readouterr().err
 

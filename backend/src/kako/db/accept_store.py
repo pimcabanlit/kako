@@ -7,7 +7,8 @@ other change (V-08), code proposes and approves in their name:
   household lives by is the one it chose;
 - the `decision`: the question asked in the session, every option of the plan with the chosen one,
   their own words as the reason, and the facts it rests on (`decisions.assumptions`). It marks the
-  plan accepted and the one before it replaced, and revises the decision that had accepted that one.
+  plan accepted and the one before it replaced, and revises each earlier choice whose amounts it
+  changes; one whose amounts still stand stays in force.
 
 No model is asked and no number is made up: the amounts are the option's own, as shown on its card
 (quoted as evidence, V-09), and which side of a preference each option takes is read from them
@@ -18,6 +19,7 @@ has to plan again.
 
 from __future__ import annotations
 
+import re
 import uuid
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
@@ -176,31 +178,68 @@ async def _option_run(
     return min((r for r, o in runs.items() if o == wanted), key=str, default=None)
 
 
-async def _previous_decision(
-    conn: AsyncConnection, household_id: uuid.UUID, on: date
-) -> uuid.UUID | None:
-    """The active decision that accepted the plan this one takes the place of."""
-    current = (
-        await conn.execute(
-            select(PLAN.c.id).where(
-                PLAN.c.household_id == household_id, PLAN.c.status == "accepted"
-            )
-        )
-    ).scalars()
-    accepted = await accepted_options(conn, household_id)
-    for plan_id in current:
-        if (choice := accepted.get(plan_id)) is None:
-            continue
-        status = await conn.execute(
-            select(DECISION.c.status).where(DECISION.c.id == choice.decision_id)
-        )
-        if status.scalar_one() == "active":
-            if choice.on >= on:
-                raise AcceptError(
-                    f"you already accepted a plan that starts on {day(choice.on)}; another can "
-                    "be accepted from the day after"
+async def _revised(
+    conn: AsyncConnection, household_id: uuid.UUID, on: date, after: Mapping[uuid.UUID, int]
+) -> tuple[uuid.UUID, ...]:
+    """The choices still in force that this one undoes: an amount they put in place is another one
+    `after` it. A choice whose amounts still stand (the buffer kept in August, when September only
+    adds to it) stays in force."""
+    active = set(
+        (
+            await conn.execute(
+                select(DECISION.c.id).where(
+                    DECISION.c.household_id == household_id, DECISION.c.status == "active"
                 )
-            return choice.decision_id
+            )
+        ).scalars()
+    )
+    undone = []
+    for plan_id, choice in (await accepted_options(conn, household_id)).items():
+        if choice.decision_id not in active:
+            continue
+        if choice.on >= on:
+            raise AcceptError(
+                f"you already accepted a plan that starts on {day(choice.on)}; another can "
+                "be accepted from the day after"
+            )
+        options, _ = await _options(conn, plan_id)
+        chosen = options[choice.option]
+        put = {e: v for e, v in chosen.items() if v} or chosen
+        if any(after.get(e, 0) != v for e, v in put.items()):
+            undone.append(choice.decision_id)
+    return tuple(undone)
+
+
+def asked(message: str) -> str:
+    """The question a message asks, in its own words: its longest sentence that ends in a question
+    mark, or the whole message when it has none."""
+    questions = [s for s in re.split(r"(?<=[.!?])\s+", message.strip()) if s.endswith("?")]
+    return max(questions, key=len, default=message.strip())
+
+
+async def option_with(
+    conn: AsyncConnection,
+    household_id: uuid.UUID,
+    plan_id: uuid.UUID,
+    amounts: Mapping[uuid.UUID, int],
+    now: datetime,
+) -> str | None:
+    """The plan's option that leaves the household with exactly these amounts a month (₱0 for
+    anything not named), as the demo's story says what was chosen; None when no option does."""
+    today = (
+        await conn.execute(select(HOUSEHOLD.c.as_of_date).where(HOUSEHOLD.c.id == household_id))
+    ).scalar_one()
+    snapshot = take_snapshot(household_id, await load_facts(conn, household_id), today, now)
+    current = {
+        f.entity_id: _centavos(f)
+        for f in snapshot.facts
+        if f.attribute == ALLOCATION and f.entity_id
+    }
+    wanted = {e: v for e, v in amounts.items() if v}
+    options, _ = await _options(conn, plan_id)
+    for label, option in options.items():
+        if {e: v for e, v in {**current, **option}.items() if v} == wanted:
+            return label
     return None
 
 
@@ -278,8 +317,9 @@ async def accept_option(
     entities = {e.id: e for e in await load_entities(conn, household_id)}
     kinds = {e.id: e.kind for e in entities.values()}
     current = {f.entity_id: f for f in snapshot.facts if f.attribute == ALLOCATION and f.entity_id}
-    revises = await _previous_decision(conn, household_id, on)
     amounts = options[option]
+    already = {e: _centavos(f) for e, f in current.items()}
+    revises = await _revised(conn, household_id, on, {**already, **amounts})
     turn = f"{plan.meko_conversation_id}:{seed}"
     said = Evidence("turn", turn, words, person_id)
     shown = Evidence("turn", turn, f"{option}: {_shown(amounts, entities)}")
@@ -299,12 +339,11 @@ async def accept_option(
             )
         )
     ).scalar_one_or_none()
-    already = {e: _centavos(f) for e, f in current.items()}
     tags = side_tags({label: _monthly(a, already, kinds) for label, a in options.items()})
     write = DecisionWrite(
         id=uuid.uuid4(),
         session_id=plan.session_id,
-        question=(question or plan.title)[:MAX_TEXT],
+        question=asked(question or plan.title)[:MAX_TEXT],
         reasoning=words,
         valid_from=on,
         chosen=option,

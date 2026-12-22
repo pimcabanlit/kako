@@ -55,14 +55,15 @@ const ICON_WORDS: readonly [CoverIcon, RegExp][] = [
   ["trip", /\b(trip|travel|holiday|vacation)\b/i],
   ["buffer", /\b(buffer|emergency|rainy)\b/i],
   ["school", /\b(school|tuition)\b/i],
-  ["home", /\b(house|home|rent)\b/i],
+  ["home", /\b(house|home|rent|roof)\b/i],
   ["card", /\b(card|loan|debt)\b/i],
 ];
 
-/** The picture on a cover, from what was chosen first, then from the question: the trip for "keep
- * it for the trip", the card for "pay down the credit card". A plain book when no word fits. */
-export function coverIcon(decision: Pick<Decision, "question" | "chosen">): CoverIcon {
-  for (const text of [decision.chosen, decision.question]) {
+/** The picture on a cover, from the household's reason first, then what was chosen, then the
+ * question: the trip for "the family trip is coming", the card for "pay down the credit card". A
+ * plain book when no word fits. */
+export function coverIcon(decision: Pick<Decision, "question" | "chosen" | "reasoning">): CoverIcon {
+  for (const text of [decision.reasoning, decision.chosen, decision.question]) {
     const found = ICON_WORDS.find(([, words]) => words.test(text));
     if (found) return found[0];
   }
