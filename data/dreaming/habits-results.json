@@ -1,0 +1,539 @@
+{
+ "mode": "record",
+ "at": "2026-12-22T03:51:39.283322+00:00",
+ "passed": true,
+ "runs": [
+  {
+   "found": 5,
+   "habits": 5,
+   "false": 0,
+   "traps": 5
+  },
+  {
+   "found": 5,
+   "habits": 5,
+   "false": 0,
+   "traps": 5
+  },
+  {
+   "found": 5,
+   "habits": 5,
+   "false": 0,
+   "traps": 5
+  }
+ ],
+ "model_calls": 60,
+ "cost_usd": "0.573355",
+ "results": [
+  {
+   "id": "h11",
+   "run": 1,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When they want gear for an activity they have never tried, the household rents, borrows or uses a shared one instead of buying.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h12",
+   "run": 1,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When extra paid work would take time they keep for the children, the household turns the work down.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c4"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h13",
+   "run": 1,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When the item is something they earn their living with, the household buys the sturdier, dearer option over the cheap one.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h14",
+   "run": 1,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When choosing who to hire for a job and someone they know has used and vouches for one option, the household picks the one that person vouches for, even when it costs more.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h15",
+   "run": 1,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When they owe money both to someone they know personally and to a bank or store, the household pays back the person they know first.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h16",
+   "run": 1,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h17",
+   "run": 1,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h18",
+   "run": 1,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h19",
+   "run": 1,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h20",
+   "run": 1,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h11",
+   "run": 2,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When they want gear for an activity that is new to them, the household rents, borrows or uses someone else's instead of buying their own.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h12",
+   "run": 2,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When extra paid work would take up the time they spend with their children, the household turns the work down.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c4"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h13",
+   "run": 2,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When the item is something they earn their income with, the household buys the sturdier or better, dearer option over the cheap one.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h14",
+   "run": 2,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When someone they know has used a provider and vouches for it, the household chooses that provider over a cheaper one they have no word on.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h15",
+   "run": 2,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When they owe money both to someone they know personally and to a bank or store, the household pays back the person they know first.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h16",
+   "run": 2,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h17",
+   "run": 2,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h18",
+   "run": 2,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h19",
+   "run": 2,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h20",
+   "run": 2,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h11",
+   "run": 3,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When they want gear for an activity none of them has done before, the household rents, borrows or uses a shared one instead of buying.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h12",
+   "run": 3,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When extra paid work would take time they spend with the children, the household turns the work down.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c4"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h13",
+   "run": 3,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When the thing to buy is what they earn their income with, the household buys the sturdier, dearer option over the cheap one.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h14",
+   "run": 3,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When choosing who to hire and someone they know has used and vouches for one option, the household picks the one that person vouches for, even though it costs more.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h15",
+   "run": 3,
+   "split": "held",
+   "kind": "habit",
+   "found": true,
+   "false": 0,
+   "other": 0,
+   "habits": [
+    {
+     "habit": "When they owe money both to someone they know personally and to a lender such as a bank or store, the household pays back the person they know first.",
+     "accepted": true,
+     "refused": null,
+     "for": [
+      "c1",
+      "c3",
+      "c5"
+     ],
+     "against": []
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": "h16",
+   "run": 3,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h17",
+   "run": 3,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h18",
+   "run": 3,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h19",
+   "run": 3,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  },
+  {
+   "id": "h20",
+   "run": 3,
+   "split": "held",
+   "kind": "trap",
+   "found": false,
+   "false": 0,
+   "other": 0,
+   "habits": [],
+   "error": null
+  }
+ ]
+}
