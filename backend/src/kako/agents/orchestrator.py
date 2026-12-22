@@ -25,6 +25,7 @@ is sent back once with the numbers named, and a second miss is kept with them fl
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Final
 
@@ -32,6 +33,7 @@ from kako.agents.answers import (
     ANSWER_KINDS,
     SPECIALISTS,
     STORED_KINDS,
+    Allocation,
     AnswerKind,
     Citation,
     Option,
@@ -57,6 +59,7 @@ from kako.agents.tools import (
     ORCHESTRATOR,
     TurnState,
     decisions_tool,
+    kept_line,
     object_schema,
     read_tools,
     turns_tool,
@@ -114,8 +117,8 @@ def replan_note(state: TurnState) -> str:
     )
 
 
-def render_proposal(proposal: SpecialistProposal) -> str:
-    """A specialist's proposal as the orchestrator reads it."""
+def render_proposal(proposal: SpecialistProposal, kept: Sequence[Allocation] = ()) -> str:
+    """A specialist's proposal as the orchestrator reads it, with the allocations it leaves."""
     lines = [
         f"The {proposal.specialist} specialist proposes"
         + (f" (what-if {proposal.what_if}):" if proposal.what_if else " no change:"),
@@ -129,6 +132,8 @@ def render_proposal(proposal: SpecialistProposal) -> str:
                 for a in proposal.allocations
             )
         )
+        if kept:
+            lines.append(kept_line(kept))
     lines.append("Cited:")
     for c in proposal.citations:
         lines.append(f"- {c.ref} = {c.shown}" if c.kind in ("figure", "fact") else f"- {c.ref}")
@@ -163,7 +168,10 @@ def _ask_tool(
                 outcome="error",
             )
         asked.proposals[slot] = proposal
-        return ToolResult(render_proposal(proposal), short(f"{specialist}: {proposal.summary}"))
+        return ToolResult(
+            render_proposal(proposal, state.kept(proposal.allocations)),
+            short(f"{specialist}: {proposal.summary}"),
+        )
 
     return Tool(
         ToolSpec(

@@ -24,7 +24,7 @@ from datetime import date
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Final
 
-from kako.agents.answers import FILE, Allocation, Citation
+from kako.agents.answers import AS_NOW, FILE, Allocation, Citation
 from kako.agents.brief import FREE_TEXT, Brief, BriefInputs, data, decision_lines
 from kako.agents.chat import ToolSpec
 from kako.agents.checks import CheckLog, MemoryCheckLog
@@ -479,6 +479,28 @@ class TurnState:
                 found[fact.entity_id] = fact.value_money or 0
         return found
 
+    def kept(self, allocations: Sequence[Allocation]) -> tuple[Allocation, ...]:
+        """The household's allocations these leave as they are: what a what-if that doesn't name
+        them still puts there each month."""
+        named = {a.entity_id for a in allocations}
+        still_open = {e.id for e in self.entities if e.closed_on is None}
+        return tuple(
+            sorted(
+                (
+                    Allocation(entity_id, self.refs.entity(entity_id) or "", centavos, AS_NOW)
+                    for entity_id, centavos in self.current_allocations().items()
+                    if centavos and entity_id in still_open and entity_id not in named
+                ),
+                key=lambda a: a.entity_ref,
+            )
+        )
+
+
+def kept_line(kept: Sequence[Allocation]) -> str:
+    """What stays, said outright: a move that names only the card doesn't stop the fund."""
+    each = "; ".join(f"{a.entity_ref} still gets {money(a.centavos)} a month" for a in kept)
+    return f"Kept as now: {each}."
+
 
 def _strings(arguments: dict[str, Any], name: str) -> list[str]:
     value = arguments.get(name)
@@ -666,9 +688,13 @@ def what_if_tool(state: TurnState, path: str = ORCHESTRATOR, *, changes: bool = 
             lines += [f"- {line}" for line in describe(changed, new)]
             if any(c.assumed for c in (*changed, *(v for n in new for v in n.values))):
                 lines.append("Assumed values are yours, not the household's: say so in the reply.")
-        lines.append(
-            "Other allocations stay as they are." if named else "Allocations stay as they are."
-        )
+        kept = state.kept(allocations) if named else ()
+        if kept:
+            lines.append(f"{kept_line(kept)} To change one, name it too (none: nothing a month).")
+        else:
+            lines.append(
+                "Other allocations stay as they are." if named else "Allocations stay as they are."
+            )
         if result.over_allocated:
             lines.append(
                 "With these changes, the allocations add up to more than the surplus "

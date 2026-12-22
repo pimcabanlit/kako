@@ -1369,3 +1369,20 @@ it led to.
     option where the set expects two) and a `sources` check. About US$1.80, more than before for the longer brief.
 - **Decided before running:** the first recording of each is kept and shown, whatever it says. If Session 4
   now recommends something on one side, the metrics screen says so.
+- **Result, Session 4, first recordings** (US$0.2454 with the habit, 13 calls; US$0.1879 without it, 12
+  calls): as predicted, no recommendation on either side. With the habit: "If the roof repair is still
+  ahead, A fits your habit. If it's done, that habit doesn't apply, and B saves the most interest."
+  Without it: "each of your earlier choices kept cash on hand for something coming up".
+- **The fault, which is why Session 4 is recorded once more:** both answers say of option B that the whole
+  surplus goes on the card and the fund gets nothing new. The what-if behind it puts ₱20,000.00 on the card
+  and leaves the fund's ₱5,050.00 a month, so the card takes 4 months where the whole ₱25,050.00 takes 3.
+  Entry 22 logged the same slip on one side as the model's. It is the tool's: a what-if that names only the
+  card kept the fund's money and said just "Other allocations stay as they are."
+- **Changed:** the tool says which allocations stay and how much ("Kept as now: account:emergency-fund still
+  gets ₱5,050.00 a month. To change one, name it too."), the orchestrator reads the same with each
+  specialist's proposal, and the option the household sees lists it. Three of Session 3's nine requests
+  read differently for it. Its answer names both allocations and is right, so it isn't recorded again.
+  These two recordings are kept as `session-4-run25.json` and `session-4-without-habit-run25.json`.
+- **Prediction for the second recordings (written before them):** the same answers, with option B as all
+  ₱25,050.00 on the card in 3 months, or as ₱20,000.00 with the fund's ₱5,050.00 named. No answer says
+  the fund gets nothing while it still gets money. About US$0.25 and US$0.20.

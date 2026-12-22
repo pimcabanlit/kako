@@ -123,7 +123,9 @@ flowchart LR
    **Amounts are specs, never numbers a model worked out:** `none`, `rest` (the rest of the surplus,
    subtracted in code), `figure:<ref>`, `fact:<ref>`, or `said:<amount>`, an amount the household wrote
    in this session's messages, which code finds there. A proposal rests on one of the specialist's own
-   what-ifs, so its allocations are ones the engine has run; code refuses a what-if over the surplus or
+   what-ifs, so its allocations are ones the engine has run; a what-if that doesn't name an allocation
+   the household has today leaves it, and code says so to the agents and in the option shown ("Kept as
+   now: account:emergency-fund still gets ₱5,050.00 a month"); code refuses a what-if over the surplus or
    outside the specialist's area, and a proposal that cites no figure of its what-if or no other source
    (V-11). The orchestrator's options are checked the same way: each is one what-if of the turn, cited.
    What-ifs are named after the agent that ran them (`debt1-W1`), and a specialist sees only its own
