@@ -1386,3 +1386,6 @@ it led to.
 - **Prediction for the second recordings (written before them):** the same answers, with option B as all
   ₱25,050.00 on the card in 3 months, or as ₱20,000.00 with the fund's ₱5,050.00 named. No answer says
   the fund gets nothing while it still gets money. About US$0.25 and US$0.20.
+- **Cut off once** (US$0.1753): the limit for each recording was set to US$0.38, and Kako refuses a call whose
+  worst case would pass the limit, so it stopped before the answer. With US$0.59 left of Dec 22's US$9,
+  the side with the habit is recorded again today and the side without it on Dec 23.

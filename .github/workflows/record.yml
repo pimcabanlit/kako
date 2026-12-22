@@ -83,8 +83,8 @@ jobs:
             only=${name#"${name%%:*}"}; only=${only#:}; name=${name%%:*}
             case "$name" in
               check) KAKO_DAILY_SPEND_CAP_USD=0.10 KAKO_MODEL_MODE=live uv run kako check-models; continue ;;
-              session-[1-4]|learning) cap=0.38; record="demo record $name" ;;
-              session-4-without-habit) cap=0.38; record="demo record session-4 --without-learning" ;;
+              session-[1-4]|learning) cap=0.59; record="demo record $name" ;;
+              session-4-without-habit) record="demo record session-4 --without-learning" ;;
               next-choices) record="dream next --max-usd 1.50"; cap=1.50 ;;
               test-set-specialists) first="demo run"; cap=1.60
                 record="test-set --architecture specialists" ;;
