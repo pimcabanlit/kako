@@ -1,4 +1,4 @@
-# Kako data model v0.29
+# Kako data model v0.30
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -87,7 +87,9 @@ and `short_after` (migration 0011). v0.28 (Dec 23) is real months against the pl
 the plan" (R-1 to R-5) sets them beside what Kako held and says when the months are the better guide,
 and a number worked out from them has `fact.source_kind` `months` and `proposal_evidence.kind`
 `worked_out` (migration 0012). v0.29 (Dec 23) is the family with a mother abroad: a second made-up
-household whose months are files that code adds up (`months.csv`, `months/`); no schema change.
+household whose months are files that code adds up (`months.csv`, `months/`); no schema change. v0.30
+(Dec 23) is "Ways to pay a bill" (W-1 to W-3; Phase 5c, task 5): one bill's terms, what each way costs and
+the path with it. No schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -968,6 +970,33 @@ saved. How far off the engine's date was, in months, on average:
 The rule changed the number for 168 of the 300 that spend more and for 28 of the 300 that were right.
 It waits for proof, so always taking the average is nearer for a family that drifts, and further off
 for one that doesn't. The real date fell between R-5's two dates for 517 of the 600.
+
+### Ways to pay a bill
+
+A bill that can't wait is where a family can lose the most: the desk names one way to pay, and the others
+go unsaid. The engine works out every way it is given the same way (`kako/engine/ways.py`, pure) and
+walks the path with each, so they can be set beside each other by what they cost and by what they do to
+the day a goal is reached. `kako bill` prints them. No model is asked, and nothing is saved.
+
+| Rule | What it is |
+| --- | --- |
+| `W-1` | **The terms.** A way to pay is four numbers: the share of the bill paid now, how many equal payments a month follow, the flat rate a month a lender adds (on the amount lent, however much is left), and the share of the loan the lender keeps before paying it out. Terms that couldn't be offered are refused: shares outside 0% to 100%, more than 60 payments, a rest with no payments or payments with no rest |
+| `W-2` | **What it costs.** Paid now = the bill × its share, half up to the centavo. Lent = what is left ÷ (1 − the share the lender keeps), so that what reaches the hospital covers it. Owed = lent × (1 + the flat rate × the payments). A payment is owed ÷ the payments, rounded up, so the last one is the smaller. The cost of the way = paid now + owed − the bill |
+| `W-3` | **What it does to the path.** What is paid now is spending in the first month, from savings when the month is short (P-1); a way the savings can't carry says `runs_out`. What is owed is a debt with no further interest, paid by the lender's schedule and nothing else: no extra goes to it, because paying a flat-rate loan early saves nothing, and once it is paid its payment moves on to nothing. (Were it to move on, as P-3 says of the household's own debts, a dearer loan with a larger payment could look like the faster way home.) A goal that waits for the debts waits for this one too |
+
+On the family with a mother abroad, Lola's ₱70,000 hospital bill of January 12, 2027, before the family
+has looked at its real months. With no bill Mara is home on February 12, 2028:
+
+| Way to pay | Now | Then a month | Costs | Mara is home |
+| --- | --- | --- | --- | --- |
+| All of it from savings | ₱70,000.00 | | ₱0.00 | can't be done: the savings run out |
+| Lending app: 6 payments, 6% a month flat, 15% kept first | ₱0.00 | ₱18,666.67 | ₱42,000.00 | Jun 12, 2028 |
+| Instalment note at the hospital: 30% now, 6 payments, no interest | ₱21,000.00 | ₱8,166.67 | ₱0.00 | Apr 12, 2028 |
+
+The terms are made up, like everything about this family. They are typed in each time: Kako holds no list
+of lenders or hospitals. In 10,000 made-up households (seeds 0 to 9,999 of `test_engine_ways.py`, which runs
+the first 60), a loan dearer by 5 points a month brought the goal sooner once, because a little less in
+savings had changed the order the household's own plan paid things in.
 
 ### The money screen
 

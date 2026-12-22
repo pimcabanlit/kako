@@ -165,6 +165,31 @@ def main(argv: list[str] | None = None) -> int:
     )
     real.add_argument("--save", action="store_true", help="with --test: data/test-set/results/")
 
+    bill = commands.add_parser(
+        "bill",
+        help="one bill paid in different ways: what each costs, and what it does to the goal's day",
+    )
+    bill.add_argument("amount", help="the bill in pesos, such as 70000")
+    bill.add_argument(
+        "--offer",
+        nargs=5,
+        action="append",
+        default=[],
+        metavar=("NAME", "NOW", "PAYMENTS", "A_MONTH", "KEPT"),
+        help="a way to pay besides all of it now: its name, the share paid now, how many monthly "
+        "payments after that, the flat rate a month on the loan and the share the lender keeps, "
+        'such as --offer "Lending app" 0%% 6 6%% 15%%',
+    )
+    bill.add_argument("--household", type=uuid.UUID, help="needed when there are several")
+    bill.add_argument(
+        "--on", type=date.fromisoformat, help="the date (default: the household's as-of date)"
+    )
+    bill.add_argument(
+        "--known-at",
+        type=datetime.fromisoformat,
+        help="as Kako knew it then, such as 2026-11-28T18:00+08:00 (default: everything)",
+    )
+
     ask = commands.add_parser(
         "ask",
         help="one planning turn: the orchestrator and specialists answer a message "
@@ -511,6 +536,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "path":
         return asyncio.run(
             _path(args.household, args.on, args.known_at, months=args.months, facts_of=args.facts)
+        )
+    if args.command == "bill":
+        return asyncio.run(
+            _bill(args.household, args.on, args.known_at, amount=args.amount, offers=args.offer)
         )
     if args.command == "months" and args.test:
         return _months_test(save=args.save)
@@ -2256,6 +2285,63 @@ async def _path(
             print(lines[i + 1])
         for line in reached(path, names):
             print(line)
+        return 0
+
+    return await _connected(work)
+
+
+async def _bill(
+    household_id: uuid.UUID | None,
+    on: date | None,
+    known_at: datetime | None,
+    *,
+    amount: str,
+    offers: list[list[str]],
+) -> int:
+    from sqlalchemy import select
+
+    from kako.agents.present import money
+    from kako.db.fact_store import load_entities, snapshot
+    from kako.db.models import Household
+    from kako.engine import EngineInputError
+    from kako.engine.path import walk
+    from kako.engine.ways import Terms, ways
+    from kako.planning.path import reached
+    from kako.planning.ways import read_bill, read_terms, table, terms_words, way_row
+
+    if known_at is not None and known_at.tzinfo is None:
+        print("--known-at needs its time zone, such as +08:00.", file=sys.stderr)
+        return 1
+    try:
+        bill = read_bill(amount)
+        asked = [("All of it now", Terms())]
+        asked += [(name, read_terms(*terms)) for name, *terms in offers]
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    async def work(conn: AsyncConnection) -> int:
+        chosen = await _household(conn, household_id)
+        if chosen is None:
+            return 1
+        household = Household.__table__
+        head = (
+            (await conn.execute(select(household).where(household.c.id == chosen))).mappings().one()
+        )
+        entities = await load_entities(conn, chosen)
+        names = {e.id: e for e in entities}
+        snap = await snapshot(conn, chosen, on or head["as_of_date"], known_at)
+        try:
+            without, found = walk(snap, entities), ways(snap, entities, bill, asked)
+        except EngineInputError as exc:
+            print(f"The engine can't read these facts: {exc}", file=sys.stderr)
+            return 1
+        print(f"{head['name']}, a bill of {money(bill)} on {snap.on}")
+        if without.goal_id is not None:
+            print(f"With no bill: {reached(without, names)[0]}")
+        print("\n".join(table([way_row(w, names) for w in found])))
+        for way in found[1:]:
+            print(f"  {way.name}: {terms_words(way.terms)}")
         return 0
 
     return await _connected(work)
