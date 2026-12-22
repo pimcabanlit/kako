@@ -101,3 +101,8 @@ agent's call, so a model or account that refuses them fails here first. Exit 1 o
 - Dec 22: Sessions 1 to 3 and dreaming over Session 3, recorded by the Record workflow for US$0.42 in
   all, with the first try at Session 1. Details: [tuning-log.md](tuning-log.md) entry 20. Then dreaming
   over Session 3 again, now with the habit finder and checker, for US$0.05 (entry 21).
+- Dec 22, later: Sessions 2, 3 and 4 and dreaming over Session 3 again, with approved habits used in
+  advice; Session 4 as if nothing had been learned; the next-choice test (US$1.29); and the test set
+  with specialists, with the single agent, and without the habit. With the trial and the two runs above,
+  the AI-found habits plan has spent US$7.80 of its US$15. Details: [tuning-log.md](tuning-log.md)
+  entries 22 to 24. The conversation and open-question sets were last recorded on Nov 28.
