@@ -264,6 +264,12 @@ async def test_what_cannot_be_accepted_writes_nothing(
         assert (await offered.api.post(path, json=body)).status_code == 404
         form = await offered.api.post(f"/api/v1/plans/{offered.plan}/accept", data=body)
         assert form.status_code in (415, 422)
+        outsider = {**body, "person_id": str(uuid.uuid4())}
+        assert (
+            await offered.api.post(f"/api/v1/plans/{offered.plan}/accept", json=outsider)
+        ).status_code == 409
+        too_exact = await offered.accept(A, "Jun", "Because 1.23456789 is my lucky number")
+        assert too_exact.status_code == 409
         elsewhere = {**body, "household_id": str(uuid.uuid4())}
         assert (
             await offered.api.post(f"/api/v1/plans/{offered.plan}/accept", json=elsewhere)

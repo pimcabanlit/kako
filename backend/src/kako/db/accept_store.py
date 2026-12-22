@@ -19,7 +19,8 @@ has to plan again.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any, Final, cast
@@ -207,6 +208,16 @@ def _shown(amounts: Mapping[uuid.UUID, int], names: Mapping[uuid.UUID, EntityRow
     return "; ".join(f"{names[e].name} {money(v)} a month" for e, v in amounts.items())
 
 
+@contextmanager
+def _refused() -> Iterator[None]:
+    """What the proposal store refuses (an outsider, a child, an amount without its quote), said as
+    a refusal to accept."""
+    try:
+        yield
+    except ProposalError as exc:
+        raise AcceptError(str(exc)) from exc
+
+
 async def accept_option(
     conn: AsyncConnection,
     *,
@@ -313,21 +324,20 @@ async def accept_option(
         plan_id=plan_id,
         revises=revises,
     )
-    decision = await propose(
-        conn,
-        household_id=household_id,
-        kind="decision",
-        payload=decision_payload(write),
-        explanation=f"{plan.title[:MAX_LABEL]}: accepted {option}",
-        idempotency_key=idempotency_key(f"accept:{plan_id}", "decision", option),
-        evidence=[said],
-        today=on,
-        created_at=now,
-    )
-    try:
+    with _refused():
+        decision = await propose(
+            conn,
+            household_id=household_id,
+            kind="decision",
+            payload=decision_payload(write),
+            explanation=f"{plan.title[:MAX_LABEL]}: accepted {option}",
+            idempotency_key=idempotency_key(f"accept:{plan_id}", "decision", option),
+            evidence=[said],
+            today=on,
+            created_at=now,
+        )
+    with _refused():
         await approve(conn, [*made, decision.proposal_id], person_id=person_id, decided_at=now)
-    except ProposalError as exc:
-        raise AcceptError(str(exc)) from exc
     choice = (await accepted_options(conn, household_id))[plan_id]
     return Accepted(plan_id, choice, already=False)
 
@@ -381,17 +391,18 @@ async def _propose_amount(
         replaces=old.id if old is not None else None,
     )
     kind = "new_fact" if old is None else "replace_fact"
-    proposed = await propose(
-        conn,
-        household_id=household_id,
-        kind=kind,
-        payload=payload,
-        explanation=f"Accepted {option}: {entity.name} {money(centavos)} a month",
-        idempotency_key=idempotency_key(
-            f"accept:{plan_id}", kind, fact_target(entity.id, ALLOCATION, on)
-        ),
-        evidence=evidence,
-        today=on,
-        created_at=now,
-    )
+    with _refused():
+        proposed = await propose(
+            conn,
+            household_id=household_id,
+            kind=kind,
+            payload=payload,
+            explanation=f"Accepted {option}: {entity.name} {money(centavos)} a month",
+            idempotency_key=idempotency_key(
+                f"accept:{plan_id}", kind, fact_target(entity.id, ALLOCATION, on)
+            ),
+            evidence=evidence,
+            today=on,
+            created_at=now,
+        )
     return proposed.proposal_id
