@@ -612,7 +612,7 @@ decision back to the household, and a new job does.
 | `started_at` | TIMESTAMPTZ, null | Null while queued |
 | `finished_at` | TIMESTAMPTZ, null | |
 | `counts` | JSONB | Empty by default. A done run: `claims` (what extraction handed in), `model_calls`, `proposals` (made, by kind), `outcomes` (by outcome: `new`, `replace`, `retract`, `same`, `conflict`, `refused`, `deferred`, `already`) `findings` (up to 40: the claim, the turn, the outcome, what it is and why) and `memories` (each memory Meko extracted from the session: its ref, id, the agent that wrote it, its words, its fate `waiting` or `delete`, why, the proposals it waits on (each showing its words), and its `state` as settling carries it out: `linked` with its `links`, `deleted`, or `undeletable` when an agent that isn't Kako's wrote it) and `habits`, when it looked for them (each habit handed in, its status `proposed`, `already` or `refused`, why, the decisions behind it and its proposal; the calls it took; and `read`, the decisions read, or `error` when a step failed). A failed run: `error` |
-| `attempt` | INT | 0 while queued; raised by 1 at each start. Only the latest attempt may write how the run ended |
+| `attempt` | INT | 0 while queued; raised by 1 at each start (a run started before migration 0010 counts as 1). Only the latest attempt may propose anything or write how the run ended |
 
 ### `proposal`
 

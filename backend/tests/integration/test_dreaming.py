@@ -73,6 +73,7 @@ EATING_OUT = {
     "value": "4000",
     "valid_from": "",
 }
+KEY = "dream:s9:t1/extract/1"  # the extraction's one model call
 # The facts written from dreaming's proposals (the demo story has a dreaming fact of its own).
 DREAMED = "FROM fact f JOIN proposal p ON p.id = f.proposal_id WHERE p.dream_run_id IS NOT NULL"
 JOB = {"kind": "new_job", "description": "Mara got a new job", "occurs_on": "2026-12-01"}
@@ -109,7 +110,7 @@ def claims() -> dict[str, Any]:
 def script() -> dict[str, Any]:
     """The session's claims, and a finder that sees no habit in the story's three decisions."""
     return {
-        "dream:s9:t1/extract/1": calls(("submit_claims", claims())),
+        KEY: calls(("submit_claims", claims())),
         "habits:2026-11-20/find/1": calls(("submit_habits", {"habits": []})),
     }
 
@@ -371,7 +372,7 @@ async def test_a_failed_run_says_why_and_runs_again(
     settings = _settings(make_settings, test_meko_url)
     session, _ = await _session(migrated, settings)
     run_id = await end_session(migrated, session.session_id, ENDED)
-    broken = ScriptedBackend({"dream:s9:t1/extract/1": ModelError("refused")})
+    broken = ScriptedBackend({KEY: ModelError("refused")})
     with pytest.raises(ModelError):
         await _dream(migrated, settings, run_id, broken)
     async with migrated.connect() as conn:
@@ -484,15 +485,16 @@ async def test_a_run_whose_worker_is_killed_is_finished_by_the_next_with_each_pr
     assert ("dream:s9:t1" in seeds) == bool(already_made)
 
 
-async def test_a_worker_that_lost_its_hold_cannot_say_how_the_run_ended(
+async def test_a_worker_that_lost_its_hold_writes_nothing_more(
     migrated: AsyncEngine, test_meko_url: str, make_settings: MakeSettings
 ) -> None:
     """Its connection drops while the model thinks, another worker takes the run up and finishes,
-    and then the first one's reply comes."""
+    and then the first one's reply comes, with a cut in spending the second never found."""
     settings = _settings(make_settings, test_meko_url)
     session, _ = await _session(migrated, settings)
     run_id = await end_session(migrated, session.session_id, ENDED)
     second: list[Any] = []
+    job_only = {**script(), KEY: calls(("submit_claims", {"claims": claims()["claims"][:1]}))}
 
     class CutOff(ScriptedBackend):
         async def chat(self, request: ChatRequest, *, deployment: str, key: str) -> ChatReply:
@@ -503,7 +505,7 @@ async def test_a_worker_that_lost_its_hold_cannot_say_how_the_run_ended(
                     "AND pid <> pg_backend_pid() AND CAST(:s AS uuid) IS NOT NULL",
                     session.session_id,
                 )
-                second.append(await _dream(migrated, settings, run_id, ScriptedBackend(script())))
+                second.append(await _dream(migrated, settings, run_id, ScriptedBackend(job_only)))
             return await super().chat(request, deployment=deployment, key=key)
 
     with pytest.raises(DreamError, match="attempt 1 lost its hold"):
@@ -512,7 +514,64 @@ async def test_a_worker_that_lost_its_hold_cannot_say_how_the_run_ended(
     run = await _run(migrated, run_id)
     assert (run.status, run.attempt) == ("done", 2)
     assert run.counts["promotions"] == [str(p) for p in second[0].promotions]
+    assert await _made(migrated, run_id) == sorted(["life_event", "replace_fact", *SHARED])
+
+
+async def test_a_second_attempt_that_reads_the_session_otherwise_repeats_nothing(
+    migrated: AsyncEngine, test_meko_url: str, make_settings: MakeSettings
+) -> None:
+    """The first attempt proposes the new job and the cut, then fails. The second hears the job in
+    another turn, with the salary the first one missed: the job isn't proposed again, and the
+    salary names the event that waits already."""
+    settings = _settings(make_settings, test_meko_url)
+    session, people = await _session(migrated, settings)
+    async with open_meko(settings, DbCallLog(migrated), max_calls=1) as meko:
+        await _keep(meko, session, "s9:t3", f"Mara again. As I said, {QUOTE}", people["Mara"])
+    run_id = await end_session(migrated, session.session_id, ENDED)
+    first, second = claims(), claims()
+    first["claims"][0]["facts"] = []
+    second["claims"][0]["turn"] = "s9:t3"
+    find = "habits:2026-11-20/find/1"
+    with pytest.raises(AssertionError, match=find):  # its script has no reply for the finder
+        await _dream(
+            migrated,
+            settings,
+            run_id,
+            ScriptedBackend({KEY: calls(("submit_claims", first))}),
+        )
+    assert (await _run(migrated, run_id)).status == "failed"
+    assert await _made(migrated, run_id) == ["life_event", "replace_fact"]
+
+    report = await _dream(
+        migrated,
+        settings,
+        run_id,
+        ScriptedBackend(
+            {
+                KEY: calls(("submit_claims", second)),
+                find: script()[find],
+            }
+        ),
+    )
+    assert [o.outcome for o in report.outcomes] == ["new", "replace", "replace", "refused"]
     assert await _made(migrated, run_id) == sorted(FOUND + SHARED)
+    async with migrated.connect() as conn:
+        event, named = (
+            await conn.execute(
+                text(
+                    "SELECT e.payload->>'id', f.payload->>'life_event_id' FROM proposal e, "
+                    "proposal f WHERE e.kind = 'life_event' AND e.dream_run_id = :r "
+                    "AND f.dream_run_id = :r AND f.payload->>'life_event_id' IS NOT NULL"
+                ),
+                {"r": run_id},
+            )
+        ).one()
+        assert named == event
+        # And a person can approve the lot.
+        ids = [i for o in report.outcomes for i in o.proposal_ids]
+        assert len(ids) == len(set(ids)) == len(FOUND)
+        await approve(conn, ids, person_id=people["Mara"], decided_at=ENDED + timedelta(hours=1))
+        await conn.commit()
 
 
 async def test_the_labelled_set_scores_full_marks_with_a_careful_extraction(

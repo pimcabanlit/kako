@@ -9,7 +9,8 @@
   for each situation, which the constraint can't read out of the sentence; code still checks it.
 - `dream_run` gains `attempt`, how many times the run was started. A worker writes the run's end
   only while the run is still on its own attempt, so one that was taken for dead and wakes up later
-  can't write over the worker that took its place (kako/dreaming/job.py).
+  can't write over the worker that took its place (kako/dreaming/job.py). A run that had started
+  before this migration counts as one attempt.
 
 It needs the `btree_gist` extension, which comes with Postgres and which a database's owner may
 create. The upgrade fails, changing nothing, if two facts already overlap: `kako validate` names
@@ -52,6 +53,7 @@ def upgrade() -> None:
         "dream_run",
         sa.Column("attempt", sa.Integer(), server_default=sa.text("0"), nullable=False),
     )
+    op.execute("UPDATE dream_run SET attempt = 1 WHERE status <> 'queued'")
 
 
 def downgrade() -> None:

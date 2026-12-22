@@ -107,7 +107,8 @@ class Finding:
     reason: str = ""  # why, for same, conflict, refused and deferred
     proposals: tuple[Proposal, ...] = ()
     evidence: tuple[FactEvidence, ...] = ()
-    # Ties a fact to its life event: approved together, the event first.
+    # Ties a fact to its life event (approved together, the event first), and says which one an
+    # event is, whether new or one Kako has.
     life_event_id: uuid.UUID | None = None
     subject: tuple[uuid.UUID | None, str] | None = field(default=None, compare=False)
 
@@ -357,7 +358,7 @@ def classify(
                 finding, event_id = _event(known_, turn, claim, events, new_id)
             except (_Refused, PayloadError) as exc:
                 finding = Finding(n, turn, claim.quote, "refused", "Life event", str(exc))
-            findings.append(replace(finding, claim=n))
+            findings.append(replace(finding, claim=n, life_event_id=event_id))
         for claimed in claim.facts:
             try:
                 finding = _fact(known_, turn, claim, claimed, event_id)
