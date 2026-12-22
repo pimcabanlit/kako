@@ -84,7 +84,7 @@ async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[s
     assert "- Take-home pay a month, all incomes: ₱100,000.00 → ₱116,000.00" in out
     assert "\nWhy:\n" in out
     for question in (
-        "Should we put ₱5,050 extra a month on the car loan, or into the emergency fund as a "
+        "Should we put the other ₱5,050 a month on the car loan, or into the emergency fund as a "
         "bigger buffer?",
         "How hard should we pay down the credit card?",
         "Should everything extra go on the credit card, or should we keep the split we have?",

@@ -149,11 +149,11 @@ async def test_no_message_means_no_search(migrated: AsyncEngine) -> None:
             )
     assert "No search was made." in brief.text
     assert (
-        "Active decisions (cite as decision:<ref>)\n- D1: Should we put ₱5,050 extra a month"
+        "Active decisions (cite as decision:<ref>)\n- D1: Should we put the other ₱5,050 a month"
         in (brief.text)
     )
     for line in (
-        "- D1: Should we put ₱5,050 extra a month on the car loan, or into the emergency "
+        "- D1: Should we put the other ₱5,050 a month on the car loan, or into the emergency "
         "fund as a bigger buffer? Chose 'B: bigger buffer' "
         "on Aug 15, 2026 (Session 1).",
         "- D2: How hard should we pay down the credit card? Chose 'B: split' on Sep 15, 2026 "
@@ -191,7 +191,7 @@ async def test_decisions_as_kako_knew_them(
     september = [d for d in inputs.decisions if d.question.startswith("How hard")]
     assert bool(september) is shown
     assert ("D2: How hard should we pay down the credit card?" in brief.text) is shown
-    assert "D1: Should we put ₱5,050 extra a month" in brief.text  # Session 1's, in August
+    assert "D1: Should we put the other ₱5,050 a month" in brief.text  # Session 1's, in August
     assert inputs.proposals == ()  # the decision was never pending at a time Kako looks from
 
 

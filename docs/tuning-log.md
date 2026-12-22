@@ -1103,3 +1103,11 @@ it led to.
 - **Decided before running:** a session whose choice can't be matched, or an answer that fails the number
   check, is recorded again after a stated fix. Session 2 is recorded once more at most if nothing is
   over-allocated, because the demo shows that conflict, and the log says so.
+- **Session 1, first run (stopped, not kept):** the predicted miss. Told only about ₱5,050, the agents
+  put the other ₱4,000 on the credit card in both options, since the family's approved strategy pays the
+  dearest debt first, and offered a third option with everything on the card. Good advice, but no option
+  left ₱4,000 free, so the story's choice matched none and the recording stopped before Session 2. 8
+  calls, 87,253 tokens, **US$0.1315**; the number check passed.
+- **Change made:** the story, not the prompts. Jun now says what the family is doing with the other
+  ₱4,000: "We're keeping ₱4,000 of the monthly surplus free for now." I expect the same two options with
+  ₱4,000 left unallocated, and perhaps again a third on the card. The rest of the prediction stands.

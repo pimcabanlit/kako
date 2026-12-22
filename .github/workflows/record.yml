@@ -7,8 +7,8 @@
 # runs with it: that is the trust given to whoever may push here. Pim deletes the key after
 # Jan 10, 2027, and this file goes with it.
 #
-# Nothing is written back to the repository: each recording is an artifact, read before it is
-# committed. Like CI, it uses local Meko only, never Meko Cloud.
+# Nothing is written back to the repository: each recording is an artifact and in the run's log, read
+# before it is committed. Like CI, it uses local Meko only, never Meko Cloud.
 name: Record
 
 on:
@@ -92,7 +92,12 @@ jobs:
             export KAKO_MEKO_DATAPACK_ID
             KAKO_DATABASE_URL="$server/record_$n" uv run kako demo record "$name" || failed=1
             # Kept even when it stopped halfway: what was paid for is read, not lost.
+            # Also printed, compressed: the sessions that commit it can read a run's log, but not
+            # its artifacts. It holds the demo's made-up household and nothing else.
             cp "../data/recorded/$name.json" "$RUNNER_TEMP/recorded/" || failed=1
+            echo "== recording $name =="
+            gzip -9c "../data/recorded/$name.json" | base64 -w 1000 || true
+            echo "== end $name =="
             psql "$server/record_$n" -c "select agent, count(*) calls, sum(input_tokens) input,
               sum(output_tokens) output, sum(cost_usd) usd from llm_call where not recorded_replay
               group by rollup (agent) order by agent"

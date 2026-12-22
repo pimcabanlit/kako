@@ -12,7 +12,7 @@ ends = 2026-08-15T10:30:00+08:00
 [[turn]]
 speaker = "jun"
 seed = "s1:t1"
-message = "Jun here. Should we put ₱5,050 extra a month on the car loan, or into the emergency fund as a bigger buffer?"
+message = "Jun here. We're keeping ₱4,000 of the monthly surplus free for now. Should we put the other ₱5,050 a month on the car loan, or into the emergency fund as a bigger buffer?"
 
 [turn.accept]
 by = "jun"
