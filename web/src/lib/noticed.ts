@@ -52,7 +52,7 @@ export function statement(p: Proposal, all: readonly Proposal[] = []): string {
     const factId = p.payload.fact_id;
     if (typeof factId === "string") {
       const source = all.find(
-        (q) => q.kind !== "promote" && q.written.some((w) => w.table === "fact" && w.id === factId),
+        (q) => q.change?.after && q.written.some((w) => w.table === "fact" && w.id === factId),
       );
       return source ? statement(source) : p.shown;
     }
@@ -110,14 +110,14 @@ export function noticed(all: readonly Proposal[]): { waiting: Proposal[]; decide
   };
 }
 
-/** What a yes does, and what a no does, above the buttons. Only what is found in the household's
- * choices is never proposed again after a no; the same words said again may be. */
+/** What a yes does, and what a no does, above the buttons. Only a habit is never proposed again
+ * after a no; a counted preference comes back with a new choice, and a note if it is said again. */
 export function whatYesDoes(p: Proposal): string {
   const kind = noticedKind(p);
   if (kind === "share")
     return "Every agent that uses this household's memory in Meko starts from it. It can't be undone.";
   const yes = "A yes keeps it as something Kako knows about the household and uses in its advice.";
-  return kind === "habit" || kind === "preference"
+  return kind === "habit"
     ? `${yes} After a no, Kako won't suggest it again.`
     : `${yes} A no keeps nothing.`;
 }

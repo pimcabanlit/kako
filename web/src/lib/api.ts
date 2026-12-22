@@ -124,8 +124,15 @@ export const api = {
   money: (signal?: AbortSignal) => call<Money>("/money", { signal }),
   mekoMetrics: (signal?: AbortSignal) =>
     call<DatapackMetrics>("/metrics/meko", { signal }),
-  proposals: (signal?: AbortSignal) =>
-    call<Proposal[]>("/proposals?status=all", { signal }),
+  /** The latest proposals, and every one that waits however old: the API lists 100 at a time. */
+  proposals: async (signal?: AbortSignal) => {
+    const [waiting, latest] = await Promise.all([
+      call<Proposal[]>("/proposals", { signal }),
+      call<Proposal[]>("/proposals?status=all", { signal }),
+    ]);
+    const known = new Set(latest.map((p) => p.id));
+    return [...latest, ...waiting.filter((p) => !known.has(p.id))];
+  },
   decide: (
     action: "approve" | "reject",
     proposalIds: string[],

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { decidedDay, kindLabel, noticed, noticedKind, said, statement } from "./noticed.ts";
+import { decidedDay, kindLabel, noticed, noticedKind, said, statement, whatYesDoes } from "./noticed.ts";
 import type { Proposal } from "./types.ts";
 
 const HABIT = "When a family cost is coming, the household keeps cash for it.";
@@ -34,9 +34,16 @@ test("each kind is named and said in one plain line", () => {
   assert.equal(statement(pay), "Mara's salary: take-home pay a month, ₱52,000.00 → ₱68,000.00");
 });
 
+test("only a habit is never suggested again after a no", () => {
+  assert.match(whatYesDoes(habit), /won't suggest it again/);
+  assert.match(whatYesDoes(side), /A no keeps nothing/);
+  assert.match(whatYesDoes(share), /can't be undone/);
+});
+
 test("a share says what it shares", () => {
   const kept = { ...habit, status: "approved", written: [{ table: "fact", id: "f1" }] };
-  assert.equal(statement(share, [share, kept]), HABIT);
+  const ended = proposal({ kind: "retract_fact", change: change("preference.habit", null, HABIT), written: kept.written });
+  assert.equal(statement(share, [share, ended, kept]), HABIT);
   assert.equal(statement(share, [share]), "shown");
   const decision = proposal({
     kind: "promote", payload: { decision_id: "d1" },
