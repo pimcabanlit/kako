@@ -1025,7 +1025,7 @@ that doesn't hold the household yet:
   event, with the explanation the household saw. Loading writes the approved proposal, then exactly
   the fact it names (V-08); a fact may name the life event it belongs to. `--through` stops the replay
   at a point in the story (without it, only the seed is loaded). The 20 changes are the worked example:
-  the buffer for the roof (row 19, Aug 15) and its end once the roof is fixed (row 20, Sep 12), plan v2 (Sep 15), the Oct and Nov statements, the October preference pattern (row 6, from Oct 18,
+  the buffer for the roof (row 19, Aug 15) and its stop in Lia's enrolment month (row 20, Sep 12), plan v2 (Sep 15), the Oct and Nov statements, the October preference pattern (row 6, from Oct 18,
   Session 3's day), the new job (Nov 20) and plan v3 (Dec 1). The sessions write
   row 19 (session 1), rows 1 and 2 (session 2) and rows 10 and 11, the new job (session 4): their
   `source_ref` is the session's turn. A `seq` names a row; the file's order is by time.

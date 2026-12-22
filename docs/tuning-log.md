@@ -1111,3 +1111,29 @@ it led to.
 - **Change made:** the story, not the prompts. Jun now says what the family is doing with the other
   ₱4,000: "We're keeping ₱4,000 of the monthly surplus free for now." I expect the same two options with
   ₱4,000 left unallocated, and perhaps again a third on the card. The rest of the prediction stands.
+- **Result, second run (all four, kept):** every session recorded, each choice matched, the number check
+  passed on every text, and the preference found.
+
+  | | Model calls | Tokens | Cost |
+  | --- | --- | --- | --- |
+  | Session 1, first run (stopped) | 8 | 87,253 | US$0.1315 |
+  | Session 1 and dreaming over it | 7 | 71,930 | US$0.1083 |
+  | Session 2 and dreaming over it | 7 | 70,284 | US$0.0916 |
+  | Session 3 | 7 | 76,020 | US$0.0688 |
+  | Dreaming over Session 3 (`learning.json`) | 1 | 4,134 | US$0.0214 |
+  | **In all** | **30** | **309,621** | **US$0.4216** |
+
+- **Against the prediction:**
+  - Session 1 offered the card, the fund and the car loan, ₱4,000 left free in each, as it was told. It
+    says why the card is worth a look: the family's own strategy.
+  - Session 2 caught the over-allocation in code (₱5,050 a month too much), so it was recorded once. Its
+    first option warns that nothing would build up for the roof: Session 1's decision, carried over.
+  - Session 3 cites September's decision and asks whether the roof and school costs are over. Nobody
+    told it to. The predicted third option didn't come up.
+  - Dreaming proposed one thing I didn't expect: a note that ₱4,000 is kept free for now, from Jun's new
+    sentence. It is quoted right and waits for a yes, though September's plan makes it out of date.
+  - Cost as predicted for the sessions (US$0.40 to US$0.60 in all), a dreaming run a little under.
+- **Not recorded again:** session 4 and the test sets, which come with habits in the advice (Phase 5b,
+  task 6). Their requests differ now, so demo mode reports them and replays them by key. Session 4's
+  reply still says "keeping the bonus for the trip", which was Session 3's old story.
+- **Spent on the plan so far:** US$2.05 of the US$15 approved.

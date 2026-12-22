@@ -1,6 +1,6 @@
 # Session 1 (Aug 15, 2026): Jun's car loan, or a bigger buffer. The household chooses the buffer,
-# because the roof needs fixing: ₱5,050 a month to the emergency fund (changes.csv row 19), until it is
-# fixed on Sep 12 (row 20, between the sessions).
+# because the roof needs fixing: ₱5,050 a month to the emergency fund (changes.csv row 19). It stops on
+# Sep 12, in Lia's enrolment month (row 20, between the sessions).
 
 title = "Session 1"
 on = 2026-08-15

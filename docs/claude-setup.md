@@ -98,3 +98,5 @@ agent's call, so a model or account that refuses them fails here first. Exit 1 o
   (92.2%), without the preference (70.7%), the conversation set (100%), the open set (99.7%) and
   dreaming's labelled set (15 of 15), about US$5.51 in all. Details: [tuning-log.md](tuning-log.md)
   entry 17.
+- Dec 22: Sessions 1 to 3 and dreaming over Session 3, recorded by the Record workflow for US$0.42 in
+  all, with the first try at Session 1. Details: [tuning-log.md](tuning-log.md) entry 20.

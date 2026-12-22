@@ -1,6 +1,6 @@
 seq,recorded_at,kind,entity,attribute,value,valid_from,source_kind,source_ref,life_event,decided_by,explanation
 19,2026-08-15T10:00:00+08:00,new_fact,fund,plan.allocation,5050.00,2026-08-15,session,session-1:plan-v1,,jun,"Plan v1: ₱5,050 a month to the emergency fund, for the roof"
-20,2026-09-12T18:00:00+08:00,replace_fact,fund,plan.allocation,0.00,2026-09-12,household_entry,household:roof-fixed,,jun,"The roof is fixed and paid for, so the ₱5,050 a month is free again"
+20,2026-09-12T18:00:00+08:00,replace_fact,fund,plan.allocation,0.00,2026-09-12,household_entry,household:enrolment,,jun,"Lia's enrolment month: the extra ₱5,050 a month stops until the next plan"
 1,2026-09-15T10:00:00+08:00,new_fact,card,plan.allocation,4000.00,2026-09-15,session,session-2:plan-v2,,mara,"Plan v2, option B: ₱4,000 a month extra on the card"
 2,2026-09-15T10:00:00+08:00,replace_fact,fund,plan.allocation,5050.00,2026-09-15,session,session-2:plan-v2,,mara,"Plan v2, option B: ₱5,050 a month to the emergency fund"
 3,2026-10-16T09:00:00+08:00,replace_fact,card,debt.balance,81000.00,2026-10-15,statement,statements/card-2026-10.csv,,jun,The October card statement

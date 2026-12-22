@@ -13,7 +13,7 @@
 # checked against. `kako demo load` writes them from here.
 
 # Session 1 (Aug 15, 2026): Jun keeps a bigger buffer rather than paying the car loan early. The
-# amount is changes.csv row 19; it stops on Sep 12, once the roof is fixed (row 20).
+# amount is changes.csv row 19; it stops on Sep 12, in Lia's enrolment month (row 20).
 [[decision]]
 after = 19
 recorded_at = 2026-08-15T10:00:00+08:00

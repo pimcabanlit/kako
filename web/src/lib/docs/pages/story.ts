@@ -41,7 +41,7 @@ export const STORY: DocPage = {
             {
               when: "Aug 15",
               title: "Session 1: a bigger buffer",
-              text: "Jun asks whether ₱5,050 a month should go to the car loan or the emergency fund, and chooses the fund: \"The roof needs fixing before the big rains, and we want the cash ready for it.\" The roof is fixed on Sep 12.",
+              text: "Jun asks whether ₱5,050 a month should go to the car loan or the emergency fund, and chooses the fund: \"The roof needs fixing before the big rains, and we want the cash ready for it.\" On Sep 12, Lia's enrolment month, the extra savings stop until the next plan.",
             },
             {
               when: "Sep 15",
