@@ -3,6 +3,7 @@
 import {
   Activity,
   BookOpen,
+  CalendarHeart,
   ChevronUp,
   ClipboardList,
   Gauge,
@@ -40,6 +41,16 @@ const SCREENS: { href: string; label: string; note: string; icon: LucideIcon }[]
   { href: "/metrics", label: "Metrics", note: "what Kako measured", icon: Gauge },
 ];
 
+// First of them, for a household with a goal that waits for something.
+const THE_DATE = { href: "/date", label: "The date", note: "when it can happen", icon: CalendarHeart };
+
+/** The screens this household has. */
+function useScreens(): typeof SCREENS {
+  const { household } = useShell();
+  const waits = household.kind === "ready" && household.value.waiting_goal !== null;
+  return waits ? [THE_DATE, ...SCREENS] : SCREENS;
+}
+
 /** Whether a screen's link is the one open: the screen itself or a page under it. */
 function isHere(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -57,6 +68,7 @@ function useWaiting(): number {
 export function Sidebar({ onNavigate, onClose }: { onNavigate?: () => void; onClose?: () => void }) {
   const { sessions, reloadSessions, pending } = useShell();
   const waiting = useWaiting();
+  const screens = useScreens();
   const pathname = usePathname();
 
   return (
@@ -81,7 +93,7 @@ export function Sidebar({ onNavigate, onClose }: { onNavigate?: () => void; onCl
           New session
         </Link>
         <ul className="mt-1.5 space-y-0.5">
-          {SCREENS.map(({ href, label, icon: Icon }) => {
+          {screens.map(({ href, label, icon: Icon }) => {
             const here = isHere(pathname, href);
             return (
               <li key={href}>
@@ -178,6 +190,7 @@ export function Sidebar({ onNavigate, onClose }: { onNavigate?: () => void; onCl
  * The sessions and the household wait in the open sidebar. */
 export function SidebarRail() {
   const waiting = useWaiting();
+  const screens = useScreens();
   const pathname = usePathname();
   const item = (here: boolean) =>
     `grid size-10 place-items-center rounded-xl transition-colors ${
@@ -197,7 +210,7 @@ export function SidebarRail() {
         <Plus className="size-[18px]" aria-hidden />
       </Link>
       <ul className="flex flex-col items-center gap-1">
-        {SCREENS.map(({ href, label, note, icon: Icon }) => {
+        {screens.map(({ href, label, note, icon: Icon }) => {
           const here = isHere(pathname, href);
           const dot = href === "/noticed" && waiting > 0;
           return (

@@ -20,6 +20,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from kako import __version__
 from kako.api.gaps import router as gaps_router
+from kako.api.goal_date import router as goal_date_router
 from kako.api.history import router as history_router
 from kako.api.household import router as household_router
 from kako.api.metrics import router as metrics_router
@@ -113,4 +114,5 @@ def create_app(
     app.include_router(history_router)
     app.include_router(metrics_router)
     app.include_router(money_router)
+    app.include_router(goal_date_router)
     return app

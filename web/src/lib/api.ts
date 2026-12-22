@@ -5,6 +5,7 @@ import type {
   Comparison,
   DatapackMetrics,
   Decisions,
+  GoalDate,
   Household,
   Metrics,
   Money,
@@ -122,6 +123,7 @@ export const api = {
     call<Decisions>("/decisions", { signal }),
   metrics: (signal?: AbortSignal) => call<Metrics>("/metrics", { signal }),
   money: (signal?: AbortSignal) => call<Money>("/money", { signal }),
+  date: (signal?: AbortSignal) => call<{ goal: GoalDate | null }>("/date", { signal }),
   mekoMetrics: (signal?: AbortSignal) =>
     call<DatapackMetrics>("/metrics/meko", { signal }),
   /** The latest proposals, and every one that waits however old: the API lists 100 at a time. */

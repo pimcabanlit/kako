@@ -13,6 +13,7 @@ export type Household = {
   name: string;
   currency: string;
   as_of_date: string; // YYYY-MM-DD
+  waiting_goal: string | null; // the goal the date screen is about, if there is one
   people: Person[];
 };
 
@@ -860,4 +861,66 @@ export type Comparison = {
   options: { label: string; each_month: string }[];
   rows: CompareRow[];
   months: { label: string; debts: CompareDebt[]; fund: CompareFund | null }[];
+};
+
+// --- The date screen (GET /api/v1/date; backend/src/kako/api/goal_date.py) ------------------------
+
+export type When = {
+  on: string | null; // the day the goal is reached; null: why_not says why
+  within: string | null; // "in 13 months"
+  why_not: string | null;
+};
+
+export type GoalNeed = {
+  kind: "debts" | "fund" | "saved" | "after";
+  title: string;
+  on: string | null;
+  held: boolean; // already
+  note: string | null; // why the debts are gone sooner than the money screen says
+};
+
+export type LearnedLine = {
+  name: string;
+  told: string;
+  average: string;
+  without: string | null; // the day if only this one stayed as told
+  later: number; // months it moves the day on its own
+};
+
+export type LearnedDate = {
+  when: When;
+  later: number; // months later than at the numbers Kako has; below 0: sooner
+  lines: LearnedLine[];
+  waiting: number; // proposals that wait for a yes
+  kept: number; // the household turned them down
+};
+
+export type GoalMove = {
+  on: string;
+  when: When;
+  moved: number | null; // months since the look before; null: the first, or one had no day
+  causes: { title: string; detail: string; moved: number }[];
+};
+
+export type RoadPoint = {
+  on: string;
+  owed: number; // centavos, for the chart
+  saved: number;
+  owed_text: string;
+  saved_text: string;
+};
+
+export type GoalDate = {
+  as_of: string;
+  name: string;
+  when: When;
+  target: string | null;
+  on_time: boolean | null; // null: no target, or no day
+  late: string | null; // how long after the target: "9 days", "4 months"
+  needs: GoalNeed[];
+  learned: LearnedDate | null;
+  range: { better: When; worse: When; months: number } | null;
+  takes: { amount: string | null; learned: boolean }[];
+  moves: GoalMove[]; // oldest first
+  road: { behind: RoadPoint[]; ahead: RoadPoint[]; first: RoadPoint[] };
 };
