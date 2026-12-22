@@ -1,41 +1,31 @@
-"""Dreaming's steps 4 and 5 against Postgres: patterns become `preference_pattern` proposals, and
-what has held becomes a `promote` proposal (docs/architecture.md, "How dreaming works").
+"""Dreaming's step 5 against Postgres: what has held becomes a `promote` proposal
+(docs/architecture.md, "How dreaming works").
 
-- **Patterns** (`propose_patterns`): the household's decisions, as known at the run, counted by the
-  tags of the option chosen (`patterns.py`, pure). A pattern is proposed once for the decisions
-  behind it: the same decisions never propose it again, even after a no, and nothing is proposed
-  while another proposal for the same preference waits. Its evidence is each decision, in the
-  household's words.
-- **Promotion candidates** (`propose_promotions`): an approved preference that a pattern made has
-  held across the sessions of its decisions, so it is proposed for collective memory once approved.
-  An active decision is proposed for a decision record in shared knowledge once two sessions have
-  ended after it without revising it. Each is proposed once, ever: a no is final. Approving one
-  needs a second confirmation (`db/proposal_store.py`), and Meko upkeep then shares it.
+An approved habit has held across the sessions of the choices behind it, so it is proposed for
+collective memory once approved. An active decision is proposed for a decision record in shared
+knowledge once two sessions have ended after it without revising it. Each is proposed once, ever: a
+no is final. Approving one needs a second confirmation (`db/proposal_store.py`), and Meko upkeep
+then shares it.
 
-Both run at the end of each dreaming run; promotion candidates also after each approval (the
-approvals API, `kako proposals approve`), so a preference approved between sessions is offered for
-sharing at once. Each writes only pending proposals.
+It runs at the end of each dreaming run and after each approval (the approvals API, `kako proposals
+approve`), so a habit approved between sessions is offered for sharing at once. It writes only
+pending proposals.
 """
 
 from __future__ import annotations
 
-import hashlib
 import uuid
-from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import datetime
 from typing import Final, cast
 
 from sqlalchemy import Table, and_, func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from kako.db.fact_store import snapshot
-from kako.db.models import Decision, DecisionOption, Fact, Proposal, Session
-from kako.db.proposal_store import MAX_EVIDENCE, MAX_QUOTE, Evidence, propose
-from kako.dreaming.patterns import Choice, Pattern, find_patterns
-from kako.facts.proposals import fact_payload, idempotency_key, promote_payload
+from kako.db.models import Decision, Fact, Proposal, Session
+from kako.db.proposal_store import MAX_QUOTE, Evidence, propose
+from kako.facts.proposals import idempotency_key, promote_payload
 
 DECISION = cast(Table, Decision.__table__)
-OPTION = cast(Table, DecisionOption.__table__)
 PROPOSAL = cast(Table, Proposal.__table__)
 SESSION = cast(Table, Session.__table__)
 FACT = cast(Table, Fact.__table__)
@@ -52,121 +42,9 @@ SHARE_DECISION: Final = (
 )
 
 
-@dataclass(frozen=True)
-class PatternOutcome:
-    pattern: Pattern
-    proposal_id: uuid.UUID | None  # None: proposed before, or another proposal waits
-    status: str  # proposed, already, waiting
-
-
-async def household_choices(
-    conn: AsyncConnection, household_id: uuid.UUID, known_at: datetime
-) -> list[Choice]:
-    """Every decision the household approved by `known_at`, with its chosen option's tags."""
-    rows = await conn.execute(
-        select(
-            DECISION.c.id,
-            DECISION.c.session_id,
-            DECISION.c.reasoning,
-            SESSION.c.title,
-            SESSION.c.household_date,
-            PROPOSAL.c.decided_by_person_id,
-            OPTION.c.tags,
-        )
-        .join(SESSION, SESSION.c.id == DECISION.c.session_id)
-        .join(PROPOSAL, PROPOSAL.c.id == DECISION.c.proposal_id)
-        .join(OPTION, OPTION.c.id == DECISION.c.chosen_option_id)
-        .where(
-            DECISION.c.household_id == household_id,
-            PROPOSAL.c.status == "approved",
-            PROPOSAL.c.decided_at <= known_at,
-        )
-        .order_by(SESSION.c.household_date, DECISION.c.id)
-    )
-    return [
-        Choice(
-            r.id,
-            r.session_id,
-            r.title,
-            r.household_date,
-            r.decided_by_person_id,
-            r.reasoning,
-            frozenset(r.tags or ()),
-        )
-        for r in rows
-    ]
-
-
-def _source(pattern: Pattern) -> str:
-    """The decisions behind a pattern, as its key's source: the same decisions, the same key."""
-    ids = ",".join(sorted(str(c.decision_id) for c in pattern.choices))
-    return "pattern:" + hashlib.sha256(ids.encode()).hexdigest()[:24]
-
-
 async def _key_taken(conn: AsyncConnection, key: str) -> bool:
     found = await conn.execute(select(PROPOSAL.c.id).where(PROPOSAL.c.idempotency_key == key))
     return found.first() is not None
-
-
-async def propose_patterns(
-    conn: AsyncConnection,
-    household_id: uuid.UUID,
-    *,
-    on: date,
-    now: datetime,
-    dream_run_id: uuid.UUID | None = None,
-) -> list[PatternOutcome]:
-    """Step 4: a pending `preference_pattern` proposal for each new pattern, from `on`."""
-    snap = await snapshot(conn, household_id, on, now)
-    held = {f.attribute: f for f in snap.facts if f.entity_id is None}
-    choices = await household_choices(conn, household_id, now)
-    outcomes: list[PatternOutcome] = []
-    for pattern in find_patterns(choices, {a: str(f.value) for a, f in held.items()}):
-        key = idempotency_key(
-            _source(pattern), "preference_pattern", f"household/{pattern.attribute}/{pattern.value}"
-        )
-        if await _key_taken(conn, key):
-            outcomes.append(PatternOutcome(pattern, None, "already"))
-            continue
-        waiting = await conn.execute(
-            select(PROPOSAL.c.id).where(
-                PROPOSAL.c.household_id == household_id,
-                PROPOSAL.c.status == "pending",
-                PROPOSAL.c.kind.in_(("new_fact", "replace_fact", "preference_pattern")),
-                PROPOSAL.c.payload["attribute"].astext == pattern.attribute,
-            )
-        )
-        if waiting.first() is not None:
-            outcomes.append(PatternOutcome(pattern, None, "waiting"))
-            continue
-        old = held.get(pattern.attribute)
-        if old is not None and old.valid_from >= on:
-            continue  # a value from this very day: a person changes it, not a pattern
-        payload = fact_payload(
-            entity_id=None,
-            attribute_key=pattern.attribute,
-            value=pattern.value,
-            valid_from=on,
-            replaces=old.id if old is not None else None,
-        )
-        evidence = [
-            Evidence("decision", str(c.decision_id), c.reasoning[:MAX_QUOTE], c.decided_by)
-            for c in pattern.choices[-MAX_EVIDENCE:]
-        ]
-        proposed = await propose(
-            conn,
-            household_id=household_id,
-            kind="preference_pattern",
-            payload=payload,
-            explanation=pattern.explanation,
-            idempotency_key=key,
-            evidence=evidence,
-            today=on,
-            created_at=now,
-            dream_run_id=dream_run_id,
-        )
-        outcomes.append(PatternOutcome(pattern, proposed.proposal_id, "proposed"))
-    return outcomes
 
 
 async def propose_promotions(

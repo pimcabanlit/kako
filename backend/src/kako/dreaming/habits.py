@@ -9,10 +9,13 @@ the household did what the habit says. It never says "for" or "against": code wo
 twice, and a third time where the two disagree: the side most readings give is the one that counts
 (`settle`).
 
-Code decides (`weigh`), with the counting rule of `patterns.py`: at least three choices for it,
-across at least two sittings, and none against. Before that, the finder's own evidence must hold up
+Code decides (`weigh`), with a counting rule: at least three choices for it, across at least two
+sittings, and none against. Before that, the finder's own evidence must hold up
 (`problems`): real choices, exact quotes, enough of them, no number and no person's name in the
 habit. A habit that passes is still only a proposal; a person decides.
+
+An approved habit is read again against the choices made since (`doubts`): once at least two went
+the other way, and more did than kept to it, Kako asks the household whether it still holds.
 """
 
 from __future__ import annotations
@@ -23,10 +26,12 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Final, Literal, cast, get_args
 
-from kako.dreaming.patterns import MIN_CHOICES, MIN_SESSIONS
 from kako.facts.attributes import habit_sentence
 from kako.facts.reading import scan
 
+MIN_CHOICES: Final = 3  # a habit's counting rule: choices that show it
+MIN_SESSIONS: Final = 2  # and the sittings they were made in
+MIN_AGAINST: Final = 2  # later choices the other way before an approved habit is doubted
 MAX_HABITS: Final = 3  # habits one run proposes
 MAX_WHEN: Final = 160
 MAX_DOES: Final = 200
@@ -246,3 +251,11 @@ def weigh(habit: Habit, sides: Mapping[str, Side], choices: Sequence[PastChoice]
     if against:
         return Weighed(habit, sides, f"they did otherwise in {', '.join(against)}")
     return Weighed(habit, sides, _too_few([ref for ref, s in sides.items() if s == "for"], by_ref))
+
+
+def doubts(sides: Mapping[str, Side]) -> tuple[str, ...]:
+    """The choices made since an approved habit that went the other way, when there are enough to
+    ask whether it still holds; otherwise none. One choice the other way is an exception."""
+    against = tuple(ref for ref, s in sides.items() if s == "against")
+    kept = sum(s == "for" for s in sides.values())
+    return against if len(against) >= MIN_AGAINST and len(against) > kept else ()

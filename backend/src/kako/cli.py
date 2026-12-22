@@ -78,8 +78,14 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument(
         "--without-learning",
         action="store_true",
-        help="leave out what dreaming learns in the story (the preference and what is shared with "
+        help="leave out what dreaming learns in the story (the habit and what is shared with "
         "it), on an empty database: the household for `kako test-set --without-preference`",
+    )
+    run.add_argument(
+        "--save-effect",
+        action="store_true",
+        help="write what Kako recommended in the session after dreaming learned to "
+        "data/test-set/results/session-habit.json: this run's side, with or without the habit",
     )
 
     record = demo_commands.add_parser(
@@ -88,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
         "(KAKO_MODEL_MODE=record: it spends; log a prediction in docs/tuning-log.md first)",
     )
     record.add_argument("session", help="the session file's name, such as session-4")
+    record.add_argument(
+        "--without-learning",
+        action="store_true",
+        help="record it on a household where dreaming learned nothing (its recording_without)",
+    )
 
     validate = commands.add_parser(
         "validate", help="rules V-01 to V-08 and V-16 over a household's facts; exit 1 on any"
@@ -146,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     test_set.add_argument(
         "--without-preference",
         action="store_true",
-        help="the questions that expect the learned preference, on a household that never "
+        help="the questions that expect the learned habit, on a household that never "
         "learned it (`kako demo run --without-learning`), from "
         "test-set-specialists-without-preference.json; --save writes "
         "data/test-set/results/preference.json beside the specialists' saved run",
@@ -260,6 +271,24 @@ def main(argv: list[str] | None = None) -> int:
         "--save",
         action="store_true",
         help="write the report to data/dreaming/habits-results.json (the held-back half only)",
+    )
+    dream_next = dream_commands.add_parser(
+        "next",
+        help="the next-choice test: whether knowing a household's habit helps Kako advise it, "
+        "against knowing nothing and knowing its past choices, counted in code. It replays "
+        "data/recorded/next-choices.json; only KAKO_MODEL_MODE=record calls the models",
+    )
+    dream_next.add_argument("--only", help="household ids, such as h01,h03")
+    dream_next.add_argument("--runs", type=int, default=3, choices=range(1, 6), metavar="1-5")
+    dream_next.add_argument(
+        "--max-usd",
+        type=Decimal,
+        help="stop before this run's model calls pass this many US dollars, as for `habits`",
+    )
+    dream_next.add_argument(
+        "--save",
+        action="store_true",
+        help="write the report to data/dreaming/next-choices-results.json (every household only)",
     )
 
     proposals = commands.add_parser(
@@ -390,7 +419,10 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         return _migrate() or asyncio.run(
             _demo_run(
-                test_set=args.test_set, strict=args.strict, without_learning=args.without_learning
+                test_set=args.test_set,
+                strict=args.strict,
+                without_learning=args.without_learning,
+                save_effect=args.save_effect,
             )
         )
     if args.command == "demo" and args.demo_command == "record":
@@ -408,7 +440,9 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
-        return _migrate() or asyncio.run(_demo_record(args.session))
+        return _migrate() or asyncio.run(
+            _demo_record(args.session, without_learning=args.without_learning)
+        )
     if args.command == "demo" and args.demo_command == "upload":
         return asyncio.run(_demo_upload(args.data))
     if args.command == "demo":
@@ -459,6 +493,10 @@ def main(argv: list[str] | None = None) -> int:
             return asyncio.run(_dream_settle(args.at))
         if args.dream_command == "check":
             return asyncio.run(_dream_check(args.household))
+        if args.dream_command == "next":
+            return asyncio.run(
+                _dream_next(args.only, runs=args.runs, max_usd=args.max_usd, save=args.save)
+            )
         if args.dream_command == "habits":
             return asyncio.run(
                 _dream_habits(
@@ -588,7 +626,9 @@ async def _demo_upload(folder: Path | None) -> int:
     return 0
 
 
-async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = False) -> int:
+async def _demo_run(
+    *, test_set: bool, strict: bool, without_learning: bool = False, save_effect: bool = False
+) -> int:
     """Demo mode: everything from local services and recordings (`demo/mode.py`)."""
     from kako.agents.ask import render_answer
     from kako.agents.brief_store import BriefStoreError
@@ -616,6 +656,7 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
     )
     from kako.evals.questions import TestSetError, read_test_set
     from kako.evals.runner import run_test_set
+    from kako.evals.session_habit import SESSION_RESULTS, save_side
     from kako.meko.client import MekoError
     from kako.upkeep.sync import UpkeepError, keep_up_with
 
@@ -625,7 +666,7 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
         demo = read_demo()
         sessions = read_sessions(people=frozenset(p.key for p in demo.people))
         check_writes(sessions, demo)
-        learning = read_learning(demo=demo)
+        learning = demo_learning = read_learning(demo=demo)
     except (DemoModeError, DemoDataError, DemoSessionError) as exc:
         print(f"Demo mode can't start: {exc}", file=sys.stderr)
         return 1
@@ -636,10 +677,13 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
     try:
         later: list[str] = []
         if without_learning and learning is not None:
-            # A session after what dreaming learned was recorded with it, so it can't replay
-            # without it: the story's rows it writes are loaded as they are instead.
-            later = [s.title for s in sessions if s.known_at >= learning.at]
-            sessions = tuple(s for s in sessions if s.known_at < learning.at)
+            # A session after what dreaming learned replays from its recording made without it.
+            # One that has none can't replay: the story's rows it writes are loaded instead.
+            before = [s for s in sessions if s.known_at < learning.at]
+            after = [(s, s.unlearned()) for s in sessions if s.known_at >= learning.at]
+            played_too = [u for _, u in after if u is not None and u.recording.exists()]
+            later = [s.title for s, u in after if u not in played_too]
+            sessions = (*before, *played_too)
         skip = {learning.writes} if learning is not None else set()
         prepared = await prepare(engine, settings, demo, left_out=len(skip))
         story = Story(engine, demo, prepared, sessions, skip=skip)
@@ -650,12 +694,12 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
                     "--without-learning needs an empty database: this one holds the household"
                 )
             print(
-                "What dreaming learns in the story is left out: no preference, nothing shared "
+                "What dreaming learns in the story is left out: no habit, nothing shared "
                 "with it (changes.csv row "
                 + (f"{learning.writes}" if learning else "none")
                 + " isn't written)"
                 + (
-                    f"; {', '.join(later)} came after it, so its recording isn't replayed and the "
+                    f"; {', '.join(later)} came after it and has no recording without it, so the "
                     "story's rows it writes are loaded instead"
                     if later
                     else ""
@@ -681,6 +725,7 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
             f"({prepared.new_documents} new).\n"
         )
         played = 0
+        learnt_at = demo_learning.at if demo_learning is not None else None
         for session in sessions:
             if learning is not None and learning.at <= session.known_at:
                 learned = await learning_step()
@@ -704,6 +749,16 @@ async def _demo_run(*, test_set: bool, strict: bool, without_learning: bool = Fa
             )
             print(_choices(replayed) + _drift(session.title, replayed.calls, replayed.drifted))
             played += 1
+            last = replayed.asked[-1].shown
+            if save_effect and learnt_at and learnt_at <= session.known_at and last is not None:
+                save_side(
+                    "without" if without_learning else "with",
+                    last,
+                    session=session.title,
+                    message=session.turns[-1].message,
+                    at=datetime.now(UTC),
+                )
+                print(f"Saved this side of {SESSION_RESULTS.name}.")
         learned = await learning_step()
         await story.rest()
         # After the sessions, so their turns replay against Meko as recorded, and before the test
@@ -783,15 +838,14 @@ def _learned(session: str, step: Learned) -> str:
     if step.already:
         return f"Dreaming over {session}: learned in an earlier run, nothing to do."
     return (
-        f"Dreaming over {session}: proposed the preference it found, approved as the story has "
+        f"Dreaming over {session}: proposed the habit it found, approved as the story has "
         f"it; {step.promoted} promotion(s) confirmed, {step.shared} shared in Meko."
         + (
             f" {len(step.drifted)} of its model requests differed from the recording."
             if step.drifted
             else ""
         )
-        + "".join(f"\nIt also noticed a habit, waiting for a yes: “{h}”" for h in step.habits)
-        + (f"\nHabits weren't looked for: {step.habit_error}" if step.habit_error else "")
+        + "".join(f"\nIt also noticed a habit, waiting for a yes: “{h}”" for h in step.others)
     )
 
 
@@ -1275,10 +1329,11 @@ async def _ask(
         await engine.dispose()
 
 
-async def _demo_record(name: str) -> int:
-    """One scripted session on the models, recorded: on an empty database, the story loaded without
-    the rows the sessions write, the sessions before it replayed from their recordings, then each
-    of its turns and approvals as demo mode plays them."""
+async def _demo_record(name: str, *, without_learning: bool = False) -> int:
+    """One scripted session on the models, recorded (`without_learning`: on a household where
+    dreaming learned nothing, into its `recording_without`): on an empty database, the story loaded
+    without the rows the sessions write, the sessions before it replayed from their recordings, then
+    each of its turns and approvals as demo mode plays them."""
     from kako.agents.ask import render_answer
     from kako.agents.brief_store import BriefStoreError
     from kako.agents.chat import ModelError
@@ -1305,6 +1360,13 @@ async def _demo_record(name: str) -> int:
     if session is None and dreams is None:
         print(f"No session {name!r} in data/demo-household/sessions/.", file=sys.stderr)
         return 1
+    left_out = {learning.writes} if learning is not None else set()
+    if without_learning:
+        session = session.unlearned() if session is not None else None
+        if session is None:
+            print(f"{name} has no recording_without to record.", file=sys.stderr)
+            return 1
+        learning = None
     recording_file = dreams.recording if dreams is not None else session.recording  # type: ignore[union-attr]
     path = settings.recorded_responses or recording_file
     if path.exists():
@@ -1323,9 +1385,7 @@ async def _demo_record(name: str) -> int:
         if not prepared.loaded:
             print("Record on an empty database: this one holds the household.", file=sys.stderr)
             return 1
-        story = Story(
-            engine, demo, prepared, before, skip={learning.writes} if learning is not None else ()
-        )
+        story = Story(engine, demo, prepared, before, skip=left_out)
         for earlier in before:
             if learning is not None and learning.at <= earlier.known_at:
                 raise DemoModeError("a session between what dreaming learned and this one")
@@ -1559,7 +1619,7 @@ async def _test_set(
             chosen = await _household(conn, household_id)
             if chosen is not None and without_preference and await _holds_preference(conn, chosen):
                 print(
-                    "This household holds the preference: --without-preference needs one that "
+                    "This household holds the habit: --without-preference needs one that "
                     "never learned it (`kako demo run --without-learning` on an empty database).",
                     file=sys.stderr,
                 )
@@ -1599,7 +1659,7 @@ async def _test_set(
             json.dumps(effect, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         print(
-            f"With the preference {effect['with']['score']}, without "
+            f"With the habit {effect['with']['score']}, without "
             f"{effect['without']['score']}; leaving out the check that cites it, "
             f"{effect['with']['score_without_citation']} and "
             f"{effect['without']['score_without_citation']}."
@@ -1616,19 +1676,18 @@ async def _test_set(
 
 
 async def _holds_preference(conn: Any, household_id: uuid.UUID) -> bool:
-    """Whether the household holds the learned preference, in any status."""
+    """Whether the household holds a habit dreaming learned, in any status."""
     from typing import cast
 
     from sqlalchemy import Table, select
 
     from kako.db.models import Fact
-    from kako.evals.preference import PREFERENCE
+    from kako.facts.attributes import HABIT
 
     fact = cast(Table, Fact.__table__)
-    attribute = PREFERENCE.removeprefix("fact:")
     found = await conn.execute(
         select(fact.c.id)
-        .where(fact.c.household_id == household_id, fact.c.attribute == attribute)
+        .where(fact.c.household_id == household_id, fact.c.attribute == HABIT)
         .limit(1)
     )
     return found.first() is not None
@@ -1725,12 +1784,7 @@ async def _dream_run(session_id: uuid.UUID | None, at: datetime | None) -> int:
                 for h in report.habits.outcomes:
                     print(f"- habit {h.status}: {h.habit}" + (f" ({h.reason})" if h.reason else ""))
                 if report.habits.error:
-                    print(f"- habits: not looked for, {report.habits.error}", file=sys.stderr)
-            for p in report.patterns:
-                print(
-                    f"- pattern {p.status}: {p.pattern.attribute} = {p.pattern.value} "
-                    f"({len(p.pattern.choices)} decisions)"
-                )
+                    print(f"- habits: the look stopped, {report.habits.error}", file=sys.stderr)
             if report.promotions:
                 print(
                     f"- {len(report.promotions)} promotion(s) offered for sharing: each can't be "
@@ -1900,6 +1954,28 @@ async def _dream_eval(only: str | None, *, household_id: uuid.UUID | None, save:
     return 0 if report.passed else 1
 
 
+def _settings_for_set(recording_name: str, max_usd: Decimal | None) -> Settings | None:
+    """The settings a set with no household runs on: it replays its recording, and calls the models
+    only when asked to record, within `max_usd`. None, said why, when it can't run."""
+    from kako.demo.sessions import RECORDED_DIR
+
+    settings = get_settings()
+    recording = settings.recorded_responses or RECORDED_DIR / recording_name
+    mode = "record" if settings.model_mode == "record" else "replay"
+    settings = settings.model_copy(update={"model_mode": mode, "recorded_responses": recording})
+    if max_usd is not None:
+        if max_usd <= 0:
+            print("--max-usd is above 0.", file=sys.stderr)
+            return None
+        cap = min(max_usd, settings.daily_spend_cap_usd)
+        settings = settings.model_copy(update={"daily_spend_cap_usd": cap})
+    elif mode == "record" and settings.database_url is None:
+        # The daily cap adds up what `llm_call` holds: without it, only a cap for this run is left.
+        print("KAKO_DATABASE_URL is not set: give this run a limit, --max-usd.", file=sys.stderr)
+        return None
+    return settings
+
+
 async def _dream_habits(
     only: str | None, *, split: str, runs: int, max_usd: Decimal | None, save: bool
 ) -> int:
@@ -1911,7 +1987,6 @@ async def _dream_habits(
     from kako.agents.spend import MemoryLlmLog
     from kako.db.engine import make_engine
     from kako.db.llm_log import DbLlmLog
-    from kako.demo.sessions import RECORDED_DIR
     from kako.evals.habits import (
         RESULTS,
         HabitResult,
@@ -1921,20 +1996,10 @@ async def _dream_habits(
         run_habits,
     )
 
-    settings = get_settings()
-    recording = settings.recorded_responses or RECORDED_DIR / "habits.json"
-    mode = "record" if settings.model_mode == "record" else "replay"
-    settings = settings.model_copy(update={"model_mode": mode, "recorded_responses": recording})
-    if max_usd is not None:
-        if max_usd <= 0:
-            print("--max-usd is above 0.", file=sys.stderr)
-            return 1
-        cap = min(max_usd, settings.daily_spend_cap_usd)
-        settings = settings.model_copy(update={"daily_spend_cap_usd": cap})
-    elif mode == "record" and settings.database_url is None:
-        # The daily cap adds up what `llm_call` holds: without it, only a cap for this run is left.
-        print("KAKO_DATABASE_URL is not set: give this run a limit, --max-usd.", file=sys.stderr)
+    settings = _settings_for_set("habits.json", max_usd)
+    if settings is None:
         return 1
+    mode = settings.model_mode
     if save and (only or split != "held"):
         print("--save writes the held-back half: leave out --only and --split.", file=sys.stderr)
         return 1
@@ -1982,6 +2047,80 @@ async def _dream_habits(
         )
         print(f"Saved {RESULTS}")
     return 0 if report.passed else 1
+
+
+async def _dream_next(only: str | None, *, runs: int, max_usd: Decimal | None, save: bool) -> int:
+    import json
+    from dataclasses import replace
+
+    from kako.agents.chat import ModelError
+    from kako.agents.model_manager import ModelManager, chat_backend
+    from kako.agents.spend import MemoryLlmLog
+    from kako.db.engine import make_engine
+    from kako.db.llm_log import DbLlmLog
+    from kako.evals.habits import HabitSetError, read_habit_set
+    from kako.evals.next_choices import (
+        RESULTS,
+        NextChoiceError,
+        NextResult,
+        read_next_choices,
+        render_next,
+        run_next_choices,
+    )
+
+    settings = _settings_for_set("next-choices.json", max_usd)
+    if settings is None:
+        return 1
+    if save and only:
+        print("--save writes every household: leave out --only.", file=sys.stderr)
+        return 1
+    try:
+        choices = read_next_choices(read_habit_set())
+    except (HabitSetError, NextChoiceError) as exc:
+        print(f"The next choices can't be read: {exc}", file=sys.stderr)
+        return 1
+    if only:
+        wanted = {c.strip() for c in only.split(",") if c.strip()}
+        unknown = wanted - {n.household.id for n in choices}
+        if unknown:
+            print(f"No such habit households: {', '.join(sorted(unknown))}", file=sys.stderr)
+            return 1
+        choices = tuple(n for n in choices if n.household.id in wanted)
+    try:
+        backend = chat_backend(settings)
+    except ModelError as exc:
+        print(f"No model to advise with: {exc}", file=sys.stderr)
+        return 1
+
+    def progress(r: NextResult) -> None:
+        verdict = "failed" if r.error else "match" if r.matched else "miss"
+        print(f"{r.choice.ref} run {r.run}, {r.arm}: {verdict}", file=sys.stderr, flush=True)
+
+    started = datetime.now(UTC)
+    mode = settings.model_mode
+    url = settings.database_url if mode == "record" else None
+    engine = make_engine(url) if url is not None else None
+    try:
+        log = DbLlmLog(engine) if engine is not None else MemoryLlmLog()
+        manager = ModelManager(settings, backend, log)
+        report = await run_next_choices(
+            manager, choices, runs=runs, mode=mode, at=started, progress=progress
+        )
+        spent = await log.spent_since(started)
+    finally:
+        if engine is not None:
+            await engine.dispose()
+    report = replace(report, cost_usd=spent)
+    print(render_next(report))
+    failed = sum(r.error is not None for r in report.results)
+    if save and failed:
+        print(f"Not saved: {failed} answers failed.", file=sys.stderr)
+    elif save:
+        RESULTS.write_text(
+            json.dumps(report.as_json(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        print(f"Saved {RESULTS}")
+    return 1 if failed else 0
 
 
 def _shown(figure: Figure) -> str:

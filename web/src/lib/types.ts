@@ -551,11 +551,65 @@ export type EffectQuestion = {
   cited_without: boolean | null;
 };
 
+/** The three tests of the habits Kako finds, each reported on its own. */
+export type HabitTests = {
+  finding: {
+    measured: boolean;
+    run_at: string | null;
+    mode: string | null;
+    passed: boolean | null;
+    runs: number | null;
+    found: number | null;
+    habits: number | null;
+    found_pct: string | null;
+    false: number | null;
+    traps: number | null;
+    error: string | null;
+  };
+  next_choices: {
+    measured: boolean;
+    run_at: string | null;
+    mode: string | null;
+    households: number | null;
+    runs: number | null;
+    arms: NextArm[];
+    error: string | null;
+  };
+  session: {
+    measured: boolean;
+    session: string | null;
+    message: string | null;
+    differs: boolean | null;
+    with_side: SessionSide | null;
+    without_side: SessionSide | null;
+    error: string | null;
+  };
+};
+
+export type NextArm = {
+  arm: "nothing" | "choices" | "habit";
+  asked: number;
+  matched: number;
+  match_pct: string;
+  applies_asked: number;
+  applies_matched: number;
+  read_tokens: number;
+};
+
+export type SessionSide = {
+  recommended: string | null;
+  moves: string[];
+  cites_habit: boolean;
+  reply: string;
+  run_at: string;
+};
+
 export type Metrics = {
   measured_at: string;
   brief_budget: number;
   turns: TurnGroup[];
   test_set: { specialists: TestSetRun | null; single: TestSetRun | null; error: string | null };
+  habits: HabitTests;
   preference: {
     measured: boolean;
     preference: string | null;

@@ -24,6 +24,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from kako.agents.ask import Started, start_session
+from kako.agents.brief_store import gather_brief
 from kako.agents.chat import ModelError
 from kako.agents.recorded import RecordingBackend
 from kako.api.app import create_app
@@ -237,6 +238,19 @@ async def test_dreaming_proposes_what_is_new_once_with_its_quote_and_speaker(
     assert by_kind["life_event"].ref == f"{session.conversation_id}:s9:t1"
     assert by_kind["life_event"].person_id == people["Mara"]
     assert by_kind["life_event"].quote == QUOTE
+    # What waits says whose words it rests on, in every later brief.
+    async with migrated.connect() as conn:
+        brief, _ = await gather_brief(
+            conn,
+            None,
+            household_id=session.household_id,
+            on=NOV_20,
+            known_at=None,
+            message="",
+            conversation_id=None,
+            budget=4_500,
+        )
+    assert "- P1 (life_event, said by Mara in " in brief.text
     jun = [r for r in rows if r.person_id == people["Jun"]]
     assert [r.quote for r in jun] == [CUT_QUOTE]
     assert all(r.idempotency_key.startswith(f"{session.session_id}:s9:t") for r in rows)
@@ -244,10 +258,8 @@ async def test_dreaming_proposes_what_is_new_once_with_its_quote_and_speaker(
     assert run.counts["proposals"] == {"life_event": 1, "replace_fact": 2}
     assert run.counts["outcomes"] == {"new": 1, "refused": 1, "replace": 2}
     assert run.counts["claims"] == 3
-    # Steps 4 and 5: no new pattern (the household holds its preference for flexibility); that
-    # preference, approved from a pattern, is offered for sharing once (task 4), and so are the
-    # decisions of Sessions 1 and 2, each held since by two sessions that ended after it.
-    assert [p.status for p in report.patterns] == []
+    # Step 5: the household's habit, approved in October, is offered for sharing once, and so are
+    # the decisions of Sessions 1 and 2, each held since by two sessions that ended after it.
     assert run.counts["promotions"] == [str(p) for p in report.promotions]
     async with migrated.connect() as conn:
         offers = list(
@@ -266,7 +278,7 @@ async def test_dreaming_proposes_what_is_new_once_with_its_quote_and_speaker(
     assert sorted((o.what, o.kind) for o in offers) == [
         ("Session 1", "decision"),
         ("Session 2", "decision"),
-        ("preference.debt_vs_flexibility", "fact"),
+        ("preference.habit", "fact"),
     ]
 
     # A rerun does nothing: the run is done.

@@ -3,7 +3,8 @@
 Each is one structured call with one tool and nothing else. The checker's brief holds the habits
 and every choice, never which choices the finder cited or what it quoted, so a habit has to be seen
 again from scratch. It is asked twice, on its own each time, and a third time only when the two
-disagree. A wrong shape goes back to the model once. Refs are `c1`, `h1`, never database
+disagree. The same checker reads an approved habit against the choices made since (`read_again`),
+with no finder. A wrong shape goes back to the model once. Refs are `c1`, `h1`, never database
 ids, so a recording replays on any database.
 """
 
@@ -31,6 +32,7 @@ from kako.dreaming.habits import (
     HabitError,
     PastChoice,
     Reading,
+    Side,
     Weighed,
     agree,
     parse_habits,
@@ -42,6 +44,7 @@ from kako.dreaming.habits import (
 
 FIND: Final = "find"
 CHECK: Final = "check"
+AGAIN: Final = "again"  # an approved habit read against later choices
 MAX_CHOICES: Final = 40  # the latest ones read
 
 
@@ -165,14 +168,14 @@ async def _find(
 async def _check(
     manager: ModelManager,
     turn: TurnContext,
-    habits: Sequence[Habit],
+    habits: Sequence[str],
     choices: Sequence[PastChoice],
-    round_: int,
+    path: str,
 ) -> tuple[tuple[Reading, ...] | None, int]:
     prompt = load_prompt("habit_checker")
     refs = [f"h{n}" for n in range(1, len(habits) + 1)]
     listed = "\n".join(
-        f"- {ref}: {data(h.statement, limit=MAX_QUOTE, source='finder')}"
+        f"- {ref}: {data(h, limit=MAX_QUOTE, source='finder')}"
         for ref, h in zip(refs, habits, strict=True)
     )
     system = f"{prompt.text}\n\n## The habits suggested\n{listed}\n\n{render_choices(choices)}"
@@ -180,7 +183,7 @@ async def _check(
         manager,
         turn,
         agent="dreaming",
-        path=f"{CHECK}#{round_}",
+        path=path,
         tier="strong",
         system=SystemPrompt(system, (prompt.version,)),
         user="Read every habit against every choice and call submit_readings once.",
@@ -189,6 +192,40 @@ async def _check(
         max_tool_calls=0,
     )
     return (run.answer if isinstance(run.answer, tuple) else None), run.model_calls
+
+
+async def _read_blind(
+    manager: ModelManager,
+    turn: TurnContext,
+    habits: Sequence[str],
+    choices: Sequence[PastChoice],
+    path: str,
+) -> tuple[list[tuple[Reading, ...]] | None, int]:
+    """The checker's readings of these habits, twice, and a third time where the two disagree;
+    None when a round handed in nothing."""
+    rounds: list[tuple[Reading, ...]] = []
+    calls = 0
+    while len(rounds) < 2 or (len(rounds) == 2 and not agree(*rounds)):
+        readings, more = await _check(manager, turn, habits, choices, f"{path}#{len(rounds) + 1}")
+        calls += more
+        if readings is None:
+            return None, calls
+        rounds.append(readings)
+    return rounds, calls
+
+
+async def read_again(
+    manager: ModelManager,
+    turn: TurnContext,
+    habits: Sequence[str],
+    choices: Sequence[PastChoice],
+) -> tuple[list[dict[str, Side]] | None, int]:
+    """Each approved habit's side for each of these choices, and the model calls it took; None when
+    the checker handed in nothing."""
+    rounds, calls = await _read_blind(manager, turn, habits, choices, AGAIN)
+    if rounds is None:
+        return None, calls
+    return [settle(rounds, f"h{n}") for n in range(1, len(habits) + 1)], calls
 
 
 async def seek_habits(
@@ -207,13 +244,12 @@ async def seek_habits(
     sound = [h for h in dict.fromkeys(found) if refused[h] is None]
     checked: dict[Habit, Weighed] = {}
     if sound:
-        rounds: list[tuple[Reading, ...]] = []
-        while len(rounds) < 2 or (len(rounds) == 2 and not agree(*rounds)):
-            readings, more = await _check(manager, turn, sound, choices, len(rounds) + 1)
-            calls += more
-            if readings is None:
-                return Sought((), calls, "the checker handed in nothing")
-            rounds.append(readings)
+        rounds, more = await _read_blind(
+            manager, turn, [h.statement for h in sound], choices, CHECK
+        )
+        calls += more
+        if rounds is None:
+            return Sought((), calls, "the checker handed in nothing")
         for n, habit in enumerate(sound, start=1):
             checked[habit] = weigh(habit, settle(rounds, f"h{n}"), choices)
     return Sought(

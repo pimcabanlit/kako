@@ -20,6 +20,7 @@ from kako.demo.sessions import (
     read_learning,
     read_sessions,
 )
+from kako.evals.preference import PREFERENCE
 
 PEOPLE = frozenset(p.key for p in read_demo().people)
 MANILA = timezone(timedelta(hours=8))
@@ -33,6 +34,12 @@ def test_the_repos_sessions_each_have_their_recording() -> None:
     assert (one.title, one.on, one.writes) == ("Session 1", date(2026, 8, 15), (19,))
     assert (two.title, two.on, two.writes) == ("Session 2", date(2026, 9, 15), (1, 2))
     assert (three.title, three.on, three.writes) == ("Session 3", date(2026, 10, 18), ())
+    # Session 4 also has a recording made on a household that never learned the habit.
+    assert [s.unlearned() for s in (one, two, three)] == [None, None, None]
+    without = four.unlearned()
+    assert without is not None
+    assert without.recording == RECORDED_DIR / "session-4-without-habit.json"
+    assert replace(without, recording=four.recording) == four
     assert two.known_at.isoformat() == "2026-09-15T09:00:00+08:00"
     assert [(t.speaker, t.seed) for s in sessions for t in s.turns] == [
         ("jun", "s1:t1"),
@@ -77,22 +84,29 @@ ACCEPT = (
 )
 
 
-def test_session_4s_debt_specialist_cites_the_learned_preference() -> None:
-    """Phase 4, task 4's done-when, as recorded on Foundry (docs/tuning-log.md entry 12): dreaming
-    learned the preference from Sessions 1 to 3 and it was shared, and in session 4's replan the
-    debt specialist cites it, though the household's message never mentions it."""
+def test_session_4s_answer_cites_the_habit_dreaming_found() -> None:
+    """Phase 4, task 4's done-when, as recorded (docs/tuning-log.md entry 22): dreaming found the
+    habit in Sessions 1 to 3 and it was shared, and session 4's replan cites it, though the
+    household's message never mentions it. Without it there is nothing to cite."""
     four = next(s for s in read_sessions(people=PEOPLE) if s.name == "session-4")
-    assert "flexib" not in four.turns[1].message.lower()
-    recorded = read_recording(four.recording)
+    assert "usually" not in four.turns[1].message.lower()
+    without = four.unlearned()
+    assert without is not None
+    assert PREFERENCE in _answer_sources(four.recording)
+    assert PREFERENCE not in _answer_sources(without.recording)
+
+
+def _answer_sources(recording: Path) -> list[str]:
+    """What the replan's kept answer cites, in one recording of session 4."""
+    recorded = read_recording(recording)
     cited = [
         json.loads(call.arguments)["sources"]
         for key, c in recorded.items()
-        if key.startswith("s4:t2/debt#")
+        if key.startswith("s4:t2/orchestrator/")
         for call in c.reply.tool_calls
-        if call.name == "submit_proposal"
+        if call.name == "submit_answer"
     ]
-    assert cited
-    assert "fact:preference.debt_vs_flexibility" in cited[-1]
+    return list(cited[-1])
 
 
 @pytest.mark.parametrize(
@@ -105,6 +119,7 @@ def test_session_4s_debt_specialist_cites_the_learned_preference() -> None:
         (GOOD.replace("+08:00", ""), "known_at must be a time with its zone"),
         (GOOD.replace('"s.json"', '"../secrets.json"'), "recording must be a file name"),
         (GOOD.replace('"s.json"', '"s.txt"'), "recording must be a file name"),
+        ('recording_without = "s.json"\n' + GOOD, "recording_without must be another file name"),
         (GOOD.partition("[[turn]]")[0], "at least one"),
         (GOOD.replace('"mara"', '"lola"'), "'lola' isn't a person"),
         (GOOD.replace('"s9:t1"', '"S9 T1"'), "seed 'S9 T1'"),
@@ -213,7 +228,7 @@ recording = "learning.json"
 
 
 def test_the_storys_learning_step() -> None:
-    """Dreaming over Session 3 finds the preference (changes.csv row 6), Mara approves it at the
+    """Dreaming over Session 3 finds the habit (changes.csv row 6), Mara approves it at the
     row's time, and Jun confirms its sharing an hour and a half later."""
     learning = read_learning(demo=read_demo())
     assert learning is not None

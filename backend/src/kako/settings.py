@@ -113,11 +113,11 @@ class Settings(BaseSettings):
     replay_strict: bool = True
     # Spend controls (REVIEW.md rule 10). A planning turn's model calls together may use at most
     # this many tokens (input and output, hidden reasoning included).
-    turn_token_budget: int = Field(default=200_000, ge=1_000, le=2_000_000)
+    turn_token_budget: int = Field(default=250_000, ge=1_000, le=2_000_000)
     # US dollars of real model calls per UTC day, summed from `llm_call`. Replays cost nothing.
     daily_spend_cap_usd: Decimal = Field(default=Decimal(3), ge=0, le=50)
     # The brief every agent starts a turn from (docs/architecture.md, step 3), in estimated tokens.
-    brief_token_budget: int = Field(default=3_000, ge=500, le=20_000)
+    brief_token_budget: int = Field(default=5_000, ge=500, le=20_000)
     # The session's earlier turns the orchestrator reads word for word, in estimated tokens; older
     # turns are shortened by code to a line each (docs/architecture.md, "The conversation").
     history_token_budget: int = Field(default=12_000, ge=2_000, le=60_000)

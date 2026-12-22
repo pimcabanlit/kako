@@ -135,6 +135,7 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
   const speaker = people.find((x) => x.id === speakerId);
   const isAdult = speaker?.role === "adult";
   const share = noticedKind(p) === "share";
+  const doubt = noticedKind(p) === "doubt";
   const words = said(p);
 
   const decide = async (action: "approve" | "reject") => {
@@ -217,7 +218,7 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
             ) : (
               <Check className="size-4" aria-hidden />
             )}
-            {share ? "Yes, share it for good" : "Yes, keep it"}
+            {share ? "Yes, share it for good" : doubt ? "Yes, it's over" : "Yes, keep it"}
           </button>
         )}
         <button type="button" className="btn" disabled={!isAdult || busy !== null} onClick={() => decide("reject")}>
@@ -226,7 +227,7 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
           ) : (
             <X className="size-4" aria-hidden />
           )}
-          No
+          {doubt ? "No, keep it" : "No"}
         </button>
         {speaker && !isAdult && (
           <span className="text-[13px] text-muted">Only an adult can decide. Choose who is deciding above.</span>
@@ -239,7 +240,8 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
 function DecidedRow({ proposal: p, all }: { proposal: Proposal; all: Proposal[] }) {
   const share = noticedKind(p) === "share";
   const yes = p.status === "approved";
-  const label = yes ? (share ? "Shared" : "Kept") : p.status === "rejected" ? "Turned down" : "Expired";
+  const doubt = noticedKind(p) === "doubt";
+  const label = doubt && p.status !== "expired" ? (yes ? "Ended" : "Kept") : yes ? (share ? "Shared" : "Kept") : p.status === "rejected" ? "Turned down" : "Expired";
   return (
     <li className="flex flex-col gap-1.5 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
       <div className="min-w-0">
@@ -248,7 +250,7 @@ function DecidedRow({ proposal: p, all }: { proposal: Proposal; all: Proposal[] 
           {[share ? "With every agent" : kindLabel(p), p.decided_by, p.decided_at && decidedDay(p.decided_at)].filter(Boolean).join(" · ")}
         </p>
       </div>
-      <span className={`chip chip-dot shrink-0 ${yes ? "chip-emerald" : p.status === "rejected" ? "chip-rose" : ""}`}>
+      <span className={`chip chip-dot shrink-0 ${yes ? "chip-emerald" : p.status === "rejected" && !doubt ? "chip-rose" : ""}`}>
         {label}
       </span>
     </li>

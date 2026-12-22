@@ -1,4 +1,4 @@
-# Records the demo's scripted sessions on Claude: the one workflow that calls a model.
+# Records the demo's scripted sessions and the test sets on Claude: the one workflow that calls a model.
 #
 # A recording needs Claude and local Meko on one machine, and only a runner has both (docs/
 # claude-setup.md, "The key"). It runs only when .github/record.txt changes on the branch named
@@ -71,18 +71,34 @@ jobs:
         env:
           KAKO_ANTHROPIC_API_KEY: ${{ secrets.KAKO_ANTHROPIC_API_KEY }}
           KAKO_MODEL_MODE: record
-          # Per recording: each has its own database, so the daily cap starts again with each.
-          KAKO_DAILY_SPEND_CAP_USD: "0.60"
         run: |
           mkdir -p "$RUNNER_TEMP/recorded"
           server=postgresql://postgres@127.0.0.1:5432
           n=0; failed=0
           for name in $(grep -v '^#' ../.github/record.txt); do
+            # What must be there first (replayed, no model), what records it, and its limit in US
+            # dollars: each has its own database, so the daily cap starts again with each.
+            first=; cap=0.60
+            # A test set's name may end in the questions to record, such as test-set-single:q21.
+            only=${name#"${name%%:*}"}; only=${only#:}; name=${name%%:*}
             case "$name" in
-              check) KAKO_MODEL_MODE=live uv run kako check-models; continue ;;
-              session-[1-4]|learning) ;;
+              check) KAKO_DAILY_SPEND_CAP_USD=0.10 KAKO_MODEL_MODE=live uv run kako check-models; continue ;;
+              session-[1-4]|learning) record="demo record $name" ;;
+              session-4-without-habit) record="demo record session-4 --without-learning" ;;
+              next-choices) record="dream next --max-usd 1.50"; cap=1.50 ;;
+              test-set-specialists) first="demo run"; cap=1.60
+                record="test-set --architecture specialists" ;;
+              test-set-single) first="demo run"; cap=1.50; record="test-set --architecture single" ;;
+              test-set-specialists-without-preference) first="demo run --without-learning"
+                record="test-set --without-preference"; cap=1.00 ;;
               *) echo "Unknown name in record.txt: $name"; exit 1 ;;
             esac
+            case "$only" in
+              '') ;;
+              q[0-9]*) record="$record --only $only" ;;
+              *) echo "Unknown questions in record.txt: $only"; exit 1 ;;
+            esac
+            export KAKO_DAILY_SPEND_CAP_USD=$cap
             n=$((n + 1))
             echo "::group::$name"
             # The one committed before goes first, so an old recording is never taken for the new one.
@@ -92,7 +108,12 @@ jobs:
             psql -q "$server/postgres" -c "create database record_$n"
             KAKO_MEKO_DATAPACK_ID=$(meko-cli create_datapack "record-$n" --json | jq -er .datapack_id)
             export KAKO_MEKO_DATAPACK_ID
-            KAKO_DATABASE_URL="$server/record_$n" uv run kako demo record "$name" || failed=1
+            export KAKO_DATABASE_URL="$server/record_$n"
+            uv run kako migrate
+            # shellcheck disable=SC2086 # the words of a command written above
+            if [ -n "$first" ]; then uv run kako $first; fi
+            # shellcheck disable=SC2086
+            uv run kako $record || failed=1
             # Kept even when it stopped halfway: what was paid for is read, not lost.
             # Also printed, compressed: the sessions that commit it can read a run's log, but not
             # its artifacts. It holds the demo's made-up household and nothing else.

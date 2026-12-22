@@ -95,7 +95,7 @@ flowchart LR
 2. **Snapshot and figures.** The fact store builds the snapshot for the household's date. If its hash
    differs from the last calculation run, the engine computes a new run; otherwise the last run is
    reused. The engine is pure: same snapshot in, same figures out.
-3. **The brief.** Code builds a context brief within a size budget (about 3,000 tokens): the key
+3. **The brief.** Code builds a context brief within a size budget (at most 5,000 tokens): the key
    figures, the active decisions with their reasons, approved preferences and constraints, pending
    proposals, the household's last 5 life events, in a replan what changed (see "How a life event
    replans"), and the results of **one** `context_search` on the household's message (memories, shared
@@ -408,18 +408,9 @@ queues the run; `kako dream run` runs what is queued, one at a time. The code is
    for the same day, or one older than a value Kako has; nothing is proposed, and the run lists it to
    ask). Within one session the same value said twice is proposed once, two values for one day are a
    conflict, and a second change to the same thing waits for the first (**deferred**).
-4. **Patterns.** Code counts the household's decisions by the tags of the option they chose (such as
-   `favours_flexibility`, from a fixed list in `decision_option.tags`; when an option is accepted, code
-   tags each one from what it puts on debts and keeps each month, `decisions/sides.py`, and rejects a
-   tag that is not on the list). Three choices the same way across at least two sessions, with none the other
-   way, produce a `preference_pattern` proposal, citing each decision in the household's words and
-   naming each session (`dreaming/patterns.py`, pure; `dreaming/promotion.py`). A pattern the household
-   already holds proposes nothing; the same decisions never propose it again, even after a no; and
-   nothing is proposed while another proposal for the same preference waits. A session with no Meko
-   conversation (a decision of the demo's story) is dreamed over for this step and the next alone.
-
-   **Habits** nobody labelled come from the same decisions, by two AI steps and a count in code
-   (`dreaming/seek.py`, `dreaming/habits.py`, `dreaming/habit_store.py`):
+4. **Habits.** What the household usually does in one situation, found in its own choices: the options it
+   accepted and the words it gave for each. Two AI steps and a count in code (`dreaming/seek.py`,
+   `dreaming/habits.py`, `dreaming/habit_store.py`):
    - The **finder** reads every choice (its question, options, the one chosen and the household's
      words) and hands in at most three habits, each a situation and a behaviour, with a quote from
      each choice that shows it. Code refuses one that holds a number or a name, or whose quotes
@@ -427,15 +418,32 @@ queues the run; `kako dream run` runs what is queued, one at a time. The code is
    - The **checker** reads the habit and every choice, without being told which ones the finder used, and
      says for each whether the situation was there and whether they did what the habit says. It reads
      twice, and a third time where the two disagree; the side most readings give counts.
-   - **Code** keeps the counting rule above: three choices for it, across two sessions, none against.
+   - **Code** counts: at least three choices for it, across at least two sessions, none against.
      What holds becomes a `preference_pattern` proposal for one `preference.habit` fact, citing every
      choice it was seen in, in the household's words.
 
    It looks only when there are enough choices and at least one that no run has read, so most runs
    ask no extra model. A habit resting on mostly the same choices as one proposed before is the same
    habit in other words, and is never proposed again, even after a no. When a model can't be asked,
-   the run is still done, says so, and the next run looks again.
-5. **Promotion candidates.** A preference approved from a pattern (its decisions already span two
+   the run is still done, says so, and the next run looks again. A session with no Meko conversation (a
+   decision of the demo's story) is dreamed over for this step and the next alone.
+
+   **An approved habit, read again.** Families change. When a run looks because there is a new choice,
+   it also takes each approved habit with at least two choices made since it was proposed, and the
+   checker reads it against those later choices alone, the same way: twice, and a third time where
+   the two disagree. When at least two went the other way, and more did than kept to it, Kako asks:
+   a `retract_fact` proposal quoting those choices, "A habit that may be over" on the Noticed screen. A
+   yes takes the habit out of the brief and deletes its memory in Meko; its row and the plans that
+   used it stay as they were. A no keeps it. A habit is asked about once. The demo's story has no
+   choice after its habit, so no recording shows this; tests with a scripted model do.
+
+   **An approved habit in advice.** The brief carries it in the household's words, with one paragraph on
+   how to weigh it (`HABIT_USE` in `agents/brief.py`, there only when the household holds a habit): see
+   whether its situation is there now, lean on it if it is, and if it isn't, say what they usually do
+   and why it doesn't apply. What the household says now comes first. Until Dec 22 a rule counted the
+   options' tags instead and could find one preference, cash on hand or faster payoff, with no idea of
+   the reason. Decisions keep their tags for the decisions screen.
+5. **Promotion candidates.** A habit the household approved (its choices already span two
    sessions), and an active decision once two sessions have ended after it without revising it, are
    proposed for promotion, once ever (a no is final), with the plain warning that promotion can't be
    undone. The same runs right after each approval, so a preference approved between sessions is offered
@@ -681,7 +689,9 @@ follows from it; the changes a turn proposed stay in their conversation, on the 
   as "Writing as" in a session. A yes writes exactly what the proposal names; a no writes nothing.
 - **Sharing** with every agent asks twice, because it can't be undone: "Share it", then "Yes, share it
   for good" (`confirm_promotion`). It is offered as soon as a habit or a preference is approved.
-- **Already decided**: what was kept, turned down or shared, by whom and when.
+- **A habit that may be over** shows the habit with the later choices that went against it: "Yes, it's
+  over" or "No, keep it".
+- **Already decided**: what was kept, ended, turned down or shared, by whom and when.
 
 It reads `GET /proposals`, where each decision or turn quoted as evidence names its session, and
 decides through the same approve and reject routes as the approval card. The words are in
@@ -706,7 +716,18 @@ them. Six parts, top to bottom:
   tries were sent back with the numbers named.
 - **Specialists against one agent:** the agent test set's two architectures from
   `data/test-set/results/`, each with its run date and how it ran (recorded on Foundry or replayed).
-- **What Kako learned, measured:** the learned preference's effect (the four test-set questions
+- **Do the habits Kako finds help?** Three tests, each scored in code and each read on its own, so one
+  that can't be read hides nothing else:
+  1. *Does it find real habits?* The habit set's held-back half (`data/dreaming/habits.toml`): hidden
+     habits found, and habits proposed on households whose choices only look like one.
+  2. *Does a habit help advise the family?* The next-choice test (`data/dreaming/next-choices.toml`): two
+     later choices of each of ten households are hidden, one where its habit applies and one where it
+     doesn't. The same question goes to the model knowing nothing about the household, knowing all its past
+     choices, and knowing only the habit Kako found. The score is how often it recommends what the
+     household went on to choose, beside how much each had to read.
+  3. *Does it change the advice in the demo?* Session 4 replayed for the household that approved the habit
+     and for one that never learned it, with what each recommends.
+- **What Kako learned, measured:** the demo habit's effect in the test set (the four questions
   whose answer should cite it, scored with the preference and without it, and again leaving out the
   check that names it, question by question), dreaming's labelled set and its runs, and Context
   Gaps' scores before and after each replayed search (Meko Cloud only, so locally none yet).
@@ -781,7 +802,7 @@ No API of its own.
 | Planning | `backend/src/kako/planning/` | Plans, recommendations and sources, reconciliation rules (`reconcile.py`, pure like the engine), diff, what-ifs |
 | Decisions | `backend/src/kako/decisions/` (pure) and `backend/src/kako/db/proposal_store.py` (the writes) | The fixed list of option tags, the facts a decision rests on (`assumptions.py`), which side of a preference each option takes (`sides.py`), accepting an option of a plan (`db/accept_store.py`), and decision records written on approval with their options and assumptions; "to revisit" is F-DIFF-1 |
 | Agents | `backend/src/kako/agents/` | `model_manager.py` (the only module that imports a model SDK: the Anthropic SDK for Claude, with Kako's own key, or the OpenAI SDK against Azure AI Foundry, signed in with Entra ID), the tool loop with its bounds and the step log, recorded responses, orchestrator, the four specialists, brief builder, tools, number check, prompts |
-| Dreaming | `backend/src/kako/dreaming/` | The job (`job.py`), extraction (`extract.py`), the claims and the checks and classification in code (`claims.py`, `classify.py`, pure), proposals; patterns with task 4 |
+| Dreaming | `backend/src/kako/dreaming/` | The job (`job.py`), extraction (`extract.py`), the claims and the checks and classification in code (`claims.py`, `classify.py`, pure), proposals; habits (`habits.py`, `seek.py`, `habit_store.py`) and promotion (`promotion.py`) |
 | Meko upkeep | `backend/src/kako/upkeep/` | Kako's own memory of each fact: the sentence (`sentences.py`) and the steps owed (`plan.py`), both pure; carrying them out as `kako:upkeep` (`sync.py`: after every approval, at the end of demo mode, `kako meko sync`); sharing what was approved for it, a promoted preference or a decision record (`promote.py`, `records.py`); V-13 (`check.py`, `kako meko check`) |
 | Context Gaps | `backend/src/kako/gaps/` | Which weak searches to ask about and the question (`questions.py`, pure); collecting them from Meko's search log, tying an answer, dismissing, and replaying the search once the answer is in Meko (`store.py`); `kako gaps`, `/api/v1/gaps` |
 | Meko adapter | `backend/src/kako/meko/` | One interface for every Meko call, an MCP client implementation, an in-memory fake for unit tests, the call counter and quota guard |
@@ -877,10 +898,11 @@ the app's button, and it is dreamed over. It replays the scripted sessions only;
 new questions needs live mode with a Claude key (`KAKO_ANTHROPIC_API_KEY`). The README says both plainly and gives setup steps
 for each. Between sessions it also plays what dreaming learns in the story (`learning.toml`): before
 session 4 it ends Session 3 and dreams over it (one model call reads the session; the finder and the
-checker notice a habit in the three decisions of Sessions 1 to 3, left waiting for a yes; code counts
-their tags as a pattern), Mara approves the preference, Jun confirms the sharing of it and of
-Session 1's decision record, and both are shared in Meko. So session 4's brief marks the preference
-promoted, and the debt specialist cites it though nobody in the session mentions it.
+checker notice a habit in the three decisions of Sessions 1 to 3, and code counts), Mara approves the
+habit, Jun confirms the sharing of it and of Session 1's decision record, and both are shared in Meko.
+So session 4's brief carries the habit, marked promoted: Kako brings it up though nobody in the session
+mentions it, and says why it doesn't apply now. `--without-learning` plays the same story for a
+household that never learned it, and `--save-effect` keeps what each side recommended.
 
 **Meko off** (`KAKO_MEKO_OFF=true`, Phase 5a, item 6). For a machine with no Meko to reach, such as
 the Windows laptop when Pim tries Kako with their own questions: the API opens no Meko at all. A new
@@ -889,7 +911,7 @@ its agents no `search_memory` results, an approval writes its facts with no Meko
 sync` catches up later where Meko runs), the health check reports Meko as off, and Meko's own screens
 (its metrics, Context Gaps) say so as a note. A session already kept in Meko is refused a turn with a
 plain reason rather than split between the two. Everything the household decides is in Postgres, so
-the plan, the decisions, the learned preference, the comparison and the money screen are unchanged.
+the plan, the decisions, the learned habit, the comparison and the money screen are unchanged.
 The CLI keeps its own `--no-meko`.
 
 **Models** (Pim, Nov 27: Claude from now on, to save on cost; Foundry maybe later).

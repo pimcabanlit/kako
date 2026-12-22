@@ -29,6 +29,7 @@ from kako.demo.sessions import DemoSession, check_writes, read_learning, read_se
 from kako.settings import get_settings
 from tests.integration.test_demo_mode import demo_env as demo_env
 from tests.integration.test_meko_adapter import throwaway_datapack
+from tests.support.habits import habit, script
 from tests.support.models import calls
 
 pytestmark = pytest.mark.integration
@@ -97,7 +98,16 @@ SCRIPT = {
         ("A: all on the card", "B: keep the split"),
         source="fact:debt:credit-card/plan.allocation",
     ),
-    "learning": {"dream:s3:t1/extract/1": NOTHING},
+    "learning": {
+        "dream:s3:t1/extract/1": NOTHING,
+        # The habit the story approves (changes.csv, row 6), found over the three choices.
+        **script(
+            habit(
+                "a known expense is coming up soon",
+                "keeps extra money as cash in the fund rather than putting all of it on debt",
+            )
+        ),
+    },
 }
 
 

@@ -193,8 +193,8 @@ async def read_checks(conn: AsyncConnection, household_id: uuid.UUID) -> dict[Gr
 
 def _proposed(counts: Any) -> int:
     """What a run proposed, as its counts say: the changes it found (`proposals`, by kind), the
-    habits it noticed (`habits`), the patterns code counted (`patterns`) and the sharing it offered
-    (`promotions`)."""
+    habits it noticed (`habits`) and the sharing it offered (`promotions`); a run from before habits
+    were looked for also has `patterns`."""
     if not isinstance(counts, dict):
         return 0
     kinds = counts.get("proposals")

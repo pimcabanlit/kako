@@ -21,6 +21,7 @@ from kako.dreaming.habits import (
     PastChoice,
     Reading,
     Shown,
+    doubts,
     parse_habits,
     parse_readings,
     problems,
@@ -30,13 +31,16 @@ from kako.dreaming.habits import (
 )
 from kako.dreaming.seek import _habits_tool, _readings_tool, render_choices, seek_habits
 from kako.evals.habits import (
+    RESULTS,
     HabitCase,
     HabitReport,
     HabitSetError,
+    read_habit_run,
     read_habit_set,
     render_habits,
     run_habits,
 )
+from kako.evals.results import ResultsError
 from tests.conftest import MakeSettings
 from tests.support.models import ScriptedBackend, calls, says
 
@@ -108,6 +112,23 @@ def test_the_checkers_readings_are_counted_in_code(sides: str, refused: str | No
 )
 def test_the_side_most_readings_give_is_the_one_that_counts(rounds: list[str], sides: str) -> None:
     assert settle([_readings(r) for r in rounds], "h1") == {"c1": sides}
+
+
+@pytest.mark.parametrize(
+    ("sides", "against"),
+    [
+        ("aa", ("c1", "c2")),
+        ("aaf", ("c1", "c2")),
+        ("aaff", ()),  # as many kept to it
+        ("an", ()),  # one is an exception
+        ("nu", ()),
+        ("", ()),
+    ],
+)
+def test_an_approved_habit_is_doubted_when_later_choices_go_against_it(
+    sides: str, against: tuple[str, ...]
+) -> None:
+    assert doubts(settle([_readings(sides)], "h1")) == against
 
 
 def test_one_sitting_is_never_a_habit() -> None:
@@ -403,3 +424,20 @@ def _plain_settings() -> Any:
     from kako.settings import Settings
 
     return Settings(_env_file=None)  # type: ignore[call-arg]
+
+
+def test_the_saved_set_reads_back(tmp_path: Path) -> None:
+    saved = read_habit_run()
+    assert saved is not None
+    assert (saved.passed, saved.runs) == (True, ((5, 5, 0, 5),) * 3)
+    path = tmp_path / "habits-results.json"
+    assert read_habit_run(path) is None
+    raw = json.loads(RESULTS.read_text(encoding="utf-8"))
+    raw["runs"][1]["found"] = 6
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ResultsError, match=r"\(run 2\): found more habits than there are"):
+        read_habit_run(path)
+    raw["runs"] = []
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ResultsError, match="runs isn't a list of runs"):
+        read_habit_run(path)

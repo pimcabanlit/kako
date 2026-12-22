@@ -1,0 +1,197 @@
+{
+ "format": 1,
+ "calls": [
+  {
+   "key": "dream:s3:t1/extract/1",
+   "request_sha256": "3740f7be865eddec436cf7d54e5e8aba3198407c14d6f528c8e5185745640372",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01X8rNNspZUEnMvtoUZXuap3",
+      "name": "submit_claims",
+      "arguments": "{\"claims\": []}"
+     }
+    ],
+    "input_tokens": 4083,
+    "output_tokens": 51,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 1895,
+    "cache_write_tokens": 4079,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01X8rNNspZUEnMvtoUZXuap3",
+      "name": "submit_claims",
+      "input": {
+       "claims": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:2026-10-18/check#1/1",
+   "request_sha256": "c86b5d11bd06ba3e0c6025d2d50f624477d540b907a76fe88ef737c5280ae19b",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "c1: roof repair coming → applied yes; chose fund over debt → did yes.\nc2: school start → known expense, applied yes; kept part in fund → yes.\nc3: trip in November → yes; yes.",
+    "tool_calls": [
+     {
+      "id": "toolu_01XbD7tyZJmZMFya6UTnZBar",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1665,
+    "output_tokens": 210,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3661,
+    "cache_write_tokens": 1661,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "c1: roof repair coming → applied yes; chose fund over debt → did yes.\nc2: school start → known expense, applied yes; kept part in fund → yes.\nc3: trip in November → yes; yes."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01XbD7tyZJmZMFya6UTnZBar",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:2026-10-18/check#2/1",
+   "request_sha256": "c86b5d11bd06ba3e0c6025d2d50f624477d540b907a76fe88ef737c5280ae19b",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Each choice was read against h1.",
+    "tool_calls": [
+     {
+      "id": "toolu_01AGfTsZUDfb7WqiDprQay3R",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1665,
+    "output_tokens": 152,
+    "cached_tokens": 1661,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2118,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Each choice was read against h1."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01AGfTsZUDfb7WqiDprQay3R",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:2026-10-18/find/1",
+   "request_sha256": "b086f0da51b28bf02af7a4301bd284ee7df7996dbe5aa386acfddcb722cd5708",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Three choices across three sittings. In each one there was a known expense coming soon (roof repair, school start, family trip), and each time they kept money in the cash fund instead of putting it all toward debt. No choice goes against this.",
+    "tool_calls": [
+     {
+      "id": "toolu_01KRvYRe1Yy8pYR5na3oLqgG",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"a known expense is coming up soon\", \"does\": \"keeps part of the extra money in the cash fund instead of putting it all on debt\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"The roof needs fixing before the big rains, and we want the cash ready for it.\"}, {\"choice\": \"c2\", \"quote\": \"Lia starts school and we want cash on hand.\"}, {\"choice\": \"c3\", \"quote\": \"The family trip is coming in November, and we want cash for it.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2081,
+    "output_tokens": 273,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4800,
+    "cache_write_tokens": 2077,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Three choices across three sittings. In each one there was a known expense coming soon (roof repair, school start, family trip), and each time they kept money in the cash fund instead of putting it all toward debt. No choice goes against this."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01KRvYRe1Yy8pYR5na3oLqgG",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "a known expense is coming up soon",
+         "does": "keeps part of the extra money in the cash fund instead of putting it all on debt",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "The roof needs fixing before the big rains, and we want the cash ready for it."
+          },
+          {
+           "choice": "c2",
+           "quote": "Lia starts school and we want cash on hand."
+          },
+          {
+           "choice": "c3",
+           "quote": "The family trip is coming in November, and we want cash for it."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

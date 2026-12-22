@@ -8,6 +8,10 @@ find as `preference_pattern` proposals (docs/architecture.md, "How dreaming work
   evidence is every choice the checker saw it in, in the household's words. A habit resting on
   mostly the same choices as one proposed before is the same habit in other words: it is never
   proposed again, even after a no.
+- **What it doubts** (`habits_to_read_again`, `doubt_habits`): an approved habit is read again once
+  the household has made two choices since it was proposed. When enough of them went the other way
+  (`habits.doubts`), it is proposed for retracting, with those choices quoted. It is asked once: a
+  no keeps the habit.
 
 Nothing here asks a model (`seek.py` does) and nothing becomes a fact: a person approves each one.
 """
@@ -16,8 +20,8 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Any, Final, cast
 
@@ -30,16 +34,25 @@ from kako.db.models import (
     Decision,
     DecisionOption,
     DreamRun,
+    Fact,
     Person,
     Proposal,
     ProposalEvidence,
     Session,
 )
 from kako.db.proposal_store import MAX_EVIDENCE, MAX_QUOTE, Evidence, ProposalError, propose
-from kako.dreaming.habits import PastChoice, Weighed, mostly_the_same, worth_a_look
+from kako.dreaming.habits import (
+    MIN_AGAINST,
+    PastChoice,
+    Side,
+    Weighed,
+    doubts,
+    mostly_the_same,
+    worth_a_look,
+)
 from kako.dreaming.seek import MAX_CHOICES, Sought
 from kako.facts.attributes import HABIT, slot_of
-from kako.facts.proposals import PayloadError, fact_payload, idempotency_key
+from kako.facts.proposals import PayloadError, fact_payload, idempotency_key, retract_payload
 
 DECISION = cast(Table, Decision.__table__)
 OPTION = cast(Table, DecisionOption.__table__)
@@ -47,9 +60,11 @@ PROPOSAL = cast(Table, Proposal.__table__)
 EVIDENCE = cast(Table, ProposalEvidence.__table__)
 SESSION = cast(Table, Session.__table__)
 PERSON = cast(Table, Person.__table__)
+FACT = cast(Table, Fact.__table__)
 DREAM_RUN = cast(Table, DreamRun.__table__)
 NAMED: Final = 3  # sessions an explanation names; it is short whatever the history
 SAME: Final = "it rests on mostly the same choices as one proposed before"
+OTHERWISE: Final = "the household's later choices went the other way"
 
 
 @dataclass(frozen=True)
@@ -60,6 +75,7 @@ class Decided:
     decision_id: uuid.UUID
     decided_by: uuid.UUID | None
     session_title: str
+    decided_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -67,7 +83,9 @@ class HabitOutcome:
     """One habit the finder handed in, and what came of it."""
 
     habit: str
-    status: str  # proposed, already (proposed or held before) or refused (it didn't hold)
+    # proposed, already (proposed or held before), refused (it didn't hold) or doubted (an approved
+    # one, proposed for retracting)
+    status: str
     reason: str
     decisions: tuple[uuid.UUID, ...] = ()  # the choices it was seen in
     proposal_id: uuid.UUID | None = None
@@ -80,7 +98,7 @@ class HabitLook:
     read: tuple[uuid.UUID, ...]  # the decisions read, oldest first
     outcomes: tuple[HabitOutcome, ...] = ()
     model_calls: int = 0
-    error: str | None = None  # a step failed: nothing was proposed, and the next run looks again
+    error: str | None = None  # a step failed: the next run looks at the same choices again
 
 
 async def household_decisions(
@@ -98,6 +116,7 @@ async def household_decisions(
                 SESSION.c.title,
                 SESSION.c.household_date,
                 PROPOSAL.c.decided_by_person_id,
+                PROPOSAL.c.decided_at,
                 PERSON.c.display_name,
             )
             .join(SESSION, SESSION.c.id == DECISION.c.session_id)
@@ -133,6 +152,7 @@ async def household_decisions(
             r.id,
             r.decided_by_person_id,
             r.title,
+            r.decided_at,
         )
         for n, r in enumerate(rows, start=1)
     ]
@@ -155,14 +175,21 @@ async def choices_to_read(
     return [] if any(read == ids for (read,) in runs) else past
 
 
-def _why(seen: Sequence[Decided]) -> str:
-    """Why, in plain words, naming the latest sessions (no number is worked out)."""
+def _named(seen: Sequence[Decided]) -> str:
+    """The latest sessions these choices were made in, in words."""
     every = list(dict.fromkeys(d.session_title for d in seen))
     titles = [short(t, 60) for t in every[-NAMED:]]
     if len(every) > NAMED:
         titles = ["earlier sessions", *titles]
-    named = titles[0] if len(titles) == 1 else ", ".join(titles[:-1]) + f" and {titles[-1]}"
-    return f"Dreaming noticed it in the household's choices in {named}, and none goes against it."
+    return titles[0] if len(titles) == 1 else ", ".join(titles[:-1]) + f" and {titles[-1]}"
+
+
+def _why(seen: Sequence[Decided]) -> str:
+    """Why, in plain words (no number is worked out)."""
+    return (
+        f"Dreaming noticed it in the household's choices in {_named(seen)}, and none goes "
+        "against it."
+    )
 
 
 async def _proposed_before(
@@ -252,6 +279,119 @@ async def propose_habits(
         outcomes.append(outcome)
     return HabitLook(
         tuple(d.decision_id for d in past), tuple(outcomes), sought.model_calls, sought.error
+    )
+
+
+@dataclass(frozen=True)
+class Held:
+    """An approved habit, and the choices made since it was proposed."""
+
+    fact_id: uuid.UUID
+    habit: str
+    since: tuple[Decided, ...]
+
+
+async def habits_to_read_again(
+    conn: AsyncConnection, household_id: uuid.UUID, past: Sequence[Decided]
+) -> list[Held]:
+    """The approved habits with enough choices made since to doubt one; one is doubted once."""
+    rows = list(
+        await conn.execute(
+            select(FACT.c.id, FACT.c.value_text, PROPOSAL.c.created_at)
+            .join(PROPOSAL, PROPOSAL.c.id == FACT.c.proposal_id)
+            .where(
+                FACT.c.household_id == household_id,
+                FACT.c.attribute == HABIT,
+                FACT.c.status == "active",
+            )
+            .order_by(PROPOSAL.c.created_at, FACT.c.value_text)
+        )
+    )
+    keys = {r.id: _doubt_key(r.id) for r in rows}
+    asked = set(
+        (
+            await conn.execute(
+                select(PROPOSAL.c.idempotency_key).where(
+                    PROPOSAL.c.idempotency_key.in_(list(keys.values()))
+                )
+            )
+        ).scalars()
+    )
+    held = [
+        Held(
+            r.id,
+            r.value_text,
+            tuple(d for d in past if d.decided_at is not None and d.decided_at > r.created_at),
+        )
+        for r in rows
+        if keys[r.id] not in asked
+    ]
+    return [h for h in held if len(h.since) >= MIN_AGAINST]
+
+
+def _doubt_key(fact_id: uuid.UUID) -> str:
+    return idempotency_key("habit-doubted", "retract_fact", f"fact/{fact_id}")
+
+
+async def doubt_habits(
+    conn: AsyncConnection,
+    household_id: uuid.UUID,
+    held: Sequence[Held],
+    sides: Sequence[Mapping[str, Side]],
+    *,
+    on: date,
+    now: datetime,
+    dream_run_id: uuid.UUID | None = None,
+) -> tuple[HabitOutcome, ...]:
+    """A pending retraction for each approved habit the later choices went against, quoting them."""
+    outcomes = []
+    for h, side in zip(held, sides, strict=True):
+        by_ref = {d.choice.ref: d for d in h.since}
+        seen = [by_ref[r] for r in doubts({r: s for r, s in side.items() if r in by_ref})]
+        if not seen:
+            continue
+        try:
+            async with conn.begin_nested():
+                done = await propose(
+                    conn,
+                    household_id=household_id,
+                    kind="retract_fact",
+                    payload=retract_payload(h.fact_id, OTHERWISE),
+                    explanation=(
+                        f"The household's choices in {_named(seen)} went the other way. "
+                        "Does this habit still hold?"
+                    ),
+                    idempotency_key=_doubt_key(h.fact_id),
+                    evidence=[
+                        Evidence(
+                            "decision", str(d.decision_id), d.choice.words[:MAX_QUOTE], d.decided_by
+                        )
+                        for d in seen[-MAX_EVIDENCE:]
+                    ],
+                    today=on,
+                    created_at=now,
+                    dream_run_id=dream_run_id,
+                )
+        except (ProposalError, PayloadError) as exc:
+            outcomes.append(HabitOutcome(h.habit, "refused", str(exc)))
+            continue
+        outcomes.append(
+            HabitOutcome(
+                h.habit, "doubted", OTHERWISE, tuple(d.decision_id for d in seen), done.proposal_id
+            )
+        )
+    return tuple(outcomes)
+
+
+def with_doubts(
+    look: HabitLook, outcomes: Sequence[HabitOutcome], model_calls: int, error: str | None
+) -> HabitLook:
+    """A look with what reading the approved habits again came to."""
+    return replace(
+        look,
+        outcomes=(*look.outcomes, *outcomes),
+        model_calls=look.model_calls + model_calls,
+        error=look.error or error,
     )
 
 

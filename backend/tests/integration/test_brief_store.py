@@ -64,7 +64,7 @@ async def _link(engine: AsyncEngine, household_id: uuid.UUID, memory_id: str) ->
             text(
                 "INSERT INTO meko_link (kako_table, kako_id, meko_kind, meko_id, created_at) "
                 "SELECT 'fact', id, 'memory', :m, now() FROM fact WHERE household_id = :h "
-                "AND attribute = 'preference.debt_vs_flexibility' AND status = 'active'"
+                "AND attribute = 'preference.habit' AND status = 'active'"
             ),
             {"m": memory_id, "h": household_id},
         )
@@ -105,11 +105,11 @@ async def test_the_worked_examples_brief_from_postgres_and_local_meko(
         finally:
             await meko.delete_conversation(conversation, agent_id=AGENT)
 
-    assert brief.tokens <= 3_000
+    assert brief.tokens <= 5_000  # the default KAKO_BRIEF_TOKEN_BUDGET
     assert (
-        "- preference.debt_vs_flexibility = flexibility (since Oct 18, 2026); proposed by "
-        "dreaming, approved by Mara on Oct 20, 2026"
+        "</data> (since Oct 18, 2026); proposed by dreaming, approved by Mara on Oct 20, 2026"
     ) in brief.text
+    assert "- preference.habit:a-known-expense-is-coming-up-soon = " in brief.text
     assert "- cashflow.monthly_surplus = ₱25,050.00:" in brief.text
     assert inputs.run.value("cashflow.monthly_surplus") == 2_505_000
     assert memory_id in brief.memories.values()

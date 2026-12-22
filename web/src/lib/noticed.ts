@@ -5,10 +5,11 @@ import { bookHref } from "./shelf.ts";
 import type { Proposal } from "./types.ts";
 import { attributeWords, lifeEvent } from "./words.ts";
 
-export type NoticedKind = "habit" | "preference" | "note" | "change" | "share";
+export type NoticedKind = "habit" | "doubt" | "preference" | "note" | "change" | "share";
 
 const KIND_LABEL: Record<NoticedKind, string> = {
   habit: "A habit",
+  doubt: "A habit that may be over",
   preference: "A preference",
   note: "Something you said",
   change: "A change",
@@ -32,7 +33,7 @@ export function isNoticed(p: Proposal): boolean {
 export function noticedKind(p: Proposal): NoticedKind {
   if (p.kind === "promote") return "share";
   const attribute = p.change?.attribute ?? "";
-  if (attribute === "preference.habit") return "habit";
+  if (attribute === "preference.habit") return p.change?.after === null ? "doubt" : "habit";
   if (p.kind === "preference_pattern") return "preference";
   return NOTES.has(attribute) ? "note" : "change";
 }
@@ -64,6 +65,7 @@ export function statement(p: Proposal, all: readonly Proposal[] = []): string {
       return SIDES[c.after] ?? upperFirst(c.after);
     if (c.after && (c.attribute === "preference.habit" || NOTES.has(c.attribute)))
       return upperFirst(c.after);
+    if (c.attribute === "preference.habit" && c.before) return upperFirst(c.before);
     const what = `${c.subject}: ${attributeWords(c.attribute)}`;
     if (!c.after) return `${what} no longer holds`;
     return c.before ? `${what}, ${c.before} → ${c.after}` : `${what}, ${c.after}`;
@@ -92,7 +94,7 @@ export function said(p: Proposal): Said[] {
     }));
 }
 
-const RANK: Record<NoticedKind, number> = { habit: 0, preference: 1, change: 2, note: 3, share: 4 };
+const RANK: Record<NoticedKind, number> = { habit: 0, doubt: 1, preference: 2, change: 3, note: 4, share: 5 };
 
 /** What waits for a yes, habits first and sharing last; and what was decided, the latest first. */
 export function noticed(all: readonly Proposal[]): { waiting: Proposal[]; decided: Proposal[] } {
@@ -110,12 +112,14 @@ export function noticed(all: readonly Proposal[]): { waiting: Proposal[]; decide
   };
 }
 
-/** What a yes does, and what a no does, above the buttons. Only a habit is never proposed again
- * after a no; a counted preference comes back with a new choice, and a note if it is said again. */
+/** What a yes does, and what a no does, above the buttons. Only a habit is never proposed, or
+ * doubted, again after a no; a counted preference comes back with a new choice, and a note if it is said again. */
 export function whatYesDoes(p: Proposal): string {
   const kind = noticedKind(p);
   if (kind === "share")
     return "Every agent that uses this household's memory in Meko starts from it. It can't be undone.";
+  if (kind === "doubt")
+    return "A yes stops Kako from using this habit in its advice. After a no, Kako keeps it and won't ask again.";
   const yes = "A yes keeps it as something Kako knows about the household and uses in its advice.";
   return kind === "habit"
     ? `${yes} After a no, Kako won't suggest it again.`

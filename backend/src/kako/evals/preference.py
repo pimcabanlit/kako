@@ -1,13 +1,12 @@
-"""The learned preference's effect: the test set's preference questions answered with and without
+"""The learned habit's effect: the test set's questions a habit bears on, answered with and without
 what dreaming learned (the grand prize's "agents that learn", measured).
 
-The questions are the ones that expect the preference cited
-(`fact:preference.debt_vs_flexibility`). "With" is the specialists' saved run
-(`data/test-set/results/specialists.json`), on the demo household after demo mode: dreaming learned
-the preference from Sessions 1 to 3, Mara approved it and it was shared in Meko (with Session 1's
-decision record). "Without" is the same questions on a household where that never happened
-(`kako demo run --without-learning`), recorded once on Foundry (`kako test-set
---without-preference`). Without the preference the check that cites it can't pass, so each side is
+The questions are the ones that expect the habit cited (`PREFERENCE`). "With" is the specialists'
+saved run (`data/test-set/results/specialists.json`), on the demo household after demo mode:
+dreaming learned the habit from Sessions 1 to 3, Mara approved it and it was shared in Meko (with
+Session 1's decision record). "Without" is the same questions on a household where that never
+happened (`kako demo run --without-learning`), recorded once (`kako test-set
+--without-preference`). Without the habit the check that cites it can't pass, so each side is
 also scored leaving that check out: what the answer does, not what it cites.
 
 Saved to `data/test-set/results/preference.json`, which the metrics page reads.
@@ -33,7 +32,8 @@ from kako.evals.results import (
     when_of,
 )
 
-PREFERENCE: Final = "fact:preference.debt_vs_flexibility"
+# The habit dreaming learns in the demo (changes.csv row 6), as agents cite it.
+PREFERENCE: Final = "fact:preference.habit:a-known-expense-is-coming-up-soon"
 CITES_PREFERENCE: Final = f"cites {PREFERENCE}"  # the scorer's name for that check
 PREFERENCE_RESULTS: Final = TEST_SET_RESULTS / "preference.json"
 

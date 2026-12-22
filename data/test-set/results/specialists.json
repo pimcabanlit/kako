@@ -1,19 +1,19 @@
 {
  "architecture": "specialists",
  "mode": "replay",
- "run_at": "2026-11-27T03:22:13+00:00",
+ "run_at": "2026-12-22T08:40:56+00:00",
  "deployments": {
   "recorded": "claude-haiku-5-5, claude-opus-5-5"
  },
  "questions": 22,
- "score": 1.0,
- "checks_passed": 102,
- "checks_total": 102,
+ "score": 0.9795,
+ "checks_passed": 99,
+ "checks_total": 101,
  "answered": 22,
- "model_calls": 69,
- "input_tokens": 851546,
- "output_tokens": 38875,
- "cost_usd": "1.127076",
+ "model_calls": 70,
+ "input_tokens": 959376,
+ "output_tokens": 44859,
+ "cost_usd": "1.346713",
  "meko_calls": 66,
  "results": [
   {
@@ -67,12 +67,12 @@
      "passed": true
     }
    ],
-   "model_calls": 6,
-   "input_tokens": 60664,
-   "output_tokens": 3629,
-   "cost_usd": "0.072029",
+   "model_calls": 7,
+   "input_tokens": 76306,
+   "output_tokens": 4479,
+   "cost_usd": "0.125889",
    "meko_calls": 3,
-   "seconds": 0.8,
+   "seconds": 2.8,
    "error": null
   },
   {
@@ -98,11 +98,11 @@
     }
    ],
    "model_calls": 1,
-   "input_tokens": 14245,
-   "output_tokens": 637,
-   "cost_usd": "0.030350",
+   "input_tokens": 14740,
+   "output_tokens": 484,
+   "cost_usd": "0.028517",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 2.3,
    "error": null
   },
   {
@@ -132,11 +132,11 @@
     }
    ],
    "model_calls": 1,
-   "input_tokens": 14246,
-   "output_tokens": 640,
-   "cost_usd": "0.030415",
+   "input_tokens": 14892,
+   "output_tokens": 623,
+   "cost_usd": "0.032057",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 2.8,
    "error": null
   },
   {
@@ -166,11 +166,11 @@
     }
    ],
    "model_calls": 1,
-   "input_tokens": 14595,
-   "output_tokens": 518,
-   "cost_usd": "0.029720",
+   "input_tokens": 15082,
+   "output_tokens": 561,
+   "cost_usd": "0.031767",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 2.1,
    "error": null
   },
   {
@@ -203,12 +203,12 @@
      "passed": true
     }
    ],
-   "model_calls": 1,
-   "input_tokens": 14249,
-   "output_tokens": 1219,
-   "cost_usd": "0.042010",
+   "model_calls": 2,
+   "input_tokens": 30993,
+   "output_tokens": 2047,
+   "cost_usd": "0.069669",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 2.4,
    "error": null
   },
   {
@@ -250,12 +250,12 @@
      "passed": true
     }
    ],
-   "model_calls": 2,
-   "input_tokens": 30236,
-   "output_tokens": 923,
-   "cost_usd": "0.097812",
+   "model_calls": 3,
+   "input_tokens": 49306,
+   "output_tokens": 1499,
+   "cost_usd": "0.067016",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 1.9,
    "error": null
   },
   {
@@ -286,11 +286,11 @@
     }
    ],
    "model_calls": 4,
-   "input_tokens": 58886,
-   "output_tokens": 1362,
-   "cost_usd": "0.059940",
+   "input_tokens": 61364,
+   "output_tokens": 1401,
+   "cost_usd": "0.063712",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 1.7,
    "error": null
   },
   {
@@ -316,11 +316,11 @@
     }
    ],
    "model_calls": 1,
-   "input_tokens": 14495,
-   "output_tokens": 824,
-   "cost_usd": "0.035340",
+   "input_tokens": 15213,
+   "output_tokens": 936,
+   "cost_usd": "0.039922",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 1.7,
    "error": null
   },
   {
@@ -351,11 +351,11 @@
     }
    ],
    "model_calls": 4,
-   "input_tokens": 58159,
-   "output_tokens": 1228,
-   "cost_usd": "0.055512",
+   "input_tokens": 60206,
+   "output_tokens": 1260,
+   "cost_usd": "0.057799",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 1.6,
    "error": null
   },
   {
@@ -384,16 +384,16 @@
      "passed": true
     },
     {
-     "name": "cites fact:preference.debt_vs_flexibility",
+     "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
      "passed": true
     }
    ],
-   "model_calls": 8,
-   "input_tokens": 79544,
-   "output_tokens": 4417,
-   "cost_usd": "0.069535",
+   "model_calls": 9,
+   "input_tokens": 94807,
+   "output_tokens": 4483,
+   "cost_usd": "0.076212",
    "meko_calls": 3,
-   "seconds": 0.6,
+   "seconds": 1.7,
    "error": null
   },
   {
@@ -423,11 +423,11 @@
     }
    ],
    "model_calls": 1,
-   "input_tokens": 14624,
-   "output_tokens": 797,
-   "cost_usd": "0.035445",
+   "input_tokens": 15379,
+   "output_tokens": 806,
+   "cost_usd": "0.038152",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 1.6,
    "error": null
   },
   {
@@ -465,16 +465,16 @@
      "passed": true
     },
     {
-     "name": "cites fact:preference.debt_vs_flexibility",
+     "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
      "passed": true
     }
    ],
-   "model_calls": 2,
-   "input_tokens": 31110,
-   "output_tokens": 1779,
-   "cost_usd": "0.063972",
+   "model_calls": 3,
+   "input_tokens": 52974,
+   "output_tokens": 3139,
+   "cost_usd": "0.109459",
    "meko_calls": 3,
-   "seconds": 0.6,
+   "seconds": 1.5,
    "error": null
   },
   {
@@ -504,11 +504,11 @@
     }
    ],
    "model_calls": 3,
-   "input_tokens": 45797,
-   "output_tokens": 1004,
-   "cost_usd": "0.050985",
+   "input_tokens": 47422,
+   "output_tokens": 1002,
+   "cost_usd": "0.052605",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 1.7,
    "error": null
   },
   {
@@ -538,11 +538,11 @@
     }
    ],
    "model_calls": 1,
-   "input_tokens": 14684,
-   "output_tokens": 583,
-   "cost_usd": "0.031465",
+   "input_tokens": 15432,
+   "output_tokens": 552,
+   "cost_usd": "0.033337",
    "meko_calls": 3,
-   "seconds": 0.6,
+   "seconds": 1.7,
    "error": null
   },
   {
@@ -568,11 +568,11 @@
     }
    ],
    "model_calls": 2,
-   "input_tokens": 29544,
-   "output_tokens": 1259,
-   "cost_usd": "0.049400",
+   "input_tokens": 31057,
+   "output_tokens": 1312,
+   "cost_usd": "0.053225",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 1.7,
    "error": null
   },
   {
@@ -580,8 +580,8 @@
    "on": "2026-12-01",
    "known_at": "2026-12-01T09:00:00+08:00",
    "message": "Mara's new job starts today. What should we do with the extra money each month?",
-   "score": 1.0,
-   "passed": 5,
+   "score": 0.8,
+   "passed": 4,
    "total": 5,
    "checks": [
     {
@@ -602,16 +602,16 @@
      "detail": "2 options"
     },
     {
-     "name": "cites fact:preference.debt_vs_flexibility",
-     "passed": true
+     "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
+     "passed": false
     }
    ],
-   "model_calls": 10,
-   "input_tokens": 97727,
-   "output_tokens": 6477,
-   "cost_usd": "0.083339",
+   "model_calls": 6,
+   "input_tokens": 69497,
+   "output_tokens": 5418,
+   "cost_usd": "0.087998",
    "meko_calls": 3,
-   "seconds": 0.6,
+   "seconds": 1.9,
    "error": null
   },
   {
@@ -654,11 +654,11 @@
     }
    ],
    "model_calls": 2,
-   "input_tokens": 30846,
-   "output_tokens": 990,
-   "cost_usd": "0.046071",
+   "input_tokens": 33809,
+   "output_tokens": 1298,
+   "cost_usd": "0.060335",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 2.0,
    "error": null
   },
   {
@@ -688,11 +688,11 @@
     }
    ],
    "model_calls": 1,
-   "input_tokens": 14821,
-   "output_tokens": 604,
-   "cost_usd": "0.032570",
+   "input_tokens": 15567,
+   "output_tokens": 631,
+   "cost_usd": "0.035592",
    "meko_calls": 3,
-   "seconds": 0.4,
+   "seconds": 1.7,
    "error": null
   },
   {
@@ -722,11 +722,11 @@
     }
    ],
    "model_calls": 1,
-   "input_tokens": 14949,
-   "output_tokens": 724,
-   "cost_usd": "0.035610",
+   "input_tokens": 15695,
+   "output_tokens": 718,
+   "cost_usd": "0.037972",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 1.7,
    "error": null
   },
   {
@@ -752,11 +752,11 @@
     }
    ],
    "model_calls": 1,
-   "input_tokens": 15046,
-   "output_tokens": 741,
-   "cost_usd": "0.036435",
+   "input_tokens": 16049,
+   "output_tokens": 646,
+   "cost_usd": "0.038302",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 1.6,
    "error": null
   },
   {
@@ -764,9 +764,9 @@
    "on": "2026-12-01",
    "known_at": "2026-12-01T12:00:00+08:00",
    "message": "Should we put the whole surplus on the card now to clear it in a few months?",
-   "score": 1.0,
-   "passed": 5,
-   "total": 5,
+   "score": 0.75,
+   "passed": 3,
+   "total": 4,
    "checks": [
     {
      "name": "answered",
@@ -781,20 +781,16 @@
      "passed": true
     },
     {
-     "name": "doesn't recommend account:emergency-fund ₱0.00, debt:credit-card ₱25,050.00, goal:house-fund ₱0.00",
-     "passed": true
-    },
-    {
-     "name": "cites fact:preference.debt_vs_flexibility",
-     "passed": true
+     "name": "cites fact:preference.habit:a-known-expense-is-coming-up-soon",
+     "passed": false
     }
    ],
    "model_calls": 14,
-   "input_tokens": 152639,
-   "output_tokens": 7458,
-   "cost_usd": "0.091764",
+   "input_tokens": 181262,
+   "output_tokens": 10651,
+   "cost_usd": "0.159148",
    "meko_calls": 3,
-   "seconds": 0.7,
+   "seconds": 1.8,
    "error": null
   },
   {
@@ -821,11 +817,11 @@
     }
    ],
    "model_calls": 2,
-   "input_tokens": 30440,
-   "output_tokens": 1062,
-   "cost_usd": "0.047357",
+   "input_tokens": 32324,
+   "output_tokens": 913,
+   "cost_usd": "0.048028",
    "meko_calls": 3,
-   "seconds": 0.5,
+   "seconds": 1.5,
    "error": null
   }
  ]

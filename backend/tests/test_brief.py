@@ -16,6 +16,7 @@ from decimal import Decimal
 import pytest
 
 from kako.agents.brief import (
+    HABIT_USE,
     Approval,
     Brief,
     BriefError,
@@ -46,7 +47,7 @@ def house() -> Villanueva:
 
 
 def _preference(h: Villanueva) -> uuid.UUID:
-    return next(f.id for f in h.facts if f.attribute == "preference.debt_vs_flexibility")
+    return next(f.id for f in h.facts if f.attribute == "preference.habit")
 
 
 def _context(n_memories: int = 3, n_knowledge: int = 2, filler: str = "") -> Context:
@@ -81,7 +82,9 @@ def _inputs(
     return BriefInputs(**values)  # type: ignore[arg-type]
 
 
-def _session_4(h: Villanueva, *, promoted: bool = False, **extra: object) -> Brief:
+def _session_4(
+    h: Villanueva, *, promoted: bool = False, budget: int = BUDGET, **extra: object
+) -> Brief:
     """The worked example's life event: plan v3, Dec 1, with the October preference."""
     approval = Approval(
         approved_by="Mara",
@@ -98,7 +101,7 @@ def _session_4(h: Villanueva, *, promoted: bool = False, **extra: object) -> Bri
         "approved_memories": frozenset({"mem-0", "mem-2"}),  # linked in meko_link
     }
     values.update(extra)
-    return render_brief(_inputs(h, DEC_1, **values), BUDGET)
+    return render_brief(_inputs(h, DEC_1, **values), budget)
 
 
 def test_the_worked_examples_brief_is_under_budget_with_the_preference(
@@ -109,9 +112,12 @@ def test_the_worked_examples_brief_is_under_budget_with_the_preference(
     assert brief.dropped == ()
     text = brief.text
     assert (
-        "- preference.debt_vs_flexibility = flexibility (since Oct 18, 2026); proposed by "
-        'dreaming, approved by Mara on Oct 20, 2026 <data source="proposal">Three times'
+        '- preference.habit:a-known-expense-is-coming-up-soon = <data source="household">When a '
+        "known expense is coming up soon, the household keeps extra money as cash in the fund "
+        "rather than putting all of it on debt.</data> (since Oct 18, 2026); proposed by "
+        "dreaming, approved by Mara on Oct 20, 2026"
     ) in text
+    assert HABIT_USE in text  # how to use it: only when there is one
     assert "- preference.debt_strategy = avalanche (since Mar 1, 2026)" in text
     assert "- cashflow.monthly_surplus = ₱25,050.00:" in text
     assert "- debt.payoff_months@debt:credit-card = 7 months:" in text
@@ -130,7 +136,8 @@ def test_session_2_has_no_preference_yet(house: Villanueva) -> None:
     brief = render_brief(_inputs(house, SEP_15, datetime(2026, 9, 15, 1, tzinfo=UTC)), BUDGET)
     assert "- cashflow.monthly_surplus = ₱9,050.00:" in brief.text
     assert "- plan.unallocated = ₱9,050.00:" in brief.text
-    assert "debt_vs_flexibility" not in brief.text
+    assert "preference.habit" not in brief.text
+    assert HABIT_USE not in brief.text
     assert "- debt.payoff_months@debt:credit-card = 47 months:" in brief.text  # minimums only
     assert "No search was made." in brief.text
 
@@ -213,7 +220,8 @@ def test_decisions_and_proposals_get_refs(house: Villanueva) -> None:
         ),
     )
     proposals = tuple(
-        ProposalView(uuid.UUID(int=10 + i), "new_fact", f"Proposal {i}", OCT_20) for i in range(2)
+        ProposalView(uuid.UUID(int=10 + i), "new_fact", f"Proposal {i}", OCT_20, said)
+        for i, said in enumerate(("Jun in Session 1 on Aug 15, 2026", None))
     )
     brief = _session_4(house, decisions=(decision,), proposals=proposals)
     assert brief.decisions == {"D1": uuid.UUID(int=1)}
@@ -222,6 +230,12 @@ def test_decisions_and_proposals_get_refs(house: Villanueva) -> None:
         brief.text
     )
     assert "  - Rejected 'A: all extra on the card': <data source=\"household\">" in brief.text
+    # Whose words a proposal rests on is said, so no agent has to guess (Session 4's recording of
+    # Dec 22 told Jun that Mara had said what Jun said).
+    assert (
+        '- P1 (new_fact, said by Jun in Session 1 on Aug 15, 2026): <data source="proposal">'
+        in brief.text
+    )
     assert '- P2 (new_fact): <data source="proposal">Proposal 1</data>' in brief.text
 
 
@@ -231,10 +245,19 @@ def test_over_budget_drops_meko_results_first(house: Villanueva) -> None:
     assert brief.tokens <= BUDGET
     assert brief.dropped
     assert set(brief.dropped) <= {"a memory", "a knowledge-base excerpt"}
+    assert "left out here for length" not in brief.text
     # The best-ranked results stay; the figures and the preference are never dropped.
     assert "M1" in brief.memories
-    assert "preference.debt_vs_flexibility = flexibility" in brief.text
+    assert "- preference.habit:a-known-expense-is-coming-up-soon = " in brief.text
     assert "cashflow.monthly_surplus" in brief.text
+
+
+def test_results_left_out_are_never_nothing_found(house: Villanueva) -> None:
+    dropped = _session_4(house, budget=2_000, context=_context(1, 1, "Lia's school fees. " * 90))
+    assert not dropped.memories
+    assert "It found something, left out here for length" in dropped.text
+    assert "Nothing found." not in dropped.text
+    assert "Nothing found." in _session_4(house, context=_context(0, 0, "")).text
 
 
 def test_then_the_rest_in_order_and_then_it_fails(house: Villanueva) -> None:

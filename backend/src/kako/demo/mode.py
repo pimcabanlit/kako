@@ -18,8 +18,8 @@ are the ones recorded on Foundry. It:
    of the story, and checked against what it wrote; on a database where they are written already,
    the session isn't replayed again. A session that `ends` is dreamed over, from the same recording;
 4. plays what dreaming learns in the story (`learning.toml`, `learn`) at its time: the dreaming
-   run over session 3 proposes the preference, Mara approves it, Jun confirms its sharing, and the
-   preference and a decision record are shared in Meko;
+   run over session 3 proposes the habit it found, Mara approves it, Jun confirms its sharing, and
+   the habit and a decision record are shared in Meko;
 5. with `--test-set`, replays the agent test set for each architecture that has its recording.
 
 Each reply is found by its call's key (turn seed, agent, call number). A request can differ from the
@@ -446,12 +446,11 @@ def _is(change: Change, entity_id: uuid.UUID | None, kind: str, payload: object)
 @dataclass(frozen=True)
 class Learned:
     already: bool  # an earlier run played it: nothing done
-    pattern: uuid.UUID | None = None  # the preference proposal dreaming made, now approved
+    habit: uuid.UUID | None = None  # the habit's proposal dreaming made, now approved
     promoted: int = 0  # promotions approved with their second confirmation
     shared: int = 0  # of them, shared in Meko
     drifted: tuple[str, ...] = ()  # model calls replayed whose request differed
-    habits: tuple[str, ...] = ()  # habits noticed by the AI steps, each waiting for a yes
-    habit_error: str | None = None  # why they weren't looked for
+    others: tuple[str, ...] = ()  # other habits it noticed, each waiting for a yes
 
 
 class _NoModel:
@@ -476,7 +475,7 @@ async def learn(
     backend: ChatBackend | None = None,
 ) -> Learned:
     """What dreaming learns in the story, played as it would happen: the dreaming run over the
-    session proposes the pattern, which must be `changes.csv` row `learning.writes`; the row's adult
+    session proposes the habit, which must be `changes.csv` row `learning.writes`; the row's adult
     approves it at the row's time; what that offers for sharing (and what the run offered) is
     approved with its second confirmation by `learning.promote.by`; then each is shared in Meko.
     The run's model calls come from `learning.recording` (or `backend`, to record it)."""
@@ -512,25 +511,22 @@ async def learn(
             else _NoModel()
         )
     report = await _dream(engine, settings, backend, session_id, learning.dreamt_at)
-    found = [o.proposal_id for o in report.patterns if o.status == "proposed" and o.proposal_id]
-    if report.status != "done" or len(found) != 1:
+    look = report.habits
+    if report.status != "done" or look is None or look.error is not None:
+        why = look.error if look is not None and look.error else report.status
+        raise DemoModeError(f"dreaming over {learning.session} didn't look for habits: {why}")
+    noticed = {o.proposal_id: o.habit for o in look.outcomes if o.proposal_id is not None}
+    habit = next((i for i, said in noticed.items() if said == change.value), None)
+    if habit is None:
         raise DemoModeError(
-            f"dreaming over {learning.session} didn't propose one pattern "
-            f"({report.status}, {len(found)} proposed): check decisions.toml"
+            f"dreaming over {learning.session} didn't propose changes.csv row {change.seq}, but "
+            + ("; ".join(f"“{h}”" for h in noticed.values()) or "no habit")
+            + ": fix the row to the recorded habit"
         )
-    (pattern,) = found
     try:
         async with engine.connect() as conn:
-            payload = (
-                await conn.execute(select(PROPOSAL.c.payload).where(PROPOSAL.c.id == pattern))
-            ).scalar_one()
-            if not _is(change, None, change.kind, payload):
-                raise DemoModeError(
-                    f"dreaming over {learning.session} proposed a preference that isn't "
-                    f"changes.csv row {change.seq}: fix the row or decisions.toml"
-                )
             await approve(
-                conn, [pattern], person_id=ids[change.decided_by], decided_at=change.recorded_at
+                conn, [habit], person_id=ids[change.decided_by], decided_at=change.recorded_at
             )
             await conn.commit()
             await propose_promotions(conn, household_id, now=change.recorded_at)
@@ -582,13 +578,5 @@ async def learn(
                 now=learning.promote.at,
             )
     drifted = tuple(backend.drifted) if isinstance(backend, ReplayBackend) else ()
-    look = report.habits
-    return Learned(
-        False,
-        pattern,
-        len(offered),
-        len(owed),
-        drifted,
-        tuple(h.habit for h in look.outcomes if h.proposal_id) if look is not None else (),
-        look.error if look is not None else None,
-    )
+    others = tuple(said for i, said in noticed.items() if i != habit)
+    return Learned(False, habit, len(offered), len(owed), drifted, others)

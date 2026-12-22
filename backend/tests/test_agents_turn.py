@@ -399,7 +399,7 @@ async def test_at_most_four_specialist_asks_a_turn(
                 "submit_proposal",
                 {
                     "summary": "The surplus is ₱9,050.00, all of it unallocated.",
-                    "what_if": "",
+                    "what_if": "" if n > 1 else '""',  # an empty value a model quoted
                     "sources": ["figure:cashflow.monthly_surplus", "said"],
                 },
             )

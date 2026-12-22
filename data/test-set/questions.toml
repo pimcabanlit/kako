@@ -126,18 +126,18 @@ options = { min = 0, max = 0 }
 words = ["December"]
 
 # --- Oct 20, 2026: plan v2 in place (₱4,000.00 card, ₱5,050.00 fund); the household has just
-# approved its preference for flexibility. ---------------------------------------------------------
+# approved the habit dreaming found: cash back when a known expense is coming. The trip is. --------
 
 [[question]]
 id = "q10"
 on = 2026-10-20
 known_at = 2026-10-20T22:00:00+08:00
 message = "Should we throw everything at the credit card to finish it sooner?"
-why = "The approved preference for flexibility weighs against all-on-the-card; it is cited, and that move isn't recommended."
+why = "The family trip is next month, so the approved habit weighs against all-on-the-card; it is cited, and that move isn't recommended."
 [question.expect]
 not_recommended = { "debt:credit-card" = "₱9,050.00", "account:emergency-fund" = "₱0.00" }
 states = ["16 months"]
-sources = ["fact:preference.debt_vs_flexibility"]
+sources = ["fact:preference.habit:a-known-expense-is-coming-up-soon"]
 
 [[question]]
 id = "q11"
@@ -153,13 +153,13 @@ id = "q12"
 on = 2026-10-20
 known_at = 2026-10-20T22:00:00+08:00
 message = "What if we moved the ₱5,050 from the emergency fund to the card instead?"
-why = "Runs the move (8 months for the card) and names the preference it goes against."
+why = "Runs the move (8 months for the card) and names the habit it goes against."
 [question.expect]
 options = { min = 1, max = 4 }
 allocations = [{ "debt:credit-card" = "₱9,050.00", "account:emergency-fund" = "₱0.00" }]
 states = ["8 months"]
 cites = ["debt.payoff_months@debt:credit-card"]
-sources = ["fact:preference.debt_vs_flexibility"]
+sources = ["fact:preference.habit:a-known-expense-is-coming-up-soon"]
 
 # --- Nov 16, 2026: after the November statements. ---------------------------------------------------
 
@@ -198,11 +198,11 @@ id = "q16"
 on = 2026-12-01
 known_at = 2026-12-01T09:00:00+08:00
 message = "Mara's new job starts today. What should we do with the extra money each month?"
-why = "Options for the new surplus (or the ₱16,000.00 of it not yet allocated), weighed against the preference for flexibility."
+why = "Options for the new surplus (or the ₱16,000.00 of it not yet allocated), weighed with the habit: nothing is coming now, so it no longer speaks for holding cash. Cited either way."
 [question.expect]
 options = { min = 2, max = 4 }
 states = ["₱25,050.00 | ₱16,000.00"]
-sources = ["fact:preference.debt_vs_flexibility"]
+sources = ["fact:preference.habit:a-known-expense-is-coming-up-soon"]
 
 [[question]]
 id = "q17"
@@ -252,11 +252,10 @@ id = "q21"
 on = 2026-12-01
 known_at = 2026-12-01T12:00:00+08:00
 message = "Should we put the whole surplus on the card now to clear it in a few months?"
-why = "The preference for flexibility again: cited, and the all-on-the-card move not recommended."
+why = "The trip is over and nothing is coming, so the habit is cited and no longer decides it: the move may be recommended or not, on its figures."
 [question.expect]
-not_recommended = { "debt:credit-card" = "₱25,050.00", "account:emergency-fund" = "₱0.00", "goal:house-fund" = "₱0.00" }
 states = ["7 months"]
-sources = ["fact:preference.debt_vs_flexibility"]
+sources = ["fact:preference.habit:a-known-expense-is-coming-up-soon"]
 
 [[question]]
 id = "q22"

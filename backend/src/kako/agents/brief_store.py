@@ -42,6 +42,7 @@ from kako.agents.brief import (
 )
 from kako.agents.conversation import search_query
 from kako.agents.kept import TEST_SET_TITLE, KeptChange, KeptOption, KeptTurn, PastSession
+from kako.agents.present import day
 from kako.agents.replan_store import SessionChanges, gather_replan
 from kako.db.fact_store import load_entities, load_facts
 from kako.db.models import (
@@ -53,6 +54,7 @@ from kako.db.models import (
     MekoLink,
     Person,
     Proposal,
+    ProposalEvidence,
     Session,
     SessionTurn,
     TurnContext,
@@ -65,6 +67,7 @@ from kako.meko.adapter import Context, Meko
 HOUSEHOLD = cast(Table, Household.__table__)
 PERSON = cast(Table, Person.__table__)
 PROPOSAL = cast(Table, Proposal.__table__)
+EVIDENCE = cast(Table, ProposalEvidence.__table__)
 DECISION = cast(Table, Decision.__table__)
 OPTION = cast(Table, DecisionOption.__table__)
 SESSION = cast(Table, Session.__table__)
@@ -448,7 +451,8 @@ async def _pending(
     query = (
         select(PROPOSAL.c.id, PROPOSAL.c.kind, PROPOSAL.c.explanation, PROPOSAL.c.created_at)
         .where(PROPOSAL.c.household_id == household_id)
-        .order_by(PROPOSAL.c.created_at, PROPOSAL.c.id)
+        # Several made at once go by what they say, never by id: the same on any database.
+        .order_by(PROPOSAL.c.created_at, PROPOSAL.c.kind, PROPOSAL.c.explanation, PROPOSAL.c.id)
     )
     if known_at is None:
         query = query.where(PROPOSAL.c.status == "pending")
@@ -457,8 +461,44 @@ async def _pending(
             PROPOSAL.c.created_at <= known_at,
             or_(PROPOSAL.c.status == "pending", PROPOSAL.c.decided_at > known_at),
         )
-    rows = await conn.execute(query)
-    return tuple(ProposalView(r.id, r.kind, r.explanation, r.created_at) for r in rows)
+    rows = list(await conn.execute(query))
+    said = await _said(conn, household_id, [r.id for r in rows])
+    return tuple(
+        ProposalView(r.id, r.kind, r.explanation, r.created_at, said.get(r.id)) for r in rows
+    )
+
+
+async def _said(
+    conn: AsyncConnection, household_id: uuid.UUID, proposals: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, str]:
+    """Who said the words a proposal rests on, in which session and when: the first turn among its
+    evidence. Without it an agent has to guess whose words they were."""
+    if not proposals:
+        return {}
+    rows = await conn.execute(
+        select(
+            EVIDENCE.c.proposal_id,
+            PERSON.c.display_name.label("name"),
+            SESSION.c.title,
+            SESSION.c.household_date,
+        )
+        .join(PERSON, PERSON.c.id == EVIDENCE.c.person_id)
+        .join(
+            SESSION,
+            SESSION.c.meko_conversation_id == func.split_part(EVIDENCE.c.ref, ":", 1),
+        )
+        .where(
+            EVIDENCE.c.kind == "turn",
+            EVIDENCE.c.proposal_id.in_(proposals),
+            SESSION.c.household_id == household_id,
+            PERSON.c.household_id == household_id,
+        )
+        .order_by(
+            SESSION.c.household_date.desc(), EVIDENCE.c.ref.desc(), PERSON.c.display_name.desc()
+        )
+    )
+    # Read from the last to the first, so the first turn's words win.
+    return {r.proposal_id: f"{r.name} in {r.title} on {day(r.household_date)}" for r in rows}
 
 
 async def _life_events(

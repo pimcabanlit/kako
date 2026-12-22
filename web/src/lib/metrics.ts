@@ -1,13 +1,34 @@
 // The metrics screen's words. Every figure comes from the backend (api/metrics.py); these only
 // name and format what it sends.
 
-import type { MetricsGroup } from "./types.ts";
+import type { MetricsGroup, NextArm, SessionSide } from "./types.ts";
 
 export const GROUP_WORDS: Record<MetricsGroup, { label: string; note: string }> = {
   household: { label: "Household sessions", note: "the household's own turns" },
   specialists: { label: "Test set, specialists", note: "an orchestrator and four specialists" },
   single: { label: "Test set, one agent", note: "the single-agent baseline" },
 };
+
+/** What Kako knew about the household when it advised (the next-choice test). */
+export const ARM_WORDS: Record<NextArm["arm"], string> = {
+  nothing: "Knowing nothing about the family",
+  choices: "Reading all their past choices",
+  habit: "Knowing only the habit Kako found",
+};
+
+/** What Session 4 says about the habit's effect: on the recommendation, or only on what it weighs. */
+export function effectWords(
+  differs: boolean | null,
+  withSide: Pick<SessionSide, "recommended" | "cites_habit">,
+  withoutSide: Pick<SessionSide, "recommended">,
+): string {
+  if (differs) return "The habit changed what Kako recommends.";
+  const open = withSide.recommended === null && withoutSide.recommended === null;
+  const same = open
+    ? "Both times, Kako leaves the choice to the family."
+    : "Kako recommends the same amounts both times.";
+  return withSide.cites_habit ? `${same} The habit changes what the answer weighs.` : same;
+}
 
 /** "US$0.0452": costs per turn are small, so four decimals. */
 export function usd4(decimal: string): string {

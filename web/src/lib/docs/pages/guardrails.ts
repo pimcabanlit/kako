@@ -45,7 +45,7 @@ export const GUARDRAILS: DocPage = {
         },
         {
           kind: "story",
-          text: "Mara approves her own new job on Nov 20; on Oct 20 Mara approves the preference and Jun confirms sharing it.",
+          text: "Mara approves her own new job on Nov 20; on Oct 20 Mara approves the habit and Jun confirms sharing it.",
         },
       ],
     },
@@ -76,7 +76,7 @@ export const GUARDRAILS: DocPage = {
       blocks: [
         {
           kind: "p",
-          text: "A token budget per turn (200,000) and a daily cap (US$3), checked before every model call, with every attempt logged. On Meko Cloud, a counter stops each Free-tier tool at a ceiling (none allowed unless set for the demo), so rehearsals can't use up the account's lifetime allowances.",
+          text: "A token budget per turn (250,000) and a daily cap (US$3), checked before every model call, with every attempt logged. On Meko Cloud, a counter stops each Free-tier tool at a ceiling (none allowed unless set for the demo), so rehearsals can't use up the account's lifetime allowances.",
         },
       ],
     },

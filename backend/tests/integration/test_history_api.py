@@ -128,11 +128,9 @@ async def test_the_new_job_ahead_and_the_decisions_to_revisit(
     assert pay["values"][1]["source"] == "From the household's starting figures"
     household = timeline["things"][0]
     assert household["id"] is None
-    flexible = next(
-        a for a in household["attributes"] if a["attribute"] == "preference.debt_vs_flexibility"
-    )
-    assert flexible["values"][0]["value"] == "flexibility"
-    assert flexible["values"][0]["source"].startswith("Learned by dreaming")
+    habit = next(a for a in household["attributes"] if a["attribute"] == "preference.habit")
+    assert habit["values"][0]["value"].startswith("When a known expense is coming up soon, ")
+    assert habit["values"][0]["source"].startswith("Learned by dreaming")
 
     # The decisions, newest first, each with what it didn't choose and why, and what moved.
     assert decided["as_of"] == "2026-11-20"

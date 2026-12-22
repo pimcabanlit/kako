@@ -1174,3 +1174,172 @@ it led to.
   the set replays in full again. The budget is worth another look when the set is recorded with habits
   (task 6).
 - **Spent on the plan so far:** US$2.10 of the US$15 approved.
+
+### 22. Session 4 with the household's habit, and without it (Dec 22, 2026)
+
+- **Why** (Phase 5b, task 6): an approved habit should change advice when it matters, and only then. The
+  brief now carries the habit in the household's words and one paragraph on how to weigh it
+  (`HABIT_USE` in `agents/brief.py`): look whether its situation is there now, lean on it if it is, say
+  why it doesn't apply if it isn't. The preference the option tags used to give is gone.
+- **The story:** Jun's message now asks for a choice, "₱10,000 a month on the card and the rest in the
+  emergency fund, or should it all go on the card?", and says he is back from the trip. The roof, the
+  school costs and the trip are behind them. He doesn't say that nothing else is coming.
+- **What runs:** `kako demo record session-4`, then `kako demo record session-4 --without-learning`: the
+  same household, story and messages, with dreaming having learned nothing. Entry 17's recording is kept
+  as `session-4-run17.json`.
+- **Prediction (written before any run):**
+  - Turn 1 as before on both: one `propose_change`, 2 calls.
+  - **With the habit:** all the extra on the card is recommended. The answer says they usually keep cash
+    when a known expense is coming, that none is now, and cites the habit.
+  - **Without it:** less sure. The three past decisions are still in the brief, each with its reason, so
+    Kako may see the same thing by itself (I give that four in ten), leave the choice open, or carry on
+    with the split.
+  - About 15 calls and US$0.20 to US$0.25 each, US$0.50 at most for the two.
+- **Decided before running:** both first recordings are kept and compared by the amounts recommended, not
+  by the words. If they recommend the same, that is the result and the metrics screen says so. A new
+  recording is made only for a fault, such as a wrong statement, and this entry says which.
+- **Result, first recordings** (US$0.2689 with the habit, 16 calls; US$0.2062 without it, 18 calls):
+  - **Turn 1** as predicted, both times.
+  - **With the habit:** "When you know a big cost is coming, you usually keep some cash back. The November
+    trip is over, and I don't see a known cost coming up now. So that habit isn't a reason to hold back
+    this time." Then it left the choice open: the avalanche approach points to the card, and the
+    3-month target points to the fund. The prediction of a recommendation was wrong.
+  - **Without it:** "Your last three choices all kept cash on hand for the roof, Lia's school and the trip.
+    Option A does a good deal of both." It leans on the habit where the habit no longer applies, and left
+    the choice open too.
+  - So the habit changed what the advice rests on, and not which option is recommended. For comparison,
+    the preference the option tags used to give made Kako recommend the cash split here (entry 17).
+- **The fault, which is why it is recorded again:** the answer with the habit tells Jun that "Mara mentioned
+  keeping ₱4,000 a month free". Jun said that, in Session 1. The brief listed the waiting proposal with its
+  quote and not whose it was. Three more things showed on reading the whole turn:
+  - The brief was at its 3,000-token budget: it left out Meko's results and the recaps of Sessions 1 to 3,
+    and said "Nothing found" for a search that had found something.
+  - The budget specialist's summary was refused for a quoted empty value (`""`), then for naming `P1`,
+    which read as one peso. Two or three calls of the five were spent on that.
+- **Changed before the second recordings, none of it about which option to recommend:** a waiting proposal
+  says who said it, in which session and when; the brief may take 5,000 tokens (all of Session 4's is
+  about 4,400) and a turn 250,000; what is left out is never called "nothing found"; both refusals are gone.
+  Every brief from Session 2 on holds that proposal, so Sessions 2 and 3 and dreaming over Session 3 are
+  recorded again too. The first recordings are kept as `session-4-run22.json` and
+  `session-4-without-habit-run22.json`.
+- **Prediction for the second recordings (written before them):**
+  - Sessions 2 and 3 as in entry 20. Dreaming finds the same habit, perhaps in other words: then the story
+    (changes.csv, row 6) takes the new words.
+  - Session 4 as the first time on both sides, with the ₱4,000 put down to Jun, and with what Meko found
+    cited or used at least once. I don't expect a recommendation now, on either side.
+  - US$0.25 for the first three; US$0.45 for the two of Session 4, once the daily cap allows.
+- **Result, Sessions 2 and 3 and dreaming again** (US$0.1822, US$0.0715 and US$0.0537):
+  - **Session 2:** "This keeps the roof money you both chose in August", and it asks whether the roof is
+    still coming. Each idea is put down to the right person. The split is option A this time.
+  - **Session 3:** the over-allocation is caught in code again. It names the roof and Lia's school as the
+    reasons for the split, and asks whether those costs are still ahead.
+  - **Dreaming:** the same habit with the same situation, so the same name, in slightly different words:
+    > When a known expense is coming up soon, the household keeps extra money as cash in the fund rather
+    > than putting all of it on debt.
+
+    The command stops there, as it should: the story must hold the recorded words. Row 6 does now.
+- **Result, Session 4 again** (kept; US$0.2740 with the habit, 12 calls; US$0.2391 without it, 13 calls. Pim
+  raised the day's cap to US$9 so that it ran on Dec 22):
+  - **With the habit:** "When a known cost is coming up, you usually keep extra cash in the fund. The trip
+    you saved for has now happened, and I don't know of any cost coming up. If the roof repair or Lia's
+    school costs are still ahead, that points to A. If they're paid for, B saves the most interest." It
+    cites the habit, leaves the choice open and asks whether the roof and the school are paid for.
+  - **Without it:** "three times now you chose to keep cash on hand: for the roof, for Lia's school and for
+    the trip", set against the card's interest. It leaves the choice open too and asks whether anything
+    big is coming.
+  - **So the habit doesn't change the recommendation here.** It changes what the answer weighs: with it, the
+    family's past choices count only if their reason is still there, and the answer says which option each
+    case points to. Without it, they count as a leaning towards cash. The metrics screen says that Kako
+    leaves the choice to the family both times, and shows both answers.
+  - Whose words are whose is right in both. As predicted, there is no recommendation on either side.
+  - One slip, in the answer without the habit: it calls option B "all the extra on the card" and says the
+    fund gets nothing new, but its what-if kept the fund's ₱5,050.00 a month. Its figures are right for
+    that what-if. The number check can't catch it, because no number is wrong. It is the comparison side
+    and doesn't change the result, so it isn't recorded again.
+- **Spent on the plan so far:** US$4.68 of the US$15 approved, entry 23 included.
+
+### 23. Does a habit help Kako advise the family? The next-choice test (Dec 22, 2026)
+
+- **Why** (Phase 5b, task 6): finding a habit is worth something only if it improves the advice. This test
+  asks that directly, on households that aren't the demo's.
+- **What runs:** `kako dream next`, on the ten habit households of the habit set. Each has two later choices,
+  written before any run and hidden: one where its habit applies, one where it doesn't. Dreaming's own
+  finder and checker find the habit from the earlier choices. Then one call on the strong model
+  recommends an option, three times over: knowing nothing about the household, reading all its past
+  choices with the words, and reading only the habit found. 20 questions, 3 ways, 3 runs: 180 answers,
+  scored in code against what the household chose. The model never sees what was chosen or whether the
+  habit applies.
+- **Prediction (written before any run):**
+  - Knowing nothing: 50% to 60%. The questions were written so that general sense doesn't settle them.
+  - All past choices: 85% to 95%. It has everything the habit was made from.
+  - Only the habit: 80% to 95%, within ten points of all past choices, reading a fifth of the text.
+  - The misses with the habit: a household whose habit was found in narrow words, and questions where the
+    habit doesn't apply but the model leans on it anyway.
+  - About 210 calls and US$0.80 to US$1.30, with a limit of US$1.50.
+- **Decided before running:** the first run is kept and shown whatever it says, and the questions aren't
+  changed after it. If the habit doesn't beat knowing nothing, the metrics screen says so.
+- **Result (first run, kept):** US$1.2875, 210 calls. Dreaming found one habit for each of the ten
+  households.
+
+  | Kako knows | Same choice as the family | Where the habit applies | Where it doesn't | Reads |
+  | --- | --- | --- | --- | --- |
+  | Nothing | 40 of 60 (66.7%) | 19 of 30 | 21 of 30 | 13 tokens |
+  | All its past choices | 60 of 60 | 30 of 30 | 30 of 30 | 541 tokens |
+  | Only the habit found | 60 of 60 | 30 of 30 | 30 of 30 | 272 tokens |
+
+- **Against the prediction:** knowing nothing did better than I expected (50% to 60%), and both others did
+  better than their ranges. The habit is read in half the text of the past choices, not a fifth.
+- **What this shows, and doesn't:** a habit Kako found by itself, in one sentence, was enough to advise a
+  family the way it goes on to choose, also where the habit doesn't apply. But the households are made up,
+  each has one clear habit, and the same author wrote the choices and the hidden ones. At 60 of 60 the
+  test can't tell the habit from the whole history either. It is evidence that the idea works, not a rate
+  to expect from a real family.
+
+### 24. Both test sets with the habit in place of the old preference (Dec 22, 2026)
+
+- **Why** (Phase 5b, task 6): four of the 22 questions (10, 12, 16 and 21) now expect the household's habit to
+  be cited, where they expected the preference the option tags gave. The brief also changed: a waiting
+  proposal says whose words it rests on, and there is room for all Meko finds. The recordings of
+  Nov 27 and 28 no longer answer the requests Kako makes now.
+- **What runs:** the test set on the specialists, on the single agent, and those four questions on the
+  household without the habit. The recordings before these are kept as `*-run17.json`.
+- **Prediction (written before any run):**
+  - **Specialists:** 95% to 100%, against 100% (102 of 102 checks) before. The likeliest misses are the four
+    habit questions: a habit asks whether its situation is there now, so Kako may rightly say that it
+    doesn't apply and not cite it. That would cost up to four checks, about 4 points.
+  - **Single agent:** 88% to 95%, against 92.2% before.
+  - **The four questions without the habit:** the citation is missed on all four. Leaving out that check,
+    within five points of the same questions with it, as in entries 13 and 17.
+  - About US$1.40 for the specialists (longer briefs), US$1.20 for the single agent and US$0.35 for the four.
+- **Decided before running:** the first recording of each is kept and shown. One is made again only for a
+  fault in Kako or a question that is wrong, and this entry says which.
+- **Result (first recordings, kept):**
+
+  | Run | Score | Before (entry 17) | Calls | Cost |
+  | --- | --- | --- | --- | --- |
+  | Specialists | **98.0%** (99 of 101 checks) | 100% (102 of 102) | 70 | US$1.3467 |
+  | Single agent | **92.2%** (89 of 101) | 92.2% (90 of 102) | 44 | US$1.2278 |
+  | The habit's four questions, with it | 88.8% | 85.7% | 32 | (above) |
+  | The same four, without it | 80.2% | 70.7% | 33 | US$0.5025 |
+
+- **Specialists:** both misses are the check that the habit is cited, on questions 16 and 21, where nothing is
+  coming up. Kako does say so in both ("none is coming that I know of, so that habit doesn't apply") and
+  cites the habit for the reply. The check reads only what each option cites, and no option rests on a
+  habit that doesn't apply. The check was written before replies had their own sources. It stays as it was for
+  this run: changing how a set is scored after reading its answers would only make the number nicer.
+- **Single agent:** the same score as before. It answers questions 6, 12 and 17 in words, with no option.
+- **The habit's effect:** leaving out the check that cites it, every other check passes on both sides, so the
+  score shows only the citation. One thing the score doesn't count: with the habit Kako recommends an
+  option on questions 10, 12 and 16, and without it only on question 10. One run each, so it is a hint and
+  not a result. Entry 23 is the better evidence.
+- **One question came later.** Question 21 without the habit was cut off by that recording's own limit of
+  US$0.60 after ten calls, before it had answered. It was asked again alone, with a limit of US$1.00,
+  and its calls took the place of the ten. The other three are the first recording's.
+- **Spent on the plan so far:** US$7.80 of the US$15 approved; US$7.80 on Dec 22, under that day's US$9.
+- **Still to record:** the conversation set and the open-question set. Their recordings of Nov 28 no longer
+  answer the requests Kako makes now, so their results on file are Nov 28's.
+- **Found on the way:** on every replay, all of Session 4's requests and the test sets' differ from their
+  recordings, and not because of ranking. The name of Session 1's decision record in Meko holds the
+  decision's database id, which is new on each database, and the brief shows it. The recorded replies are
+  replayed all the same (by call key), so no answer or score changes. The name leaves the brief with the
+  next recordings.

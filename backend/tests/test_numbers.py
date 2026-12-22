@@ -247,14 +247,20 @@ def test_a_summary_may_name_the_briefs_decisions(state: TurnState) -> None:
     revisiting", refs the brief gave it, and was flagged. The brief's own refs pass in a
     specialist's summary, never in the household's texts."""
     brief = state.brief
-    state.brief = replace(brief, decisions={"D1": uuid.uuid4()}, memories={"M1": "mem-1"})
+    state.brief = replace(
+        brief,
+        decisions={"D1": uuid.uuid4()},
+        memories={"M1": "mem-1"},
+        proposals={"P1": uuid.uuid4()},
+    )
     try:
-        text = "D1 needs revisiting (decision:D1, memory:M1); D7 isn't in the brief."
+        text = "D1 needs revisiting (decision:D1, memory:M1), P1 is waiting; D7 isn't in the brief."
         [check] = check_texts(state, [("recommendation", "the summary", text)], refs_allowed=True)
         assert [(n.text, n.match) for n in check.numbers] == [
             ("D1", "ref"),
             ("decision:D1", "ref"),
             ("memory:M1", "ref"),
+            ("P1", "ref"),  # never one peso
             ("D7", None),
         ]
         [household] = check_texts(state, [("reply", "the reply", text)])

@@ -59,18 +59,18 @@ appear as knowledge-base documents. No real person's data is used.
 | Chooses which specialists to ask and which what-ifs are worth trying | Computes every figure for every what-if |
 | Weighs options that all fit, using past decisions, their reasons, preferences and planning rules | Finds conflicts: over-allocation, opposite moves, missed goal dates |
 | Explains in plain words why the plan differs from the last one | Blocks any number the engine did not produce (the number check) |
-| Picks claims out of a finished session for dreaming | Counts choices to find a preference pattern; decides what is current |
+| Picks claims out of a finished session for dreaming, and notices habits in the household's choices | Counts the choices for and against each habit; decides what is current |
 
 The orchestrator and specialists are agentic: they choose their own tool calls within bounds. Dreaming
-is a fixed workflow with one model step (extraction). Kako never claims more than that.
+is a fixed workflow with three model steps (extraction, then finding a habit and checking it blind). Kako never claims more than that.
 
 ### Example
 
 Over three sessions the household (Mara in some sessions, Jun in others) keeps
-choosing flexibility over paying debt down fast. Dreaming counts those choices,
-finds the pattern and proposes it as a durable household preference; the
-household approves. In the next session the debt specialist
-retrieves that preference and adjusts its advice, although nobody told it to.
+cash back because a family cost is coming. Dreaming notices the habit and its
+reason, checks it, counts the choices and proposes it; the household approves.
+In the next session Kako brings the habit up although nobody mentions it, and
+says why it doesn't apply: this time no cost is coming.
 Then the household reports a new job. Kako records the new income without
 erasing the old one, recalculates, and answers: here is the new plan, here is
 what changed from the last one, and here are the memories and figures behind it.
