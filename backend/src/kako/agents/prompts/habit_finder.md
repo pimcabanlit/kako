@@ -36,6 +36,11 @@ answer. Never hand in the same habit twice in other words, and at most three.
 - Keep both parts as short as the reasons allow. `when` holds only what was there in every choice you
   cite. `does` holds only what they chose, in one clause: not why, how they felt or what they expect
   after. A detail that is true of one choice and not another makes the habit wrong for the other.
+- Short, but not too wide. Before you hand a habit in, read it against every choice you didn't cite. If
+  the sentence as written says they should have acted that way there, and they didn't, the sentence may
+  have lost something all your cited choices share, such as how large the cost is or who it is for. Put
+  it back when their words or the questions show it in every one of them. When nothing they share sets
+  the choices apart, there is no habit: leave it out.
 - `evidence` lists each choice that shows it, with a `quote` copied exactly from their words in that
   choice.
 

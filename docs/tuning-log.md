@@ -1038,3 +1038,14 @@ it led to.
     of naming them.
   - Cost: about 3 calls a habit household and 1 to 3 a trap at US$0.011 each: about US$0.25 for the
     tuning half and US$0.60 to US$0.90 for the held-back half three times.
+- **Tuning half, one run** (on the laptop; `--split tune --runs 1 --max-usd 0.60`): **3 of 5 found, 0
+  false on 5 traps**, one fewer than predicted. 21 calls, **US$0.2910**. h03 is found again and h09 is
+  the broader habit again, both as predicted. h10 is a new miss: the finder's shorter sentence said "a
+  purchase" where it used to say "a big purchase", so the rice cooker counted against it, rightly.
+- **Change made:** the finder reads each habit against the choices it didn't cite, and puts back what
+  all its cited choices share when the sentence has become too wide; when nothing they share sets them
+  apart, it leaves the habit out.
+- **Next, decided before running:** h01, h03, h10, h04 and h05 once more (about US$0.15). If the three
+  habits are found and neither trap is accepted, the prompts are fixed and the held-back half runs
+  three times, once, whatever it scores. The prediction for it above stands. The risk of this change
+  is h16: the finder could now narrow its way around the two choices that go against it.
