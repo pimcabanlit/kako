@@ -45,7 +45,7 @@ MAX_RUNS: Final = 3  # get_figures_on, a turn
 AHEAD_MONTHS: Final = 60  # how far ahead get_figures_on looks
 MAX_DOCUMENT_CHARS: Final = 6_000
 MAX_DOCUMENTS_READ: Final = 4
-FREE_TEXT: Final = ("preference.note", "constraint.note")
+FREE_TEXT: Final = ("preference.note", "constraint.note", "preference.habit")
 # The demo household's folder: the same as the demo loader's DEMO_DIR (a test holds them equal).
 DEMO_DOCUMENTS: Final = Path(__file__).resolve().parents[4] / "data" / "demo-household"
 

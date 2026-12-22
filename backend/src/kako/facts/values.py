@@ -7,7 +7,7 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from kako.facts.attributes import VALUE_COLUMN, Attribute, attribute
+from kako.facts.attributes import HABIT, HABIT_FORM, VALUE_COLUMN, Attribute, attribute
 from kako.facts.model import FactValue
 
 _RATE_PLACES = Decimal("0.000001")  # NUMERIC(9,6)
@@ -46,6 +46,8 @@ def check_value(attr: Attribute, value: Any) -> None:
         if attr.choices is not None and value not in attr.choices:
             allowed = ", ".join(sorted(attr.choices))
             raise FactValueError(f"{where} must be one of: {allowed}")
+        if attr.key == HABIT and not HABIT_FORM.fullmatch(value):
+            raise FactValueError(f'{where} is one sentence: "When …, the household …."')
 
 
 def value_columns(attr: Attribute, value: FactValue) -> dict[str, FactValue | None]:

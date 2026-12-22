@@ -133,9 +133,10 @@ class Refs:
         return figure.key if ref is None else f"{figure.key}@{ref}"
 
     def fact(self, fact: FactRow) -> str:
-        """`debt:credit-card/debt.balance`, or the attribute alone for a household-wide fact."""
+        """`debt:credit-card/debt.balance`, or the attribute alone for a household-wide fact (a
+        habit's with its situation: `preference.habit:a-family-cost-is-coming`)."""
         ref = self.entity(fact.entity_id)
-        return fact.attribute if ref is None else f"{ref}/{fact.attribute}"
+        return fact.slot if ref is None else f"{ref}/{fact.slot}"
 
 
 def _kind_rank(kind: str) -> int:

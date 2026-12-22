@@ -1137,3 +1137,40 @@ it led to.
   task 6). Their requests differ now, so demo mode reports them and replays them by key. Session 4's
   reply still says "keeping the bonus for the trip", which was Session 3's old story.
 - **Spent on the plan so far:** US$2.05 of the US$15 approved.
+
+### 21. Dreaming over Session 3 looks for a habit (Dec 22, 2026)
+
+- **Why** (Phase 5b, task 4): the finder and the checker now run inside dreaming, when the household has
+  made a choice no run has read. Session 3's run is the first with three choices to read.
+- **What runs:** `kako demo record learning`, on an empty database with Sessions 1 to 3 replayed: the one
+  extraction call as before, then the finder and two or three blind readings. The prompts are the ones
+  that passed the trial (entry 19), unchanged. The choices are Jun's (the roof), Mara's (Lia's school)
+  and Jun's again (the family trip).
+- **Prediction (written before any run):**
+  - One habit, about keeping cash when a family cost is coming, seen in all three choices, so it is
+    proposed. The wording will differ from mine.
+  - The likeliest miss is a habit without its reason, such as "when there is money left, the household
+    splits it": it would pass the count, and it would be the weaker habit. The next likeliest is one
+    refused for a name ("Lia's school") or a number.
+  - The preference from the tags is proposed as before (code, so certain).
+  - Four or five calls, US$0.05 to US$0.10.
+- **Decided before running:** what it finds first is kept, whatever its wording, if it is proposed. If
+  nothing is, the log says why before anything changes, and the story isn't changed to help it.
+- **Result (first run, kept):** one habit, proposed with all three choices quoted and waiting for a yes:
+  > When a known expense is coming up soon, the household keeps part of the extra money in the cash fund
+  > instead of putting it all on debt.
+
+  The two blind readings agreed on every choice (the situation was there, and they did it), so there was
+  no third. The preference from the tags was proposed as before. 4 calls, 10,180 tokens, **US$0.0532**.
+- **Against the prediction:** the habit and its reason came first time, in its own words: "a known expense"
+  where I wrote "a family cost". That is wider: a tax bill would count too. Three choices can't tell the
+  two apart, so a later choice, or the person approving, has to. No name and no number was refused.
+- **What this shows, and doesn't:** the finder reads the reason and not only the side. But the story's
+  three choices were written to share that reason, so this is the demo working, not evidence that Kako
+  finds a real family's habits. The evidence for that is entry 19.
+- **Found on the way:** the brief of Dec 1 is close to its token budget. A longer explanation on the
+  waiting proposal pushed one Meko excerpt out of it, and question 22's recorded answer cites that
+  excerpt, so its replay failed (21 of 22 answered). The explanation is now one short sentence, and
+  the set replays in full again. The budget is worth another look when the set is recorded with habits
+  (task 6).
+- **Spent on the plan so far:** US$2.10 of the US$15 approved.

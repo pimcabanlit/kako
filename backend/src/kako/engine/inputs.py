@@ -62,7 +62,7 @@ class Inputs:
                 raise EngineInputError(f"fact {fact.id} isn't this household's")
             if fact.entity_id is not None and fact.entity_id not in self.entities:
                 raise EngineInputError(f"fact {fact.id} is about an entity the engine wasn't given")
-            key = (fact.entity_id, fact.attribute)
+            key = (fact.entity_id, fact.slot)
             if key in self._values:
                 raise EngineInputError(f"two values for {fact.attribute} on {self.on} (V-02)")
             self._values[key] = Value(fact.value, fact_id=fact.id)

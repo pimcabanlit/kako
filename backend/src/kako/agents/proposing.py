@@ -34,7 +34,7 @@ from kako.agents.present import day, fact_value, money
 from kako.agents.tool_loop import Tool, ToolInputError, ToolResult
 from kako.agents.tools import TurnState, object_schema
 from kako.agents.turn import short
-from kako.facts.attributes import CATALOG, attribute
+from kako.facts.attributes import CATALOG, HABIT, attribute
 from kako.facts.evidence import unquoted
 from kako.facts.model import FactValue
 from kako.facts.proposals import (
@@ -52,7 +52,8 @@ MAX_FACTS: Final = 4  # facts in one call
 MAX_QUOTE: Final = 600
 MAX_DESCRIPTION: Final = 300
 # Chosen by accepting a plan's option, never stated as a change.
-NOT_PROPOSED: Final = frozenset({"plan.allocation"})
+# An accepted option writes the first, and only dreaming finds the second.
+NOT_PROPOSED: Final = frozenset({"plan.allocation", HABIT})
 ATTRIBUTES: Final = tuple(sorted(k for k in CATALOG if k not in NOT_PROPOSED))
 SPACE: Final = re.compile(r"\s+")
 # Words that make a sentence a what-if, not news: English and Filipino.

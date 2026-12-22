@@ -9,7 +9,7 @@ ids, so a recording replays on any database.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from typing import Any, Final, get_args
 
@@ -192,14 +192,18 @@ async def _check(
 
 
 async def seek_habits(
-    manager: ModelManager, turn: TurnContext, choices: Sequence[PastChoice]
+    manager: ModelManager,
+    turn: TurnContext,
+    choices: Sequence[PastChoice],
+    people: Collection[str] = (),
 ) -> Sought:
-    """Find habits, check them blind, and count. Nothing is stored and nothing is proposed here."""
+    """Find habits, check them blind, and count. Nothing is stored and nothing is proposed here.
+    `people`: the household's names, which no habit may hold."""
     choices = tuple(choices)[-MAX_CHOICES:]
     found, calls = await _find(manager, turn, choices)
     if found is None:
         return Sought((), calls, "the finder handed in nothing")
-    refused = {h: problems(h, choices) for h in found}
+    refused = {h: problems(h, choices, people) for h in found}
     sound = [h for h in dict.fromkeys(found) if refused[h] is None]
     checked: dict[Habit, Weighed] = {}
     if sound:

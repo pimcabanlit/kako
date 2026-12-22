@@ -23,6 +23,7 @@ from typing import Final
 from kako.agents.present import FLAGS, GLOSSARY, day, fact_value, figure_value
 from kako.engine.diff import Diff, FactChange, FigureChange
 from kako.engine.figures import Figure
+from kako.facts.attributes import attribute_of
 from kako.facts.model import EntityRow, FactRow
 from kako.upkeep.sentences import PHRASES, subject
 
@@ -134,6 +135,7 @@ def matched_words(match: str | None, refs: Refs) -> str | None:
         return _figure_ref(refs, rest)
     if kind == "fact":
         entity_ref, _, attribute = rest.rpartition("/")
+        attribute = attribute_of(attribute)
         what = PHRASES.get(attribute, attribute)
         if entity_ref:
             return f"{refs.entity(entity_ref)} ({what})"

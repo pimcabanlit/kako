@@ -8,6 +8,8 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
+from kako.facts.attributes import slot_of
+
 FactValue = int | Decimal | date | str
 Status = Literal["active", "replaced", "retracted"]
 SourceKind = Literal["seed", "session", "statement", "household_entry", "dreaming"]
@@ -52,6 +54,12 @@ class FactRow:
             if value is not None:
                 return value
         raise ValueError(f"fact {self.id} has no value")
+
+    @property
+    def slot(self) -> str:
+        """What it holds for its entity, one value at a time: the attribute, or for a habit the
+        attribute with its situation (`facts.attributes.slot_of`)."""
+        return slot_of(self.attribute, self.value_text)
 
 
 @dataclass(frozen=True)

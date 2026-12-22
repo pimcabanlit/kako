@@ -9,6 +9,8 @@ Ending a session queues its run (`end_session`); `run_dream` does it:
 4. **Propose** what is new as pending proposals with `dream_run_id`, the quote as evidence (who said
    it, in which turn) and the idempotency key of the turn it was said in. A proposal the session
    already made from the same words is **already**: dreaming never proposes it twice.
+   Then **habits**: when the household has made a choice no run has read, two AI steps look for a
+   habit across all its choices and code counts (`seek.py`, `habits.py`, `habit_store.py`).
 5. **Candidates.** The memories Meko extracted from the session on its own are shown to extraction
    as noted memories; each settles to waiting or delete (`candidates.py`), kept in the run's
    counts, and `memories.py` carries it out in Meko and `meko_link` (V-14).
@@ -33,6 +35,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from kako.agents.ask import AGENT as CONVERSATION_AGENT
 from kako.agents.ask import LOCAL_PREFIX
+from kako.agents.chat import ModelError
 from kako.agents.model_manager import ModelManager
 from kako.agents.present import Refs
 from kako.agents.recorded import ChatBackend
@@ -46,7 +49,9 @@ from kako.dreaming.candidates import MAX_NOTED, Candidate, Noted, Settled, noted
 from kako.dreaming.claims import SaidTurn
 from kako.dreaming.classify import PROPOSING, Finding, Known, classify
 from kako.dreaming.extract import DreamInputs, Extraction, extract, said_turns
+from kako.dreaming.habit_store import HabitLook, choices_to_read, look_json, propose_habits
 from kako.dreaming.promotion import PatternOutcome, propose_patterns, propose_promotions
+from kako.dreaming.seek import seek_habits
 from kako.facts.evidence import text_unquoted
 from kako.facts.proposals import PayloadError, idempotency_key, parse_life_event
 from kako.facts.snapshot import take_snapshot
@@ -93,12 +98,17 @@ class DreamReport:
     candidates: tuple[Candidate, ...] = ()
     patterns: tuple[PatternOutcome, ...] = ()
     promotions: tuple[uuid.UUID, ...] = ()  # promote proposals made
+    habits: HabitLook | None = None  # None: there was nothing new to look at
 
     @property
     def proposed(self) -> tuple[uuid.UUID, ...]:
-        """Every proposal the run made: from the session's words, its patterns and promotions."""
+        """Every proposal the run made: from the session's words, the habits and patterns in the
+        household's choices, and promotions."""
+        looked = self.habits.outcomes if self.habits is not None else ()
+        habits = tuple(h.proposal_id for h in looked if h.proposal_id is not None)
         patterns = tuple(p.proposal_id for p in self.patterns if p.proposal_id is not None)
-        return tuple(i for o in self.outcomes for i in o.proposal_ids) + patterns + self.promotions
+        said = tuple(i for o in self.outcomes for i in o.proposal_ids)
+        return said + habits + patterns + self.promotions
 
 
 async def end_session(engine: AsyncEngine, session_id: uuid.UUID, at: datetime) -> uuid.UUID:
@@ -419,6 +429,43 @@ async def _propose(
     return sorted(outcomes, key=lambda o: order[id(o.finding)])
 
 
+async def look_for_habits(
+    engine: AsyncEngine,
+    manager: ModelManager,
+    session: DreamSession,
+    run_id: uuid.UUID,
+    names: Sequence[str],
+    now: datetime,
+) -> HabitLook | None:
+    """Two AI steps over the household's choices, then a proposal for each habit that holds
+    (`habit_store.py`); None when there is nothing new to read. Its model calls are keyed
+    `habits:<the session's date>/…`, the same on any database. A model that can't be asked ends
+    the look, not the run: what the session said is proposed, and the next run looks again."""
+    async with engine.connect() as conn:
+        past = await choices_to_read(conn, session.household_id, now)
+    if not past:
+        return None
+    turn = manager.turn(
+        f"habits:{session.on.isoformat()}",
+        session_id=session.id,
+        steps=DbStepLog(engine, session.id),
+    )
+    try:
+        sought = await seek_habits(manager, turn, [d.choice for d in past], names)
+    except ModelError as exc:
+        return HabitLook(tuple(d.decision_id for d in past), error=safe_error(exc))
+    async with engine.begin() as conn:
+        return await propose_habits(
+            conn,
+            session.household_id,
+            past,
+            sought,
+            on=session.on,
+            now=now,
+            dream_run_id=run_id,
+        )
+
+
 def _named(noted: Sequence[Noted], extraction: Extraction) -> dict[int, list[Noted]]:
     """The noted memories each claim names (by its position from 1); unknown refs are dropped."""
     by_ref = {n.ref: n for n in noted}
@@ -550,6 +597,7 @@ async def run_dream(
         named = _named(noted, extraction)
         outcomes = await _propose(engine, session, run_id, findings, now, named)
         candidates = _fates(noted, named, extraction, outcomes, session.on)
+        habits = await look_for_habits(engine, manager, session, run_id, list(names.values()), now)
         async with engine.begin() as conn:
             patterns = await propose_patterns(
                 conn, session.household_id, on=session.on, now=now, dream_run_id=run_id
@@ -562,6 +610,8 @@ async def run_dream(
         await _finish(engine, run_id, "failed", now, {"error": error})
         raise
     counts = _counts(outcomes, extraction, candidates)
+    if habits is not None:
+        counts["habits"] = look_json(habits)
     counts["patterns"] = [pattern_json(p) for p in patterns]
     counts["promotions"] = [str(i) for i in promotions]
     await _finish(engine, run_id, "done", now, counts)
@@ -571,7 +621,8 @@ async def run_dream(
         "done",
         True,
         tuple(outcomes),
-        extraction.model_calls,
+        extraction.model_calls + (habits.model_calls if habits is not None else 0),
+        habits=habits,
         candidates=tuple(candidates),
         patterns=tuple(patterns),
         promotions=tuple(promotions),

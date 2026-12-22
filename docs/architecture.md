@@ -417,6 +417,24 @@ queues the run; `kako dream run` runs what is queued, one at a time. The code is
    already holds proposes nothing; the same decisions never propose it again, even after a no; and
    nothing is proposed while another proposal for the same preference waits. A session with no Meko
    conversation (a decision of the demo's story) is dreamed over for this step and the next alone.
+
+   **Habits** nobody labelled come from the same decisions, by two AI steps and a count in code
+   (`dreaming/seek.py`, `dreaming/habits.py`, `dreaming/habit_store.py`):
+   - The **finder** reads every choice (its question, options, the one chosen and the household's
+     words) and hands in at most three habits, each a situation and a behaviour, with a quote from
+     each choice that shows it. Code refuses one that holds a number or a name, or whose quotes
+     aren't the household's words.
+   - The **checker** reads the habit and every choice, without being told which ones the finder used, and
+     says for each whether the situation was there and whether they did what the habit says. It reads
+     twice, and a third time where the two disagree; the side most readings give counts.
+   - **Code** keeps the counting rule above: three choices for it, across two sessions, none against.
+     What holds becomes a `preference_pattern` proposal for one `preference.habit` fact, citing every
+     choice it was seen in, in the household's words.
+
+   It looks only when there are enough choices and at least one that no run has read, so most runs
+   ask no extra model. A habit resting on mostly the same choices as one proposed before is the same
+   habit in other words, and is never proposed again, even after a no. When a model can't be asked,
+   the run is still done, says so, and the next run looks again.
 5. **Promotion candidates.** A preference approved from a pattern (its decisions already span two
    sessions), and an active decision once two sessions have ended after it without revising it, are
    proposed for promotion, once ever (a no is final), with the plain warning that promotion can't be
@@ -453,20 +471,12 @@ queues the run; `kako dream run` runs what is queued, one at a time. The code is
    (`upkeep/records.py`), and links each in `meko_link`. Then, if a Context Gap answered by what
    was approved now has its memory, its search is replayed (`kako/gaps/`, Meko Cloud only).
 
-**On trial: habits nobody labelled** (`dreaming/seek.py`, `dreaming/habits.py`; Pim, Dec 22). Step 4
-counts one pair of tags written by hand, so it can find one habit. On trial are two more model steps. A
-**finder** reads the household's choices, with their reasons, and proposes habits as a situation and a
-behaviour, each choice quoted. A **checker** reads the same choices with the habits and none of the
-finder's evidence, and says for each choice whether the situation was there and whether they did it.
-It reads twice, and a third time where the two disagree; the side most readings give counts.
-Code refuses a habit that cites a choice or a quote that isn't there, holds a number or names a person,
-then applies step 4's rule to the checker's readings: at least three choices for it, across two
-sittings, none against. `kako dream habits` scores it on twenty made-up households, ten of
-them held back (`data/dreaming/habits.toml`; docs/tuning-log.md, entries 18 and 19). On those ten it
-found all five habits and accepted none on the five traps, in each of three runs. Nothing in a dreaming run uses it yet.
+Habits are tested on twenty made-up households, ten of them held back (`kako dream habits`,
+`data/dreaming/habits.toml`; docs/tuning-log.md, entries 18 and 19). On those ten the two AI steps and
+the count found all five habits and accepted none on the five traps, in each of three runs.
 
-Dreaming is a fixed workflow with one model step (extraction); the orchestrator and specialists are the
-agentic part. The docs and the video say so.
+Dreaming is a fixed workflow with three kinds of model step (extraction, and the habit finder and
+checker when there is a new choice to read); the orchestrator and specialists are the agentic part. The docs and the video say so.
 
 Dreaming is tested against a labelled set (`data/dreaming/labelled.toml`, `kako dream eval`): scripted
 sessions on the demo household with the proposals a person would expect, scored in code for what it
@@ -848,8 +858,9 @@ day; then the session is replayed, its option accepted in the household's words 
 the app's button, and it is dreamed over. It replays the scripted sessions only; asking
 new questions needs live mode with a Claude key (`KAKO_ANTHROPIC_API_KEY`). The README says both plainly and gives setup steps
 for each. Between sessions it also plays what dreaming learns in the story (`learning.toml`): before
-session 4 it ends Session 3 and dreams over it (one model call reads the session; code finds the
-pattern in the three decisions of Sessions 1 to 3), Mara approves the preference, Jun confirms the sharing of it and of
+session 4 it ends Session 3 and dreams over it (one model call reads the session; the finder and the
+checker notice a habit in the three decisions of Sessions 1 to 3, left waiting for a yes; code counts
+their tags as a pattern), Mara approves the preference, Jun confirms the sharing of it and of
 Session 1's decision record, and both are shared in Meko. So session 4's brief marks the preference
 promoted, and the debt specialist cites it though nobody in the session mentions it.
 

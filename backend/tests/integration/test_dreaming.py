@@ -103,7 +103,11 @@ def claims() -> dict[str, Any]:
 
 
 def script() -> dict[str, Any]:
-    return {"dream:s9:t1/extract/1": calls(("submit_claims", claims()))}
+    """The session's claims, and a finder that sees no habit in the story's three decisions."""
+    return {
+        "dream:s9:t1/extract/1": calls(("submit_claims", claims())),
+        "habits:2026-11-20/find/1": calls(("submit_habits", {"habits": []})),
+    }
 
 
 async def _people(engine: AsyncEngine, household_id: uuid.UUID) -> dict[str, uuid.UUID]:
@@ -202,7 +206,7 @@ async def test_dreaming_proposes_what_is_new_once_with_its_quote_and_speaker(
     assert report.status == "done"
     assert [o.outcome for o in report.outcomes] == ["new", "replace", "replace", "refused"]
     assert "not in the quote: the value ₱3,500.00" in report.outcomes[3].reason
-    ((key, _, request),) = backend.requests
+    (key, _, request), _ = backend.requests  # the second looks for habits
     assert key == "dream:s9:t1/extract/1"
     assert "₱99,000" not in request.messages[0].content  # another session's message isn't read
     assert '<data source="household">' + NEWS in request.messages[0].content

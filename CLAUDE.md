@@ -409,12 +409,13 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   delete), `extract.py` (the brief and the one structured model call, prompt `prompts/dreaming.md`),
   `habits.py` (pure: habits nobody labelled, what the finder and the checker hand in, the finder's
   evidence checked and the checker's readings counted) and `seek.py` (those two model steps, prompts
-  `prompts/habit_finder.md` and `prompts/habit_checker.md`; a trial, not yet part of `job.py`),
+  `prompts/habit_finder.md` and `prompts/habit_checker.md`),
   `job.py` (`end_session` queues a `dream_run`; `run_dream` reads the session's turns from its Meko
   conversation as the agent that wrote them and its extracted memories (`search_memories`),
   extracts, classifies and proposes in one transaction, and marks the run done or failed with why)
   and `memories.py` (`settle_memories` links or deletes each candidate, `check_extracted` is V-14,
-  `forgotten` marks one upkeep deleted); `patterns.py` (pure: three choices the same way by option
+  `forgotten` marks one upkeep deleted); `habit_store.py` (habits against Postgres: the choices to read, only when
+  one is new, and each habit that held as a proposal, once); `patterns.py` (pure: three choices the same way by option
   tag, across two sessions, none the other way) and `promotion.py` (steps 4 and 5 at the end of each
   run, and promotions also after each approval: `preference_pattern` proposals, and `promote` ones
   for an approved preference or a decision two sessions have held, once ever). `upkeep/` is Meko upkeep: `sentences.py` (a fact as one
@@ -575,6 +576,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   from low to `improved` with both scores stored once its answer is approved through the API, a
   replay waiting for upkeep and for indexing, at most 5 a run, the refusals, a Meko with no
   self-learning, and `kako gaps` on local Meko;
+  `test_habit_facts.py` a habit as a fact (its one sentence, several at once, one for each
+  situation) and what code refuses, and `tests/integration/test_habit_dreaming.py` the run after
+  Session 3 proposing one with its quotes, once, and looking only when there is a new choice;
   `test_promotion.py` patterns, promote payloads, decision records and the fake's promotion, and
   `tests/integration/test_promotion.py` the demo household's three decisions: the pattern proposed
   once, the offers, a no that is final, the second confirmation through the API and the command

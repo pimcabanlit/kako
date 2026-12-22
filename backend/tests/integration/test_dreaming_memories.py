@@ -38,6 +38,7 @@ from tests.integration.test_dreaming import (
     _session,
     _settings,
     claims,
+    script,
 )
 from tests.support.models import ScriptedBackend, calls
 
@@ -56,7 +57,7 @@ def named_script() -> dict[str, Any]:
     found = claims()
     found["claims"][0]["memories"] = ["m2"]
     found["claims"][1]["memories"] = ["m1", "m9"]  # m9: no such memory, dropped
-    return {"dream:s9:t1/extract/1": calls(("submit_claims", found))}
+    return {**script(), "dream:s9:t1/extract/1": calls(("submit_claims", found))}
 
 
 async def _memories(meko: Meko, conversation_id: str) -> dict[str, str]:
@@ -115,7 +116,7 @@ async def test_each_extracted_memory_ends_linked_or_deleted(
     session, run_id, report, backend = await _run(migrated, settings)
 
     # Extraction saw Meko's three memories as data, never Kako's own.
-    ((_, _, request),) = backend.requests
+    (_, _, request), _ = backend.requests  # the second looks for habits
     brief = request.messages[0].content or ""
     assert f'- m1: <data source="meko">{EXTRA}</data>' in brief
     assert f'- m2: <data source="meko">{SAME}</data>' in brief

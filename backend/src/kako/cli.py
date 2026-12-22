@@ -790,6 +790,8 @@ def _learned(session: str, step: Learned) -> str:
             if step.drifted
             else ""
         )
+        + "".join(f"\nIt also noticed a habit, waiting for a yes: “{h}”" for h in step.habits)
+        + (f"\nHabits weren't looked for: {step.habit_error}" if step.habit_error else "")
     )
 
 
@@ -1719,6 +1721,11 @@ async def _dream_run(session_id: uuid.UUID | None, at: datetime | None) -> int:
             for o in report.outcomes:
                 why = f": {o.reason}" if o.reason else ""
                 print(f"- {o.outcome}: {o.finding.shown}{why}")
+            if report.habits is not None:
+                for h in report.habits.outcomes:
+                    print(f"- habit {h.status}: {h.habit}" + (f" ({h.reason})" if h.reason else ""))
+                if report.habits.error:
+                    print(f"- habits: not looked for, {report.habits.error}", file=sys.stderr)
             for p in report.patterns:
                 print(
                     f"- pattern {p.status}: {p.pattern.attribute} = {p.pattern.value} "

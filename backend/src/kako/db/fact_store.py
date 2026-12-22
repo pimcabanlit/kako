@@ -24,7 +24,7 @@ from sqlalchemy import Table, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.db.models import Decision, Entity, Fact, Household, LifeEvent, Proposal
-from kako.facts.attributes import Attribute, attribute
+from kako.facts.attributes import Attribute, attribute, slot_of
 from kako.facts.model import EntityRow, FactRow, FactValue, SourceKind
 from kako.facts.proposals import (
     RECORD_KINDS,
@@ -220,6 +220,25 @@ async def _check_new(
     return attr, columns
 
 
+async def _check_no_overlap(
+    conn: AsyncConnection, new: NewFact, replaces: uuid.UUID | None = None
+) -> None:
+    """V-02: one value at a time for an entity and attribute (for a habit, one situation),
+    besides the one it replaces."""
+    slot = slot_of(new.attribute, new.value)
+    for fact in await load_facts(conn, new.household_id):
+        if (
+            fact.entity_id == new.entity_id
+            and fact.slot == slot
+            and fact.id != replaces
+            and fact.status in ("active", "replaced")
+            and windows_overlap(fact.valid_from, fact.valid_to, new.valid_from, new.valid_to)
+        ):
+            raise FactStoreError(
+                f"{slot} already has a value from {fact.valid_from}; replace it instead (V-02)"
+            )
+
+
 async def _check_one_emergency_fund(conn: AsyncConnection, new: NewFact) -> None:
     """V-16: at most one account is the emergency fund on any date."""
     if new.attribute != "account.purpose" or new.value != "emergency":
@@ -280,17 +299,7 @@ async def _record(
                 conn, new.household_id, proposal_id, RECORD_KINDS, _payload_of(new, None)
             )
             await _check_unused(conn, proposal_id)
-        for fact in await load_facts(conn, new.household_id):
-            if (
-                fact.entity_id == new.entity_id
-                and fact.attribute == new.attribute
-                and fact.status in ("active", "replaced")
-                and windows_overlap(fact.valid_from, fact.valid_to, new.valid_from, new.valid_to)
-            ):
-                raise FactStoreError(
-                    f"{new.attribute} already has a value from {fact.valid_from}; "
-                    "replace it instead (V-02)"
-                )
+        await _check_no_overlap(conn, new)
         await _check_one_emergency_fund(conn, new)
         values = _row_values(
             new, columns, proposal_id=proposal_id, recorded_at=recorded_at, replaces=None
@@ -367,6 +376,8 @@ async def replace_fact(
             conn, new.household_id, proposal_id, REPLACE_KINDS, _payload_of(new, old.id)
         )
         await _check_unused(conn, proposal_id)
+        if attribute(new.attribute).several:  # a habit can change into another's situation
+            await _check_no_overlap(conn, new, old.id)
         await _check_one_emergency_fund(conn, new)
         values = _row_values(
             new, columns, proposal_id=proposal_id, recorded_at=recorded_at, replaces=old.id
