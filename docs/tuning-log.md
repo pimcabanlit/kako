@@ -1400,4 +1400,29 @@ it led to.
 - **Next:** Session 4 on both sides, the conversation set and the open set, all on Dec 22: Pim asked for it
   today, over that day's US$9 and within the plan's US$15. The predictions above stand. For option B, code now leaves only a
   label that matches what the option does.
-- **Spent on the plan so far:** US$8.58 of the US$15 approved, US$0.78 of it for this entry.
+- **Result, Session 4, kept** (US$0.2618 with the habit, 13 calls; US$0.2439 without it, 14 calls):
+  - **Option B is right on both sides:** all ₱25,050.00 on the card, paid off in 3 months with ₱4,620.01 of
+    interest, and nothing to the fund. No recommendation on either side, as predicted.
+  - **With the habit:** "The November trip was the last such cost, and it's behind you now, so that habit
+    doesn't push either way this time." It asks whether the roof and Lia's school are still ahead: "If
+    they're still ahead, A fits your habit better."
+  - **Without it:** "the last three times you chose to keep cash on hand, for the roof, Lia's school and the
+    trip", set against the card's interest.
+  - One slip is left, in a specialist's text and not in the answer: with the habit, the savings specialist
+    says that everything on the card takes 4 months and leaves the fund nothing. Its what-if kept the
+    fund's money. The label check reads an option's label only.
+- **Result, the last two sets** (first recordings, kept; the ones before are `*-run17.json`):
+
+  | Run | Score | Before (entry 17) | Calls | Cost |
+  | --- | --- | --- | --- | --- |
+  | Conversation set | **97.6%** (55 of 56 checks) | 100% (58 of 58) | 25 | US$0.5294 |
+  | Open-question set | **100%** (309 of 309) | 99.7% (308 of 309) | 68 | US$1.5282 |
+
+  - The conversation set's miss is c02's second turn: the answer says that Mara's raise "really starts
+    Feb 1", and the number check flags the date. The date is right. Mara wrote it a turn earlier, but the
+    check forgot any day written without its year, so this was a false alarm. Fixed after the run
+    (`agents/numbers.py`), because it would flag a right date in the app too. With the fix the same
+    recording passes all 56 checks. The score shown stays 97.6%, as first measured.
+  - o26, entry 17's one miss, now offers the options it should.
+- **Spent on the plan so far:** US$11.15 of the US$15 approved, US$3.35 of it for this entry. All of it was
+  spent on Dec 22.

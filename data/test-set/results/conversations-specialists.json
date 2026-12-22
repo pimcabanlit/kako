@@ -1,11 +1,11 @@
 {
  "architecture": "specialists",
  "mode": "replay",
- "run_at": "2026-11-27T03:26:02+00:00",
+ "run_at": "2026-12-22T09:29:19+00:00",
  "conversations": 3,
- "score": 1.0,
- "checks_passed": 58,
- "checks_total": 58,
+ "score": 0.9762,
+ "checks_passed": 55,
+ "checks_total": 56,
  "results": [
   {
    "id": "c01",
@@ -118,10 +118,6 @@
        "passed": true
       },
       {
-       "name": "asked",
-       "passed": true
-      },
-      {
        "name": "answered",
        "passed": true
       },
@@ -156,7 +152,7 @@
   {
    "id": "c02",
    "title": "Whose salary",
-   "score": 1.0,
+   "score": 0.9286,
    "turns": [
     {
      "turn": 1,
@@ -203,7 +199,7 @@
      "turn": 2,
      "by": "jun",
      "message": "Mine stays the same. What does her raise change for us?",
-     "score": 1.0,
+     "score": 0.8571,
      "error": null,
      "checks": [
       {
@@ -220,7 +216,8 @@
       },
       {
        "name": "numbers",
-       "passed": true
+       "passed": false,
+       "detail": "Feb 1"
       },
       {
        "name": "files nothing",
@@ -285,10 +282,6 @@
       },
       {
        "name": "conversation",
-       "passed": true
-      },
-      {
-       "name": "asked",
        "passed": true
       },
       {

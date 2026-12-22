@@ -103,6 +103,7 @@ agent's call, so a model or account that refuses them fails here first. Exit 1 o
   over Session 3 again, now with the habit finder and checker, for US$0.05 (entry 21).
 - Dec 22, later: Sessions 2, 3 and 4 and dreaming over Session 3 again, with approved habits used in
   advice; Session 4 as if nothing had been learned; the next-choice test (US$1.29); and the test set
-  with specialists, with the single agent, and without the habit. With the trial and the two runs above,
-  the AI-found habits plan has spent US$7.80 of its US$15. Details: [tuning-log.md](tuning-log.md)
-  entries 22 to 24. The conversation and open-question sets were last recorded on Nov 28.
+  with specialists, with the single agent, and without the habit. Then Session 4 again, the
+  conversation set (97.6%) and the open-question set (100%), so every set is now recorded on what Kako
+  sends today. The AI-found habits plan has spent US$11.15 of its US$15. Details:
+  [tuning-log.md](tuning-log.md) entries 22 to 25.

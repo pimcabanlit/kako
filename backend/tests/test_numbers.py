@@ -227,6 +227,19 @@ def test_the_mismatch_names_each_number_and_where(state: TurnState) -> None:
     assert "never work one out" in told
 
 
+def test_a_day_the_household_wrote_with_no_year_matches_a_day_with_no_year(
+    house: Villanueva,
+) -> None:
+    """The conversation set's c02: "from Feb 1", then a reply that says "it really starts Feb 1"."""
+    s = _state(house, message="What does her raise change for us?")
+    said = "My salary goes up to ₱72,000 a month from Feb 1."
+    s.inputs = replace(s.inputs, earlier=(KeptTurn(1, "t1", "Mara", said, "Noted."),))
+    assert _matches(s, "It really starts Feb 1.") == [("Feb 1", "date", "said")]
+    # Not another day, and not a year the household didn't give.
+    assert _matches(s, "It starts Feb 2.") == [("Feb 2", "date", None)]
+    assert _matches(s, "It starts Feb 1, 2031.") == [("Feb 1, 2031", "date", None)]
+
+
 def test_the_households_earlier_words_in_the_session_match(house: Villanueva) -> None:
     """Pim's sandbox, Nov 25: "what if my salary goes to 200000 per month", then "Jun". The
     reply to "Jun" may quote the amount back: the household said it, in this session."""

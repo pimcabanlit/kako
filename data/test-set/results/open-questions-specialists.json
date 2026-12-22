@@ -1,10 +1,10 @@
 {
  "architecture": "specialists",
  "mode": "replay",
- "run_at": "2026-11-28T01:09:27+00:00",
+ "run_at": "2026-12-22T09:29:35+00:00",
  "conversations": 30,
- "score": 0.9967,
- "checks_passed": 308,
+ "score": 1.0,
+ "checks_passed": 309,
  "checks_total": 309,
  "results": [
   {
@@ -1462,13 +1462,13 @@
   {
    "id": "o26",
    "title": "Pay down the card plan",
-   "score": 0.9,
+   "score": 1.0,
    "turns": [
     {
      "turn": 1,
      "by": "jun",
      "message": "How hard should we pay down the card now?",
-     "score": 0.9,
+     "score": 1.0,
      "error": null,
      "checks": [
       {
@@ -1505,8 +1505,7 @@
       },
       {
        "name": "2 to 4 options",
-       "passed": false,
-       "detail": "1 offered"
+       "passed": true
       },
       {
        "name": "a plan answer",
