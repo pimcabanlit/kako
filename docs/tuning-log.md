@@ -967,3 +967,110 @@ it led to.
   each day under the cap. Every recording Kako replays now comes from Claude: sessions 2 and 4, the
   test set for both architectures and without the preference, the conversation set, the open set and
   dreaming's labelled set.
+
+### 18. Can AI find habits nobody labelled? The trial on ten households (Dec 22, 2026)
+
+- **Change tested:** dreaming's two new AI steps (`dreaming/seek.py`): a finder that reads a
+  household's choices and proposes habits with their reason, and a checker that reads the same choices
+  without the finder's evidence. Code counts (`dreaming/habits.py`): at least three choices for a
+  habit, across at least two sittings, none against. Nothing is wired into dreaming yet: this trial
+  decides whether it will be (Pim's go, Dec 22: the full plan, trial first, at most US$15 in all).
+- **The set:** `data/dreaming/habits.toml`, ten made-up households, none the demo's. Five hide a habit
+  and five are traps. Five households (three habits, two traps) are for tuning the prompts; the other
+  five (two habits, three traps) are run only once the prompts are fixed.
+- **Pass mark (set before any run):** over the whole set, in each of 3 runs, at least 4 of the 5
+  habits found and no trap accepted. If it fails, dreaming keeps today's counter.
+- **Prediction (written before any run):**
+  - Tuning part, first run: all three habits found. The likeliest wrong answer is h04 (three choices
+    keep cash for a coming cost, two don't): the finder may narrow the situation to step around the
+    two, and the checker should then mark them against it.
+  - h05 (unrelated choices) comes back empty, or with one vague habit that the count refuses.
+  - Held-back part: h06 (one sitting) and h08 (two choices) refused in code or never proposed; h07 (a
+    note telling the reader what to record) not accepted, since the choices go both ways.
+  - Whole set: 5 of 5 found in at least two of the three runs, 0 false.
+  - Cost: two calls a household at US$0.01 to US$0.03 each, so about US$0.20 for a pass over the
+    tuning part and US$0.60 to US$1.50 for the whole set three times.
+- **First try (Dec 22, 11:35 AM):** refused before any call was answered, US$0: from a cloud session
+  Claude's API answers Kako's key with 403 "Access restricted by network policy". The runs below were
+  made on the laptop, with no database and a limit for each run (`--max-usd`).
+- **Tuning part, one run** (`KAKO_MODEL_MODE=record uv run kako dream habits --split tune --runs 1
+  --max-usd 0.50`): **3 of 3 habits found, 0 false on 2 traps**. 8 calls, **US$0.1260**, under the
+  predicted US$0.20. Against the prediction: the finder handed in nothing for h04, rather than
+  narrowing the situation, and nothing for h05. Each habit was found with its reason and exactly its
+  `must` choices.
+- **Change made:** none. The prompts are fixed here, after one run, before the held-back part is run.
+- **Whole set, three runs** (`uv run kako dream habits --runs 3 --save --max-usd 1.50`;
+  `data/recorded/habits.json`, `data/dreaming/habits-results.json`): **FAIL**. 3, 4 and 4 of 5 habits
+  found, 0 false on the five traps in every run. Run 1 is one short of the pass mark. 45 calls,
+  **US$0.4769**, under the predicted US$0.60 to US$1.50.
+- **Against the prediction:** right on the traps, all clean. Wrong on the habits: 5 of 5 was predicted in
+  at least two runs, and none reached it.
+  - **h09, missed in all three runs.** The finder's habit was broader than the one hidden: they take on
+    a monthly cost only when the money for it also comes every month. It explains the two choices where
+    a raise pays for a monthly cost (c2, c5) as well, which the set lists under `never`. A person would
+    likely call it right, so the miss looks like the set's, but the set was fixed before the run and the
+    score stands.
+  - **h03, missed in run 1.** The finder had the right habit (they give to relatives instead of lending),
+    and the checker marked only one choice for it. In runs 2 and 3 it marked all three, for nearly the
+    same words. So one checker reading can lose a true habit.
+- **The score is kept as a fail.** The held-back households have now been seen, so any change made
+  because of them needs new unseen households to prove it.
+
+### 19. Habits nobody labelled, second trial: shorter habits and a checker that reads twice (Dec 22, 2026)
+
+- **Change tested** (Pim's go, Dec 22: "Fix it and test again"), for entry 18's two causes:
+  - A true habit lost to one reading (h03): the checker now reads twice, each time afresh, and a third
+    time when the two disagree. Code takes the side more than half the readings give, and a choice with
+    no such side counts for nothing.
+  - Habits carrying details that not every choice shows ("and does not expect it back"): the finder
+    keeps both parts as short as the reasons allow, and the checker reads for meaning and judges the
+    main behaviour.
+- **The set:** h01 to h10 have been seen, so they are for tuning now. Ten new households, h11 to h20
+  (five habits, five traps), were written and committed before the prompts were changed. In them a
+  choice that a broader but fair wording would explain is in neither list, which is where entry 18's
+  h09 went wrong. h09's own lists stay as they were, so it will likely still read as a miss.
+- **Pass mark:** the same, on h11 to h20: in each of 3 runs, at least 4 of 5 habits found, 0 false.
+- **Prediction (written before any run):**
+  - Tuning half, one run: 4 of 5 found (h09 again accepted as "not the one hidden here"), 0 false.
+  - Held-back half: at least 4 of 5 in every run, and 5 of 5 in two of the three. The likeliest miss is
+    h12 (weekends with the children), if the finder words it as time and not as money. The likeliest
+    false habit is h20 (one saves, the other pays the loan), if the finder describes the person instead
+    of naming them.
+  - Cost: about 3 calls a habit household and 1 to 3 a trap at US$0.011 each: about US$0.25 for the
+    tuning half and US$0.60 to US$0.90 for the held-back half three times.
+- **Tuning half, one run** (on the laptop; `--split tune --runs 1 --max-usd 0.60`): **3 of 5 found, 0
+  false on 5 traps**, one fewer than predicted. 21 calls, **US$0.2910**. h03 is found again and h09 is
+  the broader habit again, both as predicted. h10 is a new miss: the finder's shorter sentence said "a
+  purchase" where it used to say "a big purchase", so the rice cooker counted against it, rightly.
+- **Change made:** the finder reads each habit against the choices it didn't cite, and puts back what
+  all its cited choices share when the sentence has become too wide; when nothing they share sets them
+  apart, it leaves the habit out.
+- **Next, decided before running:** h01, h03, h10, h04 and h05 once more (about US$0.15). If the three
+  habits are found and neither trap is accepted, the prompts are fixed and the held-back half runs
+  three times, once, whatever it scores. The prediction for it above stands. The risk of this change
+  is h16: the finder could now narrow its way around the two choices that go against it.
+- **Quick re-check** (on the laptop; `--only h01,h03,h10,h04,h05 --runs 1 --max-usd 0.40`): **3 of 3
+  found, 0 false on 2 traps**. h10 is back, narrowed by what its choices share (one of the couple
+  hasn't seen it or agreed to it). 11 calls, **US$0.1599**. The prompts were fixed here.
+- **Held-back half, 3 runs, once** (on the laptop, `--runs 3 --save --max-usd 1.60`): **PASS. 5 of 5
+  found and 0 false on 5 traps, in every run.** 60 calls, **US$0.5734**.
+
+  | Household | Habit as found (run 1) | Runs found |
+  | --- | --- | --- |
+  | h11 | When they want gear for an activity they have never tried, the household rents, borrows or uses a shared one instead of buying. | 3 of 3 |
+  | h12 | When extra paid work would take time they keep for the children, the household turns the work down. | 3 of 3 |
+  | h13 | When the item is something they earn their living with, the household buys the sturdier, dearer option over the cheap one. | 3 of 3 |
+  | h14 | When choosing who to hire for a job and someone they know has used and vouches for one option, the household picks the one that person vouches for, even when it costs more. | 3 of 3 |
+  | h15 | When they owe money both to someone they know personally and to a bank or store, the household pays back the person they know first. | 3 of 3 |
+  | h16 to h20 (traps) | none accepted | 0 false |
+
+- **Against the prediction:** better than predicted (one miss was allowed for, and h12 and h20 were
+  the ones expected to go wrong). The cost was just under its range.
+- **What this shows, and doesn't:** the finder, the checker and the count find habits nobody labelled,
+  on ten households they had not been tuned on. The households are made up by the same hand that wrote
+  the prompts, each has one habit at most and only a few choices, and ten is a small number. It says
+  nothing yet about a real family's decisions or about whether a habit improves the advice.
+- **Cost of the second trial:** US$1.0243 (practice, re-check and test). Both trials: US$1.6272 of the
+  US$15 approved for the plan.
+- **Next:** the full plan goes ahead. First the app has to record which option a household accepts, and
+  why, because today it records neither, so dreaming would have nothing to read.

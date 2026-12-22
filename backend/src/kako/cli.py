@@ -236,6 +236,31 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="write the report to data/dreaming/results.json (whole set only)",
     )
+    dream_habits = dream_commands.add_parser(
+        "habits",
+        help="dreaming's habit set: made-up households, half with a habit nobody labelled and "
+        "half traps, scored in code. It replays data/recorded/habits.json; only "
+        "KAKO_MODEL_MODE=record calls the models (and records)",
+    )
+    dream_habits.add_argument("--only", help="household ids, such as h01,h03")
+    dream_habits.add_argument(
+        "--split",
+        choices=("tune", "held"),
+        default="held",
+        help="the held-back half, which the pass mark is for (the default), or the tuning half",
+    )
+    dream_habits.add_argument("--runs", type=int, default=3, choices=range(1, 6), metavar="1-5")
+    dream_habits.add_argument(
+        "--max-usd",
+        type=Decimal,
+        help="stop before this run's model calls pass this many US dollars, never above the daily "
+        "cap; needed to record without a database, which holds the day's spend",
+    )
+    dream_habits.add_argument(
+        "--save",
+        action="store_true",
+        help="write the report to data/dreaming/habits-results.json (the held-back half only)",
+    )
 
     proposals = commands.add_parser(
         "proposals", help="what waits for the household's yes or no, and their decision"
@@ -434,6 +459,16 @@ def main(argv: list[str] | None = None) -> int:
             return asyncio.run(_dream_settle(args.at))
         if args.dream_command == "check":
             return asyncio.run(_dream_check(args.household))
+        if args.dream_command == "habits":
+            return asyncio.run(
+                _dream_habits(
+                    args.only,
+                    split=args.split,
+                    runs=args.runs,
+                    max_usd=args.max_usd,
+                    save=args.save,
+                )
+            )
         return asyncio.run(_dream_eval(args.only, household_id=args.household, save=args.save))
     parser.error(f"unknown command {args.command}")
     return 2
@@ -1824,6 +1859,90 @@ async def _dream_eval(only: str | None, *, household_id: uuid.UUID | None, save:
             json.dumps(report.as_json(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         print(f"Saved {path}")
+    return 0 if report.passed else 1
+
+
+async def _dream_habits(
+    only: str | None, *, split: str, runs: int, max_usd: Decimal | None, save: bool
+) -> int:
+    import json
+    from dataclasses import replace
+
+    from kako.agents.chat import ModelError
+    from kako.agents.model_manager import ModelManager, chat_backend
+    from kako.agents.spend import MemoryLlmLog
+    from kako.db.engine import make_engine
+    from kako.db.llm_log import DbLlmLog
+    from kako.demo.sessions import RECORDED_DIR
+    from kako.evals.habits import (
+        RESULTS,
+        HabitResult,
+        HabitSetError,
+        read_habit_set,
+        render_habits,
+        run_habits,
+    )
+
+    settings = get_settings()
+    recording = settings.recorded_responses or RECORDED_DIR / "habits.json"
+    mode = "record" if settings.model_mode == "record" else "replay"
+    settings = settings.model_copy(update={"model_mode": mode, "recorded_responses": recording})
+    if max_usd is not None:
+        if max_usd <= 0:
+            print("--max-usd is above 0.", file=sys.stderr)
+            return 1
+        cap = min(max_usd, settings.daily_spend_cap_usd)
+        settings = settings.model_copy(update={"daily_spend_cap_usd": cap})
+    elif mode == "record" and settings.database_url is None:
+        # The daily cap adds up what `llm_call` holds: without it, only a cap for this run is left.
+        print("KAKO_DATABASE_URL is not set: give this run a limit, --max-usd.", file=sys.stderr)
+        return 1
+    if save and (only or split != "held"):
+        print("--save writes the held-back half: leave out --only and --split.", file=sys.stderr)
+        return 1
+    try:
+        cases = read_habit_set()
+    except HabitSetError as exc:
+        print(f"The habit set can't be read: {exc}", file=sys.stderr)
+        return 1
+    if only:
+        wanted = {c.strip() for c in only.split(",") if c.strip()}
+        unknown = wanted - {c.id for c in cases}
+        if unknown:
+            print(f"No such households: {', '.join(sorted(unknown))}", file=sys.stderr)
+            return 1
+        cases = tuple(c for c in cases if c.id in wanted)
+    else:
+        cases = tuple(c for c in cases if c.split == split)
+    try:
+        backend = chat_backend(settings)
+    except ModelError as exc:
+        print(f"No model to look for habits with: {exc}", file=sys.stderr)
+        return 1
+
+    def progress(r: HabitResult) -> None:
+        print(f"{r.case.id} run {r.run}: {len(r.held)} accepted", file=sys.stderr, flush=True)
+
+    started = datetime.now(UTC)
+    url = settings.database_url if mode == "record" else None
+    engine = make_engine(url) if url is not None else None
+    try:
+        log = DbLlmLog(engine) if engine is not None else MemoryLlmLog()
+        manager = ModelManager(settings, backend, log)
+        report = await run_habits(
+            manager, cases, runs=runs, mode=mode, at=started, progress=progress
+        )
+        spent = await log.spent_since(started)
+    finally:
+        if engine is not None:
+            await engine.dispose()
+    report = replace(report, cost_usd=spent)
+    print(render_habits(report))
+    if save:
+        RESULTS.write_text(
+            json.dumps(report.as_json(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        print(f"Saved {RESULTS}")
     return 0 if report.passed else 1
 
 

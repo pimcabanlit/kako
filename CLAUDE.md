@@ -128,8 +128,8 @@ The setup script can still be running when Claude Code reads its config, so the 
 `meko` first, as a command that waits for the `meko` binary, starts Meko, then bridges to its
 HTTP endpoint with `mcp-remote`. That also restarts Meko in a resumed container, which doesn't
 run the setup script again. The command is built in three lines because the environment's setup
-script allows at most 200 characters a line; it registers exactly the same command. Keep the
-version in step with the one tested below.
+script allows at most 200 characters a line; it registers exactly the same command. It installs
+Meko's newest release, because Meko takes old ones down and a pinned one then installs nothing.
 
 ```
 # Kako: local Meko + Meko's Claude Code plugin, at user scope (sessions start above the repos).
@@ -142,8 +142,8 @@ if [ -d kako ]; then
   MEKO_CMD="$MEKO_CMD"'"$HOME/.local/bin/meko" start >/dev/null 2>&1; '
   MEKO_CMD="$MEKO_CMD"'exec npx -y mcp-remote@0.16.6 http://127.0.0.1:7777/mcp --allow-http'
   claude mcp add --scope user meko -- sh -c "$MEKO_CMD" || true
-  curl -fsSL https://github.com/yugabyte/meko/releases/download/meko-v1.20261126.1/install.sh \
-    | sh -s -- --version 1.20261126.1 --no-service --non-interactive || true
+  curl -fsSL https://github.com/yugabyte/meko/releases/latest/download/install.sh \
+    | sh -s -- --no-service --non-interactive || true
   ~/.local/bin/meko start || true
   claude plugin marketplace add yugabyte/meko-skills || true
   claude plugin install meko-agent-skills@meko-agent-skills --scope user || true
@@ -164,6 +164,10 @@ about 3 seconds.
 Nov 27, 2026: Meko took the 1.20261116.0 release down (its install.sh answers 404), so CI
 and the block above moved to 1.20261126.1, the release `releases/latest` pointed to that day. The
 full test suite passed on it, unit and integration on local Meko.
+
+Dec 22, 2026: 1.20261126.1 was taken down too. CI moved to 1.20261215.0, the newest that day (the
+full test suite passed on it), and now falls back to Meko's newest release, with a warning, when the
+pinned one is gone. The block above stopped naming a version for the same reason.
 
 Rules:
 
@@ -226,6 +230,7 @@ uv run kako gaps sync                     # Context Gaps: each new weak search i
 uv run kako gaps list                     # the gaps, their questions and outcomes (--status open|answered|verified|dismissed|all, --household)
 uv run kako gaps answer <gap> <proposal>  # tie a gap to the proposal that answers it (one that writes a fact); `dismiss <gap> --by Jun` closes one
 uv run kako gaps verify                   # replay each answered search once its answer is approved and in Meko (selflearning_verify; also after each approval's upkeep) (--gap)
+uv run kako dream habits                  # the habit set: made-up households, half with a habit nobody labelled and half traps; the held-back half has the pass mark, replayed from data/recorded/habits.json (--split tune, --only, --runs, --save; KAKO_MODEL_MODE=record spends, with --max-usd when there is no database)
 uv run kako dream eval                    # dreaming's labelled set, replayed from data/recorded/dreaming.json; exit 1 under 90% found or on any unquoted number (--only, --household, --save)
 ```
 
@@ -245,7 +250,7 @@ In a cloud session, start the local services first: `meko start` and `service po
 
 CI (`.github/workflows/ci.yml`) runs the same lint, type check and tests on every pull request,
 against a Postgres service and local Meko installed from its GitHub release at the version pinned
-there (keep it in step with the setup block above). It sets `KAKO_REQUIRE_INTEGRATION=1`, so a
+there, or its newest when that one is gone. It sets `KAKO_REQUIRE_INTEGRATION=1`, so a
 missing test variable fails instead of skipping. It never touches Meko Cloud and uses no secrets.
 
 ## Code layout
@@ -380,7 +385,8 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   scored in code on what the orchestrator was sent and on the answer, and the open-question set
   (`data/test-set/open-questions.toml`) the same way, with each answer's kind, sources and labels; `evals/dreaming.py` dreaming's labelled set
   (`data/dreaming/labelled.toml`): each case's expected, maybe and forbidden proposals, the score
-  and the cases run through extraction and classification; `evals/results.py` reads the saved
+  and the cases run through extraction and classification; `evals/habits.py` the habit set
+  (`data/dreaming/habits.toml`), each accepted habit scored by the choices marked for it; `evals/results.py` reads the saved
   test-set and dreaming results for the metrics page, and `evals/preference.py` the learned
   preference's effect (the questions that should cite it, each side scored with every check and
   without the one that names it). `db/metrics_read.py` reads the metrics page's rows (each turn's
@@ -394,6 +400,9 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   correction, same, conflict, refused or deferred, and the proposals it makes), `candidates.py`
   (pure: which memories Meko extracted are candidates, and each one's fate: waiting or
   delete), `extract.py` (the brief and the one structured model call, prompt `prompts/dreaming.md`),
+  `habits.py` (pure: habits nobody labelled, what the finder and the checker hand in, the finder's
+  evidence checked and the checker's readings counted) and `seek.py` (those two model steps, prompts
+  `prompts/habit_finder.md` and `prompts/habit_checker.md`; a trial, not yet part of `job.py`),
   `job.py` (`end_session` queues a `dream_run`; `run_dream` reads the session's turns from its Meko
   conversation as the agent that wrote them and its extracted memories (`search_memories`),
   extracts, classifies and proposes in one transaction, and marks the run done or failed with why)

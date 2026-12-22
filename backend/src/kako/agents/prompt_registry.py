@@ -1,9 +1,10 @@
 """Every agent prompt, with the version that was used: one place to load them.
 
 Kako's prompts are Markdown files in `kako/agents/prompts/`: the shared rules (`common`), one per
-role (`orchestrator`, the four specialists, the single-agent baseline `single`) and dreaming's. The
-repo is their record: a change to one is a reviewed PR, and a recording replays only against the
-text it was made with (`chat.ChatRequest.digest`).
+role (`orchestrator`, the four specialists, the single-agent baseline `single`) and dreaming's (its
+extraction, and the habit finder and checker). The repo is their record: a change to one is a
+reviewed PR, and a recording replays only against the text it was made with
+(`chat.ChatRequest.digest`).
 
 Each prompt comes with a `PromptVersion`: its name, where it came from and the SHA-256 of its text
 as loaded (before code fills in `{glossary}`). Every model call logs the versions of the prompts in
@@ -22,7 +23,16 @@ from importlib.resources import files
 from typing import Any, Final, Literal, get_args
 
 PromptName = Literal[
-    "common", "orchestrator", "budget", "debt", "savings", "goals", "single", "dreaming"
+    "common",
+    "orchestrator",
+    "budget",
+    "debt",
+    "savings",
+    "goals",
+    "single",
+    "dreaming",
+    "habit_finder",
+    "habit_checker",
 ]
 PROMPT_NAMES: Final[tuple[PromptName, ...]] = get_args(PromptName)
 PromptSource = Literal["repo"]

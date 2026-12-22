@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  MEKO_VERSION: 1.20261126.1
+  MEKO_VERSION: 1.20261215.0
 
 jobs:
   backend:
@@ -53,8 +53,16 @@ jobs:
 
       - name: Install local Meko ${{ env.MEKO_VERSION }} from GitHub
         run: |
-          curl -fsSL "https://github.com/yugabyte/meko/releases/download/meko-v${MEKO_VERSION}/install.sh" \
-            | sh -s -- --version "${MEKO_VERSION}" --no-service --non-interactive
+          # Meko takes old releases down (twice so far). When the pinned one is gone, use its newest
+          # and say so, so a pull request isn't stopped by it: the tests still decide.
+          releases="https://github.com/yugabyte/meko/releases"
+          if curl -fsSL "$releases/download/meko-v${MEKO_VERSION}/install.sh" -o "$RUNNER_TEMP/meko.sh"; then
+            sh "$RUNNER_TEMP/meko.sh" --version "${MEKO_VERSION}" --no-service --non-interactive
+          else
+            echo "::warning::Meko ${MEKO_VERSION} can't be downloaded, so CI used Meko's newest release. Update the pin here and in CLAUDE.md."
+            curl -fsSL "$releases/latest/download/install.sh" -o "$RUNNER_TEMP/meko.sh"
+            sh "$RUNNER_TEMP/meko.sh" --no-service --non-interactive
+          fi
           ~/.local/bin/meko --version
 
       - name: Start local Meko

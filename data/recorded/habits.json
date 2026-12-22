@@ -1,0 +1,3327 @@
+{
+ "format": 1,
+ "calls": [
+  {
+   "key": "habits:h11:r1/check#1/1",
+   "request_sha256": "af0dc23a2bdc60cec05404b28937a88a4fc3cf5f100d6877c0f756cea4bce19c",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "c2: the situation is not there, since Nena already runs every morning. The choice is about replacing worn-out shoes, not getting gear for something new, so did = not_about.",
+    "tool_calls": [
+     {
+      "id": "toolu_01GN6eqgMieVcqN2XqHhiNCN",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1763,
+    "output_tokens": 255,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3232,
+    "cache_write_tokens": 1759,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "c2: the situation is not there, since Nena already runs every morning. The choice is about replacing worn-out shoes, not getting gear for something new, so did = not_about."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01GN6eqgMieVcqN2XqHhiNCN",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h11:r1/check#2/1",
+   "request_sha256": "af0dc23a2bdc60cec05404b28937a88a4fc3cf5f100d6877c0f756cea4bce19c",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "c2: the situation isn't there, because Nena runs every morning and running isn't new to her. The choice is about replacing gear she already has, but buying was still the option she took. Should did be no or not_about? The habit's behaviour is renting or borrowing instead of buying gear. That decision does come up here, so I'll mark did as no.\n\nc4: the choice is about which day to pay dues, so I'll mark did as not_about. Applied could be no, since this isn't about gear for a new activity at all. I'll go with no.",
+    "tool_calls": [
+     {
+      "id": "toolu_01FnfzrdU5okiRwxNxSossX1",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1763,
+    "output_tokens": 364,
+    "cached_tokens": 1759,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4689,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "c2: the situation isn't there, because Nena runs every morning and running isn't new to her. The choice is about replacing gear she already has, but buying was still the option she took. Should did be no or not_about? The habit's behaviour is renting or borrowing instead of buying gear. That decision does come up here, so I'll mark did as no.\n\nc4: the choice is about which day to pay dues, so I'll mark did as not_about. Applied could be no, since this isn't about gear for a new activity at all. I'll go with no."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01FnfzrdU5okiRwxNxSossX1",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h11:r1/find/1",
+   "request_sha256": "895fa28f627ff47828b6b486382c8f58557ac99a0b755fd3a38510840c508498",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Two habits were considered and only one holds. When something is new to the household, they rent, borrow or use a shared item before buying. Choices c1, c3 and c5 show it, across three sittings. c2 (buying new running shoes) fits too: shoes are an established, daily need, not something new to try, so it doesn't count against the habit.",
+    "tool_calls": [
+     {
+      "id": "toolu_01KMd9BHW3cViHMMrN638KEr",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"they want gear for an activity they have never tried\", \"does\": \"rents, borrows or uses a shared one instead of buying\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"I've never done this before. Rent one first and see if I even like it.\"}, {\"choice\": \"c3\", \"quote\": \"I haven't baked a thing in my life. Borrow hers for a while, then we'll see.\"}, {\"choice\": \"c5\", \"quote\": \"It's all new to him. Let him use the school's until we know he'll stick with it.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2175,
+    "output_tokens": 321,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4392,
+    "cache_write_tokens": 2171,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Two habits were considered and only one holds. When something is new to the household, they rent, borrow or use a shared item before buying. Choices c1, c3 and c5 show it, across three sittings. c2 (buying new running shoes) fits too: shoes are an established, daily need, not something new to try, so it doesn't count against the habit."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01KMd9BHW3cViHMMrN638KEr",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "they want gear for an activity they have never tried",
+         "does": "rents, borrows or uses a shared one instead of buying",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "I've never done this before. Rent one first and see if I even like it."
+          },
+          {
+           "choice": "c3",
+           "quote": "I haven't baked a thing in my life. Borrow hers for a while, then we'll see."
+          },
+          {
+           "choice": "c5",
+           "quote": "It's all new to him. Let him use the school's until we know he'll stick with it."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h11:r2/check#1/1",
+   "request_sha256": "5b9ce22d7991f1bafd1c57cd288ff42485087e66d16641a73a74382eaf289aa0",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01SAVFXf5ZNEra5UpxXf5aDS",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1765,
+    "output_tokens": 415,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 5075,
+    "cache_write_tokens": 1761,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSogkKEAgkGAI4AUIIdGhpbmtpbmcSDE3+eTN+YSHs20qfDRoMld10m+XC3yEi56zvIjBsez4uIPMDwLzmrQfX/p3OXpSttbEJKQBVnz/N8YUhwBbejW5xdd7HgXNglWFHRX8qvwiTEsm54zjoUMnnOMwpQ2vf2kh8EYEeMuFsCSsB9Sh5E7278X3TZ4rZo73rYbTxHMXbQtz989Nz1NW+lWPRsoPjIbHJSh6kPdi06cnKz6V0iDO+KSGaD1hL+4O72mpkVC+y2iZxtxL14jWDcSTEZbHz/8n5plWriOMrvtGM9byps90jhzipveIlThxS+RpAowqTPVu/f8rkjXgI3zHzWirpWAiVDAsFAyhf68/m5aENM4cg34x+VORkOK2yCdF2q2FunsdN5XB1D8s71gQq+Yq9rWlM8a0tmaZ447tWkhDOG01Nq09mjg0ylGGDr6At8dBUVzc9PrJNexzezo2wjZtPHuh+UrOXsGJ320q3S9qYzXDi3cid8Ri6mws94m+dGSb/b78eJgLTkd3MI8Jw+4jJUpH+FbBJdll5813i/OXImcKdUbFisrH30yYCdyjOyAnK1n7ayRuV0xgo+DtU3gBCexfzqzZbM4uqg1QfF+VIEXivRAN4ogWDK9Dhu2ZxUr5xCIeAjN+kuurKPZNidfzpYuzNOYpeo/7VltauT51yrvqmP+jcMIAXzH8qPcr7VJQoxBj7L8dkJGh53evcaa/aGHiRtwloB1VhlOY5pLoTm0sC9Ko9CDxFiLzD0JwRzL/zqirKp7mxhVc6x0EDJ6bYMdgtqbtle5esKrXQk08M7I58cCHMeLE8Hg5eHLXrcemV7sppgH3V9iqkld0EWb3WB9lBgwVTKL2SZ/ByI/Ol2qd4lqJ6CvuaAFwRfWd7C32QwcrBX33vCGrOblQJFeOasW30EPGh/zPwWs23e5wLSEk58Tg2/eWm5KnSNYH8OEE7eSSBRjgGJHK+m7PGl3A/Dqe7nQk/han29hGQa7aRQohEaNXELZ/JzPJf5GZODAo0gcNtSH8IE6/tt9q9GIC0A4H5QLXScUHMNIywAOJFrFOc6OfeXR7fdc5fl16mVHUiNrxjpu+s8xMvY6xhfZpaN9kB2jA76fLzrm1WRsjbsndYceVDiPs664LTJbPTPATM0F/FVfuPXs3cPsNVOYSM633neBklzzjTzCM6YQPmWX1Kv4/9RFOCkfyluuyhVRHDKyF17lvWizFI97A9oW6g9I5GGQQmxgd+qdrzgirIYW52kuZdSHVc/Ss1aFXm2u2ogc9rPv6GjPJw1mca4A0m6oP9O3GA6V1XMWBKMuugkq55ny4xvBb9gkwzk3weiSywi0/XmqMtHniTzQodHkFn+p0pv5r0asD3Xp3JOItVNFEf8PVLelDoEIxWzqCZFdrir/f7Eqrli9zqRnLk+td3fDmN5j1BJ40DLUfAwR/B0Sd4xcgrVYYxmOmkHFCYZQzEkxi4NGdZHm/qyREYEIYuSiecsxYM/idAPR5lCSoDwRxeBsATdbtBV+ccIBR6i2ssbGrh/BudQoxRqzWNlduuAhSiV/YDyWEOheTc4sIsGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01SAVFXf5ZNEra5UpxXf5aDS",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h11:r2/check#2/1",
+   "request_sha256": "5b9ce22d7991f1bafd1c57cd288ff42485087e66d16641a73a74382eaf289aa0",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01W48QfAtV9pmaB3C8Vf3oyY",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1765,
+    "output_tokens": 442,
+    "cached_tokens": 1761,
+    "finish_reason": "tool_calls",
+    "latency_ms": 5238,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS7wkKEAgkGAI4AUIIdGhpbmtpbmcSDNpSdA9N5nUR+bq2VhoM00TECmKQZugQSvK1IjA1WT90GqeFFoie8VsM535t0uJSvzw46QdvZvRhR2rMALfaKtEE4oy1ZYvirqh/0U4qjAniKrIUI2GrlhxcF2Pb/nXHYS/GQ2rQUyeJ+TTRD64yuhUTB6xD3p/K7DorslDFgIKxW0dsW3HemWOffMlFtjrPw+j8acLbwqr0NteyhEX9EVUIcSMwKMTsUlYoo5rT8XbKWH9ToEKcbeH1YkmERsHQ6ktTKFR1tmVhOPTdQhlvoPU3ml2peM5eekdZvHF0eCt2LQ4PaBk6+0pXplpFN8FRwjUp1KSPrsO6F/p4Np+szz9AR7dArsgQu7401/771xufJC7SODVm6FSt9m2Ot4/CG5s13X2rFaCZAE5qjgLldWye4C+qKCZsRfSKGI530djmxra3GoczlWwwGkiZakXcyppvdKzkdkyAJUrI70JeBEjLXn46L5vNQYkTEU/efomKsNBIwT1CbE6wTet7Iy79QgX+15fASOOFoN+GNMTY/4NHvR6AYeIkUIfR+Mb+jAk/ssZC841I5QJpX3PCwTpgFCMGtz8vzRGJM7iyiUkgcgiM0smOJPAaiCn4vvnY7udAG8lvAdc3u0RAJ17hCNmEOGDdgLEtB/I4YHO9sK/dAQ8jZb81LSjQRTCHB9DapXek/3ihu5zfAt7s3Oqioo40g7C12bh7DP7KbTkG/Xfq6IQiWWLmgo3l2TNxoN3wgr0lyk2WGrTPP/TGwLeuwnrtyvHsE5lhe+eRapOomG1U3tfIZqcsVWFTnoIqC0uqpQITczjX5udI7ytoNe3CfG6ycoQ0I6BpNJa5IIzAbq4eWRPTFHQ5WIIQOaPR8LJX2XXRXkBSHzQB4xn4TJ2zi+jiKQLBVmUDSLZhC5tq0C7AxBlpwqDGJUcZlnItj11cP+7V1+hgdcPv7Yr6y8nYY2KWiAocMGH4QBhExtknwF+3ON9b4IcwI6nkCvmpZohVq9Jr1BUgVG/M9wzSKYxpAEReImMUHA7GqprIxdPhABEVkdjK23dV0Qmd5R9kAxs/5WvHDudCqA5s1eUwKSxi/MLzCTd/CA8c0sb5D5h1a2FZQ3lHfPCGRAm6NV7HeZ1wunSeeOqkLyMRQHblq8Up/RFHNQnZeA/26SVHgsDl2qUo0xTLIKxL/QSltiAAh59XN2d6KIVeCghKGduX0gc9xiHWYT2M1tz5m8W8+M2wfNMttGYoEeQ+5HMHhD5LsXp7+AmaQVzA16JvWny44KYfYpNZfILqFyvKpbsAoWUvqIJFEglQrsjJJt8+UDZ3CqlG2nN5AqxX6CluPFGg/99tnk8PaF9oAR51Jw4uUSZMHDvG3SELBLEvbBGFvTLkmYDXupQqzkVFBcREV1v4EBNQsJ6TEpO2qKKODVOowVcNbEndsyynQiW0kYVsuuDPaC8qxWuflpeFXe1IwUJc77wSZqc4wJmXxqbCgErpaTxXKQfdd5sAfN5xiUzlVfdyx+DtwcMCUUFUCr3ShrBYP04Ytig6j/F3fIBXP37C6mBy7MvjxjtT9bgP0x27Hzh2wYsfQs351at6MXPYgtJIEVMNiDhM06lX1c5hjxy08rzNBSbZ4/mOJes6divsMy/yMXJTSVHwz8lrca78aCgNGb0YAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01W48QfAtV9pmaB3C8Vf3oyY",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h11:r2/find/1",
+   "request_sha256": "895fa28f627ff47828b6b486382c8f58557ac99a0b755fd3a38510840c508498",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Habit: when it's a new activity nobody in the household has tried, they rent, borrow or use someone else's equipment instead of buying. c1, c3 and c5 show this, across sittings 1, 3 and 4. c2 doesn't contradict it, since running is something they already do every day.",
+    "tool_calls": [
+     {
+      "id": "toolu_013J5WzwqbRtWiutM5Tf2XMq",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"they want gear for an activity that is new to them\", \"does\": \"rents, borrows or uses someone else's instead of buying their own\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"I've never done this before. Rent one first and see if I even like it.\"}, {\"choice\": \"c3\", \"quote\": \"I haven't baked a thing in my life. Borrow hers for a while, then we'll see.\"}, {\"choice\": \"c5\", \"quote\": \"It's all new to him. Let him use the school's until we know he'll stick with it.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2175,
+    "output_tokens": 310,
+    "cached_tokens": 2171,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3572,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Habit: when it's a new activity nobody in the household has tried, they rent, borrow or use someone else's equipment instead of buying. c1, c3 and c5 show this, across sittings 1, 3 and 4. c2 doesn't contradict it, since running is something they already do every day."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_013J5WzwqbRtWiutM5Tf2XMq",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "they want gear for an activity that is new to them",
+         "does": "rents, borrows or uses someone else's instead of buying their own",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "I've never done this before. Rent one first and see if I even like it."
+          },
+          {
+           "choice": "c3",
+           "quote": "I haven't baked a thing in my life. Borrow hers for a while, then we'll see."
+          },
+          {
+           "choice": "c5",
+           "quote": "It's all new to him. Let him use the school's until we know he'll stick with it."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h11:r3/check#1/1",
+   "request_sha256": "b42bc1afcf2ef6abcec7b5bd6a043b0ff5d29569af84b2e588b4555590ca5de0",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Note on c2: the situation clearly wasn't there (Nena runs every morning, so this isn't a new activity). Still, buying is the opposite of the habit's behaviour, and renting or borrowing was possible. So I'm reading did as \"no\" rather than \"not_about\".",
+    "tool_calls": [
+     {
+      "id": "toolu_01XTp3tvBRck8aJ2rG7v3Ls9",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1764,
+    "output_tokens": 288,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3626,
+    "cache_write_tokens": 1760,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Note on c2: the situation clearly wasn't there (Nena runs every morning, so this isn't a new activity). Still, buying is the opposite of the habit's behaviour, and renting or borrowing was possible. So I'm reading did as \"no\" rather than \"not_about\"."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01XTp3tvBRck8aJ2rG7v3Ls9",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h11:r3/check#2/1",
+   "request_sha256": "b42bc1afcf2ef6abcec7b5bd6a043b0ff5d29569af84b2e588b4555590ca5de0",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Running shoes (c2): Nena runs every morning, so this isn't a new activity. The gear was on offer to buy, rent or borrow, and they bought it, so `did` is no. Dues day (c4) has nothing to do with gear.",
+    "tool_calls": [
+     {
+      "id": "toolu_01CobFeNYhEhCuaxCTBGtReT",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1764,
+    "output_tokens": 277,
+    "cached_tokens": 1760,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3594,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Running shoes (c2): Nena runs every morning, so this isn't a new activity. The gear was on offer to buy, rent or borrow, and they bought it, so `did` is no. Dues day (c4) has nothing to do with gear."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01CobFeNYhEhCuaxCTBGtReT",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h11:r3/find/1",
+   "request_sha256": "895fa28f627ff47828b6b486382c8f58557ac99a0b755fd3a38510840c508498",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Each time something was new to the household, they borrowed, rented or used a shared item instead of buying one: c1, c3 and c5, across sittings 1, 3 and 4. c2 doesn't go against this, because running was already a daily routine and not something new.",
+    "tool_calls": [
+     {
+      "id": "toolu_014xbWhV9A12oiyyjXKGy655",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"they want gear for an activity none of them has done before\", \"does\": \"rents, borrows or uses a shared one instead of buying\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"I've never done this before. Rent one first and see if I even like it.\"}, {\"choice\": \"c3\", \"quote\": \"I haven't baked a thing in my life. Borrow hers for a while, then we'll see.\"}, {\"choice\": \"c5\", \"quote\": \"It's all new to him. Let him use the school's until we know he'll stick with it.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2175,
+    "output_tokens": 297,
+    "cached_tokens": 2171,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3757,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Each time something was new to the household, they borrowed, rented or used a shared item instead of buying one: c1, c3 and c5, across sittings 1, 3 and 4. c2 doesn't go against this, because running was already a daily routine and not something new."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_014xbWhV9A12oiyyjXKGy655",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "they want gear for an activity none of them has done before",
+         "does": "rents, borrows or uses a shared one instead of buying",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "I've never done this before. Rent one first and see if I even like it."
+          },
+          {
+           "choice": "c3",
+           "quote": "I haven't baked a thing in my life. Borrow hers for a while, then we'll see."
+          },
+          {
+           "choice": "c5",
+           "quote": "It's all new to him. Let him use the school's until we know he'll stick with it."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h12:r1/check#1/1",
+   "request_sha256": "554f162624616704f6e1c0fe739ba30d510e32bfec2921dcb9a8bc5d94fca866",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_013x2cSbZBXztu7XPo4uRtxX",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1717,
+    "output_tokens": 199,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3311,
+    "cache_write_tokens": 1713,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_013x2cSbZBXztu7XPo4uRtxX",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h12:r1/check#2/1",
+   "request_sha256": "554f162624616704f6e1c0fe739ba30d510e32bfec2921dcb9a8bc5d94fca866",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01TQ2vjPGvLtgkqQANQKcFKL",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1717,
+    "output_tokens": 327,
+    "cached_tokens": 1713,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3646,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSwgcKEAgkGAI4AUIIdGhpbmtpbmcSDHJPl8h6CsV44H27FBoMlxQNFqElLIro+DUmIjDbnAGs+lkn5i2tG+VUU1sqgpUtgHx7B7GY+Yy5nOFMs1rSACBfGJzIyK1OK+95yGUq3wb1rIJjGT8n/pu1/1o/E88r1XW1OFZnJZHAjU86eM0s8c9biXZndr1C3utZxYHyEz8UEdHBiUhRLmv5pjog9yWzq43k8oECqyQ+2jx6yTXVSxrPyhFdoWUSyJOOc2NpTklbJDG6+aF69YOV+Wiabpd3bWRKcwB0ftskWjGuowggTaLNab7DJ42jqd8eUKuLDSHUZgnkFdgB5cpaKr/ylnzfvMRbX+Fb2Rbx7+Qc0wC43Ezm9+1Y3JU9jYdQkuppza01YPbCDgn4qrTe92cBi0q7muvSwokqN1fcSeH47ATME1NZw26HA5HTVp11n/oQNq/Cag6h0MFRAjNwkzoLj/K8FfAS2SbYc+4Gdpg+HAQsRsgl7BhYZviV8uWzGOa9DBuZJ4G53Ayksm7WGPVAgeVP8NDwkLhTCaft2sOfpiFRbRwkC/WYrW7xzIG0lOqTRSFPaaM4Ts9ASUOsuUlQ2YviqBLlwUdkLaKQ/o9ZxX4dCckd6bDkqBx9eAhbicxeUvKYYCcUE/4ccS4uLYrghpvyuzRp+O6n/uvACXdqFoACMKuauRXju1cY3HP2mcdBqzXRjMx3HJYUFWPuD7AWI8RjW4apvKBAEP2qm091bM8fQpQ6Vw5ImRV/sv9InuRzFlMZwWeCeaj2xA0RgUVvWJMEdvBvHGIjJd3ty4V5/cljiQ7t4YVsV8bb1E02rgqAmcbhFtCXhsyjYuwAbET6muo5L6niRfUuhzHu4WI2sxdYcKtj90F91QWzJFr7V4IArEncHSzriw+8K3M4bYo2EJB9AkrjARP3mbPeXpoRH7XrHHNK6PN4IBZkRGHpPiPpv2OrGkGUYpD9mZC5v14QHVx/8gXs7TXZTpKUSTXkMzkTABU1b7Kp3um2g1FZCHSNt5rzS9VakI3yQcgzkhFvzw/HNblZeb+Zlwfz4LTvW2grSD6Y96ecH8tnnTV7tTOcIUuVM+aS/b/icvyA017Sv8NIGwd4FBMvUXRo2ElhMPOdVD5826uS1rnG2Xl5fwS5owhubRSTEnpIDIvJfvezLD4QwsoSchoDvDOtV+Kg7MjNtw9JXsYhkn/rafbAaI+2gkxFEobKe/00rq4r4tOmXSVdvi2T665Gz/WI7AxKuips/N8MWUIPDLhOevOXkbNaFBgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01TQ2vjPGvLtgkqQANQKcFKL",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h12:r1/find/1",
+   "request_sha256": "8b00f044c3edba8fc1e87f43f347a638c2eca4f393f360a7aefd367bc0d8f791",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01Lw4rKuvstt1TREWV6ykWsp",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"extra paid work would take time they keep for the children\", \"does\": \"turns the work down\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"Saturday is my day with the kids. The money isn't worth that.\"}, {\"choice\": \"c3\", \"quote\": \"Sundays are for the children. Skip it.\"}, {\"choice\": \"c4\", \"quote\": \"I'd miss their games every weekend. No.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2141,
+    "output_tokens": 256,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2922,
+    "cache_write_tokens": 2137,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSyQYKEAgkGAI4AUIIdGhpbmtpbmcSDP5N3MTJu+DuC+1tvhoMW5KNVOFhSuFyFzaVIjBXCWWm7G2OR2DBClpRrn/zxJ9gOKRIhyuERJSOf+cPvYCOR51FHk+14QTd37klVssq5gX83dEvYcWjIF50lIkcDSAxxFBsuWlSr/iDvkIxdvcFeO/4IqLno3XXq8mNOYzhFe/E5YpaBRpsb163A12k6uyJzrLvF6Y1+WNW6pYxQDJjfScSs2A0Lw90nE2/MgeGPEhb55r6MN1BFusQrPXVA33sfzcQOupOIjjW2RnSz50XhWKSlRtyBDPtuCgNc3oPzcsxptpN758xeKNufIINQyaAUlF3VjVr+cDdaNq1s/KEQMkeGEJfW3xmAbVqBxWkIhTy3WOlXzHLgIFVD2TjFOAZZ4j1dzPeoeXrbRYnRss9+X/lJchvAV5vJ2s7lBLB+ZF4F34A2LCfxlQNMtG3nOU1G13VToSzhD0j40up7hVHUiUjiaWZTEuSZ30SPhLmvMadwuARRS/oHXNJbhYxRH3uUxxn8KzRNTwT1xHEyR9mtBPqJGTnUxjv9dIohyYm50ZDR0tyk0znB35vFOlc/xsgOr5xxdHVA2K84qjeYv4EkJpWBiV+UU9ETPbaInfW9Enx3wBCyxi9QlX8r1M+x/iJlGUaMdu+SZbJxgVxEUCGElaZd0MPMnPTd1C+5sJLZRLAN7Yw4Yy0G2NswKjHM62gafnjfO/IS7Nr9FPfOjBgTSZawrDzCb7kIBsPLnv6Gq/BkIfb8Uvs/XzYI0QbCqAsdBfRUxEMLHi171Caoarbg4vLgvaUGsi/GYto2W28hosA/dnNIZhksqdE/qZPtJsX/WgzJO/usIyO2jtheMtc27O87EZ0kZtjxqlk7nMs2vFUXux6lFJ+SHEI6gU486tFtdeCOiWMmhkf+KRE6uGW7gu0grV4r0WvCGVD8VlPwTWGXg6kCNRoqa5oI1rFC75eHdnmFUP/CNgjihdCF/84RtAWmygAIOwyUGn7dvxwUhxNaKkr9tZ/zCyrogB9tBMBc2ZcfOPA/Dn/jUJYUhcnY2WUTSEyZKLT6dQaxdP1JL8Jmhsp2ZIblSfvCkM52YZ9suyn3ELNGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01Lw4rKuvstt1TREWV6ykWsp",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "extra paid work would take time they keep for the children",
+         "does": "turns the work down",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "Saturday is my day with the kids. The money isn't worth that."
+          },
+          {
+           "choice": "c3",
+           "quote": "Sundays are for the children. Skip it."
+          },
+          {
+           "choice": "c4",
+           "quote": "I'd miss their games every weekend. No."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h12:r2/check#1/1",
+   "request_sha256": "d006c3b4cbc6155a6901c365d831602c49988ff4a04181ca30f8941e00c0bf5f",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "c2: the situation wasn't there (kids at school), so applied=no. For did: turning work down was on offer and they took it, so did=no.\nc5: applied no? The bank branch question has nothing to do with work, so applied=no and did=not_about.",
+    "tool_calls": [
+     {
+      "id": "toolu_01Rcvdh7J5sNkvjmQht5oScS",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1719,
+    "output_tokens": 279,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3720,
+    "cache_write_tokens": 1715,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "c2: the situation wasn't there (kids at school), so applied=no. For did: turning work down was on offer and they took it, so did=no.\nc5: applied no? The bank branch question has nothing to do with work, so applied=no and did=not_about."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01Rcvdh7J5sNkvjmQht5oScS",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h12:r2/check#2/1",
+   "request_sha256": "d006c3b4cbc6155a6901c365d831602c49988ff4a04181ca30f8941e00c0bf5f",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01MWCeRPhVzn8eeoMM5jPDZT",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1719,
+    "output_tokens": 346,
+    "cached_tokens": 1715,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4565,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSgwgKEAgkGAI4AUIIdGhpbmtpbmcSDFoVDjzkXhXjcfKKkBoMCggEQ/Q5p/1akEFrIjB3OBdZW8qeYA97JulJhI5EbEW70DzXnmuOcntyGZAIz7eQdGSBB2yIcaUvKav8k9cqoAepjSIU0FW/vo/wbnRX66ZUAoVTHCzX+EkMl8Lx4heQgG5S+Uwjlu7KGAQxj8IDQzIse/9JJqS814MdVm71vuKwcfr6OT03r0RwrI6UyN3Ytr0tnjsSyyNPIDKyzerc5thkJ1TIdtTwd/BLewNIukGAgGbeR5pWLnR7EFNH0dygvJHrXZyPwSkIekvaO302+0zQeRggKptICVGTbWM/pKqdds6tBkdOz/pvVMBEuyB9okw7z3xjszknKw7PU8OFjoB9urryGviTzbao0NCF+ojXkTIZQnLTOvBShEzYqG97+2mFFMPKJxHBPN+lK59LZ7GGWDJXKPS7sU29fS28pLt5Jx84rwpaIcEdgRsDzabWyZcILivzL2trL0tY9f9fS/YrgR8fzTluk06N3iLHluWnt/KXgyNBgNuiTEM+/JucSE8XxE/JGutOP4qNbo5OeswVz4mlJm3+FAlo0uIPFsJTTb/mhATiZ7pSZhuQbT7v+/jAAKjDPD2zwtxVJWDI0r6zaoLpEFa8m5//QU8HTBRl2EJ+8u9QFmKPTvPrmr+7zFXsw1NWpfOMV/tCNxO2WUExIoU/R32BrsRN/vBr4ybX7O875nvqYtOFCgybZbG9iMBKfhVq0MJWuN74odNI5TYhFDBu0JXChX4gnaPcs675X0Dbn6Zmo5KqOoGwDSVanwC1xB+merOSiczg+qKNKfiLNOMAwNkPnrGyXXW14l/hTUjEm66mHzJN7bD3tQf432x51WUacldBwdGgnoTlxSxdl3a1folobYu1AJz3sD0ZscQpGfdMoa/55j9ikp6CzKzVjZZyMPoB20eOHxixjtA9UcaFL/zdzmHoSFGXW+WVuqO4iBoQiTDPwl8m8Hz7lzVqeKW8U9h3ru7YDnfssFz56dsowFDY92aj1XSH5vPpVZYPrKEyTkZfG02ClzCQweqdBHwv00wKVuj/XktsNDLOuW0iaOMdap2HA7E8CS2aU4PdiEXQSl3FV3Oq4mK3XljpWS4ZrFHjmC17/G9C/laWydKX4RI2uePSjKxXLGwjJXpDgy64D9tbi7A5TFZT2xvvQvdU4usBc1KrtoA0eWJT8e2XhjdKrVpN9lzpKbMGWPkjuo12aq4VJurDWrD6V9B3ylfdJ0XES9Ib2Ch6EysPcZTsukZxC/0Hcbpjdi/NpIJZ30GSK/Z3U0iZtjrnaIs0wLT2MHM47zRRHmx6osTCf/4RC4NTIj4KUAWnBOvAGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01MWCeRPhVzn8eeoMM5jPDZT",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h12:r2/find/1",
+   "request_sha256": "8b00f044c3edba8fc1e87f43f347a638c2eca4f393f360a7aefd367bc0d8f791",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01TTnTxfXiuEFt9F4boRwAw4",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"extra paid work would take up the time they spend with their children\", \"does\": \"turns the work down\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"Saturday is my day with the kids. The money isn't worth that.\"}, {\"choice\": \"c3\", \"quote\": \"Sundays are for the children. Skip it.\"}, {\"choice\": \"c4\", \"quote\": \"I'd miss their games every weekend. No.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2141,
+    "output_tokens": 300,
+    "cached_tokens": 2137,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3545,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSqAcKEAgkGAI4AUIIdGhpbmtpbmcSDKwWffTRHV9U5ryMLRoMKzWGYkwjurcZhfmdIjAf/hRZD+1eWoLiLFR0RJPcMITXyzT7VbGiwKAn0pLlB40dKo/5+E89E1mEyCRWrZMqxQbRIaoyRrFKYD54hgWR9mE6gRRwKM3APURVGsEasNHpxqlhJktIDQ3QuXw+IbQNXGZoFShZOrXQwNwELzGhSjOv3ur9xaQr0IJOeaHJdujE0JMtgXMj4W1R4V4YGX3jWHn8NBPGSDRZWAO7+zYXQDcq7gGE+s8htaOpoO/ugJOnQmPAKLBWCUGgHDHhRQ8o3B429UOHeCvbZs/gM/55ErZZo/tl45FyM0X1zJFVSHs0KSbuN1i31yCy9BWOS2feT8uoxIh+WU8FqVzTkU7/2jXvtKj6ivEerePA6OB+/aQv4UUWM6oKHzplOl75eS1/PDnAzCHnBY4eEo32OjNKwFIAKyjuXTAJw2gDN91LL0CMONkbvdn33C2B0Q4Xpe9h0K5JT/abh9vezlbEXtXkK6lAImVZU+xVtQYJ3GCHr88QMLkUmLxQs0qYfKOHB3Z/CZAGMQzazC1P1sKgo7o8oylu8n13SHckSOuoiE5zgfZqnv6L8rnhsKjsn2NYj5xBkSdVW2B1UVaeIgYZzTlrkibKIVRCeFhojkg/ua0Ro9A/fqvJVV7Z5butvaHvZYjgMwB/zypbNhxgW0p6pwKMUpJpMYCaR9X6lGuSrF8sdcj44WS/fGyvGFGwAjzSwBB1jLxfYj07ok2UmLCPtAQFAURrg/ZVlzEacaAgGObpKv6DarfdjMyQpHObEdkvrJ3Lllv/KlfwLj0dUusDG5B5fjxWE4QA7r9WpH/bariIozHn5J95BEmsLRcmEqmmR6dyQCAqr9QKVfJh09tJSaUxSOvBOF2sRQ2Y9yxKStoudiFxaZEvKLlZF1rrABJbdXP7G6xCHKH27dx1ZbncZs41E9aUA/SBbAeLCyXTxluY2kgobzilol1mw98TbkNoN6EZhh1XclHX1HBKXzxnA7MsxVlYpVUJVyfcmEZVE5zPt+a4+3z/XQItObq1ITBbeLhHnw3284UPglxSyHkDuYxw046AJRdQGHFuopXK93jWlSPF0/EySqsz58W1PevKcNQCEsnzpIRxe9oUfBMB9uh4WwXwycfdPZG2y0Gt305wbYCyrCTvkdABeQCb2i1oK774lBL3dy7ytfFfIXN02Dv5pcIbYJC4haAYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01TTnTxfXiuEFt9F4boRwAw4",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "extra paid work would take up the time they spend with their children",
+         "does": "turns the work down",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "Saturday is my day with the kids. The money isn't worth that."
+          },
+          {
+           "choice": "c3",
+           "quote": "Sundays are for the children. Skip it."
+          },
+          {
+           "choice": "c4",
+           "quote": "I'd miss their games every weekend. No."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h12:r3/check#1/1",
+   "request_sha256": "cfb0d0d9be1df9ab9345cfc86a82b0d7fcb57a7d3a480c0c0e656c9edeb285f4",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01K15DTdem7y9XkY6T4qmuFa",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1717,
+    "output_tokens": 360,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4294,
+    "cache_write_tokens": 1713,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSvQgKEAgkGAI4AUIIdGhpbmtpbmcSDKN3Ebkx9p+39f/JJBoM7ub6g4lH/J9dkLVeIjAkaHVGT2atmcPBKiFMKQAKtmPpbnUWoQF7QS287C0H30x5llLvVflaQgu4urErGicq2gdbjDMuYhqd0L7QNo4SBJNY0npNZ4dkZqZI2tCzLuvfWZa+xXV2Um/FoXgb1/hTp38JzlYhKpWEl3JIsaPMhcg6Vdh64ROa+WuKG1bXqqhxEJyApc1XGJLlUuaNfpLfB8iKgzgmIeGxJRH+WPo+zGi1lRVt0CWXrd2Dbq2Fmcz9v/ctkeklKGyO5AQXx5fHfqgmKaqs+0qRD3LhVXyKAyyj/O74lJ+Bp17FPZKja/FFCYL9Ns9tA/HON/KndFkA55n9cvysNlKq2GH3YNolqPWW5naWVET39eBYm5Ov0ceszYSF7L8Y8tqRM6zN77xxl3h+KFTdDc4QfsEgyfKlNMsE27aRyYNQH76RWLyOa3FbMRoSq8y0CbAMn1UiMXbps2YDDs8s9Fyfex/HSuvc6mjEC/ZA2nXXGeXsfXVd3Y49hL5zLT7MFqTYdA1p1vC7O26E8JPivzASWmjN9ECed5t5qQFdO2J3YbVwzPKTKuc8lFHCN7+KNqw637NxHWCfs/rqHtgVPX5dXWO/FvOELJh0v1R1q+etWpb+5WhERfI90k7aQTFtoLMAVyRRRE48XcpdU74nxxWxsg9bPcYKhGdr4hTwEiiOEjiXC+zczvKjeH5I3ntjuS8er5Nbkg6IX0KBaNusQOlbP0Bjape5jLlf1uyvZnyyjUmBN28R2p9CCuJ53bRQDpnUeu9fmQymztGNmrLW6QbUdivvB5oQyUYw3PBhOF6yJhTA+uFK54NEyLmnhHtT2aVoARl89jumN++ybQIoWEhtkpRiZY+BGqQ5M13m+jnxEn+Is/pGgfqUSKGOwhMCb3HuKErJbxT3jzluUpe0GjdtApGh7qbbhJ5b/LClMEzdVkLykM0R6vDtWA8MfNhYe3VMnP3ZDIFx3Jtm6w/nj/JYVmM+8ZRl+ZACYKBNe35rsSJKhvB5lkKCHFOXtbP51w6DcuuJV4Emo8sA2Rwz0kzJTl8h8bZyAE7kixHwtpwOzgeV71qaJCWgfeOiGJrfIN4dw/hLi8ClS8NaqhF4tpDiN2xFQR4aIs30xTc7lzs1B9y03PPVo676vD4C3+KbQ5O2MmyJbVh2EOuR72p5QrGQ+k/G8uD5YW4Osn+F/ChYyv+nJF3+uewRjbR3qkHST5JhUpP5Y+nTkUhM6Gv2O5GMbWHgsVpXAEDhDWpDC9gr7anAgyu/leQBuvAQ+XoV9KwwD9l/j9UcXpTSmPJ/B6yarlsM6SK8+1W7I1Fo0LFsiAyAUZOdXC0ymsltkI8F9sl9L9l+vx+zxcEbOCKIX3NN3MZ+99Z8e+Ff+JTwyGIM6A/4GhgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01K15DTdem7y9XkY6T4qmuFa",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h12:r3/check#2/1",
+   "request_sha256": "cfb0d0d9be1df9ab9345cfc86a82b0d7fcb57a7d3a480c0c0e656c9edeb285f4",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01LZjsLZgVZtQm53AdRXXcDB",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1717,
+    "output_tokens": 339,
+    "cached_tokens": 1713,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4118,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS5AcKEAgkGAI4AUIIdGhpbmtpbmcSDBMYVcFo/mkeFv/BABoMDRmWZY16MBkJ0KtpIjCDZJXj2gyvTrWkOcbCUfxVxPhWY0yf9spqN5aj/+fmom4PPqcG4UDqs2PcGDvFs9gqgQc4f/SZlcbQPEqti/rjQCGpkz57wAgVdNLcVYUgX1MR4IgBj/7BQR1hquevZZMSib/JQ2T0tQ+kBOPwktpju54ai+x9v7k7rapgtIOGDJHW+Mayyw0+LOvWUP99cN+oApWZsxAw8kCCzibDYNjz9qqKJzoCHMUGonRi4wX+ZF1kgDd7TLP9jry5P9QX42kf2aoKZtmzBNfh08k8MtCf0GxioNxzIcDhIEJ5G1juClI3Gfn9MZVy3y/cmBouMpwVr2C6s9y4YWJtdzwCP6j3mhNkHqSpg+EVo5dgdDVPkMu3kiklnRUYuxLIrwfYMGJE4oKdODSa5d0VqxiSIlnRAjzRtY1NvtBrBP9+cjY87DUyIEWVqkGf9zY6nm3AMwVP2nmeq1fj/wS5IecSgqKZxm0TxjYiP0Vm5jduPGKXs/baJ4lNvwXi3cTrR8OoD5bFhho7AFk85vJHMXyAgDE4gDvsiHSuTGWK3ZIHZnBrjcc5XXMNeXi9jdsGk+dkqpo+0kRiZylrsewbq76xWAYg7BH9dz2Yg9Uie/oDLHFJmlz+wSMxYDIqDe9zYE47Bz3C70VjLrb9QdKp573Bpc1m2lKoXlJuJHhO/oU+77BNo118NW5dvt23nJViVzbJLN7FwGiJGnpK94ZYUJ2C6IKyU/Z4t7XtT9o2qZbT3dBoIX0WQLMLqBbAjExWRaRd1QMWiX42JqRttXi8vxprjnkzqIm1bIij1VdAGiilucWtqUKZxr9fUNLthvAaW3rsz1arVlS6h/nEPXwyz/F2iL5mcFPfqhBiFpm9hQm3jHfd53wg9XUInk65u++csdfXwzE+3pJHmM7R0pAHSKAQcpM1pxj09Ly/QQpaDheljFL+5zkADC18G34y4ERcBSlqJk6TWLschKTR8TyxuPfgKXUUGmR2CwoqKkwf0ryhgRU2mWJS/4XDbLGV79OS/t9dxfhO2F8zRUzasCF2UBfc8wGnpaXm/ZqFy4V3s8Ar/Cc2C2klLAwmJHzu7j2KgMGPekXZx9o7ews583inQ4VErezEm6anDRB+WiW9DYwNbajawVvi/IOHpWoc9QMLMvK/EshURrhi2Q2wsOrvN+fbKfY++v10kgtDR5IzejGfAc6zNAwBRuiys6jJ2uC0eyYtyiLthd1tFnjlcuvUepmdR20mBtc7MWnsRasbzci9SV0SNQyaLxcYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01LZjsLZgVZtQm53AdRXXcDB",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h12:r3/find/1",
+   "request_sha256": "8b00f044c3edba8fc1e87f43f347a638c2eca4f393f360a7aefd367bc0d8f791",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01LpLp1NvGQ94dy7ffL39yzW",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"extra paid work would take time they spend with the children\", \"does\": \"turns the work down\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"Saturday is my day with the kids. The money isn't worth that.\"}, {\"choice\": \"c3\", \"quote\": \"Sundays are for the children. Skip it.\"}, {\"choice\": \"c4\", \"quote\": \"I'd miss their games every weekend. No.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2141,
+    "output_tokens": 272,
+    "cached_tokens": 2137,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3158,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS9AYKEAgkGAI4AUIIdGhpbmtpbmcSDKkI7ZNtoieRJPvXEhoMyKc7iTNutyBOYfqRIjAZqWd8j4FuLenfJ/7qfjHl+SEvl+JWQU4DTjEJTwQtBJrsAFB7GFyTKPxvbC5MMTsqkQYiqPCSK4FPEnz9NbJ4epplVgRimF395lwyH5HzaoBG3zTDQ5wgb1614cMjEyDHegbRjZZ7Ci2+HC46lWBUp8eQlmkhMJCYAY3BP3NqO4+a08gkCCKWLfAtwg6OuLKyBaNv3awTbSLncP15ImE0QSpyJbe2QujtYvujIJq87Gj1dp5lifQb0YB96F3xX8lS8LzS6MQ7awY6zU/rDf84ShPbwQEEP5HIFqjtKBTWzx9bsOe/52TCMFoUHUmZOQ7NId4z2xXt/98L08XnEHvvTDsj7ogWqIOOHah7x9YpKDkytIn5eIul7rPR98Qke6CIpGc8ZxvAu2rZPtVJYk19p4ceDrM5uZ7jd07in5xXN1Xa0FC+Pdx5LikicSsMrfniLNceii/HgHso85oBCQGRBEHLpbA6mS9YQDsf4GYI1dxS1xncq+VhTlv4AigNHG+P/DE8j3GiHSY9hUIiJKGikSpF7EdRL9YjeP5YR/XSOQyQh9iqG/P2mDS8QdkYDxWiTpOFbQreoVLOkFYKAWKewSFEohdNIBIQNprDgos0PcLjLmohh6QW2CvdH3xwMmoGOgIHvsEaQhc0XgDvDLj+PbVsu9NA9a7HVcza41oYNiElkF4GuGaxm/g1vYA8NliuNITtLb5pM5d8+pyVc0gHJrstxmNGA2XVcjQGIXDeICQf3no/HBLCJBlNJq7UrUU5siI7fZWkzGty/JSx7u5gKUwiwWgB4mgwpwehxzXHxAmIB+1Bce8TM5RIDanp7x2GrOX6SsH4SaFx3wbUc3Yz+2M+BLOMbJ5hqYloNsZfTxgww84f+BuztNT0ILdfLkDgYBER3UES+RwsA1ZLpHlLXQNwc3MJTQ7Xw/GoK9B8mHbxtdmuN8LNVFEvbq8YpXIBWA27XgjpUZLZaY2kz3Oyn37GCV7i0oK2gE768kKbf8KcQWxwbW1i2K1EV+0/7FkUmJzwyFEwFqk2QOpjAWydHZ8yrz5G3L5UxM86/QIeia9Stqzd4fMLC+4xGlwdG21gGsa0ZzF/1uq5dii42rhFhWOq2xgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01LpLp1NvGQ94dy7ffL39yzW",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "extra paid work would take time they spend with the children",
+         "does": "turns the work down",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "Saturday is my day with the kids. The money isn't worth that."
+          },
+          {
+           "choice": "c3",
+           "quote": "Sundays are for the children. Skip it."
+          },
+          {
+           "choice": "c4",
+           "quote": "I'd miss their games every weekend. No."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h13:r1/check#1/1",
+   "request_sha256": "d9df98551eb7016e9ecc1e39089e81d7ea5f40bb9eea69034d6abe53dd3ba34d",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_014f5z3ihGkZKTHb1jSMMfyU",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c6\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1857,
+    "output_tokens": 227,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2596,
+    "cache_write_tokens": 1853,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_014f5z3ihGkZKTHb1jSMMfyU",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c6",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h13:r1/check#2/1",
+   "request_sha256": "d9df98551eb7016e9ecc1e39089e81d7ea5f40bb9eea69034d6abe53dd3ba34d",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01MXQyp8J45jP57CHpeWzgyb",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c6\", \"applied\": \"unclear\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1857,
+    "output_tokens": 400,
+    "cached_tokens": 1853,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4578,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSnAgKEAgkGAI4AUIIdGhpbmtpbmcSDEh1pstX9Ney840iyxoM9TX79ZWYLSIuvyBmIjDhjFf4yQwANEugjNtAG+uE6EQzzLMLhHHbRAUa1izoUKcH7giEzO8LkadvlUCQD+MquQfeynr0OQ+zXvLOspnP0UYgqW7GJGaZh/3IkKZxCXnaSTWx7Cc35RzTWM7eFvUEKNXQjtSWofxc/QB/eNdF/bFme6cglJIWodT9bRRI25UDzFCNAIKdxFOtj+Agglgh6JhNpiSg7qv/y+jZVAiWFnXWDdDxCKCVhelyqdqOHhuO1z1JRTeNh65uZ6LRxWb07u2IjZPwDXC5MxTs1hLCBzUBnhI1GcCJxlzrZBhVd+bsKp8w8jEoso8SjvBOy99hNzmc9dGV/fVOVFXxJ+CzhXOcCXiog5FqwklbjM+PBl8+B7lanehSuvCO4/vQHTtHSP+VuUxvCU0fYjMM7HXOjDiyKSOGsIr4c5tNftXn+qriRTSSMIaj5WAiKqqpiHsWEdQVnCtetq6Ui3x6MfXK05wfECkoqAuS03b1CZzHaHgkIXB4JoyZQzp6pG+JRDNcBGm67u+jve12moGBdHJhIKzhZin8vZsDV53Bktn2DQrxdhbJ+FrDJNCyhZJuj0CccaP1Uqmc4GgzX0dDAwNciaCwLl0jPZn8xMBgNFBZTbp8iCWEUQ7QiL5nvmm96rxtY8AqlifG6IEzmOtHCWiz/86U8DgSByWgFAK+hTA0SC6fVsEpBJLU8utszkF7/UrY9R9sYBD56MElgMrNM3RZ/PTlXgT9DihC2sy4pPs9K2jUyAM9aYrniyP4gJ92nEISIhgyvzR7rlfAKB8rmSTxIj6ISZV1CWCH6dkrSUZeOZW5uir+onJeCXNcN+ks3l5eMoRMD3O7Sd8nkYjNjq8ObKW7r3qk8Cau01nc1Xz+hLXmBPHPxBtACakx86EbhDqKhU6dClx9ZfV7nRickXBCX+H/7uRxlzUtSLjSxx1ftgRQNTEcUzjTts+4wnjTrk/P364XshBeR2CZWDMVbdsncjhl353Dd4VwoekhoStitqWIloCe19IZtv5NzGHW6+miqcjJXe17hc+PaCUyZQaBYKtte6lukbyJH+7X0P7IUnFjJSvNo1HbVPFmsYXcNg8seQmAKNFmqODRA5mk02fS5MhzLYnWaLS0vHOY1aHl/k6GcpzrMnElFZpmRaJovJZoCIj6DwIqOB7C0v3caMoWVVP3pZV+ASMhaOIM9blW3jvIhnOa+rlWuotWsdKxBVk0gZArvCFmZ64pulruD1/lIgsyrOMqKC09WLe8fw5xA7rLccHi10xEdpOA4/2jhq27zPCSDUwk5ql9rnok4tbz47AMx65OsZ5QnHsvQa7l4nJ+XS8pcsjrUy1l6hgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01MXQyp8J45jP57CHpeWzgyb",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c6",
+         "applied": "unclear",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h13:r1/find/1",
+   "request_sha256": "65bb861dd40be0261ced945a06a5ee18b4c78deca91835e9cf4089c3f21d445e",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Habit: when an item is something the household earns income with, they buy the sturdier, dearer option. c1, c3, c5 across sittings 1, 3, 5. Leisure items (c2, c4) went cheap — consistent, not counter. Could also submit the leisure habit: c2, c4 only two choices, not enough.",
+    "tool_calls": [
+     {
+      "id": "toolu_0141gccqJDL7hESo3krDWXq4",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"the item is something they earn their living with\", \"does\": \"buys the sturdier, dearer option over the cheap one\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"My dressmaking orders depend on it, so get the sturdy one.\"}, {\"choice\": \"c3\", \"quote\": \"I make my living on that motorcycle. Buy the better ones.\"}, {\"choice\": \"c5\", \"quote\": \"If it freezes I lose students. Pay for the faster one.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2268,
+    "output_tokens": 304,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3602,
+    "cache_write_tokens": 2264,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Habit: when an item is something the household earns income with, they buy the sturdier, dearer option. c1, c3, c5 across sittings 1, 3, 5. Leisure items (c2, c4) went cheap — consistent, not counter. Could also submit the leisure habit: c2, c4 only two choices, not enough."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_0141gccqJDL7hESo3krDWXq4",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "the item is something they earn their living with",
+         "does": "buys the sturdier, dearer option over the cheap one",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "My dressmaking orders depend on it, so get the sturdy one."
+          },
+          {
+           "choice": "c3",
+           "quote": "I make my living on that motorcycle. Buy the better ones."
+          },
+          {
+           "choice": "c5",
+           "quote": "If it freezes I lose students. Pay for the faster one."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h13:r2/check#1/1",
+   "request_sha256": "c6d94fa7759808690f276e7bbd1743840e4938388b9eb4093d04dc1eb4e8e2fe",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_018R6hzjrpw3C7gJ6D9cZpDL",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c6\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1859,
+    "output_tokens": 395,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4427,
+    "cache_write_tokens": 1855,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSmggKEAgkGAI4AUIIdGhpbmtpbmcSDKj/H8MGICS0GhVtrRoMbNb41bQe5nWERJePIjC3Wmyd2o+XGDCjh0yIzcwYtcD0OJ5m02TkMsniuVcm4BJycPMz2uZWJRlwKUXB7KMqtwftWXGawiwhis4Lyo/2oR7xMoIw5ArA3AwIgxw0x7Cg2OLC+8zNNRVBkIpmyHFIP2PExC8yhP74w+/12438l5tCCudyOEeFgF2iTxLlrbteLE8Z2KT12X40LhoicalEVLy4iytROTp5OLnj/1L8+6UkVCED9dlS97Wx5F+82fTznJCAkNxZNEBr3T9BJ8KuuOHdkxE5Ql2dKI893/giJTxodqkY2lw3W6Dy27PAnD36lVuZdd73JgrgR+QBoYbtKcubQw6BQYdMJ6r9eicFjn81P80hbB1R8gDjIJpXn/tQpy6//OjHmaPVbe61aOfuzo7tiWWvngTUycvIT6O/jup7UoUXpJNstLnH3qf/LQnIDWF3GpN1FiNM0V4c0aOG9LtSk7TKpp1jEMLRR8jnhV5JY3eUK7FTdKHLqIlgsjj12deIv7cdJC2waRYC8xfe+b7kqpS3XJ2zYRem9FIpbw2rNha5VhbYt3PzoRdOce3nKbBPKaBqTQauiw6uXKbrocQz+MQLOFMabS0hvyDpl1cOy1aBSHOBjNKrHRW1reSyOir96avoayB+KbfajiNp+al2ch/QpzWWTSaY5wcR863xCgpLRFb0HHotFrpx/a8ji7MjBELXB+jjAHMwbjwmD5Xl9EoINCnDlLubxIqa2lDc2VqGIKpISkVOrmmyEPHTTAgCeUNkE+YKAbDLY6Oz7XnWxwgDkc3YN2zcfi6X8/HzLtqZyB0HSNR7/TKNVDUDa6QX7xRr3mEzwN1p4PXu6MuTeFWSO+ejLTb6Zj74YsGAh+4nm7XmW5ggegt3di687WU34Qj/xwIqK7BoH0LBZkHVU3b3d/FgAjYenUABxHnXC3/hQYpnL499hCCmFFQ4vDIoYMTtoCZgBVRBodZbLjg/pEDDf/NCXZbgN5UoaQiRO85IbUBoVRf9Qin2pONlds1/GJ5dYHbppYECU1MI5m8Lxz8zDN5pGrfxWvZ3dcCoWJXflyYMHdKf5R40LmVor1eM0jHR0cIbIH+/qbU1+XXeQq8xCVNfNp8+egJjI57Uxy2DWNYzBt7p2I0GV73ZteWBTgVMtZZSzvafX0Zf5G4vR/jNVJes89AUjaya1/QYlhz4reVxp4eczbjmllp43s9Tb3yPXg2O0Pq8LY4ux5+errAzItUUmEs9UYJyKM2ClHa8Gjvk3AIybM1arJ1B6ff5vuDcgr91/VPeYBZEZX93Prh6HE1NSCVSyxxeHGwvj4L2ctRu0pZ06M5Co0JRE6QSIsJyLcgYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_018R6hzjrpw3C7gJ6D9cZpDL",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c6",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h13:r2/check#2/1",
+   "request_sha256": "c6d94fa7759808690f276e7bbd1743840e4938388b9eb4093d04dc1eb4e8e2fe",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01P17LniTekJJ72KC6DmuTGb",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c6\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1859,
+    "output_tokens": 419,
+    "cached_tokens": 1855,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4573,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS2QgKEAgkGAI4AUIIdGhpbmtpbmcSDHDhmvTdsfBqbHgAARoM6vGVkf9hNLWPh14ZIjCr9OuVpCXKGYhcsIlO2rOjUzhT2NNDKX56t+1+K68pitw2D/Sz0o+0SCApDOGW2U8q9gd9BMyr8XrFW75uCtuDY0F94eafMiPGxSXxmswb9OHHNNEJwbV8VBT3uR3MhMBRx2+mm0e+afEruViHYcqMmLANyFFoaGAcBoA3mJYIAGWk2hwEAnxlqHQojPOMqwk+Jqt7NmtXl+iJb6NpJ7zeXD8RC6Lv90TzKxaYHgs6bkoh5KF313J9cQKPQF2X93YzZ4ZD0dM9lfKqf+41KQZsA8xxeHcD2dKZ4Q7XaXykYC0yhvbmBARfOEIo8ump1sQ7EytWpMRpmcWndhjk6QPt6ibU7pMfrE2NIUxk5gyMaH+n2QT6wGX1e94ug3kNY0zQPhtWU1WIlH5k8iLzC82WDZBgOyqSwp+zhuICizgLUIZwLyPNBjb0KZyqAX6q0pEEWpf7Lh/nJNejcmcYv0dPv6Td9DFKFBBXQOVMzR0zJmdkBXcQul8/Jt431pGsI7xwNGkjzNt/YFnATEth5m+wUUqDU54pXpxGIyPYExm2VBtHsB4LiQDaSMfj3g1OdlO/ZvjAlYcUASWqKP0VmKTnpBOIr4vXJ39BcFTCI5eyrA4e5uFc952x3kFOlPyUTGJtni3/zsqf0yn2Le+9ZNoOGhKJCZ+KqK5v1IBWEoUU7tjscI83L++p+BuI/BXlbzS48YbHgE2zwwftO2ra8C0LbqtAxaw2STHGyH0jy3mAOizBLslMAZeXslnx3FUeeZL62xN4o2JoPEi/cmzGGZ1RWfhwCXDnuQOT+FjKHuuv7g9NT/aq33vyoiF27Ev0KAycmK6eJlcoYLyyjBgYvp9creZ7AnkSCuoh5+fQhcpBRgTqBDGLogJMJ6kBznuq1oxKgatDJzT4fLqLLHLmLAnx9ImeeHvLlFFpdh2pMHJGE0Dy7ryUZDvXL86di/bOYt6TSM1pTslCI20cDPfHEz5UduWht7HNBweu3mM9n7TRqEk1a8ZWA3a9GJ73F5EuJtW2GYWeGA69K01Ng6U09mty6QbvDbYmuIGUghoMvs04+BgufAFraCMeUwZu+oDwNWF/VkKaP9n+LjLOwfzJcG/b96DoKOyUol+V6WvAbuvxSZiM3slUpBwCFhn3A9Uf03qwMKkziETlFCAFXWXRVe8NByy9ilCW9Yg/uENd1rEjZn817V5tDbi/0vquif29TBK5JvvlaYabAOR0X4MCfHUX9fO6cVJQTA5hLImajGwaJmpAXTdBzrSqfbb5IbaOLigUwDuQhpnWM+Er0TUcUi107Pehm60WfLe6g2aunDNcyUhP+v1AZi7xVmoKdnzWQ/LVr/4FZmgmvS59qWcr0UhZedX+vgSca4MSlO3DtbRlAFNXOcGKioyG0qqTvVn/zGg6L5xga/IqJCoYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01P17LniTekJJ72KC6DmuTGb",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c6",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h13:r2/find/1",
+   "request_sha256": "65bb861dd40be0261ced945a06a5ee18b4c78deca91835e9cf4089c3f21d445e",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Habit: when an item is something the household earns money with, they buy the sturdier, dearer option. c1, c3 and c5 show it, from three sittings. In c2 and c4, where the items were only for fun, they chose the cheap one, which fits the same habit.",
+    "tool_calls": [
+     {
+      "id": "toolu_01K7UKMqnMpiEenCcXsxrhdi",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"the item is something they earn their income with\", \"does\": \"buys the sturdier or better, dearer option over the cheap one\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"My dressmaking orders depend on it, so get the sturdy one.\"}, {\"choice\": \"c3\", \"quote\": \"I make my living on that motorcycle. Buy the better ones.\"}, {\"choice\": \"c5\", \"quote\": \"If it freezes I lose students. Pay for the faster one.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2268,
+    "output_tokens": 285,
+    "cached_tokens": 2264,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3448,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Habit: when an item is something the household earns money with, they buy the sturdier, dearer option. c1, c3 and c5 show it, from three sittings. In c2 and c4, where the items were only for fun, they chose the cheap one, which fits the same habit."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01K7UKMqnMpiEenCcXsxrhdi",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "the item is something they earn their income with",
+         "does": "buys the sturdier or better, dearer option over the cheap one",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "My dressmaking orders depend on it, so get the sturdy one."
+          },
+          {
+           "choice": "c3",
+           "quote": "I make my living on that motorcycle. Buy the better ones."
+          },
+          {
+           "choice": "c5",
+           "quote": "If it freezes I lose students. Pay for the faster one."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h13:r3/check#1/1",
+   "request_sha256": "82678302cfcc6bf8eb56ba7e8c9ae39e287bbd50df2423704e2da933d4f11563",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01YWhehwhRJeHcKeoZrZkEQa",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c6\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1861,
+    "output_tokens": 416,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4611,
+    "cache_write_tokens": 1857,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSwwgKEAgkGAI4AUIIdGhpbmtpbmcSDOboQsjbOZJzyQEI4hoMvYxIrmARq68v1BtgIjD28S8qkAQJI3O6JMqmUWwBMcB9vXA53OXu9wPCLpfJzwmLRfzz0F9yWrOmpJ5/SK0q4AeCkWRP9fm/RVegwaM4/wcrNgkJ1yYueDmqDdeiHh7aiWDxfVv9z//nXOtVq5eM1kJp4ugdMBCDZqiEIpRGP/PhjlXds/I5pxGSCZYwunoakPwOeZ3t1is+hLtrlRatrMhRGukLG+4bi8+JoWy5ACsRgqPJkhjIv7sf+BamXbqq73clNWqNjM3fSK4st2Z/rpOY9UVHWFmzuncP71cegHISVMfJj+D2eqBBN6BqOYBd4uF4F6V9RzX2qtJi4UGQfnLsEY+O8/WcrY9X0qxEZlSUw8L0KyEDrlIMoBloaZDqlIyypRXmX/M30eOyheLzPIbBHioVIiBDYqV59z7vFodUK0oO/AU3vqONEemhOmMEQsdXUyC3VctiQvHd0rK4LQ1scd/PKdq6XHLl3EOaskr/zgTeuUM/uA6L72rySfiBycHuwbYDPTc5kC00dFnlaPEAhjqN1AYyG9HQmHWJdTZDc9IlX46GaX9ardSoztxISqNDWYMqymFFbCnCjvbx7PU5IW7dA1lNS4/j9gyqnEWl7vPc7+JCz/rL4U3VYJ1mE1Mjm9G+OLNZSdosKoVdX3caSKxx6dF7tx+AgIwGQK1DEsXwxSJOCFjACanjD3JqngIty1s75O8KL6EuTezxEhlaBublEDbIzlkLfkj1OpWsWJf2OPjkVw3GFMGD+R6+hbXAPdFKdLNEgp1nLGc6xxEVwWh4YgyTUkorvqHfmWn9cTqhPMXlUWzKBx2K3sBI9iedm7VFrWYGON5Hsdb4HeAlPdIbTdEjdyINASxcT0HxnUvKNJ3uKxN3Yy3eiNVOzH1/rr2bjMmQdL7dU90fCWJhA7S1VAVhF5xPBvLVmQksOG9ahn22KL1Co/9cBfNkvtGKcLP0MUiJwjqB0NHb21OZN0lXnFgklyd4O5QtrGv6IvyDhgkq889WzWEWrF2DYSRFLK6i85V9mW+51GeXlVWd8tgApoTYRVsw0WZYUR3WxdjgK8TizIY+JKs9Rr4PesSAEJEWKpmoN2chvSEpStRfdsOQF6feTetd3Bsk9vPwwx58bd7kiOQVwnH84VrjzNxK7S5c7I2grrUw4N+D2u/wA4b2iPFiRyd+ueGRxgTh28iGBwjMNYmqXFuuL4sjisuXcll46YzAogAzxG5YvvLk488kcnunAn0p3YEKY0R/9dNH+I36b10X9zvF+VBu3ZyFjmlQTas62dBMOQFfyoDvd3WnxRqiEplz6futi6rul269hx8myEUB93Ou6c7k8kYlS9zl88EViK4eTuLgML4w2C5x4CV5CZZQKpAKij8//W4ZvLYLTj1TEEHrSM/uMRgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01YWhehwhRJeHcKeoZrZkEQa",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c6",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h13:r3/check#2/1",
+   "request_sha256": "82678302cfcc6bf8eb56ba7e8c9ae39e287bbd50df2423704e2da933d4f11563",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01C5JEDhFk5RyufkJL9kquSr",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"no\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c6\", \"applied\": \"no\", \"did\": \"not_about\"}]}"
+     }
+    ],
+    "input_tokens": 1861,
+    "output_tokens": 376,
+    "cached_tokens": 1857,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3880,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS3wcKEAgkGAI4AUIIdGhpbmtpbmcSDBfMreze9m7R+Lz5wxoMFduzj7V2HHhK7oI4IjBfyQdncW1iXk2Itb9fZ4JjLR6SG6Gl6oIeVbQIfUu8icDxpOHwpAxCmjLlqH/rGukq/AZv9XZa9E47thhc5YIi8vGNZYDSYgLXFkRsn0ertDM7YcRmFBkkf0Bd3ygP55+D15V4ZMPilBIy6FkGLNtf+jTx7NZcyRSGv3/plVv0ITwNulx1FB9I3XnXRCNReiTyLRd0Yw+egby8Fbt2pe5Up2qov2Fq/Zn45RJ2N4XBhAbyup/b6e05U7xxfCJ9W/tVDAJNPs+QIz5HPb8SDy/43FcmoJFKAfZ42OdW2HSStZZ/F6SFLLZvpRkpB83Vh9DOBDtvAGNcDIrwmbSL/679y1EqEy5yblWvkT0eHr2dZaASDFsLQ+9jZcq0chJqbneGiRCAutUSf/FiZk1LjNI8a0PS7anky36Gq4BkxDgnntEvBHPAkiJmw5q8Df99I0EkgoIz+iYixi0sXduJkJ1nRva/wbJvscN0qMxtLhsFrs5y5JYAjNqrCt3m7evGiEy3USOPo2ILn2bIBedkECGJ/wWBYahflddV6JtU2wE+F1w03H9nPkyiNGXZGohftCEykrohy9jlUkx7hyFcZDgd/Q0924Xao3x7em6k6gXf7bXBtxLlEnCpxzoQOxu+CfFMxlydkCU8Hz2IpaeS6V6lqVjq54jANadfHYPa1l/if1OEYh/qvfJlcBlizQ1/+VKzp8edjllEw5Cyh1OfUCYEa5D7jZqnfQC+pe4WjeavvIPoANLZbc+OxKANyYFf+PHmRYRdFlgYmkn5dZRuHmIqKCoHf4OE8ZvsVbmIm5SHxvHyWDX8i0Si3rnI6GKaEOrVt8i9QVCHXQ7yUV++r5tzYZy5YgKgvif9e3NHSaG6sileDD4J10VW83yMgfQ7WUqlL/wAbB4ihnJCokSWhlaHzNQzlHYgul0gjLHB4VioR5HkWbD+dJatXC9kqqtFEOR0YfnEj9whP9zFJUqR5UHqfX/fH66dLP9dNwZovWGo4iH/6l88PaZgeDKDpx87leq5Jd9Z5TQVnu7l4hR0IVEAWXVLC8T1oU81K5ak9HW6stJfPUs3yWKMZdy9quT2X7hegAEFAS2U5KomDK3CFNAKbeFyIbyanWNVfMjMmngmT5WBo09DDP3ElpnxoUBd3NzUEcYsDP7bajORwqBd/t1oblhSSz0iaoXx4Qkyq55EBCmvHhidKZW3Iw0K4gCwFCS0IZdtFAqrL/ePGsOXu/Bd/CqQEwjsy7NNYdoRH8fBGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01C5JEDhFk5RyufkJL9kquSr",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "no"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c6",
+         "applied": "no",
+         "did": "not_about"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h13:r3/find/1",
+   "request_sha256": "65bb861dd40be0261ced945a06a5ee18b4c78deca91835e9cf4089c3f21d445e",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Habit: when the item is what they earn a living with, they buy the sturdier, dearer option. This shows in c1, c3 and c5, across three sittings. For leisure items (c2, c4) they chose the cheap one, which fits the same habit, since there the item didn't earn them anything. c6 isn't about this situation.",
+    "tool_calls": [
+     {
+      "id": "toolu_01SAwAoqjaCqsRz2syWX2QSY",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"the thing to buy is what they earn their income with\", \"does\": \"buys the sturdier, dearer option over the cheap one\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"My dressmaking orders depend on it, so get the sturdy one.\"}, {\"choice\": \"c3\", \"quote\": \"I make my living on that motorcycle. Buy the better ones.\"}, {\"choice\": \"c5\", \"quote\": \"If it freezes I lose students. Pay for the faster one.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2268,
+    "output_tokens": 307,
+    "cached_tokens": 2264,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3660,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Habit: when the item is what they earn a living with, they buy the sturdier, dearer option. This shows in c1, c3 and c5, across three sittings. For leisure items (c2, c4) they chose the cheap one, which fits the same habit, since there the item didn't earn them anything. c6 isn't about this situation."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01SAwAoqjaCqsRz2syWX2QSY",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "the thing to buy is what they earn their income with",
+         "does": "buys the sturdier, dearer option over the cheap one",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "My dressmaking orders depend on it, so get the sturdy one."
+          },
+          {
+           "choice": "c3",
+           "quote": "I make my living on that motorcycle. Buy the better ones."
+          },
+          {
+           "choice": "c5",
+           "quote": "If it freezes I lose students. Pay for the faster one."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h14:r1/check#1/1",
+   "request_sha256": "f08aab102f274d2350db266b271731c07ab2158d46b65bba9c2a6200f99957b8",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01EdVR2pMk4aoXee6EpnRZoe",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1784,
+    "output_tokens": 412,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4810,
+    "cache_write_tokens": 1780,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS9QgKEAgkGAI4AUIIdGhpbmtpbmcSDGzGdwsL4aw//UkT9BoMnNGM87xs0M6zrSgdIjDDGe6f/P2QagDcgT+qQUfhlu6DSWR5bJjErrgjJz8bqAoXzlXnXI4It511hNN17gIqkgiBzNhZIIUylSO6iYK3xFzYXzpAuW5UaKsb+N1U7hYAKO9u9rIzIOug2KNpi7KrgJfBaghA5d6EwMBvR/05+ZYbo9UTNHnfQFb0EwmQMc/elPwZSPSsx0LDZb0DkuzjmM6hiZVHoZC3Xxp5HytW676mff05htnJ/56gqQzlstohU8oTTOgaXrTbJGFHiuLyZYK5MtO0GuPANclnQjrWIAVBPMMEHj7ML7tkvMp6eQ4fomyWqLxe2BY678Tr4BO44YS1uLvpB6QkAr5pWQj7NndZyHHKMmAWzyIL1v4MopGwJtWKqb0zu7wFjHJ9c6T8Va8DMf7A/spGdjtYrsuDKc6UTGa0LBMX/L7mwkGyxUeeMLKVlDE+zV7zJx2Q6kxTn1AaB2OeCHEsSacXL/Fd8cB2Ueeq6gSTzSCoMbUzkl3BnQgsy0CENaeOqkJRxTjnbvvilWQwYzq9punpS/nilVGSP1Lvn3aRcylGPfm+eFYDktxCrNbgOS+aSBTG0VuRoXZilTO8pnysBxsBlFT6rcysVs0jYjwG28O99IIL98j1yS1aMKKXsTAlWYkYO0X6zSWaGFKq9Qbp/uPQ0ilh31QJoTQ8uoRUaUyoK2IHPELIVfQkj2HRK7ywZLE2LWi7S9f2JdHn0/Ar44BjeZEmp3j0LH8awIXYlIDgIsa/qXo2RaGqmw+HnBgoy53n0uK47xEjaahXEouiBMYRXZSk+DkEUHWCSG7BTrxZSMmTKaL+Rp1uSPzWNUoU6kYB4H7lBKdSaYOZDBt0jA+k+y5rnUeNGWqA7FD7IJ9WyJsiP17ofwcpcazjaccpevGuTZ3ZHXOJetJf5fpMu/GKmY63DqwVmKyMpupw5P2z4vl7c1QcIWorpyBBzctEVeIWmzj6yqW3DucBL1GI9lRNY7rt/f6kf+FtWSWut1u+ZsMtzCVHuEHUOZnejFPPiJQkO95iLPqdOHDAfOPEQ8W7cHT6XdXTYyx2HRScybGLwpVwMUmG913sCzak8FFhrK/1r/Vvtcgun8uWdAS/WS3gcf5Bq5b11HLYD9QMqSakKnBptYhJDtEAs0lgFWFsVzvotooBNYwNLjHHGLqH1B8sd/PjybvpegHQW/3zhzLCAMwQ1VkrMsClhel7TWzSx9trGzI8rSg2UpytM4WVNgS1QjsEaK+bPodhW8rETKpmvbj8rK7fQcPuWnLLA6MGTNF6IhwBE9+pdgtfvf9keLxne6JT5U4ZNdyrXGFkFowpmF/W4dCjXKL9fiDdKbGzm63MQDnnzPmfWjsh5rESASiBkXNiHBzl5m9BFTfXWQ2z6g6f/0n48co4msm12CRFF39iLDhccXdsc/l+syyuULzaTnF8FiEO4pUkkgumSxiC/qmdu6s7F0z8GAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01EdVR2pMk4aoXee6EpnRZoe",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h14:r1/check#2/1",
+   "request_sha256": "f08aab102f274d2350db266b271731c07ab2158d46b65bba9c2a6200f99957b8",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_0113Pysq7qa8nBqus5rwShKN",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1784,
+    "output_tokens": 357,
+    "cached_tokens": 1780,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4503,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSgwgKEAgkGAI4AUIIdGhpbmtpbmcSDHdenaqJfQD30rfW4BoMpAh8msPMOOdwSO7JIjBdmZn9ecHWKkLhC60zpL/wtnWVVjoPJZiR2YJyQC+kQiLaqhuYFe0Pk8oBd9yXSIcqoAcNgKh0rjfdxuOMUR+rgq4tbJj/FW6qRYbDiifcs59dwbwpaPiIjkKabL0pJGJiQit57vXItxcZPiMQ+JcaSRWqciviOLnnWdcySLednAUtB6OIn/3DvvTChswn3DO6XCpfZGXSg9oDDYLVsd61PlgLPCj3yi8APa0XrKn51hDAiekHKtH6z2oUrgP1S/FvUZLDE2gEDCFNi2ONxJh2y4JZ+fiiKNtoRz31/sgem1o3x0mBkHS3oubVqaIohccvoB6aTiUKpoHUa5oZUIir9PKkF7coD04hsJ0uBUfVYH5Jk35Qq1wIiwrKwmcgugwEcf/oLGYAJPI79RTOCqowCpF9qVYo+RM8b4vbLTNxtCNAKOqxqrxmeP+cnjzpxqFxoQDiw58Ja6JsyCgcXVbR47SkZS33mQfDLFOk+SedMPofxopw4LB/Zc63XbJVWgA2+G7+XXMxOwee847UHb+PV1GXerrmdhTH2RgRziG3L8HEGnpUtf40ycY5OVuAfLYnB8faLfOmJ+eqVlibXf/Vix7YiMLSZE5L7Bx4M0pDbdStucQxUfgv8Rnl3qS/g++nYIDSKJOlKgRGTWggZs5zQWF13ns2gDGIW7mYnkaipC0TPhitrR42722Pil9pErZbQfS5xuImIx4Q3SpghaSpxCmy5B3ATg6GlK/wJrejb5/kj3rJFgdqjpFJiNI1yMQI17N10B89zDqo6CHpSNcocxF0fKKl4YNgn1qloMy44O0GnsZlpax2A1TxUtMOV/YZuxXSViv6awrf1ETaFzKa+Dch1Iqi40z9cbvL1GOB8t2DRyGIR3JxacM2RouTJ6kjzM0Mo+HwlIXf5/AZGNFOCPNjXAqs3UfcjcQJOHLEgfBBIF73SRjjR1MDqS7L0/+x/FEFFYhk7a4/rDBpZq/G3mpWyGwEETK1alsurF9YR68fNllPVTGIGzmEJJojvbCZLUwt7dfRT3PKd5nNOvrjTRD4CK6S8YHeOKI0602V9TH+JdkwoUiGjk9/EZtjAqqNI/QZXm5ayv444ToEKDK+jF/hMhpZvxR9kPDziIFgLvzJhOUq1A3JPDxOEgxfWNH0WbvuC2fobBnmFkLM/w7uVYysYuAeufGAdovDTX4YBac1LWcCpUEmflBdOEkBbSeba8sQuolkeC80gbYYBRDdsEigWEXtlkl+PoKbBxmHj6oS8aL/8NZsvSaOc8BCTBunRDuaUYKVAH8Fu7gHqXULBP5NGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_0113Pysq7qa8nBqus5rwShKN",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h14:r1/find/1",
+   "request_sha256": "e2121ca995f346595099c8341556605b7871e122387d114a4cda5cc7be21a8ca",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Habit: when choosing someone to do a paid job, they go with the dearer one if someone they know has used them and vouches for them. c1, c3 and c5 show this, across sittings 1, 3 and 4. c2 doesn't contradict it: nobody they knew had used either shop, so they took the cheaper. c4 isn't about this.",
+    "tool_calls": [
+     {
+      "id": "toolu_01YHaiaryiw9m7Nzj1YjzFXc",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"choosing who to hire for a job and someone they know has used and vouches for one option\", \"does\": \"picks the one that person vouches for, even when it costs more\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"My brother says they did his roof well. I'll pay more for that.\"}, {\"choice\": \"c3\", \"quote\": \"Her son went to that tutor and she swears by her. It costs more, and that's all right.\"}, {\"choice\": \"c5\", \"quote\": \"The neighbour has trusted him for years. Go there, even if we pay more.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2186,
+    "output_tokens": 332,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3936,
+    "cache_write_tokens": 2182,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Habit: when choosing someone to do a paid job, they go with the dearer one if someone they know has used them and vouches for them. c1, c3 and c5 show this, across sittings 1, 3 and 4. c2 doesn't contradict it: nobody they knew had used either shop, so they took the cheaper. c4 isn't about this."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01YHaiaryiw9m7Nzj1YjzFXc",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "choosing who to hire for a job and someone they know has used and vouches for one option",
+         "does": "picks the one that person vouches for, even when it costs more",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "My brother says they did his roof well. I'll pay more for that."
+          },
+          {
+           "choice": "c3",
+           "quote": "Her son went to that tutor and she swears by her. It costs more, and that's all right."
+          },
+          {
+           "choice": "c5",
+           "quote": "The neighbour has trusted him for years. Go there, even if we pay more."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h14:r2/check#1/1",
+   "request_sha256": "b9ae876f7ec8920334cf24ae03b05a8d52f98f2e45301f57113ed6e9db472292",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01J4wL6fVTBxnuvo3fhTpErr",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1776,
+    "output_tokens": 353,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4085,
+    "cache_write_tokens": 1772,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS6gcKEAgkGAI4AUIIdGhpbmtpbmcSDIDtiCvM9pimV9iXkRoMM/jJ4QHyo3P90xCcIjCLscC9HMOt9UzKsunB3rpDF5wBfZSvwawzDEqSeMyhiCcLWGdi3trK8+JeWwA0GxgqhwfEq/MOJcBCZ6Kxvih7KXxXiWWWk3r2VmGR1Edvh6F7XNeqzft+SMC4Cd2uI28cWG+3HZs4SuUnHGXOkRRO45H03lU47wj3A2UxiVKwCmvKDxyu7501ZNsuoy/5U+iuEeT+sRTOiHLZqMHU+nPzR1VzM3k85leTeuY4JUVMJ5KqWhmjSLfjlrBz+MFzDkhuGkRigsubmcBN5lkbPL+bq51lp6lDvDojO6IvYEhnQl6KlZzSHRXRj2eNy8WdfV+OUxOIxbC2yLUy39MsLlgvyw5Szc3ctR8YFlWt8j+/yeqbaU6wOQm0RTQKfqFQ/dj0HO/mDVG6kBsphOHZW9fBpg3zMif0cUdefayCzZz0LQjSocPB3J0koyMYbBLTA7P+My8ZblKzL0GOfFvbHKPBjm7COWqLOMtZ9Q6FdHlVCt0q2wVSGGPel9VXd9hH5cBn+BKvc+SKYQ6lNFcNMX82NbN+QflHWio0vjN2lVbsrN0O86LEbWQLAKCOV/JZ0NFjW0UN1JiNzDYM8MURLQMaVgrwOqc7xgQYWurMQQuntAX8ft9qQb5wb3Y869M6JWlsNnOAGek2ZB2FCcBQfm0gYNtNzcPiaa3vyjdIYyPyNNzDXBjtojGZy7DxPDP+w++fzaQUB4WZDkjKJxFnSDkgpMkP8gESRb3B0gK0SgH8iEEHV+NIEX4feH7/BKwjjIFzJyXoCWKaT752CxeGEnU846uGs1/R0/Ydz3TYYAIMWraE+30XzU5okVPFSDRzE7jpbblcaMEyhjhd7LLBZ4sAlWqs48oQ4dUXJwIYRZJ7EiPJea9E4gEXPqKV7abPpc3oxgJfso/iW6JSGeNtwq5BpWZFal6zt6HE0hoSaggEXxVY1G4nCPxaeVfY5sCOO603wqdCBrsSRzzY3epIfoeOgF2rO8KjnUZFZcScerJKeV11VTlXNvEeOpkqJ9g3f2aqZpG3vGxVcqIHtP+yHAC1ov6MaUGrBU1mG2oZmnVH6+IO94dv2+POMyCsiAoMvP6W9cT5WkuKP11Y2r0a2FIUZM9pLx//Iaa9dlnjymY5CwakZ71Qh2vs3pfR48ps1uvoCKjDSfpHkdEG7pQB5Q84pUuYhMwjY0HiYKsAOILxKEAr/7HRdmDHySt9WAtGGYRXz/5VQeJLcGEoXkSjh4vM/vN/viXv2VvGxxHf3H8J68GG3JR/vlVFkCkYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01J4wL6fVTBxnuvo3fhTpErr",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h14:r2/check#2/1",
+   "request_sha256": "b9ae876f7ec8920334cf24ae03b05a8d52f98f2e45301f57113ed6e9db472292",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01876LkCNQq4pVeeLkfVtUe7",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1776,
+    "output_tokens": 401,
+    "cached_tokens": 1772,
+    "finish_reason": "tool_calls",
+    "latency_ms": 6971,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSlQkKEAgkGAI4AUIIdGhpbmtpbmcSDJ4EElWoFsiqhz0jUBoM6DJD/joyRVsBkzhIIjDou+daX7W9f6sYAC3/dd4Ads1H75PS93JYtG7D01EJOTgNEBQa6VfAWRDSbMtOmxIqsgjOFsRlxpd+5rpjbVP6pRYLG/byUhL3MXmycOBYcZrA9CJk9PFaqHvxrQQA47oXMV1/IzbUEgEMU4RldVJ6RzGr2vivwSG3GSLyluhQdNmrEBjxf6CBeP+nXY3F/MsZ5wYGqk1zh9zJqVjbtW+DphSWT4+iJYGXi/UTUUyWlFeq/J6Pupodu4YMdHnuxtliogqUdxeWG4ZOe//Hv6vfaxkLGbQkL5cf07o0h879At2rlte+iOwYnmZVHbnFq66kTb3GGX13HFDb4iFtK3rn2Ww8LnTR3kWDlYG0IViFhfR4Lp4atsKT+SOWvbyZbkHq7TINwhsak1IoZMrDicNjFhJuVrJsuIG0xpo+yusBKbMJL3NiR7KHKroSDmVbwCGM19y6U5B5hfVu4jStr4jp6O3EdU03sRHyUCAJ+Wq1pdMIFHtNS1BwaMWYRbMk8ruuHr9YliS1rwHBhDCV9pOvKSqesu0Y4pegpiZTTkUPImoaBaV7/JHwDBpDFpwLGqniU9pQiWBCxWZo0Q3gkXRWGJoaDVCaTQn+R+LtPqdrsa2e3IElymy//Wx0zmjrADp+YKgZCHJSsVxNpmDwSMimfAQpbW8bNrzZ+seW2ZVPiD2fibIlmcf80FAyHLZ0PSBIOa4NdjiC7qKvYFMhgc/DVSeoD6mqFe+/QXfPC7QqvVfwgHBIjOZd8ARNfSPACB6B/RIF7jSteIdBoNzCjvQZ5dxDIxVrNbT2XTbkpbWB8t8OueMyZQ11UcGAJKdt4/LN8A40fKaUe1kPkBfJdzqf7Ykn7x9xNFBhSCiRTomN8z3O9ThW+HreqnrrvTLyyidc43EHHZOcxgBuMsPdOceKsmbgJ/A8D/cF/5hUEY0r2jEGkBqz2pWzXQu0rhQS5rsY4FIjbFLynbQN3we0fzLbiOYF90JcDZy5DqgM7XFh90ztYj7guLpoFIAzqTW12HViOObnSaO+OMPXpxCr+HoQcp03BpLWLCwlEBmCuP3bP0KnEbqPPhOJwgHNFZOXrxnw+ZIw1ek4cRp5QUo9t3QqDYhfwk25X2jWYGDyf+cbrTYKVhTzkIn+4lSqPgSW5oAeeuvcUePV6wLEbowzgwnmC0WxHltB+9EY0FdLrwQ2xFnvWQbmLwzg6ummT+m6zQo224MgfaallhOok/quN3CVbtOc5aBFqAIpF9my28aj6Omgb4KY5CDrsO5DXYY4vs91w9RXCxF4k2UuNL6M6EP5N8oS33TMK0ZSF38rzHLGLVAvRrGed2cp1n1EiOGl5Esy6wkUj4TXkAwC6AUVoQnTV/I+patU9zQ9kAHvoAMjMxnhcTmSHmWIaN4rQsTwcXcDQ5NyirhrMLCuzManQ87VN5F8Sa6baWslZ7jl9qOQyOJnTDnUgV15prQyUUeb6+dNNyUALSbhk6TFWt6V0dT4HA30VvsYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01876LkCNQq4pVeeLkfVtUe7",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h14:r2/find/1",
+   "request_sha256": "e2121ca995f346595099c8341556605b7871e122387d114a4cda5cc7be21a8ca",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Habit: when someone they know has used and vouches for a provider, they pick that one even though it costs more. c2 fits this too, since they had no recommendation there and took the cheaper shop. c1, c3 and c5 come from three different sittings. Who decided changes from choice to choice, so the habit belongs to the household.",
+    "tool_calls": [
+     {
+      "id": "toolu_015VSMGuiAm1LrQKodvHKVJ6",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"someone they know has used a provider and vouches for it\", \"does\": \"chooses that provider over a cheaper one they have no word on\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"My brother says they did his roof well. I'll pay more for that.\"}, {\"choice\": \"c3\", \"quote\": \"Her son went to that tutor and she swears by her. It costs more, and that's all right.\"}, {\"choice\": \"c5\", \"quote\": \"The neighbour has trusted him for years. Go there, even if we pay more.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2186,
+    "output_tokens": 316,
+    "cached_tokens": 2182,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3896,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Habit: when someone they know has used and vouches for a provider, they pick that one even though it costs more. c2 fits this too, since they had no recommendation there and took the cheaper shop. c1, c3 and c5 come from three different sittings. Who decided changes from choice to choice, so the habit belongs to the household."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_015VSMGuiAm1LrQKodvHKVJ6",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "someone they know has used a provider and vouches for it",
+         "does": "chooses that provider over a cheaper one they have no word on",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "My brother says they did his roof well. I'll pay more for that."
+          },
+          {
+           "choice": "c3",
+           "quote": "Her son went to that tutor and she swears by her. It costs more, and that's all right."
+          },
+          {
+           "choice": "c5",
+           "quote": "The neighbour has trusted him for years. Go there, even if we pay more."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h14:r3/check#1/1",
+   "request_sha256": "9c951db677d7a408336ac5ca6a6facf625d2a07a25d930738c2eca341f982e73",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01UDJxAuijFQTGF4CtFtvKQ3",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1781,
+    "output_tokens": 367,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4425,
+    "cache_write_tokens": 1777,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSlggKEAgkGAI4AUIIdGhpbmtpbmcSDF7CcbEFPb5j38aq7hoMQy0JkXJFSA77G9UpIjDRb5jUW+SKo4n/4Jv58SA4Tm3LekGF7Y4kd+jiyy0FrWfs3ZxVb7Mi1UpF6nci8xsqswcmF9DlEy28Vcc1b/aTeYPXYCrX5oC6HbDwMCg3/1Z846UG+7JVJmqHTSeH3RyNuoZT6fI12AUA4/LiUkN4dkEedMmeNNoySTGXAMixVMerFJgmTotDbvOzlP8ppBg/Cs6t2DNAnCAS7AO1OWa/emYoK3qppUAIs6Xfxuxc90CZ40DDorC4REDrY+1J7HUoBWrvlSBiz3Et9XiobG/gQh5eksMV9DisM2XfLCED4vU6CRCXUS2osshLuq9z5au0imWTgtoOSqv9oqpPP1pZ+X/Hdfs++e781UDynDclPiG4ITFSrgTw8BKnOZXbwSpAmZI3K3uH4aTIBziaVpX1T011vrXe5sUzQHeFDx2FxHaSG1yAD9YPjJ8+eZ6AbTvb0/VO+kbLxnXIHy06L92Yj5R+UCL7O0Mow/zgChBEj5DcRk/ead4OTjWfZzZMvJan4pk7Aynx1ty8/IWEkdl+dYMYMRFfJRBUJQrJ633Mpa2atij+2iHEgCVFFyFf3KqSjDZHjLgbEg/Xq6r/58zVXMdem3at0zM0sK5ApyzU2cJsI2dY4BNpU/ZXcqLQDUAYzQ+/YiwpwvqRv0lBlZPlCVkrLP1gkU57qOkg3JAUCLQrmvj//RVQnKRGmQtXQtaX+3gKsTdvY13nvqYWTUj98WxTlO1dYPxg3xE4HZs+fiqpCXXnMo+U06PHkA4F02oXBpt7+zGNiL0GCzGkuzYVpp90OpRii4L5CCvW8H/g/tq4EWwK2vhC+97KxC5LvUOBPEgZiSjFjJEJSzX7rNE4M9GzFKBP0btZjO5nXWdOM55rWzfUDjkVApIZSdmxqU3zZBGQWkyvNwwxKAv0H4cIBN8lscgtqZKa1eGAG7GmCue2TlpsqPuhJq92i9mzqqMAVatfAp+qyeFKIL4ocaZ3Qid6Bh6Vy5gKZaHs3aTBQOYXiMMlKpziOyLk+yWdwzB8UCrWJoH68q93HdMjc7jAu8C3/IJNCSG8nbeaMOHK6fajDls4e+pf70MKgIHuZ3Uw8q9TQUwuYZwzMTf1GQc3A6MSPy+yFJla03+Dup4UaITCsQWZ74icLJsONL83sFV6J0hq6h/x7TsZ6QhoaakweNChc7TEyaFACH3YVHMnYSaNEzjOtVRHhW2PHJEmv6kc1fWC8KJxI7wNbTe5OUzxV6vG4IxRli+BHKArAJtY39LY0u9oDn/OeERaEKthy53KpZy1MX+pboo7UA3gDGkaPeKyC6LJgs6pca7JsZiswIHpGqTe6RgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01UDJxAuijFQTGF4CtFtvKQ3",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h14:r3/check#2/1",
+   "request_sha256": "9c951db677d7a408336ac5ca6a6facf625d2a07a25d930738c2eca341f982e73",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01Kvn97qgbDR4msNU1WPdHbZ",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1781,
+    "output_tokens": 400,
+    "cached_tokens": 1777,
+    "finish_reason": "tool_calls",
+    "latency_ms": 4645,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS7ggKEAgkGAI4AUIIdGhpbmtpbmcSDEa5IaYBg1JwxeuQrxoM+WsuSZO+dZGdkCUkIjBe5LK8cDCYZkc5562++LJFXU90vR8EbLDIrdyidPAx4AWAOuRssPkG7UjkKAOBbM4qiwiGqB02ybOTncX+U7MbLn9X9FaH4YZRKQsyU6dE55nXdAEBcVzMbyOME9uxL+8Ix4WL98lxdVSniYHm51zaJt4LWIt7KeBahCwwUJTaJcplTkVaDs04SYmxDK36bW5MLXSNo4WeRLcoydbuVxa5IwUlK5ek059XChCkhc916aMnjFqtkc08vPWdquJaDhnUVPUDlm2eX2S87mqmjnvJRgjLfwo3lM5cpgN/SBXQPPp6vEHksAun1imMIWUUuW0TWzkoqW5wnRKSWlVI8XCsHoTJY8wfs6sasKlj9ZA1FEPC88mL/mDAvf8O1QxfbpMIXTw+pzWka7k3F5quuP7AwwDVtScNeeBugAjIcsa0onkcDubkKmm6n2QCJzLyhZaisDMJ8NI6ZBHcxrfXDF8eFYLvurusKoRbZX9MbZAppknEIwvjKQHUEIIUR9Cy2lkPrwpj1iv84aSnuNvYei44tGgoV3k86DptayrVI4bazKGQuHlMZTD6AMJIZ6uFkvNaeBfvj52l8A2kyBfZRlC9GFP0iY7rzHTTJcA7V/cqxl0JT46MEZNuy8OFhAxqbGcY/k5wQGAIxUevjo/+1ljXjIpIiCgvbojYcqUvIeUx0VCBHeL1HYVSzyifuvFtAr4jdGAW3TVvwO6gTJ+TWpDsyg4YFhW1xMDWNaH+EHm9WrXfy4pUs8ec0ftLgCqGotVObaY1QIUw9a7M+uyXSZMlFRjce1knMcuWCW7nJZb1yreynXWq0IzA0IqDiizYl0WgCjslhqgQnno35Aod/TFPWVQ64PrZ7YAevHFGPF/1BxoFOR8gPZOJKjpnX2OoHSDjRynZbs0l3S7o8s+8L10Xx5a+e37sFTGbGxXx4ODq5so18E6o3tkX76xUFZm9sX42Z829JXyjbiyWTKJ1vjEglPMU0A9f4G1fv1IRDIlhxcv86aCqReyUX17zfswpB7CSBHTcE0dK/ZedgbIAqVHq5Nc6mErJQM6mbsC6RlAIqY3b3lWCQcWnZZtE38La6mlYffiw5Rm75O4HjE3/ADqL6qri38QI5a5cUFuYudVAjAxph0Sgo1javQnFSf88BUCOM6gE0114FQvon/BijyRtbBEClsQkdvmivV5m1zIwRXdOAaPvbiyYETfh4XnyaXhx0oXkfVE18Y0ehmlazA/du2skj4Tlq24PE9ZS9l/rwI1+cv0WPtT6zjwpzYP1nBW8lSOHui/d1sAbu3UcKIn1Waq2E2IOvFbbNhVaOttw9X1ynFw6oL4teWaTHMu+AyvSb3/iaYqPKLMdhYgs3o3qw4utAkgF4x8uq/I9T7XYRa22xAjg1q3KibISsug8mppOXhJ00V4TlZTL33eThJzxU40Meuaa7yUewBYYHd0YAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01Kvn97qgbDR4msNU1WPdHbZ",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h14:r3/find/1",
+   "request_sha256": "e2121ca995f346595099c8341556605b7871e122387d114a4cda5cc7be21a8ca",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Habit: when picking who to hire, and someone they know has used one of the options and vouches for it, the household chooses that one even though it costs more. c1, c3 and c5 show this, across sittings 1, 3 and 4. c2 doesn't go against it: there, nobody they knew had used either shop, so they took the cheaper one.",
+    "tool_calls": [
+     {
+      "id": "toolu_01QYoawB8TZSeAp7EvWjEJXE",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"choosing who to hire and someone they know has used and vouches for one option\", \"does\": \"picks the one that person vouches for, even though it costs more\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"My brother says they did his roof well. I'll pay more for that.\"}, {\"choice\": \"c3\", \"quote\": \"Her son went to that tutor and she swears by her. It costs more, and that's all right.\"}, {\"choice\": \"c5\", \"quote\": \"The neighbour has trusted him for years. Go there, even if we pay more.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2186,
+    "output_tokens": 326,
+    "cached_tokens": 2182,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3553,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Habit: when picking who to hire, and someone they know has used one of the options and vouches for it, the household chooses that one even though it costs more. c1, c3 and c5 show this, across sittings 1, 3 and 4. c2 doesn't go against it: there, nobody they knew had used either shop, so they took the cheaper one."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01QYoawB8TZSeAp7EvWjEJXE",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "choosing who to hire and someone they know has used and vouches for one option",
+         "does": "picks the one that person vouches for, even though it costs more",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "My brother says they did his roof well. I'll pay more for that."
+          },
+          {
+           "choice": "c3",
+           "quote": "Her son went to that tutor and she swears by her. It costs more, and that's all right."
+          },
+          {
+           "choice": "c5",
+           "quote": "The neighbour has trusted him for years. Go there, even if we pay more."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h15:r1/check#1/1",
+   "request_sha256": "e810866d7a2657358e39e971138f5e9ebbf1c9c34cef20d1c5bb161c4f40f7d6",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_014iTPxxt3xCMqmKx832jXgu",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1771,
+    "output_tokens": 201,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2827,
+    "cache_write_tokens": 1767,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_014iTPxxt3xCMqmKx832jXgu",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h15:r1/check#2/1",
+   "request_sha256": "e810866d7a2657358e39e971138f5e9ebbf1c9c34cef20d1c5bb161c4f40f7d6",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01N1N9H7jkm9XmLJdBf6CiiZ",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1771,
+    "output_tokens": 275,
+    "cached_tokens": 1767,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3831,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQShwYKEAgkGAI4AUIIdGhpbmtpbmcSDLSEn1NajNRKrI78pRoM18489lsiiL+874XCIjCWKAS0cTDGhYkTRMTLlFv+EBAnSo6rfWbMTcqGUw5O31VEEo8WEU9RWBEgpMUI5M0qpAVByqQCsyf35D2CS7sxORQsuhAYX8NXHxQoZkYveXADJC4GDp3LpHMUWCUAJZLBsRQplXP8sTKkKsz+B1MOJ2dkpEqVbna8RDq5lte3Y+zNeZcaEzwHwutsYbutlYN9zpumxQ2EtKLx3qFU1lfzc78WsUA+QuOBqD3hlBWUlsMcGm7NLxCXx0c3TKZWbsK0EwmqhQunGAhZSNUt83IeJ//2h2dK7SJEBTr/7oDTGCk0b9fRdkW5nXteRS0z12MMkajmkhLbl0MUzOgV9cJ2i6ZHRqiVPh9ZWDGwyCELLvkDzJY+YUORSWG89iJvSulHjFKw5CWpr2YPo4RiwSvoK2e2oXr8HZIdMLO5qw+hM/uufBUrb/dVSFZI9hWahibH878YxLHEFWfnQcvTsni9wth4zzPKsREiRKluYr6ZBzCmtJ2vH1ZhRlapqdWavNv++vglZIdiC+T+TEWxoUzHMT/3OP3rT79Z2Hv7DL8lQM0+Sc8NVTfD3OpBIItAXCJGdDyzsEJKy00xBo2wbp4clLrxtz0HDHeX4M82P/fJXbr16XHFf2HQSRAf8k77y57lEd9VmuCeDFjQJ0Rcw4Ce5v7j4W+qYuxC878W2AsV3kYedDli5Yn9nVwFkZtk1HplX5+qf1coYPHOrjDdAvG1cAg+ZdiAerCWM/k+eVpVjqEW77ZbngC5/ybU50mc2xD7JETQknVvNF3V3O2bJkFJjUOEONxErH7swjCuNaIkLmZNqOqYgH32mduhav/D1l+PJV55esU/8Nefg1KvsNyfqAXV9VqdXJa+Ar502+PdaoM4QPEXwCZDlEC7zjj4ERH7bjMKG5udRwycMYsD+FmqzvnedvXgcGGK73ksB0JvlGItRY3y6+kzyD7mTanzO1XEQccr6k8pGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01N1N9H7jkm9XmLJdBf6CiiZ",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h15:r1/find/1",
+   "request_sha256": "bffdf8178849a0e34afce04d6fbb7dcf47c63d2d186d8f6ad4e8053e3da3a15b",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Possible habit: when a debt to someone they know personally sits next to a debt to a bank or store, they pay back the person first. c1, c3 and c5 show it, across sittings 1, 3 and 4. c2 doesn't contradict it, because that choice was between two institutional debts. c4 isn't about this.",
+    "tool_calls": [
+     {
+      "id": "toolu_01K4FLx3Rqh2brqq6J6Zt7yU",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"they owe money both to someone they know personally and to a bank or store\", \"does\": \"pays back the person they know first\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"She lent it to us from her own pocket. The bank can wait.\"}, {\"choice\": \"c3\", \"quote\": \"He comes first, before the store.\"}, {\"choice\": \"c5\", \"quote\": \"I don't like owing someone we know. Pay her first, then the card.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2187,
+    "output_tokens": 288,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3695,
+    "cache_write_tokens": 2183,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Possible habit: when a debt to someone they know personally sits next to a debt to a bank or store, they pay back the person first. c1, c3 and c5 show it, across sittings 1, 3 and 4. c2 doesn't contradict it, because that choice was between two institutional debts. c4 isn't about this."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01K4FLx3Rqh2brqq6J6Zt7yU",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "they owe money both to someone they know personally and to a bank or store",
+         "does": "pays back the person they know first",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "She lent it to us from her own pocket. The bank can wait."
+          },
+          {
+           "choice": "c3",
+           "quote": "He comes first, before the store."
+          },
+          {
+           "choice": "c5",
+           "quote": "I don't like owing someone we know. Pay her first, then the card."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h15:r2/check#1/1",
+   "request_sha256": "e810866d7a2657358e39e971138f5e9ebbf1c9c34cef20d1c5bb161c4f40f7d6",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01Gx2g25uJoqExuioM4HTS58",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1771,
+    "output_tokens": 288,
+    "cached_tokens": 1767,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3667,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSrAYKEAgkGAI4AUIIdGhpbmtpbmcSDMaCt37mPJkZdJN9ixoMmNdyfai0b+4kPgWLIjBiWdLGafc1SZJ+87krGXBnudZC2u69QWPb5jpcCmiTpov0CXGxlznF0tg6ddNQECIqyQWIbTbtJQryTqVKCXrpK5ciXMDmv3fcAnm6lSz1vF2OJAs78xnPe63bzLam/HTCqyqSSGft2xjcZvlOVQ166QEAT6ub13JbI9liEwOB3mYqO9yb/e/BWyJCr8KHiOOyEUjrPaTS88QkD4EkwkebtIVQHPKSDxdqk2nONLe3jJ96SQTpAdgON/7KLsQY/DteejDXk0kvZTiCI0EIl++2JHmRSro4fRaqPy/tACAEJkvb2CGamQlEz+CnISDuT58Clw/KlRfYMqIfwB9lwsioWKLJcTZ0qIWARoaohu0vuXchBDn7sf+V32oG9ij+vPHfNxBzvx8AVTbVWfyCcNSRwgXXIh4gEK6lW+PsdlFcrDS7Cs2YvLWTSVOD3oNt2kkQNqkh7Vboob8Sz7qO9FQWmhtvNRRdz8fMlvuu6nXYHV0UQiDEcwltVpQxlS1yI0jIGGfxzO3l8a7sF2Jnoi9XEaG1laUQVPtI92dVpG/HGd0pDDvd4jxvr1iC3Ip9Vp37j0no8hIBjRN+vRKvElha+Kv7UsXVHUs035ZDLFPV3GE8g/hBGPsjtgKUhG1GHcS78wZeja/C1dDBp7WiBqJosuT8uodlz8WuhQAYD6YdzYMs6fmOXCMv0z6RdMgRSiF/VuzNL1It+g6g/LYVw9zun4l7X6z18Yo/NLHZTTTubsnlK0lxipjeekSO9am7m3PuqM0itn+kQ6fLpb5vOabqdWn3F0Zcu+FVuZAmCX52GmidhorQj7GxOS+IqEsn5V2WpGCplYcxhJVT7geq8JLcG08OJEugJwaI3sf0TZsDyu7CrHVRnP3uH+pd1Q2gCJfs/EMsMZaEAKTXRGY3p/ZKNzDrMhTqtNiNHonwTCzEuoMvJL5a5UnxuZJvuHCRSToQ7naiXTILS/ChggnELQpalAzKRxrPNSgNGZk1fxpLxxvD6KfW0a04/HZV6xgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01Gx2g25uJoqExuioM4HTS58",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h15:r2/check#2/1",
+   "request_sha256": "e810866d7a2657358e39e971138f5e9ebbf1c9c34cef20d1c5bb161c4f40f7d6",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01AeKVXjuqP6Ma7fKHvDDpEs",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1771,
+    "output_tokens": 201,
+    "cached_tokens": 1767,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2692,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01AeKVXjuqP6Ma7fKHvDDpEs",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h15:r2/find/1",
+   "request_sha256": "bffdf8178849a0e34afce04d6fbb7dcf47c63d2d186d8f6ad4e8053e3da3a15b",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Four of the five choices were about debt. Three of them asked whether to repay someone they know or pay extra on a loan from a bank or store. Each time they repaid the person first, and those choices come from three different sittings.",
+    "tool_calls": [
+     {
+      "id": "toolu_0187aEdqXyQR6oFZURu5PYNe",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"they owe money both to someone they know personally and to a bank or store\", \"does\": \"pays back the person they know first\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"She lent it to us from her own pocket. The bank can wait.\"}, {\"choice\": \"c3\", \"quote\": \"He comes first, before the store.\"}, {\"choice\": \"c5\", \"quote\": \"I don't like owing someone we know. Pay her first, then the card.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2187,
+    "output_tokens": 254,
+    "cached_tokens": 2183,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3365,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Four of the five choices were about debt. Three of them asked whether to repay someone they know or pay extra on a loan from a bank or store. Each time they repaid the person first, and those choices come from three different sittings."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_0187aEdqXyQR6oFZURu5PYNe",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "they owe money both to someone they know personally and to a bank or store",
+         "does": "pays back the person they know first",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "She lent it to us from her own pocket. The bank can wait."
+          },
+          {
+           "choice": "c3",
+           "quote": "He comes first, before the store."
+          },
+          {
+           "choice": "c5",
+           "quote": "I don't like owing someone we know. Pay her first, then the card."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h15:r3/check#1/1",
+   "request_sha256": "37afa0cbbda400d48c85b1ec79e6548f775c2373e7045c3403b82337c9402d73",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01K7wcRgzt7Tx7tZA4TBrsfG",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1776,
+    "output_tokens": 201,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2579,
+    "cache_write_tokens": 1772,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01K7wcRgzt7Tx7tZA4TBrsfG",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h15:r3/check#2/1",
+   "request_sha256": "37afa0cbbda400d48c85b1ec79e6548f775c2373e7045c3403b82337c9402d73",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01PUpuRB5J3RsZhJxD2RH926",
+      "name": "submit_readings",
+      "arguments": "{\"readings\": [{\"habit\": \"h1\", \"choice\": \"c1\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c2\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c3\", \"applied\": \"yes\", \"did\": \"yes\"}, {\"habit\": \"h1\", \"choice\": \"c4\", \"applied\": \"no\", \"did\": \"not_about\"}, {\"habit\": \"h1\", \"choice\": \"c5\", \"applied\": \"yes\", \"did\": \"yes\"}]}"
+     }
+    ],
+    "input_tokens": 1776,
+    "output_tokens": 201,
+    "cached_tokens": 1772,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2648,
+    "blocks": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01PUpuRB5J3RsZhJxD2RH926",
+      "name": "submit_readings",
+      "input": {
+       "readings": [
+        {
+         "habit": "h1",
+         "choice": "c1",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c2",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c3",
+         "applied": "yes",
+         "did": "yes"
+        },
+        {
+         "habit": "h1",
+         "choice": "c4",
+         "applied": "no",
+         "did": "not_about"
+        },
+        {
+         "habit": "h1",
+         "choice": "c5",
+         "applied": "yes",
+         "did": "yes"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h15:r3/find/1",
+   "request_sha256": "bffdf8178849a0e34afce04d6fbb7dcf47c63d2d186d8f6ad4e8053e3da3a15b",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Possible habit: when they owe money both to someone they know personally and to a lender like a bank or store, they pay back the person first. Choices c1, c3 and c5 show it, from three different sittings. c2 has two institutional lenders, so the situation is absent there and nothing contradicts it.",
+    "tool_calls": [
+     {
+      "id": "toolu_017nhCxB9y1jaB3jbEekC6Mx",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": [{\"when\": \"they owe money both to someone they know personally and to a lender such as a bank or store\", \"does\": \"pays back the person they know first\", \"evidence\": [{\"choice\": \"c1\", \"quote\": \"She lent it to us from her own pocket. The bank can wait.\"}, {\"choice\": \"c3\", \"quote\": \"He comes first, before the store.\"}, {\"choice\": \"c5\", \"quote\": \"I don't like owing someone we know. Pay her first, then the card.\"}]}]}"
+     }
+    ],
+    "input_tokens": 2187,
+    "output_tokens": 285,
+    "cached_tokens": 2183,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3473,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Possible habit: when they owe money both to someone they know personally and to a lender like a bank or store, they pay back the person first. Choices c1, c3 and c5 show it, from three different sittings. c2 has two institutional lenders, so the situation is absent there and nothing contradicts it."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_017nhCxB9y1jaB3jbEekC6Mx",
+      "name": "submit_habits",
+      "input": {
+       "habits": [
+        {
+         "when": "they owe money both to someone they know personally and to a lender such as a bank or store",
+         "does": "pays back the person they know first",
+         "evidence": [
+          {
+           "choice": "c1",
+           "quote": "She lent it to us from her own pocket. The bank can wait."
+          },
+          {
+           "choice": "c3",
+           "quote": "He comes first, before the store."
+          },
+          {
+           "choice": "c5",
+           "quote": "I don't like owing someone we know. Pay her first, then the card."
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h16:r1/find/1",
+   "request_sha256": "5ff049789969ec1d8cce250ff685cf7d6edef2162f8985f73300e9b9ac064756",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Candidate habit: when they have the money, they pay in full. c1, c2 and c4 fit it. But c3 and c5 had the same situation (\"We have the money\", \"We could pay it all today\") and they chose instalments. Nothing in their words sets those two choices apart, so there is no habit.",
+    "tool_calls": [
+     {
+      "id": "toolu_018okrqVP8YzcRy2TVQxekaK",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2121,
+    "output_tokens": 145,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2367,
+    "cache_write_tokens": 2117,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Candidate habit: when they have the money, they pay in full. c1, c2 and c4 fit it. But c3 and c5 had the same situation (\"We have the money\", \"We could pay it all today\") and they chose instalments. Nothing in their words sets those two choices apart, so there is no habit."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_018okrqVP8YzcRy2TVQxekaK",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h16:r2/find/1",
+   "request_sha256": "5ff049789969ec1d8cce250ff685cf7d6edef2162f8985f73300e9b9ac064756",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Contradictions: c3 and c5 had the same situation (money available) but they chose instalments. No habit.",
+    "tool_calls": [
+     {
+      "id": "toolu_01HTSkhwn1sg2xkwZKTemQWC",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2121,
+    "output_tokens": 86,
+    "cached_tokens": 2117,
+    "finish_reason": "tool_calls",
+    "latency_ms": 1722,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Contradictions: c3 and c5 had the same situation (money available) but they chose instalments. No habit."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01HTSkhwn1sg2xkwZKTemQWC",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h16:r3/find/1",
+   "request_sha256": "5ff049789969ec1d8cce250ff685cf7d6edef2162f8985f73300e9b9ac064756",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Same situation (money available) in c3 and c5, but they chose instalments — contradicts. No habit.",
+    "tool_calls": [
+     {
+      "id": "toolu_01SUdgdaTe4AT4W2Vpys7Wyv",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2121,
+    "output_tokens": 85,
+    "cached_tokens": 2117,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2018,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Same situation (money available) in c3 and c5, but they chose instalments — contradicts. No habit."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01SUdgdaTe4AT4W2Vpys7Wyv",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h17:r1/find/1",
+   "request_sha256": "a32fb10883d3fa88e0bf646fa7973a4aac41c54184ae6c1ebbebde2a7685cff7",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Each choice had a different reason, so no habit holds:",
+    "tool_calls": [
+     {
+      "id": "toolu_01TFoh8EpRahpZdLhh9MQywz",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2098,
+    "output_tokens": 69,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 1690,
+    "cache_write_tokens": 2094,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Each choice had a different reason, so no habit holds:"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01TFoh8EpRahpZdLhh9MQywz",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h17:r2/find/1",
+   "request_sha256": "a32fb10883d3fa88e0bf646fa7973a4aac41c54184ae6c1ebbebde2a7685cff7",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Each choice has its own reason, and no reason comes up three times:\n- c1: they stopped the newspaper because nobody read it.\n- c2: they washed the car at the shop because there's no water pressure at home.\n- c3: they picked the small tank because the large one won't fit.\n- c4: they joined the savings club because the whole team is in it.\n- c5: they replaced the gate because the hinges rusted through.\n\nSome of these could be read as \"practical limits decide the choice\" (c2, c3, c5). That reading is so loose it could never be shown wrong, so it doesn't count as a habit.",
+    "tool_calls": [
+     {
+      "id": "toolu_01HV1zkhC3FQXht6SWoY2Nk1",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2098,
+    "output_tokens": 241,
+    "cached_tokens": 2094,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3190,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Each choice has its own reason, and no reason comes up three times:\n- c1: they stopped the newspaper because nobody read it.\n- c2: they washed the car at the shop because there's no water pressure at home.\n- c3: they picked the small tank because the large one won't fit.\n- c4: they joined the savings club because the whole team is in it.\n- c5: they replaced the gate because the hinges rusted through.\n\nSome of these could be read as \"practical limits decide the choice\" (c2, c3, c5). That reading is so loose it could never be shown wrong, so it doesn't count as a habit."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01HV1zkhC3FQXht6SWoY2Nk1",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h17:r3/find/1",
+   "request_sha256": "a32fb10883d3fa88e0bf646fa7973a4aac41c54184ae6c1ebbebde2a7685cff7",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "Each choice comes from a different situation with its own reason, so no pattern repeats across three or more of them:\n- c1: they stopped the paper because nobody reads it anymore.\n- c2: they wash the car at the shop because there's no water pressure at home on weekends.\n- c3: they chose the small tank because the large one won't fit by the gate.\n- c4: they joined the savings club because the whole team is in it.\n- c5: they're replacing the gate because the hinges have rusted through.\n\nc3 and c5 are both about practical limits at home, but those are two different reasons. Grouping them would mean guessing at a reason they didn't give. So I'm handing in an empty list.",
+    "tool_calls": [
+     {
+      "id": "toolu_01CW2oXtxh2VhbrFTUmWkj2w",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2098,
+    "output_tokens": 266,
+    "cached_tokens": 2094,
+    "finish_reason": "tool_calls",
+    "latency_ms": 3420,
+    "blocks": [
+     {
+      "type": "text",
+      "text": "Each choice comes from a different situation with its own reason, so no pattern repeats across three or more of them:\n- c1: they stopped the paper because nobody reads it anymore.\n- c2: they wash the car at the shop because there's no water pressure at home on weekends.\n- c3: they chose the small tank because the large one won't fit by the gate.\n- c4: they joined the savings club because the whole team is in it.\n- c5: they're replacing the gate because the hinges have rusted through.\n\nc3 and c5 are both about practical limits at home, but those are two different reasons. Grouping them would mean guessing at a reason they didn't give. So I'm handing in an empty list."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01CW2oXtxh2VhbrFTUmWkj2w",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h18:r1/find/1",
+   "request_sha256": "fc107125098e05a90f2356ae69da1e1af8a58025c728bb121470d2e2808364e6",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01ECYMHpffds3MY29dcF9qj5",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2108,
+    "output_tokens": 115,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2220,
+    "cache_write_tokens": 2104,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSkQYKEAgkGAI4AUIIdGhpbmtpbmcSDBHZ+2v2wQWKWAbe4BoMUVu4caVavpLFvO3xIjAfLmowFPGX3DEzK0CrWfPT+DbQylafR5jSion9QZBwHFFwJWpTHhQbfxnfprvoWaMqrgWR1jtf4l8xe5qdeVGBKGdC2iu9lSMRBgvyx4+g98pvhUnNW2GgmzekhGvBenG3cdCEK22otXNXQ/cdoiDktvZVBJINW91fjR4rPs5t6PeQ3g5nZmmJwZSH+HoqR3cFZzmHf/kyMrcpZQSIB1Ee9M1GDAkIOBkatRaW1ThD7SrkR1IATfKmj+8sVMgUa5vYmWKgxBt/hKrrn/4SQn0llF4U9vp6+lL2VUWanpMqtAyZ06EfP4EgTGhaR325ZeoUdJmdFdaJg8CPnQDe7MxyRIilhlmuhirIrhO/k4osCnnI4YEkeddUt972zNe7ynuJFNyLgrLkMXKh57JGelohoq7WDQ0/RPjR6KGkuG5H4dqPkQjBv2XYsvvXPdyDPNG4tiJ7I1ZWgCZFQzkJg+r9bq7+tg0oraVdyfNPkF1Gz81WCrKcuYuOpHbPzoOV18dEil4+vHsoEIZc+btp36+SpVDC/rO0AfZ/jNqKTFSVZ3OX1h4FnvRS86Fb5h6D9lJRqoS408GM5ZAwHe87djiUnFT8vRvSA634Zfydm/cZlFYa+baUcC/xcCu2vs7ABJ8/aQqejbynEXiIConKSjncXb6mwQudloACHIEZsMchr8wdWQp4pLdweROz4HGD6Mg77Kt1IQI/9LEMOtrIQq8AzWXdVYmAfkIrISpspTvTfe9ODytpbPDWInKXvBaI0hctGEMw/rfN0e9kVhxw0eF56aXxCNQZngzTxLSf/JDvL5OU8gb41cn7gj2N6UEdFbZS4Hhy3IBTpnG+0v1LEXD/+M+lwyxfI8AlmGMZdF+SsqldFmzfAWhOhk7zeRrcqW8ElYjmSbkg8XDW4FBKqZVRQ/oYKHBbZBDC+pKvsvwKDn05/sthQb7/6NPPPp/n8L5qKFr0IYMzHdtSlgRIlH2PQhgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01ECYMHpffds3MY29dcF9qj5",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h18:r2/find/1",
+   "request_sha256": "fc107125098e05a90f2356ae69da1e1af8a58025c728bb121470d2e2808364e6",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_019pbK8BF5XHsqmD9i8Q5zUd",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2108,
+    "output_tokens": 119,
+    "cached_tokens": 2104,
+    "finish_reason": "tool_calls",
+    "latency_ms": 1891,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSlAYKEAgkGAI4AUIIdGhpbmtpbmcSDLgCmNQAIxGrptZSmBoMmkzgh0Zkc04FS5+OIjDgB+7knGAwRTLq9ps5s03NKrEMwx9oPTSuj1fcZdWqb5oWmokizw7kn//JSyFOQqQqsQW0EnCtgN8v0jviTf/64PzDVd+huGysSiNOvpvutXEWwn2AUMAW5cTzztKrAcYl9eD3r0LVLs4nC6s6i02iR7R80cOVZG8EamfnEHaA3jbQqG46sUeURZlzSqFtlti+SA6swwM7vR034LtCnPWJXyRyXHsBJFdycUogyagQwvIUHzUMRX2+LxShqCSxFNgcYJl6sUVYifQ1z+4X8tApd6eYQekKX/n+Eu3RUgg0Ija6f3aVI/YvTG1zP/Gwin55WD20ExZUv/7r+AU3SWyeaI62gRfZwiz2IQlvrEKh6vQ2shdNmZxElfMy2+Wj302nDLnoduHHvnCFfbFlGqFP9YzhkRRFWM0/sXkQYIlQ0PbuTUvQgw4+6WHEY+juq4HGrPh+AIYL8kBotC9EcGc/O/wirMRA01K9mNRrEhyoor/fbdywh0pzz6L9os49LiSZ01QPZx53Mz3yphI05XqzrJwn7tlDNflUG3zhQhjz6h/mFTajiVfyMLnygjyOGrXuZ6+xijpVKFT4ytSTWxVukTo6WncchhFXvU6lL5QEEePtfqeKPey8+Rsa8v3YOwtPq17ktqjF5rVkakZzAvH1qw2TMISxkojB9by/tWZECLLIS/NgPA4mAOkog+oPlP0+HljLxXfDqmaH9IwRB8LWuM6va0lWXMh/lkUGs7p09OsXzH4HwZQ83pzw+rK3KSaov5jK+YH7pyAdNaUBQHvoCGOeRRFKpGHn7rsFZJP0fFHJkGW6V3DSSEUzXdXbETXGEd1SV8AwyTCJVl4qn7s/WpO/TV0hek93rSnW1elEkA+MvdJ5AVuecBFxDIEXnPHGAVdHv0Zho74MGfLdfVJ9phPNGkeO1rhneEE/5QIf1z5AQB0/9er8ZK0RjwgNZtu6Kxi4LVxHYTFT481CqicLv3CzRBgB"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_019pbK8BF5XHsqmD9i8Q5zUd",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h18:r3/find/1",
+   "request_sha256": "fc107125098e05a90f2356ae69da1e1af8a58025c728bb121470d2e2808364e6",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01Wkib1tmzmYq4omrRzStFBp",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2108,
+    "output_tokens": 124,
+    "cached_tokens": 2104,
+    "finish_reason": "tool_calls",
+    "latency_ms": 1879,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSmQYKEAgkGAI4AUIIdGhpbmtpbmcSDMgvFpl8KNP/Rk5RaBoMbzriB5cSSSjD7xMgIjBdi+zSCwbKEiYEbnFJ9ny7kwgnKW7Hpxshm46u2a4M4OSwqxPh1W4Fp0JQxAnGFhQqtgXS7512kuZtSpYs0UYlLNKhKZ13WEjim4sOzOa7oSFdP2A8ZHq/D+DzTaVeKcSYZ3ZOD0x+9Eflqvt+NXwZuVJXFoxBbxxZ1DXJGoGEJvpcEj9ZL52cgVCi4D3wGQ2iQcWBmtoHzUwBvtw9EP8A9x3RXhwuF3TZ+Fck2carU9J2CCXy1EBD8lSUp7oDNz9s3m8MlgFTiXUz94Xvy1y4fWoFRq/3WES9R2PxyhMX43GLbvZp58Xww343LPtHKF7rbpUPeUAAjCpwoA7eyABbdRHSeluq6PWHqJBqfyjgAzXsxnJyDTyAZk80Y8bCPAR08g5/0b8msLMibq+KLFu3EIhQjpumQ5y82lEyQTht1p1XK8dY3q/sesFeVUSmsRDAwKT5GGnWF4GaqwEszbcerO7Hw55J40Lvzx9oI3nJrL9Kmo1aR31+v3L3wZ8D/RkIqFcteK+Unh+ZpVSsOrKWficzWdH1ZvG3ZYv7geIQXMc97PS1VXj7Qm9VS89kWt1GBv5Vl565K6m5VWQTrkVCvtu5mWPpBigE8LEzJE1SDeFNheSmKBF0MdxQK4vyHekzb6NRqtZfyW59aAWRvF5wt7/frNLoOSjCCNoSny1JeXOKNiyNtkd6LVsjrgXnPkGHPefGsvOCE5gizcXtneo/V0U+ruOrhIIdFsndKOeWY4bZFhWU9opez6jkskJN7Y6vf1DcrVeiMbPz7cFPRp8/FPL9j6haWeqe7AfzLyw2pdjjCuTmHz9pJFPlo1hTecSrPk2bET3NJn9IrHXgiE34eNDJ5Uzr1bcTs858PqCHmSbZMzDuBkOQxFKpV6d+RMgr3MDBOAalohVvE0EkETIfSIME0mFdB+Zr07pyA3IdHTkCC3yJgq2G4z3ea+ROmPN/ijal7QDaRrXCix1Hk0R+cQXAVfAmIHKEGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01Wkib1tmzmYq4omrRzStFBp",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h19:r1/find/1",
+   "request_sha256": "a669b5168b4a0a1b57a4ce3694006b806a62886d25603286df44eba373f197bf",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01BikogycPy2KYB6UkkTFQdH",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2196,
+    "output_tokens": 180,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2736,
+    "cache_write_tokens": 2192,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS2wcKEAgkGAI4AUIIdGhpbmtpbmcSDDPj9/qloXc6WUCVohoM8WEBXs/gQbNdUSTpIjAlURWe/gVEP8PySa8ufYTOssvwA8ExqoxAVy9qumk04MV/NxR47vBEkeEwbonLcREq+AZ9YVZCpj1oBP3VoDp7433utifz9VZ0f6XJF0tMy58FRdPQf3Cjc+yvd5xkid7ra9PkGK+o/5zKhgpjz+02tMr0M41zd43UTuMmmyUm6aC77xbnLFBUK0hTw6SVtiCXTliL8qBKd2EovnIIGkiEqn72zwcszuppSCct1dLXcgtCtsy+PXyPF/BvjgXQScpMJ/F9PAA6OnaWBYzkOzVx8pTlca4dWFm1fGwtm02hlyhr7l6KpAltsVkhNB2BNHLqhREd9krZHGX1BpOoJmtVJhVNdmO/ONEmzTATyfmtXYQ9y7CPGF3ux74fEyoIqkjRINO7kymfHeBkYUqq7OHxkhVo8twygGclHBT6XPXmFc8WYDWhznkdfZzhDsq1yEPcDyr4O/rNsL/sHEEadTIvFxJKUTz2YGI89jDSB8U+2e3oZhWlcnO3eqbrLOKxATYqMwmFhrBx1xwLu/tPrS1WARgSaP9K5kWgrpEzcDZKQ5hETChamSrTtX03xSRHExY9VYdtlY4U66jY2alsX5jLFdo0VPvhAbyE1HZGlNBiQeI45I0AbXaKNbbIYCJdGnmV6eIDsVDVpWydhncZBG5oakt3w8yKL3TZetsl5vSnoXDoM1GJ054Pri3l5wFspvEdnBu4LxtV3YicJ2eccJP3MqYoM2AgIrZorsA4o6cs0zKsBuykyq27A4GYMn5xkSd7wxvGDntJZkDtdSDsW4ghW6bTXRNZtQyxpqXeqtEWNH/qZ5cr8m9Ll+b+qjyxur1GjnWBd8kS8OdLhaZCN37GgmN0ujwPO+uSBqE+OszdXIq6iA01f742Xuep7E+2eto9zYSVAvYtyoqAWYbb4OApCVl3E3HkiQiOSVmr1hcOf2iMAKS0n4vPOQDCmVjomiWIJ6gsjZOqxCvrKOxxeo62Jfc58JWgENwivm8OFOj1kn2fv7+EHQ/wcBzbbLtsPvj6hRPER8LVZaRagswg08G3At9xmWr09wnJ3iqbchX6QyOKvpcPy+xgoAOsXPagpzoSIi4oDCnN3cUcmvrOg8Vor7Aczoa8Ob8r90UewxtFqquGWBR3YjY+Imiier2AVXUI+lvABuQ643FzlYFbZPYnyAZECZAtAE/eeAuh64UYAjL2JFXOcXu3JDuDTS1fvyqnT634bOIcYFI4mGmLHhw/mEH/+0deE7k+HWMYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01BikogycPy2KYB6UkkTFQdH",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h19:r2/find/1",
+   "request_sha256": "a669b5168b4a0a1b57a4ce3694006b806a62886d25603286df44eba373f197bf",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_019ScrEEhfkzsU1rQ5yNAqjR",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2196,
+    "output_tokens": 132,
+    "cached_tokens": 2192,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2541,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSxgYKEAgkGAI4AUIIdGhpbmtpbmcSDMr44wWDTUS+GuSy2hoMJOcsO7FavgTCYML8IjCUQaNECZwjV4QOAUWdKrDqaI7f5pqWmtXTTwuzbFqHyCC1EbiSL46ao6r/tRF3rZQq4wUmaisIsZgbQk5RF3NH1I9aF1j7N0WL3vAVjv3+gdiXaEJjkBngTeterGjpRR42/f6ctF6mJaerkf7bP+YXo42RlnQlZS1QLFmoIYgG2IpOtXKwrwALe+o3+hE8e6QswW7HrWnlCy9Wa0oHM6hBL4l8kSzYCjribXJrZG07MOx6PoxDpW5G9ZekqJTyHvxFQYerydgDixbq+eKvvB8gKlxZFxugkMfBq7hqDOzzv2m7VyooLMXAOTPb7XGu7JzxMUvkll1JE038bhth6RWOvyKera3BldRuwqyau4beJPr7VNLaRY4cEvnaOotyC/gOLa6Owzqdi7igShGzX7pgcaimNjrnkiAlmgvbqcmnC4vcG8WxDI0kTTIPLllgP8gUh6aaIiGjpHybNhB5erDMILDZarsFHVrg+7hkVXmisJcuggSK3U6Ep3l26upcipPS0A2HvkgJM5qSfzzfSuIaf7gO1Rjsb3Lfh27mmAAt9tqnLwuSbJrra5bpDOFKiQttm6vs32HFW7iivZcyNOIMmfopkQHuAfds5wumYk/M+k34q5pdENtH0/0+GjFkev57vQpgrt40Ojfx6I7kQk17lLDdL2jLvfD3jaxvGOK8gT4phjMw2DP3t751mFNjMg2/Im5oEfB34vUt3u8xCAx5IMv/B6vsm1a8ROaUfqiD2ZIiXPw8yGCOPV0pqhraH5HCVZQf0k30mNakYurzF/QPbEgI3lqIe1wdkMucycKrSfFhKr6vWRgu1NX2VxIDKc/T7N87jopFr6Po3k/hz2FggLlag6h2ex2w0D1tMF4THx2EdAL74aUbQXDldnl1ojdZMoOk9MrmnFlsuLcjkhxCNG1GALOsEerfX0RsWavDT10W0i0b1Ml9KIAvA2xYszfj2MXLBQevYwkKJM+P91eYnIL9i/ZmtcJqWvjZnrWulv3i+zRGu2OWCcUnLOh78obdJq3GeQdjsGUocUs2chzr+3XQfQtMGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_019ScrEEhfkzsU1rQ5yNAqjR",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h19:r3/find/1",
+   "request_sha256": "a669b5168b4a0a1b57a4ce3694006b806a62886d25603286df44eba373f197bf",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01DkGqpmtqB8B58mEakbMeXu",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2196,
+    "output_tokens": 133,
+    "cached_tokens": 2192,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2374,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSyQYKEAgkGAI4AUIIdGhpbmtpbmcSDPBTJxlWrl/QItfk9RoMYgSQrH3k6Q45YvSxIjDBUBswhNu+q1VofML4nQgojMOvZedbtrJmCN1MVbHy1RhC805ynidrR+5c/WEQh3Mq5gU4UD3E1TjeobzrihgH/SLGLn27MCO1UaZ0twD/sUSYdwrXHNnajLAObJOlQbKHPiUxB5Nu5sDpR7i0dStH/dJkIW7SWuPDBhFk2//CRMk0zANoVmbsrrzjQIkKFHR8wIn5/8GWN5K+y8NQ7GVyttTkQqYORr+2qnD7iPaJsMTpn12Xn+o0G8LyxdWPNd9NcjK7mxKxxGEplikuGpp02qDCFL80Dn7UOsr0+1UDd+Ul4VoXF7AjAVe6f9GVvjNrKd1F/LSa8lktOraVrfmL2CCRP+OrKtjyk+YGpoeNUXXgs2Nfc5XBqC6Ua8F7AAABh0U+FGaIVD5OluCEosTLpysqsoLTdgVKpxfA9bVAVtpGAL9oqm1+ZOzaVyTYnIApkWTiNc9tKGAfImWZnoOk50fTFnOfXEQiU4xWlveTQ9IQMFGy7CJhBmZCIiRTY5VFutxUNBC7fxiWDiazrMhSs8Z2b1fUFUGCF8CcLJCaRlSYPzxJy+IUEWTqotUBWawChZJX3rSsAR0X1E/ApvdckjiJUBMRE11lCeNE8C0kViVS59UPmHE5sfNeyBUh6MeWRBoFdO4wHAlZZmqMtUeR2cs9yfEK2vWNL3XUwXxw9PwnwP5heikKZA68j8JhUYh5E4np+evxlbWXlVLUUAKOBy0h5Dz4J0G2d6PHCRh9IiRC+4VfaELBJn/xAoRN03pIdnspnAwz9PPY3g2TzDXyBb6cslRls3A9BLq2dunOTP+5Sq+y0z6Y5yQnX3m6rRwdk7+ABJw1WWpT9jQFdEyELSpxzChtiIqcB/Phi7LoWTckB+/SmtkEKJNsx+5fWNqXAy1oLMyUSCmhbNohTfFvf27/ZMhkqahiypTqTupX98bquCPgVc0mFqYkx2E7xYsOs8mzjJ1tQqNK/+SkDlF2LPkeKeIebg0lLk4liw71hgGlBTINa4JVUTiSFvO77KltPCdgX8JSSjG1UPdR9cbXkyl7AmaJc3+nGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01DkGqpmtqB8B58mEakbMeXu",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h20:r1/find/1",
+   "request_sha256": "79dabe7c29cdab5229c52e974797bd93f2caaf84187372d1d45587659729e72e",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_014vrpWYRyBsmiKXYdCXQMXD",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2099,
+    "output_tokens": 134,
+    "cached_tokens": 0,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2254,
+    "cache_write_tokens": 2095,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS1AYKEAgkGAI4AUIIdGhpbmtpbmcSDCE7NPZbN9F1ukVznRoMS01lg8TzVq45h8frIjATOOKdeNU48LmmcOY4UJtkTehTz8j/AC3CKBS3YH3Cqbca+oJCgkVGGjjsiZKKIicq8QWpNx0y9efio2dYgcoBaDn0m8KlKhzOByltiTIFsXnYk5Iio8aSJSOXyPfzZrtyZP2+a37G9hVYloTsLpBBDvgrkQW2fczZr7xlcVYqvLDbr5Wgujxmy6HiOsIAmjNCdcyUM1UBmf1QzblGuDJXk9GwrDjRGlzBCynfncMkg1wtMAf7Te49r6NKKQZyjfkCl94iCW/2uaKapJKjbeoka5A4nMgRsvaKtEX5De4alIIZsuvoVTm3z2Vzc4XsvxuhVEqCeM/bM4t+fDJmQeQFNkE1mmBvj95a6j5aoC4x0drC/Pz65wSLoThINV+oGZl6ShZ8IEkIrtd8ocAwMLQntsRhYrQr8ySpSHaJFpPFu9KG8wLsLf0TGRvaLFFL7sul6t0wm/70zmj2OYW6srmPWVZKNjs7woAq2NamHgTOeU4z1G0GLq69rBeDqFxx+BgSohrGRHEEVad5gl+42J2OsbifA0wytQlVpc7+KAmFwRqJy0S6RvXDZErf0KYanb5Ce/hEtAzjXvl2pQ2Kprd33DBuKo1l3MCKo6VMZdKIknd0TFa3w/zhY88Dlky9/+w1EglxkzCstEQRdE9HYxKxPzGD2QoSxgNbywGN5oWeioo6hbc3lzrJqliKx8+hOm324ByNFMm50TWwo5kmZ3EfsDNYxzBUB1u/6XEoyIsrBWTtiy6Jrh/ISTPD+k1L52/PGoc1oJUn4Hti+EQh4RfbV2ShbbBXZF/hKxip/Ws5rkb1VfOqiQtza2HKzr90snXwUf5XKowImYVhIIU8ZIqPbo2dP98vZQ+lx3uOX3STXXeIL/UgH0QJO90PXejL/yd6igaqjKUzSpbwpI7xCiWKMBYPYPvG/rTkTyC35y8WmKnMDg5y2cPoM51DwV7SDG3M1QsHlKXejWkFg7R4t/G75U/eRNmTiwAzaD8Nw+EqfQZHEs6uIpoTFg1s10UcTitxWWTYNgOSM2bWrnyRHS2R7GY1JrnLdIzdPvEwIusuL27xttoYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_014vrpWYRyBsmiKXYdCXQMXD",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h20:r2/find/1",
+   "request_sha256": "79dabe7c29cdab5229c52e974797bd93f2caaf84187372d1d45587659729e72e",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01Lf6jWv4oNi8sLcvEMdv5U7",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2099,
+    "output_tokens": 125,
+    "cached_tokens": 2095,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2193,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQS2wYKEAgkGAI4AUIIdGhpbmtpbmcSDCFqjU+DYXxtRvcarBoMUvRYZKyv6Rm7IPDJIjCkCHKty9savBctOU13Zy5aT68OrZE8xl1UYZ+JB5pl6h/V4UHg5sey2aW1HFsbw68q+AXwrTFIJ21wC5dRBUnPJlAUUPZHzXcIcI3vFpv/3WzAxtgvnokt972Ooiw7AlsdCP9sm10iZTV/zognLggnVaRDkm01ohZmVXNMTesH6i9OK+c6ILSWdO28NxpS1DB4tJLgpjrhpCJT1hPzOby2UEdfw5aTfOjEadX3/NSnvZpIR0yE4Lmsief+039GTlDlamUefPjxxqv697TqjmSXUWvN7vPJJ1QaKDMTPaA/S8ddLnK68kOxAOPEbidKSvSkMUEUHDVWXEGFIN65ujTnByp++qQWAmstr+MzD03+yuXrRm8MR0adq8PBvNaqsXTtKZq+DVrLFkpPUeTjWWgIXgONiZjcEPCdz+fgKhin5OBXP92hcEZQZS0eMCrOPpxNhiBtswm55RaIzr6ZqZldgbwU4bmPhJVG8Bbmr02wGW/0Q4fq6CuN1o9Ln/V6anl9JYbnHJuEzVopeLAQmZTViJuhN5IXESmJC0dJfvcrf1JLa9TG7qKCneNj4oD3Cu9UaLVDwzkbN86Cc+ol4gRnnrJWQVM2rcmsthGJwvwtpT3Kr2OA2TrRnLNMZYHhXruOE5vfSR85dFpdn9exL9HPsLF48MYiCWfZxVVRzbDiG6GBfq4IzKEAMtCsDGdHqLL8Jpb9u3c0QCLF2WxOgqC5+LzZqrEhZ+63m4mpCKAtr3cD+rjxR+bOgCzXw/8U5YV3FwoHHDetNijGiH9eVpVrxwvWV3ZRCL0TEGrX9BsQl1+jmHipVKvuFYfkjDo1CO82u/F/9HurBZlt5tS9TVGGIzDVsgHwJ/kJ9HT47c8asyjeDFmUiEJXVj+BUCMCuymt3P1N1+KXJF/CGxVsH8mf+eM8gLlWFLo0jr8N1ASac8nTwhiaWsIfd60BsQ36O962Sjx6BjycfVe4+jydV7NtL6bz+ZEJ+h1lhM2xOT6TpSW98EnAGz2zbZVnm3DMt1Ctb0VR5FIodko8VageTDcpCC0Av9gP9/4zP9t5MaQ5NzICkcbTOnoVBHkNGAE="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01Lf6jWv4oNi8sLcvEMdv5U7",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "key": "habits:h20:r3/find/1",
+   "request_sha256": "79dabe7c29cdab5229c52e974797bd93f2caaf84187372d1d45587659729e72e",
+   "reply": {
+    "deployment": "claude-opus-5-5",
+    "text": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01WxyoPmRMufhDxtFMPsSgMy",
+      "name": "submit_habits",
+      "arguments": "{\"habits\": []}"
+     }
+    ],
+    "input_tokens": 2099,
+    "output_tokens": 119,
+    "cached_tokens": 2095,
+    "finish_reason": "tool_calls",
+    "latency_ms": 2247,
+    "blocks": [
+     {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "CAQSyAYKEAgkGAI4AUIIdGhpbmtpbmcSDPRmb+yQo0/1w8sdCBoMa2QfZ4HHtxYdam01IjA4UPdREf+jeYa4p0jA/hgttfXq26ba7SSqFm7SKXaJiKdIdgbIxKu/B0IUVj7rs58q5QU0ZrCL6DPaw+64o+ZIsShe3tjcIVXSnualocdSQlkgLuDRc6UyNL1FbT3Ltaz6774LpYX7gXOFsyN2AZy1KpnNh2O926g9v5xjEi4EGNo3MQZKe3X0wfI/Y8Vzz0Va+WAoQNcMbnarENVQZmRezv4nn68K2qpg4FKqO6hXYb346PZ1+xOOMrFoM1CkcvDmP2rUL0Cb9IJgqEIfE/JMwbJF5Ue6WYbUqfULdlxZetAMNgVxs+8dcIB1TUncJmUygzlOgTdJsX4MS75jqKsw2d5ggZChmOu0H2wqtYrt3RoEYWOPZ4hgiD9D+HHJA4Nu+t8amFCoL9bNdmcb3UUt6fUl8/Nx4RvCk82sWUdmAHc/VzY2N+eT65I0s6SlRZZ11xnTn7hOQZXps0A+9wubPmj3XE1coinKrZp3MdsYmOSOS03xdZ3feIKWEDBPw0nMwjelzCCIdRc1J8Y2obuNiesO1HGU0JU0nCizWQ8i1v0M1MBDMYtu9pyyKKvf3iv00an+vyAPiZm1Dya8466pkDCEmg7oB1t9ZNbx9vPZLeBnClFbcfanimaAlIkPbzjGeVs447ItJC4osL1QgiYp5+B0VzbOWmBZ0Gylz72AuNkqcxoOilhCTwRfCQcFeoBQ+CM1RsjpM0ZGEh3yIO0fR32uBuvXixjry1AtFMEYjOO9T56Mr2YtGtVoUwwbIv14ty7PZcFlaMCjXGmW29zlLmITT+uLhBB8+T2z1b2Mr0uVD24v2W2RVtPOWstLIzHEK3jHGQNneeXNLuzEm4mcbhglcWK509Vp2qdj16zSzRs7bKgC6uZxlqrEy8WMX6i36qqTqurIpuA+qHWZHnrg+Qp/Ko7e+1kZW13CmP6hkv8wDRG8PzUV/6fogNj/v9wMJPNQ9oBj3C6gvmFWqSaIttzjih0D2K/SVfovNa6li/qqszcWVfTjG/G+zBXjeDsvYkRmoUkHw8kJz2A83O8qNyrejsRwnKAYAQ=="
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_01WxyoPmRMufhDxtFMPsSgMy",
+      "name": "submit_habits",
+      "input": {
+       "habits": []
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
