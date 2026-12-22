@@ -1049,3 +1049,28 @@ it led to.
   habits are found and neither trap is accepted, the prompts are fixed and the held-back half runs
   three times, once, whatever it scores. The prediction for it above stands. The risk of this change
   is h16: the finder could now narrow its way around the two choices that go against it.
+- **Quick re-check** (on the laptop; `--only h01,h03,h10,h04,h05 --runs 1 --max-usd 0.40`): **3 of 3
+  found, 0 false on 2 traps**. h10 is back, narrowed by what its choices share (one of the couple
+  hasn't seen it or agreed to it). 11 calls, **US$0.1599**. The prompts were fixed here.
+- **Held-back half, 3 runs, once** (on the laptop, `--runs 3 --save --max-usd 1.60`): **PASS. 5 of 5
+  found and 0 false on 5 traps, in every run.** 60 calls, **US$0.5734**.
+
+  | Household | Habit as found (run 1) | Runs found |
+  | --- | --- | --- |
+  | h11 | When they want gear for an activity they have never tried, the household rents, borrows or uses a shared one instead of buying. | 3 of 3 |
+  | h12 | When extra paid work would take time they keep for the children, the household turns the work down. | 3 of 3 |
+  | h13 | When the item is something they earn their living with, the household buys the sturdier, dearer option over the cheap one. | 3 of 3 |
+  | h14 | When choosing who to hire for a job and someone they know has used and vouches for one option, the household picks the one that person vouches for, even when it costs more. | 3 of 3 |
+  | h15 | When they owe money both to someone they know personally and to a bank or store, the household pays back the person they know first. | 3 of 3 |
+  | h16 to h20 (traps) | none accepted | 0 false |
+
+- **Against the prediction:** better than predicted (one miss was allowed for, and h12 and h20 were
+  the ones expected to go wrong). The cost was just under its range.
+- **What this shows, and doesn't:** the finder, the checker and the count find habits nobody labelled,
+  on ten households they had not been tuned on. The households are made up by the same hand that wrote
+  the prompts, each has one habit at most and only a few choices, and ten is a small number. It says
+  nothing yet about a real family's decisions or about whether a habit improves the advice.
+- **Cost of the second trial:** US$1.0243 (practice, re-check and test). Both trials: US$1.6272 of the
+  US$15 approved for the plan.
+- **Next:** the full plan goes ahead. First the app has to record which option a household accepts, and
+  why, because today it records neither, so dreaming would have nothing to read.

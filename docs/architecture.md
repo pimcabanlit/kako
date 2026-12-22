@@ -449,7 +449,8 @@ It reads twice, and a third time where the two disagree; the side most readings 
 Code refuses a habit that cites a choice or a quote that isn't there, holds a number or names a person,
 then applies step 4's rule to the checker's readings: at least three choices for it, across two
 sittings, none against. `kako dream habits` scores it on twenty made-up households, ten of
-them held back (`data/dreaming/habits.toml`; docs/tuning-log.md, entries 18 and 19). Nothing in a dreaming run uses it yet.
+them held back (`data/dreaming/habits.toml`; docs/tuning-log.md, entries 18 and 19). On those ten it
+found all five habits and accepted none on the five traps, in each of three runs. Nothing in a dreaming run uses it yet.
 
 Dreaming is a fixed workflow with one model step (extraction); the orchestrator and specialists are the
 agentic part. The docs and the video say so.
