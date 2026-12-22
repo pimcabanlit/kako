@@ -445,10 +445,11 @@ counts one pair of tags written by hand, so it can find one habit. On trial are 
 **finder** reads the household's choices, with their reasons, and proposes habits as a situation and a
 behaviour, each choice quoted. A **checker** reads the same choices with the habits and none of the
 finder's evidence, and says for each choice whether the situation was there and whether they did it.
+It reads twice, and a third time where the two disagree; the side most readings give counts.
 Code refuses a habit that cites a choice or a quote that isn't there, holds a number or names a person,
 then applies step 4's rule to the checker's readings: at least three choices for it, across two
-sittings, none against. `kako dream habits` scores it on ten made-up households
-(`data/dreaming/habits.toml`; docs/tuning-log.md, entry 18). Nothing in a dreaming run uses it yet.
+sittings, none against. `kako dream habits` scores it on twenty made-up households, ten of
+them held back (`data/dreaming/habits.toml`; docs/tuning-log.md, entries 18 and 19). Nothing in a dreaming run uses it yet.
 
 Dreaming is a fixed workflow with one model step (extraction); the orchestrator and specialists are the
 agentic part. The docs and the video say so.

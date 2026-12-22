@@ -226,7 +226,7 @@ uv run kako gaps sync                     # Context Gaps: each new weak search i
 uv run kako gaps list                     # the gaps, their questions and outcomes (--status open|answered|verified|dismissed|all, --household)
 uv run kako gaps answer <gap> <proposal>  # tie a gap to the proposal that answers it (one that writes a fact); `dismiss <gap> --by Jun` closes one
 uv run kako gaps verify                   # replay each answered search once its answer is approved and in Meko (selflearning_verify; also after each approval's upkeep) (--gap)
-uv run kako dream habits                  # the habit set: ten made-up households, five with a habit nobody labelled and five traps, replayed from data/recorded/habits.json (--split tune|held, --only, --runs, --save; KAKO_MODEL_MODE=record spends, with --max-usd when there is no database)
+uv run kako dream habits                  # the habit set: made-up households, half with a habit nobody labelled and half traps; the held-back half has the pass mark, replayed from data/recorded/habits.json (--split tune, --only, --runs, --save; KAKO_MODEL_MODE=record spends, with --max-usd when there is no database)
 uv run kako dream eval                    # dreaming's labelled set, replayed from data/recorded/dreaming.json; exit 1 under 90% found or on any unquoted number (--only, --household, --save)
 ```
 

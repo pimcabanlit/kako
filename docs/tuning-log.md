@@ -1015,3 +1015,26 @@ it led to.
     same words. So one checker reading can lose a true habit.
 - **The score is kept as a fail.** The held-back households have now been seen, so any change made
   because of them needs new unseen households to prove it.
+
+### 19. Habits nobody labelled, second trial: shorter habits and a checker that reads twice (Dec 22, 2026)
+
+- **Change tested** (Pim's go, Dec 22: "Fix it and test again"), for entry 18's two causes:
+  - A true habit lost to one reading (h03): the checker now reads twice, each time afresh, and a third
+    time when the two disagree. Code takes the side more than half the readings give, and a choice with
+    no such side counts for nothing.
+  - Habits carrying details that not every choice shows ("and does not expect it back"): the finder
+    keeps both parts as short as the reasons allow, and the checker reads for meaning and judges the
+    main behaviour.
+- **The set:** h01 to h10 have been seen, so they are for tuning now. Ten new households, h11 to h20
+  (five habits, five traps), were written and committed before the prompts were changed. In them a
+  choice that a broader but fair wording would explain is in neither list, which is where entry 18's
+  h09 went wrong. h09's own lists stay as they were, so it will likely still read as a miss.
+- **Pass mark:** the same, on h11 to h20: in each of 3 runs, at least 4 of 5 habits found, 0 false.
+- **Prediction (written before any run):**
+  - Tuning half, one run: 4 of 5 found (h09 again accepted as "not the one hidden here"), 0 false.
+  - Held-back half: at least 4 of 5 in every run, and 5 of 5 in two of the three. The likeliest miss is
+    h12 (weekends with the children), if the finder words it as time and not as money. The likeliest
+    false habit is h20 (one saves, the other pays the loan), if the finder describes the person instead
+    of naming them.
+  - Cost: about 3 calls a habit household and 1 to 3 a trap at US$0.011 each: about US$0.25 for the
+    tuning half and US$0.60 to US$0.90 for the held-back half three times.
