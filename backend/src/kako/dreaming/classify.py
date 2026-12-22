@@ -37,7 +37,7 @@ from typing import Any, Final, Literal
 
 from kako.agents.present import day, fact_value, money
 from kako.dreaming.claims import Claim, ClaimedFact, SaidTurn
-from kako.facts.attributes import CATALOG, HABIT, attribute
+from kako.facts.attributes import CATALOG, FILE_ONLY, HABIT, attribute
 from kako.facts.evidence import unquoted
 from kako.facts.model import EntityRow, FactRow, FactValue
 from kako.facts.proposals import (
@@ -54,7 +54,7 @@ from kako.facts.values import FactValueError, parse_stated
 Outcome = Literal["new", "replace", "retract", "same", "conflict", "refused", "deferred"]
 PROPOSING: Final = frozenset({"new", "replace", "retract"})
 # Chosen by accepting a plan's option, never stated as a change.
-NOT_STATED: Final = frozenset({"plan.allocation", HABIT})
+NOT_STATED: Final = frozenset({"plan.allocation", HABIT}) | FILE_ONLY
 SPACE: Final = re.compile(r"\s+")
 MAX_REASON: Final = 1_000
 

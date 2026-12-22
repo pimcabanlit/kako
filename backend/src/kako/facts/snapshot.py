@@ -9,6 +9,9 @@ docs/data-model.md, "Reading facts: the snapshot":
   at t is worked out from the replacement chain (`replaces`, `recorded_at`, `retracted_at`), so no
   extra history columns are needed.
 
+A snapshot also keeps the rows it was taken from, so the engine's path can read a later day as Kako
+knew it at the same time (`at`), such as a salary already agreed to start next month.
+
 Pure: the store loads the household's facts with one query and hands them here.
 """
 
@@ -18,7 +21,7 @@ import hashlib
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from kako.facts.model import FactRow
@@ -31,6 +34,9 @@ class Snapshot:
     known_at: datetime | None
     facts: tuple[FactRow, ...]  # sorted by id
     hash: str
+    # The household's facts it was taken from, in every status. Two snapshots are the same when the
+    # facts true on their date are.
+    rows: tuple[FactRow, ...] = field(default=(), compare=False, repr=False)
 
     def get(self, entity_id: uuid.UUID | None, slot: str) -> FactRow | None:
         """The one fact for an entity (None: the household) and attribute (for a habit, its slot:
@@ -39,6 +45,27 @@ class Snapshot:
         if len(matches) > 1:
             raise ValueError(f"two facts for {slot} on {self.on}: the windows overlap (V-02)")
         return matches[0] if matches else None
+
+    def at(self, on: date) -> Snapshot:
+        """The same household on another day, as known at the same time."""
+        return take_snapshot(self.household_id, self.rows, on, self.known_at)
+
+    def ahead(self) -> tuple[FactRow, ...]:
+        """The facts known then that start after this day, sorted by id."""
+        later = [r for r in self.rows if r.valid_from > self.on and known(r, self.known_at)]
+        return tuple(sorted(later, key=lambda f: f.id))
+
+    def changes_after(self) -> tuple[date, ...]:
+        """The days after this one on which a fact known then starts or ends, in order."""
+        days: set[date] = set()
+        successors = _successors(self.rows)
+        for row in self.rows:
+            if known(row, self.known_at):
+                days.add(row.valid_from)
+                end = window_end(row, successors.get(row.id, []), self.known_at)
+                if end is not None:
+                    days.add(end)
+        return tuple(sorted(d for d in days if d > self.on))
 
 
 def snapshot_hash(fact_ids: Iterable[uuid.UUID]) -> str:
@@ -71,6 +98,14 @@ def window_end(fact: FactRow, successors: list[FactRow], known_at: datetime | No
     return live[0].valid_from if live else None
 
 
+def _successors(rows: Iterable[FactRow]) -> dict[uuid.UUID, list[FactRow]]:
+    found: dict[uuid.UUID, list[FactRow]] = defaultdict(list)
+    for row in rows:
+        if row.replaces is not None:
+            found[row.replaces].append(row)
+    return found
+
+
 def take_snapshot(
     household_id: uuid.UUID,
     facts: Iterable[FactRow],
@@ -79,10 +114,7 @@ def take_snapshot(
 ) -> Snapshot:
     """The facts of one household true on `on`, as known at `known_at` (None: now)."""
     rows = [f for f in facts if f.household_id == household_id]
-    successors: dict[uuid.UUID, list[FactRow]] = defaultdict(list)
-    for row in rows:
-        if row.replaces is not None:
-            successors[row.replaces].append(row)
+    successors = _successors(rows)
     chosen = []
     for row in rows:
         if not known(row, known_at) or row.valid_from > on:
@@ -97,4 +129,5 @@ def take_snapshot(
         known_at=known_at,
         facts=tuple(chosen),
         hash=snapshot_hash(f.id for f in chosen),
+        rows=tuple(rows),
     )

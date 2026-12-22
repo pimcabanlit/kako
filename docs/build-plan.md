@@ -601,6 +601,13 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    was needed: after the whole story, plan v4 can't be accepted, because the story has already moved past it.
 3. **The engine month by month (Dec 27).** Done when: a dated goal's month comes out of the engine with
    every month before it, and each step says which facts it read.
+   Built Dec 23: `engine/path.py` (docs/data-model.md, "The path"), a goal that **waits** for the debts, the
+   emergency fund or both (coming home for good, leaving a job, retiring), its month and what is left a
+   month from then as figures (F-PATH-1, F-PATH-2), and `kako path`, which prints every month and, with
+   `--facts`, each fact a month read. A pay already agreed to change counts from the month it starts. Tests:
+   the cases worked by hand, and 60 made-up households, each held to the figures the engine already had
+   (`test_engine_path.py`, `test_engine_path_properties.py`, `tests/integration/test_path.py`). The demo
+   household has no goal that waits, so none of its figures moved.
 4. **Real months against the plan (Dec 30).** Done when: a month's statements are set beside what the plan
    said, and a number the family told Kako is replaced only by one that predicts unseen months better.
 5. **A lesson that crosses (Jan 2).** Done when: a lesson one person approved to share changes a second

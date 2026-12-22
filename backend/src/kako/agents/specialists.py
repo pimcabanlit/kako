@@ -26,7 +26,7 @@ from kako.agents.chat import ToolSpec
 from kako.agents.checks import record
 from kako.agents.model_manager import ModelManager
 from kako.agents.numbers import check_texts, mismatch
-from kako.agents.present import GLOSSARY
+from kako.agents.present import GLOSSARY, ONLY_IN_THE_BRIEF
 from kako.agents.prompt_registry import PromptName, SystemPrompt, load_prompt
 from kako.agents.tool_loop import Tool, ToolInputError, ToolResult, run_agent
 from kako.agents.tools import (
@@ -50,7 +50,9 @@ MAX_QUESTION: Final = 1_200
 @cache
 def shared_rules() -> str:
     """The rules every agent shares, with the glossary of figure keys."""
-    glossary = "\n".join(f"- `{key}`: {meaning}" for key, meaning in GLOSSARY.items())
+    glossary = "\n".join(
+        f"- `{key}`: {meaning}" for key, meaning in GLOSSARY.items() if key not in ONLY_IN_THE_BRIEF
+    )
     return load_prompt("common").text.replace("{glossary}", glossary)
 
 

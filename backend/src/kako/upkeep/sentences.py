@@ -22,7 +22,9 @@ PHRASES: Final[dict[str, str]] = {
     "income.monthly_net": "take-home pay a month",
     "income.thirteenth_month": "13th-month pay",
     "income.pay_day": "pay day (day of the month)",
+    "income.after_goal": "take-home pay a month once the goal is reached",
     "expense.monthly_amount": "amount a month",
+    "expense.after_goal": "amount a month once the goal is reached",
     "expense.essential": "essential (yes or no)",
     "debt.balance": "balance",
     "debt.monthly_rate": "interest rate",
@@ -35,7 +37,9 @@ PHRASES: Final[dict[str, str]] = {
     "goal.target_date": "target date",
     "goal.saved_amount": "amount saved",
     "goal.priority": "priority among goals (1 is first)",
+    "goal.waits_for": "what it waits for",
     "plan.allocation": "planned amount a month",
+    "plan.leftover": "rule for what is left at a month's end (next: to the next open thing)",
     "household.emergency_months_target": "emergency fund target, in months of essential spending",
     "preference.debt_vs_flexibility": (
         "preference between paying debt off faster (speed) and keeping cash on hand (flexibility)"

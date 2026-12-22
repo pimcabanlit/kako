@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     validate = commands.add_parser(
-        "validate", help="rules V-01 to V-08 and V-16 over a household's facts; exit 1 on any"
+        "validate", help="rules V-01 to V-08, V-16 and V-18 over a household's facts; exit 1 on any"
     )
     validate.add_argument("--household", type=uuid.UUID, help="needed when there are several")
 
@@ -122,6 +122,22 @@ def main(argv: list[str] | None = None) -> int:
         help="as Kako knew it then, such as 2026-09-15T18:00+08:00 (default: everything)",
     )
     figures.add_argument("--save", action="store_true", help="store the run and its figures")
+
+    path = commands.add_parser(
+        "path",
+        help="the household month by month at its plan, to the month a goal that waits is reached",
+    )
+    path.add_argument("--household", type=uuid.UUID, help="needed when there are several")
+    path.add_argument(
+        "--on", type=date.fromisoformat, help="the date (default: the household's as-of date)"
+    )
+    path.add_argument(
+        "--known-at",
+        type=datetime.fromisoformat,
+        help="as Kako knew it then, such as 2026-09-15T18:00+08:00 (default: everything)",
+    )
+    path.add_argument("--months", type=int, help="stop after this many months")
+    path.add_argument("--facts", type=int, metavar="MONTH", help="every fact that month read")
 
     ask = commands.add_parser(
         "ask",
@@ -466,6 +482,10 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_validate(args.household))
     if args.command == "figures":
         return asyncio.run(_figures(args.household, args.on, args.known_at, save=args.save))
+    if args.command == "path":
+        return asyncio.run(
+            _path(args.household, args.on, args.known_at, months=args.months, facts_of=args.facts)
+        )
     if args.command == "ask":
         return asyncio.run(
             _ask(
@@ -2146,6 +2166,63 @@ async def _dream_next(only: str | None, *, runs: int, max_usd: Decimal | None, s
         )
         print(f"Saved {RESULTS}")
     return 1 if failed else 0
+
+
+async def _path(
+    household_id: uuid.UUID | None,
+    on: date | None,
+    known_at: datetime | None,
+    *,
+    months: int | None,
+    facts_of: int | None,
+) -> int:
+    from sqlalchemy import select
+
+    from kako.db.fact_store import load_entities, snapshot
+    from kako.db.models import Household
+    from kako.engine import EngineInputError
+    from kako.engine.path import walk
+    from kako.planning.path import month_row, newly_read, reached, read_by, table
+
+    if known_at is not None and known_at.tzinfo is None:
+        print("--known-at needs its time zone, such as +08:00.", file=sys.stderr)
+        return 1
+
+    async def work(conn: AsyncConnection) -> int:
+        chosen = await _household(conn, household_id)
+        if chosen is None:
+            return 1
+        household = Household.__table__
+        head = (
+            (await conn.execute(select(household).where(household.c.id == chosen))).mappings().one()
+        )
+        entities = await load_entities(conn, chosen)
+        snap = await snapshot(conn, chosen, on or head["as_of_date"], known_at)
+        try:
+            path = walk(snap, entities, months=months)
+        except EngineInputError as exc:
+            print(f"The engine can't read these facts: {exc}", file=sys.stderr)
+            return 1
+        by_id, names = {f.id: f for f in snap.rows}, {e.id: e for e in entities}
+        if facts_of is not None:
+            if not 1 <= facts_of <= len(path.months):
+                print(f"The path has {len(path.months)} months.", file=sys.stderr)
+                return 1
+            print("\n".join(read_by(path.months[facts_of - 1], by_id, names)))
+            return 0
+        print(f"{head['name']} from {snap.on}" + (f", as known at {known_at}" if known_at else ""))
+        lines = table(month_row(m) for m in path.months)
+        print(lines[0])
+        for i, month in enumerate(path.months):
+            if i:
+                for change in newly_read(month, path.months[i - 1], by_id, names):
+                    print(f"  now: {change}")
+            print(lines[i + 1])
+        for line in reached(path, names):
+            print(line)
+        return 0
+
+    return await _connected(work)
 
 
 def _shown(figure: Figure) -> str:

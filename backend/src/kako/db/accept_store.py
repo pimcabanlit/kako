@@ -137,8 +137,12 @@ async def accepted_options(
     }
 
 
-def _without_preferences(snapshot: Snapshot) -> set[uuid.UUID]:
-    return {f.id for f in snapshot.facts if not f.attribute.startswith("preference.")}
+def _worked_out_from(snapshot: Snapshot) -> set[uuid.UUID]:
+    """The facts a plan's figures rest on: every one true on its date but the preferences, and with
+    a goal that waits, those already known for the months ahead."""
+    waits = any(f.attribute == "goal.waits_for" for f in snapshot.facts)
+    facts = snapshot.facts + (snapshot.ahead() if waits else ())
+    return {f.id for f in facts if not f.attribute.startswith("preference.")}
 
 
 def _monthly(
@@ -309,7 +313,7 @@ async def accept_option(
     facts = await load_facts(conn, household_id)
     snapshot = take_snapshot(household_id, facts, on, now)
     then = take_snapshot(household_id, facts, plan.as_of_date, plan.known_at)
-    if _without_preferences(snapshot) != _without_preferences(then):
+    if _worked_out_from(snapshot) != _worked_out_from(then):
         raise AcceptError(
             f"the household's facts have changed since plan v{plan.version} was worked out, so its "
             "figures are out of date: ask Kako to plan again"

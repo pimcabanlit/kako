@@ -1,4 +1,4 @@
-# Kako data model v0.26
+# Kako data model v0.27
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -78,7 +78,11 @@ session may name a second recording (`recording_without`), the next-choice test,
 retracted once later choices went against it. No schema change. v0.26 (Dec 23) is the engineering
 step-up's first part (Phase 5c, task 1): the database itself refuses two values at once (V-02), and
 `dream_run.attempt` counts a run's starts, so one whose worker died is finished by the next (migration
-0010).
+0010). v0.27 (Dec 23) is a goal that waits (Phase 5c, task 3): "The path" (P-1 to P-4) walks the
+household month by month, F-PATH-1 and F-PATH-2 give the month such a goal is reached and what is left
+a month from then, four attributes say what it waits for, what comes in and goes out afterwards, and
+whether what a month leaves over goes on, V-18 allows one at a time, and `figure.flag` gains `runs_out`
+and `short_after` (migration 0011).
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -253,8 +257,10 @@ same change.
 | --- | --- | --- | --- |
 | `income.monthly_net` | income | money | Take-home pay per month, after the deductions on the payslip (withholding tax, SSS, PhilHealth, Pag-IBIG). Kako reads the net figure; it never computes the deductions |
 | `income.thirteenth_month` | income | money | The 13th-month pay amount, received in December |
+| `income.after_goal` | income | money | Take-home pay per month once the goal that waits is reached, such as a job at home. A pay with none isn't counted afterwards |
 | `income.pay_day` | income | int | Day of the month, 1 to 31 |
 | `expense.monthly_amount` | expense | money | Budgeted amount per month |
+| `expense.after_goal` | expense | money | Amount per month once the goal that waits is reached. An expense with none goes on as it is |
 | `expense.essential` | expense | text | `yes` or `no`. Essential expenses count toward the emergency-fund runway |
 | `debt.balance` | debt | money | Balance on `valid_from`, from a statement or the household |
 | `debt.monthly_rate` | debt | rate | Interest per month (credit cards in the Philippines quote a monthly rate) |
@@ -267,7 +273,9 @@ same change.
 | `goal.target_date` | goal | date | |
 | `goal.saved_amount` | goal | money | Already set aside, on `valid_from` |
 | `goal.priority` | goal | int | 1 is highest |
+| `goal.waits_for` | goal | text | `debts`, `fund` or `debts_and_fund`: the goal is reached when every debt is paid, when the emergency fund covers the household's target in months, or both, and what comes in afterwards covers what goes out ("The path"). At most one such goal on any date (V-18). Like the two `after_goal` amounts, only a household's own file writes it so far: no agent proposes one |
 | `plan.allocation` | debt, account, goal | money | How much of the monthly surplus the household agreed to put here (extra debt payment or a contribution) |
+| `plan.leftover` | (household) | text | What happens to money a month leaves over: `next` puts it into the next open thing (the debts in payoff order, then the emergency fund, then the goals), `keep` leaves it unplanned. None means `keep`. Only the path reads it ("The path", P-3) |
 | `household.emergency_months_target` | (household) | int | The household's own target, such as 3 months (1 to 24) |
 | `preference.debt_vs_flexibility` | (household) | text | `speed`, `balanced` or `flexibility`. A household may state it; dreaming no longer proposes it (`preference.habit` does that with its reason) |
 | `preference.debt_strategy` | (household) | text | `avalanche` (highest rate first) or `snowball` (smallest balance first). Required once the household has two open debts; the engine reports a missing strategy instead of assuming one |
@@ -421,7 +429,7 @@ Every number the engine produces, addressable by a key.
 | `unit` | TEXT | `centavos`, `months`, `ratio`, `date`, `count` |
 | `value_numeric` | NUMERIC(20,6), null | |
 | `value_date` | DATE, null | |
-| `flag` | TEXT, null | Why the value is missing or needs attention: `never_pays_off`, `no_allocation`, `no_emergency_account`, `strategy_missing`, `past_due`, `negative` (shown, not hidden), `no_income` or `no_essential_expenses` (nothing to divide by), `missing_input` (a fact the formula needs isn't there; the engine never assumes one) |
+| `flag` | TEXT, null | Why the value is missing or needs attention: `never_pays_off`, `no_allocation`, `no_emergency_account`, `strategy_missing`, `past_due`, `negative` (shown, not hidden), `no_income` or `no_essential_expenses` (nothing to divide by), `missing_input` (a fact the formula needs isn't there; the engine never assumes one), and for a goal that waits, `runs_out` (the savings run out on the way) or `short_after` (what comes in afterwards doesn't cover what goes out) |
 | `formula` | TEXT | The formula id from [Calculations](#calculations) |
 | `input_fact_ids` | UUID[] | The facts this figure read |
 | `input_figure_ids` | UUID[] | The figures it was built from |
@@ -861,7 +869,9 @@ The rules every formula follows:
 - **No guessing.** A formula that needs a fact the snapshot doesn't have gives no value and the flag
   `missing_input`, and so does every figure built from it. Two facts are optional because their absence
   has a meaning: no `plan.allocation` is ₱0 a month, and no `income.thirteenth_month` is no 13th-month
-  pay. Input that contradicts itself (a debt with both rates, two emergency funds) is refused.
+  pay. A goal that waits adds two more, each read the careful way: a pay with no `income.after_goal`
+  isn't counted afterwards, and an expense with no `expense.after_goal` goes on. Input that contradicts
+  itself (a debt with both rates, two emergency funds, two goals that wait) is refused.
 - **The calendar.** Month *k* falls *k* months after the as-of date, on the same day, or on the month's
   last day when it has no such day (Jan 31 + 1 month is Feb 28). A date *N* months away is as-of + *N*
   months.
@@ -888,8 +898,28 @@ The rules every formula follows:
 | `F-GOAL-1` | `goal.months_to_target`, `goal.projected_date` | ceil((target − saved) ÷ monthly allocation), 0 once reached; null with `no_allocation` when nothing is allocated; projected date = as-of + months. No interest in the MVP |
 | `F-GOAL-2` | `goal.required_monthly` | ceil((target − saved) ÷ months until `goal.target_date`), to the centavo; 0 once reached. The months are the monthly steps from the as-of date that land on or before the target date; with none left, the figure is `past_due` |
 | `F-GOAL-3` | `goal.on_track` | 1 when the projected date ≤ the target date, else 0 (unit `count`). A goal with no allocation is 0, flagged `no_allocation` |
+| `F-PATH-1` | `goal.months_to_target`, `goal.projected_date` | For a goal that waits, instead of F-GOAL-1 and F-GOAL-2: the first month in which everything it waits for is true, off the path (P-1 to P-4, below), and its date. Null with P-4's reason when that month never comes. It reads every fact the path's months read, those that start later included, so a pay already agreed to change moves the date. F-GOAL-3 holds it against its target date like any other goal: one that never comes isn't on track |
+| `F-PATH-2` | `goal.monthly_after` | What is left a month from the day the goal that waits is reached (or from the path's last day, when it never is): `income.after_goal` over the incomes open then, − each open expense's `expense.after_goal` (or its amount then), − the minimum payment of any debt still owed. Flagged `negative` when it is |
 | `F-ALLOC-1` | `plan.unallocated` | surplus − sum of allocations to open debts, accounts and goals. Must be ≥ 0 (a reconciliation rule); a negative result is flagged `negative` |
-| `F-DIFF-1` | (diff) | Two runs compared figure by figure: each changed figure (value or flag, or in one run only), its old and new value, and the facts behind the change: the facts it was built from, directly or through other figures, that differ between the runs. Each is labelled `replaced` (life changed: a newer fact in the chain took its place), `retracted` (a mistake was fixed; the fact it had replaced is back), `allocation` (the household chose differently: `plan.allocation`, replaced or new), `new` (it started, or Kako learned it, after the old run) or `ended` (its window closed with nothing in its place). A fact already true and known at the old run is not a change, even when only the new run reads it. A decision whose assumption (`decision_assumption`) has been replaced or retracted by the new run's date is listed **to revisit** |
+| `F-DIFF-1` | (diff) | Two runs compared figure by figure: each changed figure (value or flag, or in one run only), its old and new value, and the facts behind the change: the facts it was built from, directly or through other figures, that differ between the runs. Each is labelled `replaced` (life changed: a newer fact in the chain took its place), `retracted` (a mistake was fixed; the fact it had replaced is back), `allocation` (the household chose differently: `plan.allocation`, replaced or new), `new` (it started, or Kako learned it, after the old run) or `ended` (its window closed with nothing in its place). A goal that waits also reads facts that start later, so both runs can read the old value and the one that follows it: once the old one's window has closed, that is `replaced`. A fact already true and known at the old run is not a change, even when only the new run reads it. A decision whose assumption (`decision_assumption`) has been replaced or retracted by the new run's date is listed **to revisit** |
+
+### The path
+
+Most figures answer "how long at this rate" from one day's facts. Some goals have no amount to divide:
+coming home for good, leaving a job, retiring. They are reached in the month when several things are
+true at once. The path (`engine/path.py`, `walk`) goes there: the household month by month from the
+snapshot's date, with the plan it has agreed. `kako path` prints it, and `kako path --facts 14` lists
+every fact month 14 read.
+
+| Rule | What it is |
+| --- | --- |
+| `P-1` | **A month.** Month *k* starts on the as-of date + (*k* − 1) months and ends a month later. In: every open income's `income.monthly_net`, and in the month that starts in December the 13th-month pay. Out first: every open expense, then each open debt's interest (as in F-DEBT-2) and minimum payment. What is left goes where the plan puts it, never more than there is, in this order: each debt's extra (payoff order), the emergency fund (up to its target), the other accounts (by name), the goals (by priority, then name, each up to its amount). The rest, 13th-month pay included, is **unplanned**: it is shown and counted nowhere, unless the household said it goes on (P-3). A month that is short is paid from the savings the household can reach (`account.liquid` = `yes`), the emergency fund first; it never borrows |
+| `P-2` | **The facts.** A month reads the facts true on the day it starts, as known at the snapshot's `known_at`: a pay already agreed to start in March counts from the month that starts in March, a hospital bill is an expense open for a month, and a loan that opens later joins with its first balance. After that the path itself keeps each balance: a later balance fact isn't read. A what-if's overrides apply from their `valid_from`. A fact that was never there stops the path with `missing_input`; a pay or an expense whose value has ended is ₱0 from then |
+| `P-3` | **What moves on.** From the month after a debt is paid off, its minimum and its extra go to the first debt still open. Once no debt is open they go to the emergency fund, and once the fund is at its target (F-SAV-2) to the first goal not yet reached, with what the fund was getting. A reached goal's amount goes to the next one. With `plan.leftover` = `next`, what a month leaves over goes the same way in that month: the debts, the fund up to its target, the goals. Without it, a debt ends in F-DEBT-2's month while the household can pay it in full, and a fund or goal is never later than F-SAV-3 and F-GOAL-1 say. When a goal waits for the fund, the target is the larger of what the months need now and what they will need afterwards |
+| `P-4` | **The goal that waits** is reached at the end of the first month (0: today) when all of these hold: every debt is paid (if it waits for `debts`); the reachable savings cover `household.emergency_months_target` months of the essential spending afterwards (if it waits for the `fund`); its own `goal.target_amount` is saved, if it has one; and what comes in afterwards covers what goes out, the minimum of any debt still owed included. The path says from which month each one held. It is **never** reached when the savings run out in a short month (`runs_out`), or when a whole year has brought no debt down and no savings or goal up, with no fact still to start: then the reason is the first thing missing, `never_pays_off` for debts, `no_allocation` for the fund or its own amount, `short_after` for what comes in afterwards |
+
+With no goal that waits, `kako path` walks until every debt is paid and the fund and goals are full, and
+no figure rests on it.
 
 ### The money screen
 
@@ -932,7 +962,7 @@ approved, so each option is set beside what happens if nothing else changes.
 
 | Id | What | Definition |
 | --- | --- | --- |
-| `C-1` | What each run reaches | Read from the run's figures, in a fixed order: each open debt in strategy order, paid off (F-DEBT-2's months and `debt.payoff_date`) then its interest (`debt.total_interest`); with more than one debt, the interest on every debt (their sum, unknown when any one is); the emergency fund at its target (F-SAV-3, its date the as-of date + its months); each goal reached (F-GOAL-1), by name; and what is left unplanned (F-ALLOC-1). A payoff or target with no months is **never** reached when its flag is `never_pays_off` or `no_allocation`, and **unknown** for any other reason (a missing fact) |
+| `C-1` | What each run reaches | Read from the run's figures, in a fixed order: each open debt in strategy order, paid off (F-DEBT-2's months and `debt.payoff_date`) then its interest (`debt.total_interest`); with more than one debt, the interest on every debt (their sum, unknown when any one is); the emergency fund at its target (F-SAV-3, its date the as-of date + its months); each goal reached (F-GOAL-1), by name; and what is left unplanned (F-ALLOC-1). A payoff or target with no months is **never** reached when its flag is `never_pays_off`, `no_allocation`, or for a goal that waits `runs_out` or `short_after`, and **unknown** for any other reason (a missing fact) |
 | `C-2` | What the option changes | Each outcome of C-1 against the same outcome in today's plan. A payoff or target: today's months − the option's, **sooner** when above 0 and **later** when below (better and worse), **reached** where today's plan never gets there (better), **never** where today's plan does (worse), **the same** when equal or both never. Interest: today's − the option's, **less** (better) or **more** (worse). Unknown on either side: nothing to compare. What is left unplanned changes but is neither better nor worse: it is the household's to plan |
 | `C-3` | Month by month | Each open debt's schedule with the option (M-3), each month beside its balance in today's plan that month (0 once today's plan has paid it off; none past the first 12 months of a debt today's plan never pays off), and what today's plan still owes in the option's last month. The emergency fund's climb with the option: for each month *k* to F-SAV-3's months (at most 120), the liquid balance (F-SAV-1's) + *k* × the fund's allocation, and what is still short of the target; none when the option puts nothing into the fund, the fund is already there, or there is not exactly one emergency fund |
 
@@ -963,6 +993,7 @@ Checked by code before a write, and as a suite over the whole database in CI.
 | V-15 | Every `decision_option.tags` value is on the fixed tag list |
 | V-16 | At most one active `account.purpose` = `emergency` fact per household on any date |
 | V-17 | An amount in an option's label is one its what-if puts somewhere: what a thing gets a month (named, or kept as now), or how much more or less than now. Checked when the answer is handed in: "all ₱25,050.00 on the card" is sent back when the card gets ₱20,000.00 and the fund keeps its ₱5,050.00 |
+| V-18 | At most one active `goal.waits_for` fact per household on any date |
 
 ## Worked example: a new job
 

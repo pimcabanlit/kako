@@ -14,16 +14,17 @@ from __future__ import annotations
 import uuid
 from collections.abc import Iterable
 from datetime import date
-from decimal import Decimal
 from typing import Final
 
 import kako
 from kako.engine.arith import ceil_div, ratio
 from kako.engine.dates import HORIZON_MONTHS, add_months, whole_months_until
 from kako.engine.debts import Debt, Strategy, simulate, strategy_order
-from kako.engine.figures import Figure, FigureRef, FigureValue, Flag, Run, Unit
-from kako.engine.inputs import EngineInputError, Inputs, Override, Value
-from kako.facts.model import EntityRow, FactValue
+from kako.engine.figures import NEVER, Figure, FigureRef, FigureValue, Flag, Run, Unit
+from kako.engine.inputs import EngineInputError, Inputs, Override
+from kako.engine.path import Path, waiting_goal, walk
+from kako.engine.trace import Trace
+from kako.facts.model import EntityRow
 from kako.facts.snapshot import Snapshot
 
 __all__ = ["ENGINE_VERSION", "EngineInputError", "compute"]
@@ -31,67 +32,13 @@ __all__ = ["ENGINE_VERSION", "EngineInputError", "compute"]
 ENGINE_VERSION: Final = kako.__version__
 
 
-class _Trace:
-    """What one figure read: facts, overrides and other figures."""
-
-    def __init__(self, inputs: Inputs) -> None:
-        self.inputs = inputs
-        self.facts: set[uuid.UUID] = set()
-        self.overrides: set[uuid.UUID] = set()
-        self.figures: set[FigureRef] = set()
-
-    def _read(self, entity_id: uuid.UUID | None, attribute: str) -> FactValue | None:
-        found: Value | None = self.inputs.get(entity_id, attribute)
-        if found is None:
-            return None
-        if found.fact_id is not None:
-            self.facts.add(found.fact_id)
-        if found.override_id is not None:
-            self.overrides.add(found.override_id)
-        return found.value
-
-    def money(self, entity_id: uuid.UUID | None, attribute: str) -> int | None:
-        value = self._read(entity_id, attribute)
-        if value is None or (isinstance(value, int) and not isinstance(value, bool)):
-            return value
-        raise EngineInputError(f"{attribute} isn't a whole number")
-
-    count = money  # whole numbers that aren't money (months, a day, a priority)
-
-    def rate(self, entity_id: uuid.UUID | None, attribute: str) -> Decimal | None:
-        value = self._read(entity_id, attribute)
-        if value is None or isinstance(value, Decimal):
-            return value
-        raise EngineInputError(f"{attribute} isn't a rate")
-
-    def text(self, entity_id: uuid.UUID | None, attribute: str) -> str | None:
-        value = self._read(entity_id, attribute)
-        if value is None or isinstance(value, str):
-            return value
-        raise EngineInputError(f"{attribute} isn't text")
-
-    def day(self, entity_id: uuid.UUID | None, attribute: str) -> date | None:
-        value = self._read(entity_id, attribute)
-        if value is None or isinstance(value, date):
-            return value
-        raise EngineInputError(f"{attribute} isn't a date")
-
-    def allocation(self, entity_id: uuid.UUID) -> int:
-        """`plan.allocation`, optional: none is ₱0 a month."""
-        return self.money(entity_id, "plan.allocation") or 0
-
-    def use(self, figure: Figure) -> FigureValue | None:
-        self.figures.add(figure.ref)
-        return figure.value
-
-
 class _Builder:
     def __init__(self, inputs: Inputs) -> None:
         self.inputs = inputs
         self.figures: dict[FigureRef, Figure] = {}
 
-    def trace(self) -> _Trace:
-        return _Trace(self.inputs)
+    def trace(self) -> Trace:
+        return Trace(self.inputs)
 
     def get(self, key: str, entity_id: uuid.UUID | None = None) -> Figure:
         return self.figures[FigureRef(key, entity_id)]
@@ -101,7 +48,7 @@ class _Builder:
         key: str,
         unit: Unit,
         formula: str,
-        trace: _Trace,
+        trace: Trace,
         value: FigureValue | None,
         flag: Flag | None = None,
         entity_id: uuid.UUID | None = None,
@@ -199,7 +146,7 @@ def _add_ratio(
     b: _Builder,
     key: str,
     formula: str,
-    t: _Trace,
+    t: Trace,
     numerator: int | None,
     denominator: int | None,
     zero_flag: Flag,
@@ -212,7 +159,7 @@ def _add_ratio(
         b.add(key, "ratio", formula, t, ratio(numerator, denominator))
 
 
-def _open_debts(b: _Builder, t: _Trace) -> list[EntityRow] | None:
+def _open_debts(b: _Builder, t: Trace) -> list[EntityRow] | None:
     """The debts that still owe something on the date. None: a balance is missing."""
     found: list[EntityRow] = []
     for e in b.open("debt"):
@@ -227,7 +174,7 @@ def _open_debts(b: _Builder, t: _Trace) -> list[EntityRow] | None:
 # --- Savings -----------------------------------------------------------------------------------
 
 
-def _liquid_total(b: _Builder, t: _Trace) -> int | None:
+def _liquid_total(b: _Builder, t: Trace) -> int | None:
     """The balances of the accounts marked liquid (`account.liquid` = yes)."""
     balances: list[int | None] = []
     for a in b.open("account"):
@@ -301,7 +248,7 @@ def _debts(b: _Builder) -> None:
     if not entities:
         return  # nothing is owed: no debt figures
     debts: list[Debt] = []
-    reads: dict[uuid.UUID, _Trace] = {}
+    reads: dict[uuid.UUID, Trace] = {}
     complete = True
     for e in entities:
         own = b.trace()
@@ -368,54 +315,72 @@ def _debts(b: _Builder) -> None:
 # --- Goals -------------------------------------------------------------------------------------
 
 
-def _goals(b: _Builder) -> None:
+def _goals(b: _Builder, path: Path | None) -> None:
     for g in b.open("goal"):
-        t = b.trace()
-        target = t.money(g.id, "goal.target_amount")
-        saved = t.money(g.id, "goal.saved_amount")
-        monthly = t.allocation(g.id)
-        months: int | None = None
-        flag: Flag | None = None
-        if target is not None and saved is not None:
-            if target - saved <= 0:
-                months = 0
-            elif monthly == 0:
-                flag = "no_allocation"
-            elif ceil_div(target - saved, monthly) > HORIZON_MONTHS:
-                flag = "no_allocation"  # too little to get there within 100 years
-            else:
-                months = ceil_div(target - saved, monthly)
-        b.add("goal.months_to_target", "months", "F-GOAL-1", t, months, flag, g.id)
-        projected = None if months is None else add_months(b.inputs.on, months)
-        b.add("goal.projected_date", "date", "F-GOAL-1", t, projected, flag, g.id)
-
-        t = b.trace()
-        target = t.money(g.id, "goal.target_amount")
-        saved = t.money(g.id, "goal.saved_amount")
-        due = t.day(g.id, "goal.target_date")
-        required: int | None = None
-        flag = None
-        if target is not None and saved is not None and due is not None:
-            steps = whole_months_until(b.inputs.on, due)
-            if target - saved <= 0:
-                required = 0
-            elif steps == 0:
-                flag = "past_due"
-            else:
-                required = ceil_div(target - saved, steps)
-        b.add("goal.required_monthly", "centavos", "F-GOAL-2", t, required, flag, g.id)
-
+        if path is not None and g.id == path.goal_id:
+            _goal_that_waits(b, g, path)
+        else:
+            _goal_by_amount(b, g)
         t = b.trace()
         projected_figure = b.get("goal.projected_date", g.id)
         projected_on = t.use(projected_figure)
         due = t.day(g.id, "goal.target_date")
         on_track: int | None = None
-        flag = None
+        flag: Flag | None = None
         if isinstance(projected_on, date) and due is not None:
             on_track = 1 if projected_on <= due else 0
-        elif projected_figure.flag == "no_allocation" and due is not None:
-            on_track, flag = 0, "no_allocation"  # it never gets there
+        elif projected_figure.flag in NEVER and due is not None:
+            on_track, flag = 0, projected_figure.flag  # it never gets there
         b.add("goal.on_track", "count", "F-GOAL-3", t, on_track, flag, g.id)
+
+
+def _goal_that_waits(b: _Builder, g: EntityRow, path: Path) -> None:
+    """F-PATH-1 and F-PATH-2, off the path: the month everything the goal waits for is true, and
+    what is left a month from then on."""
+    t = b.trace()
+    t.facts |= set(path.fact_ids)
+    t.overrides |= set(path.override_ids)
+    b.add("goal.months_to_target", "months", "F-PATH-1", t, path.ready, path.flag, g.id)
+    b.add("goal.projected_date", "date", "F-PATH-1", t, path.ready_on, path.flag, g.id)
+    flag: Flag | None = "negative" if path.after is not None and path.after < 0 else None
+    b.add("goal.monthly_after", "centavos", "F-PATH-2", t, path.after, flag, g.id)
+
+
+def _goal_by_amount(b: _Builder, g: EntityRow) -> None:
+    t = b.trace()
+    target = t.money(g.id, "goal.target_amount")
+    saved = t.money(g.id, "goal.saved_amount")
+    monthly = t.allocation(g.id)
+    months: int | None = None
+    flag: Flag | None = None
+    if target is not None and saved is not None:
+        if target - saved <= 0:
+            months = 0
+        elif monthly == 0:
+            flag = "no_allocation"
+        elif ceil_div(target - saved, monthly) > HORIZON_MONTHS:
+            flag = "no_allocation"  # too little to get there within 100 years
+        else:
+            months = ceil_div(target - saved, monthly)
+    b.add("goal.months_to_target", "months", "F-GOAL-1", t, months, flag, g.id)
+    projected = None if months is None else add_months(b.inputs.on, months)
+    b.add("goal.projected_date", "date", "F-GOAL-1", t, projected, flag, g.id)
+
+    t = b.trace()
+    target = t.money(g.id, "goal.target_amount")
+    saved = t.money(g.id, "goal.saved_amount")
+    due = t.day(g.id, "goal.target_date")
+    required: int | None = None
+    flag = None
+    if target is not None and saved is not None and due is not None:
+        steps = whole_months_until(b.inputs.on, due)
+        if target - saved <= 0:
+            required = 0
+        elif steps == 0:
+            flag = "past_due"
+        else:
+            required = ceil_div(target - saved, steps)
+    b.add("goal.required_monthly", "centavos", "F-GOAL-2", t, required, flag, g.id)
 
 
 # --- The plan ----------------------------------------------------------------------------------
@@ -438,12 +403,15 @@ def compute(
     overrides: Iterable[Override] = (),
 ) -> Run:
     """Every figure for the household on `snapshot.on`, with a what-if's overrides if any."""
+    entities, overrides = tuple(entities), tuple(overrides)
     inputs = Inputs(snapshot, entities, overrides)
     b = _Builder(inputs)
     _cashflow(b)
     _savings(b)
     _debts(b)
-    _goals(b)
+    # Only a goal that waits needs the months ahead: every other figure rests on this day's facts.
+    waits = waiting_goal(inputs) is not None
+    _goals(b, walk(snapshot, entities, overrides) if waits else None)
     _unallocated(b)
     figures = sorted(b.figures.values(), key=lambda f: (f.key, str(f.entity_id or "")))
     return Run(
