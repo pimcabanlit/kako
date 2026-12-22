@@ -324,6 +324,8 @@ def standing(snapshot: Snapshot, inputs: Inputs, order: list[uuid.UUID]) -> Stan
         Holding(e.id, "goal", e.name, _money(inputs, e.id, "goal.saved_amount"),
                 _since(snapshot, e.id, "goal.saved_amount"))
         for e in inputs.open_entities("goal")
+        # A goal reached when other things are true (`goal.waits_for`) holds no money of its own.
+        if inputs.get(e.id, "goal.waits_for") is None or inputs.get(e.id, "goal.saved_amount")
     ]  # fmt: skip
     debts = sorted(
         inputs.open_entities("debt"),

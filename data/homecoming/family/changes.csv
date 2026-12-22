@@ -1,0 +1,13 @@
+seq,recorded_at,kind,entity,attribute,value,valid_from,source_kind,source_ref,life_event,decided_by,explanation
+1,2026-07-03T19:00:00+08:00,replace_fact,card,debt.balance,71470.00,2026-07-01,statement,statements/card-2026-06.csv,,jun,Credit card statement for June
+2,2026-07-03T19:00:00+08:00,replace_fact,loan,debt.balance,174600.00,2026-07-01,statement,statements/loan-2026-06.csv,,jun,Placement loan statement for June
+3,2026-08-03T19:00:00+08:00,replace_fact,card,debt.balance,59244.10,2026-08-01,statement,statements/card-2026-07.csv,,jun,Credit card statement for July
+4,2026-08-03T19:00:00+08:00,replace_fact,loan,debt.balance,169092.00,2026-08-01,statement,statements/loan-2026-07.csv,,jun,Placement loan statement for July
+5,2026-09-03T19:00:00+08:00,replace_fact,card,debt.balance,46231.42,2026-09-01,statement,statements/card-2026-08.csv,,jun,Credit card statement for August
+6,2026-09-03T19:00:00+08:00,replace_fact,loan,debt.balance,163473.84,2026-09-01,statement,statements/loan-2026-08.csv,,jun,Placement loan statement for August
+7,2026-10-03T19:00:00+08:00,replace_fact,card,debt.balance,35048.36,2026-10-01,statement,statements/card-2026-09.csv,,jun,Credit card statement for September
+8,2026-10-03T19:00:00+08:00,replace_fact,loan,debt.balance,157743.32,2026-10-01,statement,statements/loan-2026-09.csv,,jun,Placement loan statement for September
+9,2026-11-03T19:00:00+08:00,replace_fact,card,debt.balance,20299.81,2026-11-01,statement,statements/card-2026-10.csv,,jun,Credit card statement for October
+10,2026-11-03T19:00:00+08:00,replace_fact,loan,debt.balance,151898.19,2026-11-01,statement,statements/loan-2026-10.csv,,jun,Placement loan statement for October
+11,2026-12-03T19:00:00+08:00,replace_fact,card,debt.balance,6768.80,2026-12-01,statement,statements/card-2026-11.csv,,jun,Credit card statement for November
+12,2026-12-03T19:00:00+08:00,replace_fact,loan,debt.balance,145936.15,2026-12-01,statement,statements/loan-2026-11.csv,,jun,Placement loan statement for November

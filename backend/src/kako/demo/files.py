@@ -1,4 +1,5 @@
-"""The demo household's files (`data/demo-household/`), read and checked, with no database.
+"""A made-up household's files (`data/demo-household/`, `data/homecoming/family/`), read and
+checked, with no database.
 
 - `household.csv`, `people.csv`, `entities.csv`: who the household is and what it has.
 - `facts.csv`: the seed, the household before its first session. Seed facts have no proposal.
@@ -8,6 +9,10 @@
 - `decisions.toml`: what the household decided in its sessions before the demo begins, each with
   its options, written after the change it follows (the plan's allocations), through the same
   proposal store and approval as any decision.
+- `months.csv` and `months/*.csv`: the months that are over, if the household keeps them. One file a
+  month with every amount that came in or went out, and one row in `months.csv` that says when the
+  month was added and by whom. Code adds the amounts up, line by line: that sum is what the month
+  came to (`income.actual`, `expense.actual`).
 - `statements/*.csv` and `kb/*.md`: documents for the knowledge base, cited by `source_ref`.
 
 Money is written in pesos with two decimals and read as exact centavos; a rate is a decimal
@@ -24,10 +29,13 @@ from pathlib import Path
 from typing import Any, Final, Literal
 
 from kako.decisions.tags import DECISION_TAGS
+from kako.engine.dates import add_months
 from kako.facts.model import FactValue, SourceKind
 from kako.facts.values import parse_money, parse_value
 
-DEMO_DIR: Final = Path(__file__).resolve().parents[4] / "data" / "demo-household"
+DATA_DIR: Final = Path(__file__).resolve().parents[4] / "data"
+DEMO_DIR: Final = DATA_DIR / "demo-household"
+FAMILY_DIR: Final = DATA_DIR / "homecoming" / "family"  # the family with a mother abroad
 
 ChangeKind = Literal["new_fact", "replace_fact", "preference_pattern", "life_event"]
 CHANGE_KINDS: Final = frozenset({"new_fact", "replace_fact", "preference_pattern", "life_event"})
@@ -89,6 +97,21 @@ class Change:
 
 
 @dataclass(frozen=True)
+class MonthFile:
+    """One month that is over, added up line by line."""
+
+    first: date  # its first day
+    recorded_at: datetime
+    decided_by: str  # a person key
+    source_ref: str  # its file, such as months/2026-06.csv
+    actuals: tuple[tuple[str, int], ...]  # an income's or expense's key, and its centavos
+
+    @property
+    def end(self) -> date:
+        return add_months(self.first, 1)
+
+
+@dataclass(frozen=True)
 class DecisionOptionFile:
     label: str
     rejected_reason: str | None  # None for the chosen option
@@ -123,6 +146,7 @@ class DemoHousehold:
     changes: tuple[Change, ...]
     documents: tuple[Path, ...]  # statements and knowledge-base documents, sorted
     decisions: tuple[DemoDecision, ...] = ()
+    months: tuple[MonthFile, ...] = ()
 
 
 def _rows(path: Path, columns: list[str]) -> list[tuple[int, dict[str, str]]]:
@@ -196,6 +220,13 @@ def read_demo(folder: Path = DEMO_DIR) -> DemoHousehold:
             changes.append(_change(row))
         where = "decisions.toml"
         decisions = _decisions(folder / where) if (folder / where).exists() else ()
+        months: list[MonthFile] = []
+        listed = folder / "months.csv"
+        for number, row in (
+            _rows(listed, ["month", "recorded_at", "decided_by"]) if listed.exists() else []
+        ):
+            where = f"months.csv:{number}"
+            months.append(_month(folder, row, entities))
     except (ValueError, KeyError, TypeError) as exc:
         raise DemoDataError(f"{where}: {exc}") from exc
     demo = DemoHousehold(
@@ -206,18 +237,56 @@ def read_demo(folder: Path = DEMO_DIR) -> DemoHousehold:
         tuple(changes),
         tuple(sorted([*folder.glob("statements/*.csv"), *folder.glob("kb/*.md")])),
         decisions,
+        tuple(months),
     )
     _check_references(demo)
     return demo
+
+
+def _moment(text: str) -> datetime:
+    at = datetime.fromisoformat(text)
+    if at.tzinfo is None:
+        raise ValueError("recorded_at needs its time zone, such as +08:00")
+    return at
+
+
+def _month(folder: Path, row: dict[str, str], entities: list[EntityFile]) -> MonthFile:
+    """One row of `months.csv`, and its file added up."""
+    first = date.fromisoformat(f"{row['month']}-01")
+    source_ref = f"months/{row['month']}.csv"
+    lines = {e.key for e in entities if e.kind in ("income", "expense")}
+    if not (folder / source_ref).exists():
+        raise ValueError(f"there is no {source_ref}")
+    totals: dict[str, int] = {}
+    for number, line in _rows(folder / source_ref, ["date", "entity", "description", "amount"]):
+        where = f"{source_ref}:{number}"
+        if date.fromisoformat(line["date"]).replace(day=1) != first:
+            raise ValueError(f"{where}: {line['date']} isn't in {row['month']}")
+        if line["entity"] not in lines:
+            raise ValueError(f"{where}: {line['entity']!r} isn't an income or an expense")
+        amount = parse_money(line["amount"])
+        if amount < 0:
+            raise ValueError(
+                f"{where}: an amount is never negative; its line says which way it went"
+            )
+        totals[line["entity"]] = totals.get(line["entity"], 0) + amount
+    month = MonthFile(
+        first,
+        _moment(row["recorded_at"]),
+        row["decided_by"],
+        source_ref,
+        tuple((e.key, totals[e.key]) for e in entities if e.key in totals),
+    )
+    if month.recorded_at.date() < month.end:
+        raise ValueError(f"{row['month']} isn't over on {month.recorded_at.date()}")
+    return month
 
 
 def _change(row: dict[str, str]) -> Change:
     kind = row["kind"]
     if kind not in CHANGE_KINDS:
         raise ValueError(f"{kind!r} isn't a change kind: {', '.join(sorted(CHANGE_KINDS))}")
-    recorded_at = datetime.fromisoformat(row["recorded_at"])
-    if recorded_at.tzinfo is None:
-        raise ValueError("recorded_at needs its time zone, such as +08:00")
+    recorded_at = _moment(row["recorded_at"])
     value: FactValue = (
         row["value"] if kind == "life_event" else parse_value(row["attribute"], row["value"])
     )
@@ -352,6 +421,15 @@ def _check_references(demo: DemoHousehold) -> None:
             events.add(change.life_event)
         elif change.life_event is not None and change.life_event not in events:
             raise DemoDataError(f"changes.csv: change {change.seq} names a later life event")
+    before: MonthFile | None = None
+    for month in demo.months:
+        if month.decided_by not in people:
+            raise DemoDataError(f"months.csv: {month.first:%Y-%m} decided by unknown person")
+        if before is not None and (
+            month.first <= before.first or month.recorded_at < before.recorded_at
+        ):
+            raise DemoDataError(f"months.csv: {month.first:%Y-%m} is out of order")
+        before = month
     seqs = {c.seq: c for c in demo.changes}
     for n, decision in enumerate(demo.decisions, start=1):
         if decision.after is None:
@@ -375,6 +453,7 @@ def _check_references(demo: DemoHousehold) -> None:
 
 __all__ = [
     "DEMO_DIR",
+    "FAMILY_DIR",
     "Change",
     "DecisionOptionFile",
     "DemoDataError",
@@ -382,6 +461,7 @@ __all__ = [
     "DemoHousehold",
     "EntityFile",
     "HouseholdRow",
+    "MonthFile",
     "PersonRow",
     "SeedFact",
     "parse_money",

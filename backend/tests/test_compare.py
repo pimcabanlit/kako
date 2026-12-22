@@ -284,7 +284,7 @@ def test_a_goal_no_run_can_tell_stays_in_the_table_but_off_the_cards() -> None:
     ]
     snapshot = take_snapshot(HOUSEHOLD, facts, DEC_1)
     c = comparison(uuid.uuid4(), snapshot, h.entities, [("As it is", [])])
-    house = next(r for r in c.rows if r.label == "House fund reached")
+    house = next(r for r in c.rows if r.label == "Goal reached: House fund")
     assert house.before.value == "unknown"
     assert house.before.note == "a fact it needs is missing"
     assert [o.value for o in house.options] == ["unknown"]

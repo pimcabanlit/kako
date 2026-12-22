@@ -1,4 +1,4 @@
-# Kako data model v0.28
+# Kako data model v0.29
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -86,7 +86,8 @@ and `short_after` (migration 0011). v0.28 (Dec 23) is real months against the pl
 `expense.actual` and `income.actual` hold what one calendar month came to (V-19), "Real months against
 the plan" (R-1 to R-5) sets them beside what Kako held and says when the months are the better guide,
 and a number worked out from them has `fact.source_kind` `months` and `proposal_evidence.kind`
-`worked_out` (migration 0012).
+`worked_out` (migration 0012). v0.29 (Dec 23) is the family with a mother abroad: a second made-up
+household whose months are files that code adds up (`months.csv`, `months/`); no schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -981,7 +982,7 @@ built from it.
 | `M-1` | The month's plan, line by line | Take-home pay first (each `income.monthly_net`, by name), then each expense (essential first, largest first), each debt's minimum in strategy order, each extra `plan.allocation` to a debt in the same order, then the allocations to accounts and to goals (only those above ₱0). Each line keeps what is left after it: the pay so far less every line so far. What is left after the last line is F-ALLOC-1, `plan.unallocated` |
 | `M-2` | Where each peso goes | The lines of M-1 in four parts: needs (essential expenses), wants (the other expenses), debt (minimums and extras), savings (allocations to accounts and goals), and what isn't planned yet (`plan.unallocated` when above zero). A plan that goes over the pay has no unplanned part and says by how much. Each part's share of the pay is rounded half up to a whole percent |
 | `M-3` | Each debt's schedule | F-DEBT-2's months for each open debt, one row each: the month (as-of + *k* months), what was owed, the interest, the payment, the principal (payment − interest) and what is left. The month a paid-off debt's payment rolls in shows the amount rolled in (the payment less its own scheduled payment) and the debt it came from. The totals are the payments, the interest (F-DEBT-2's `debt.total_interest`) and the principal. A debt that never pays off keeps its first 12 months, to show why |
-| `M-4` | Where the household stands | What it owns: each open account's `account.balance` and each open goal's `goal.saved_amount`. What it owes: each open debt's `debt.balance`. Net worth is owned − owed, each with the date its fact took effect |
+| `M-4` | Where the household stands | What it owns: each open account's `account.balance` and each open goal's `goal.saved_amount` (a goal that waits, with nothing saved for it, holds no money and isn't listed). What it owes: each open debt's `debt.balance`. Net worth is owned − owed, each with the date its fact took effect |
 | `M-5` | The milestones ahead | The emergency fund at its target (F-SAV-3), each debt paid off (F-DEBT-2) and each goal reached (F-GOAL-1, with F-GOAL-3's on track), each with its date and the months until then, soonest first. One already reached, or with no date, is left out |
 | `M-6` | The plan before its last change | The latest `valid_from` among the facts M-1 reads (pay, expenses, minimums, allocations) on or before the as-of date. When any such fact took effect before it, M-1 is also worked out the day before, and each line of today's plan says what it was then (`was ₱52,000.00`) or that it is `new` |
 
@@ -1187,5 +1188,32 @@ the last run in `data/dreaming/results.json`.
 `data/dreaming/habits.toml`, two later choices with their options, the one the household chose and
 whether its habit applies, none of which a model is shown. `kako dream next` scores it
 (`backend/src/kako/evals/next_choices.py`) from `data/recorded/next-choices.json`.
+
+### The family with a mother abroad
+
+`data/homecoming/family/` holds a second made-up household in the same files, for a database of its own
+(`kako demo load --data ../data/homecoming/family --through 2026-12-03T20:00+08:00`). Mara works abroad
+and sends most of the income; Jun is at home with their daughter Lia; Mara's brother Carlo gives a
+share. Mara has said she will be home for good by Christmas 2027. The goal waits for the debts and for six
+months of expenses ("The path").
+
+- `months.csv` and `months/2026-06.csv` to `months/2026-11.csv`: the six months they kept. Each file lists
+  every amount that came in or went out (`date`, `entity`, `description`, `amount`), and `months.csv` says when
+  each month was added and by whom. Loading adds the rows up, line by line, and writes the sum as that
+  month's `income.actual` or `expense.actual`, one approved fact a line. A row outside its month, a line that
+  isn't an income or an expense, a negative amount and a month added before it is over are refused. A line
+  with no row that month gets no fact; a row of 0.00 says nothing was spent.
+- `changes.csv` and `statements/`: the two debts' statements, month by month. The books balance: what came
+  in, less what went out, is what the debts were paid, to the centavo (`tests/test_family.py`).
+
+| Asked on | With | Mara can come home |
+| --- | --- | --- |
+| Jun 1, 2026 | what the family told Kako | Nov 1, 2027 |
+| Dec 3, 2026 | the same numbers, and the balances six months later | Jan 3, 2028 |
+| Dec 3, 2026 | food, utilities and Lola's medicine at the average of their real months | **May 3, 2028** |
+| Dec 3, 2026 | every line at its average over the better half of the months, then the worse half | May 3 to Jun 3, 2028 |
+
+Uniforms and shoes in June and a smaller share from Carlo in August change no number: one odd month
+doesn't make the average the better guide (R-3).
 
 No real person, bank, employer or account. Names are fictional; amounts are plausible, not sampled.

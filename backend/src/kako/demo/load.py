@@ -1,10 +1,11 @@
-"""Load the demo household into Postgres, through the same fact store a real household uses.
+"""Load a made-up household into Postgres, through the same fact store a real household uses.
 
 The seed goes in as seed facts. Each later change becomes a proposal an adult approved, and then the
 write that proposal names, so V-08 holds for every fact after the seed (Pim, Nov 17). Each decision
 of the story (`decisions.toml`) follows the change it names, or comes in its own moment in time
 order with the changes, in a session row of its own, proposed and approved through the proposal
-store like any other decision. `through` stops the replay at a point in the story; without it, only
+store like any other decision. A month that is over (`months.csv`) comes in on the day it was added,
+one approved fact a line. `through` stops the replay at a point in the story; without it, only
 the seed is loaded. Demo mode tells the story in pieces around the sessions it plays
 (`tell_story`): `skip` leaves out the changes a session makes itself, `played` the decisions of the
 sessions played (`demo/mode.py`).
@@ -32,7 +33,8 @@ from kako.db.fact_store import (
 from kako.db.models import Entity, Household, LifeEvent, Person, Proposal, Session
 from kako.db.proposal_store import Evidence, approve, propose
 from kako.decisions.assumptions import assumptions
-from kako.demo.files import Change, DemoDecision, DemoHousehold
+from kako.demo.files import Change, DemoDecision, DemoHousehold, MonthFile
+from kako.engine.months import ACTUAL
 from kako.facts.proposals import (
     DecisionWrite,
     OptionWrite,
@@ -169,9 +171,12 @@ async def tell_story(
     ]  # fmt: skip
     # Decisions in their own moment (no `after`), by time, each before the next change.
     own = sorted((nd for nd in decisions if nd[1].after is None), key=lambda nd: nd[1].recorded_at)
+    months = [m for m in demo.months if due(m.recorded_at)]
     for change in demo.changes:
         if not due(change.recorded_at):
             continue
+        while months and months[0].recorded_at <= change.recorded_at:
+            await _keep_month(conn, demo, household_id, months.pop(0), people, entities)
         while own and own[0][1].recorded_at < change.recorded_at:
             await _decide(conn, household_id, *own.pop(0), people)
         if change.seq not in skip:
@@ -179,6 +184,8 @@ async def tell_story(
         for n, decision in decisions:
             if decision.after == change.seq:
                 await _decide(conn, household_id, n, decision, people)
+    for month in months:
+        await _keep_month(conn, demo, household_id, month, people, entities)
     while own:
         await _decide(conn, household_id, *own.pop(0), people)
     await conn.execute(
@@ -240,13 +247,58 @@ async def _decide(
     await approve(conn, [proposed.proposal_id], person_id=person, decided_at=decision.recorded_at)
 
 
+async def _keep_month(
+    conn: AsyncConnection,
+    demo: DemoHousehold,
+    household_id: uuid.UUID,
+    month: MonthFile,
+    people: Mapping[str, uuid.UUID],
+    entities: Mapping[str, uuid.UUID],
+) -> None:
+    """What one month came to: one fact a line, for that month alone (V-19), each approved by the
+    person who added the month."""
+    row = {e.key: e for e in demo.entities}
+    for key, amount in month.actuals:
+        new = NewFact(
+            household_id=household_id,
+            entity_id=entities[key],
+            attribute=ACTUAL["income" if row[key].kind == "income" else "expense"],
+            value=amount,
+            valid_from=month.first,
+            valid_to=month.end,
+            source_kind="statement",
+            source_ref=month.source_ref,
+        )
+        payload = fact_payload(
+            entity_id=new.entity_id,
+            attribute_key=new.attribute,
+            value=new.value,
+            valid_from=new.valid_from,
+            valid_to=new.valid_to,
+        )
+        proposal_id = await _proposal(
+            conn,
+            household_id,
+            "new_fact",
+            payload,
+            people[month.decided_by],
+            at=month.recorded_at,
+            key=f"month/{month.first:%Y-%m}/{key}",
+            explanation=f"{row[key].name}, {month.first:%B %Y}, added up from {month.source_ref}",
+        )
+        await record_fact(conn, new, proposal_id=proposal_id, recorded_at=month.recorded_at)
+
+
 async def _proposal(
     conn: AsyncConnection,
     household_id: uuid.UUID,
-    change: Change,
     kind: str,
     payload: dict[str, Any],
     decided_by: uuid.UUID,
+    *,
+    at: datetime,
+    key: str,
+    explanation: str,
 ) -> uuid.UUID:
     proposal_id = uuid.uuid4()
     await conn.execute(
@@ -255,12 +307,12 @@ async def _proposal(
             household_id=household_id,
             kind=kind,
             payload=payload,
-            explanation=change.explanation,
+            explanation=explanation,
             status="approved",
             decided_by_person_id=decided_by,
-            decided_at=change.recorded_at,
-            idempotency_key=f"demo:{household_id}:{change.seq}",
-            created_at=change.recorded_at,
+            decided_at=at,
+            idempotency_key=f"demo:{household_id}:{key}",
+            created_at=at,
         )
     )
     return proposal_id
@@ -274,7 +326,19 @@ async def _apply(
     entities: Mapping[str, uuid.UUID],
     events: dict[str, uuid.UUID],
 ) -> None:
-    decided_by = people[change.decided_by]
+
+    async def approved(kind: str, payload: dict[str, Any]) -> uuid.UUID:
+        return await _proposal(
+            conn,
+            household_id,
+            kind,
+            payload,
+            people[change.decided_by],
+            at=change.recorded_at,
+            key=str(change.seq),
+            explanation=change.explanation,
+        )
+
     if change.kind == "life_event":
         if change.life_event is None:
             raise DemoLoadError(f"life event {change.seq} has no key")
@@ -286,7 +350,7 @@ async def _apply(
             occurs_on=change.valid_from,
             source_ref=change.source_ref,
         )
-        proposal_id = await _proposal(conn, household_id, change, "life_event", payload, decided_by)
+        proposal_id = await approved("life_event", payload)
         await conn.execute(
             LIFE_EVENT.insert().values(
                 id=events[change.life_event],
@@ -328,7 +392,7 @@ async def _apply(
         replaces=replaces,
         life_event_id=new.life_event_id,
     )
-    proposal_id = await _proposal(conn, household_id, change, change.kind, payload, decided_by)
+    proposal_id = await approved(change.kind, payload)
     if replaces is None:
         await record_fact(conn, new, proposal_id=proposal_id, recorded_at=change.recorded_at)
     else:

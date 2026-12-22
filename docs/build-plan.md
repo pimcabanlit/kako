@@ -616,7 +616,11 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    goal's date if every month were like the better or the worse half. Tests: the cases worked by hand
    (`test_engine_months.py`), the proposal's whole life and each refusal
    (`tests/integration/test_months.py`), and the rule held to 600 made-up families
-   (`kako months --test`, `data/test-set/results/months.json`). Next: a family that lives it.
+   (`kako months --test`, `data/test-set/results/months.json`).
+   The family that lives it built Dec 23: `data/homecoming/family/` (docs/data-model.md, "The family with
+   a mother abroad"), a second made-up household in a database of its own. Mara promised Christmas 2027. On
+   the numbers told in June that held; six real months later the date is May 2028
+   (`test_family.py`, `tests/integration/test_family.py`).
 5. **A lesson that crosses (Jan 2).** Done when: a lesson one person approved to share changes a second
    person's plan through Meko, never carries a private fact, keeps count of when it held and failed, and
    leaves every plan it touched named when it is withdrawn.

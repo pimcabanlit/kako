@@ -51,7 +51,7 @@ export function signedAmount(line: Pick<PlanLine, "kind" | "amount">): string {
 export function milestoneTitle(m: Pick<MoneyMilestone, "kind" | "name">): string {
   if (m.kind === "emergency_fund") return "Emergency fund at its target";
   if (m.kind === "debt_paid") return `${m.name} paid off`;
-  return `${m.name} reached`;
+  return `Goal reached: ${m.name}`;
 }
 
 /** How many months of a schedule show before "Show all": a year. */
