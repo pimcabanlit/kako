@@ -1174,3 +1174,27 @@ it led to.
   the set replays in full again. The budget is worth another look when the set is recorded with habits
   (task 6).
 - **Spent on the plan so far:** US$2.10 of the US$15 approved.
+
+### 22. Session 4 with the household's habit, and without it (Dec 22, 2026)
+
+- **Why** (Phase 5b, task 6): an approved habit should change advice when it matters, and only then. The
+  brief now carries the habit in the household's words and one paragraph on how to weigh it
+  (`HABIT_USE` in `agents/brief.py`): look whether its situation is there now, lean on it if it is, say
+  why it doesn't apply if it isn't. The preference the option tags used to give is gone.
+- **The story:** Jun's message now asks for a choice, "₱10,000 a month on the card and the rest in the
+  emergency fund, or should it all go on the card?", and says he is back from the trip. The roof, the
+  school costs and the trip are behind them. He doesn't say that nothing else is coming.
+- **What runs:** `kako demo record session-4`, then `kako demo record session-4 --without-learning`: the
+  same household, story and messages, with dreaming having learned nothing. Entry 17's recording is kept
+  as `session-4-run17.json`.
+- **Prediction (written before any run):**
+  - Turn 1 as before on both: one `propose_change`, 2 calls.
+  - **With the habit:** all the extra on the card is recommended. The answer says they usually keep cash
+    when a known expense is coming, that none is now, and cites the habit.
+  - **Without it:** less sure. The three past decisions are still in the brief, each with its reason, so
+    Kako may see the same thing by itself (I give that four in ten), leave the choice open, or carry on
+    with the split.
+  - About 15 calls and US$0.20 to US$0.25 each, US$0.50 at most for the two.
+- **Decided before running:** both first recordings are kept and compared by the amounts recommended, not
+  by the words. If they recommend the same, that is the result and the metrics screen says so. A new
+  recording is made only for a fault, such as a wrong statement, and this entry says which.

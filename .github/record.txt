@@ -1,6 +1,8 @@
 # What the Record workflow (.github/workflows/record.yml) runs on Claude, in order, one name a line:
-# check (the key and one tiny call per model), or a scripted recording (session-1 to session-4,
-# learning). It spends: log a prediction in docs/tuning-log.md first. Changing this file on the
-# recording branch starts a run.
-# Run 3, Dec 22: dreaming over Session 3 again, now that it looks for habits (entry 21).
-learning
+# check (the key and one tiny call per model), a scripted recording (session-1 to session-4,
+# session-4-without-habit, learning), next-choices, or a test set (test-set-specialists,
+# test-set-single, test-set-specialists-without-preference). It spends: log a prediction in
+# docs/tuning-log.md first. Changing this file on the recording branch starts a run.
+# Run 4, Dec 22: Session 4 with the household's habit and without it (entry 22).
+session-4
+session-4-without-habit
