@@ -130,6 +130,8 @@ class ProposalView:
     kind: str
     explanation: str  # data
     created_at: datetime
+    # Whose words it rests on, for one drawn from a session: "Jun in Session 1 on Aug 15, 2026".
+    said: str | None = None
 
 
 @dataclass(frozen=True)
@@ -375,7 +377,10 @@ def _render(inputs: BriefInputs, refs: Refs, parts: _Parts) -> _Rendered:
     proposals: dict[str, uuid.UUID] = {}
     for n, proposal in enumerate(kept, start=1):
         proposals[f"P{n}"] = proposal.id
-        lines.append(f"- P{n} ({proposal.kind}): " + data(proposal.explanation, source="proposal"))
+        said = f", said by {plain(proposal.said)}" if proposal.said else ""
+        lines.append(
+            f"- P{n} ({proposal.kind}{said}): " + data(proposal.explanation, source="proposal")
+        )
     if len(kept) < len(inputs.proposals):
         lines.append(f"- and {len(inputs.proposals) - len(kept)} more")
 
@@ -417,7 +422,12 @@ def _render(inputs: BriefInputs, refs: Refs, parts: _Parts) -> _Rendered:
             excerpts[f"K{n}"] = hit.text
             lines.append(f"- K{n}: " + data(hit.text, source="knowledge-base"))
         if not parts.memories and not parts.knowledge:
-            lines.append("Nothing found.")
+            found = bool(context.memories or context.knowledge)
+            lines.append(
+                "It found something, left out here for length: search again with `search_memory`."
+                if found
+                else "Nothing found."
+            )
     return _Rendered("\n".join(lines) + "\n", memories, knowledge, decisions, proposals, excerpts)
 
 

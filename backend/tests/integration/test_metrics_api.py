@@ -348,6 +348,10 @@ async def test_the_metrics_from_stored_rows(
 
     assert found["test_set"]["specialists"]["score_pct"] == "100.0"
     assert found["test_set"]["single"]["score_pct"] == "92.2"
+    finding = found["habits"]["finding"]  # data/dreaming/habits-results.json
+    assert (finding["passed"], finding["runs"]) == (True, 3)
+    assert (finding["found"], finding["habits"], finding["found_pct"]) == (15, 15, "100.0")
+    assert (finding["false"], finding["traps"]) == (0, 15)
     preference = found["preference"]
     assert preference["measured"] is True
     assert [q["id"] for q in preference["questions"]] == ["q10", "q12", "q16", "q21"]

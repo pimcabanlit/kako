@@ -29,6 +29,7 @@ from kako.agents.chat import ModelError
 from kako.agents.model_manager import ModelManager
 from kako.dreaming.habits import PastChoice, Weighed
 from kako.dreaming.seek import seek_habits
+from kako.evals.results import ResultsError, count_of, load_json, number_of, text_of, when_of
 from kako.health import safe_error
 
 HABITS: Final = Path(__file__).resolve().parents[4] / "data" / "dreaming" / "habits.toml"
@@ -293,3 +294,46 @@ async def run_habits(
             if progress is not None:
                 progress(result)
     return HabitReport(mode, at, runs, tuple(results), calls)
+
+
+@dataclass(frozen=True)
+class HabitRun:
+    """The saved set, as the metrics page reads it: each run is a try at the held-back half."""
+
+    at: datetime
+    mode: str
+    passed: bool
+    runs: tuple[tuple[int, int, int, int], ...]  # as `HabitReport.tally`
+    cost_usd: Decimal
+
+
+def read_habit_run(path: Path = RESULTS) -> HabitRun | None:
+    """The saved set; None when it hasn't been run."""
+    raw = load_json(path)
+    if raw is None:
+        return None
+    where = path.name
+    runs, passed = raw.get("runs"), raw.get("passed")
+    if not isinstance(passed, bool):
+        raise ResultsError(f"{where}: passed isn't true or false")
+    if not isinstance(runs, list) or not runs or not all(isinstance(r, dict) for r in runs):
+        raise ResultsError(f"{where}: runs isn't a list of runs")
+    found = []
+    for n, r in enumerate(runs, start=1):
+        at = f"{where} (run {n})"
+        tally = (
+            count_of(r, "found", at),
+            count_of(r, "habits", at),
+            count_of(r, "false", at),
+            count_of(r, "traps", at),
+        )
+        if tally[0] > tally[1]:
+            raise ResultsError(f"{at}: found more habits than there are")
+        found.append(tally)
+    return HabitRun(
+        when_of(raw, "at", where),
+        text_of(raw, "mode", where),
+        passed,
+        tuple(found),
+        number_of(raw, "cost_usd", where),
+    )

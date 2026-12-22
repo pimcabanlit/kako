@@ -84,7 +84,7 @@ def proposal_tool(state: TurnState, specialist: Specialist, path: str, prefix: s
         if not isinstance(ref, str):
             raise ToolInputError('what_if must be one of your what-if refs, or "" for no change')
         citations = state.citations(arguments.get("sources"), path)
-        ref = ref.strip()
+        ref = ref.strip().strip("\"'").strip()  # some models quote an empty value: '""'
         allocations: tuple[Any, ...] = ()
         if ref:
             scope = SCOPE[specialist]

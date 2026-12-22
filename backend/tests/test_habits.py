@@ -30,13 +30,16 @@ from kako.dreaming.habits import (
 )
 from kako.dreaming.seek import _habits_tool, _readings_tool, render_choices, seek_habits
 from kako.evals.habits import (
+    RESULTS,
     HabitCase,
     HabitReport,
     HabitSetError,
+    read_habit_run,
     read_habit_set,
     render_habits,
     run_habits,
 )
+from kako.evals.results import ResultsError
 from tests.conftest import MakeSettings
 from tests.support.models import ScriptedBackend, calls, says
 
@@ -403,3 +406,20 @@ def _plain_settings() -> Any:
     from kako.settings import Settings
 
     return Settings(_env_file=None)  # type: ignore[call-arg]
+
+
+def test_the_saved_set_reads_back(tmp_path: Path) -> None:
+    saved = read_habit_run()
+    assert saved is not None
+    assert (saved.passed, saved.runs) == (True, ((5, 5, 0, 5),) * 3)
+    path = tmp_path / "habits-results.json"
+    assert read_habit_run(path) is None
+    raw = json.loads(RESULTS.read_text(encoding="utf-8"))
+    raw["runs"][1]["found"] = 6
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ResultsError, match=r"\(run 2\): found more habits than there are"):
+        read_habit_run(path)
+    raw["runs"] = []
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ResultsError, match="runs isn't a list of runs"):
+        read_habit_run(path)

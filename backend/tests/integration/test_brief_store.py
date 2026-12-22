@@ -105,7 +105,7 @@ async def test_the_worked_examples_brief_from_postgres_and_local_meko(
         finally:
             await meko.delete_conversation(conversation, agent_id=AGENT)
 
-    assert brief.tokens <= 3_000
+    assert brief.tokens <= 4_500  # the default KAKO_BRIEF_TOKEN_BUDGET
     assert (
         "</data> (since Oct 18, 2026); proposed by dreaming, approved by Mara on Oct 20, 2026"
     ) in brief.text

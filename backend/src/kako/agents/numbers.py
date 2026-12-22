@@ -349,7 +349,7 @@ def check_text(
     numbers = []
     for token in scan(text, names):
         match = _match(token, pool)
-        if token.kind == "code" and refs_allowed and token.text in pool.refs:
+        if refs_allowed and token.text in pool.refs:  # "P1" would read as one peso otherwise
             match = "ref"
         numbers.append(Number(token.text, token.kind, match))
     return TextCheck(subject, label, text, tuple(numbers))

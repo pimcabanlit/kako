@@ -11,6 +11,7 @@ import { HistorySkeleton } from "@/components/timeline-view";
 import { TopBar } from "@/components/top-bar";
 import { ApiError, api } from "@/lib/api";
 import {
+  ARM_WORDS,
   GROUP_WORDS,
   allowanceWords,
   fill,
@@ -22,7 +23,7 @@ import {
   whole,
 } from "@/lib/metrics";
 import { formatDay } from "@/lib/text";
-import type { DatapackMetrics, Metrics, Spread, TurnGroup } from "@/lib/types";
+import type { DatapackMetrics, Metrics, SessionSide, Spread, TurnGroup } from "@/lib/types";
 import { plural } from "@/lib/working";
 
 /** What Kako measured: each turn's cost and time, the brief against Meko's whole context, the
@@ -75,6 +76,7 @@ export function MetricsView() {
           <Brief metrics={m} meko={meko} />
           <Checks groups={m.turns} />
           <TestSets metrics={m} />
+          <Habits metrics={m} />
           <Learning metrics={m} />
           <MekoCalls metrics={m} />
           <Disclaimer />
@@ -419,16 +421,126 @@ function TestSets({ metrics }: { metrics: Metrics }) {
   );
 }
 
+function Habits({ metrics }: { metrics: Metrics }) {
+  const { finding: f, next_choices: n, session: s } = metrics.habits;
+  return (
+    <Section
+      id="metrics-habits"
+      title="Do the habits Kako finds help?"
+      note="After a session, Claude looks for a habit in the household's own choices, a second reading checks it blind, and code counts the evidence. Three tests, each scored in code on made-up households."
+    >
+      <div className="panel space-y-3">
+        <h3 className="text-[15px] font-semibold">1. Does it find real habits?</h3>
+        {f.error && <Unreadable message={f.error} />}
+        {!f.error && !f.measured && <NotYet command="kako dream habits --save" />}
+        {f.measured && (
+          <>
+            <Meter
+              label="Hidden habits found"
+              value={f.found_pct}
+              note={`${f.found} of ${f.habits}, over ${plural(f.runs ?? 0, "run")} on households Kako was never tuned on.`}
+            />
+            <p className="text-[13.5px]">
+              False habits:{" "}
+              <span className="num font-semibold">
+                {f.false} in {f.traps}
+              </span>{" "}
+              tries on households whose choices only look like a habit.
+            </p>
+            <Ran mode={f.mode} at={f.run_at} />
+          </>
+        )}
+      </div>
+
+      <div className="panel space-y-4">
+        <h3 className="text-[15px] font-semibold">2. Does a habit help Kako advise the family?</h3>
+        {n.error && <Unreadable message={n.error} />}
+        {!n.error && !n.measured && <NotYet command="kako dream next --save" />}
+        {n.measured && (
+          <>
+            <p className="text-[13.5px] text-muted">
+              Two later choices of {n.households} households were hidden: one where the habit applies and one
+              where it doesn&rsquo;t. Claude advised on each {plural(n.runs ?? 0, "time")}, knowing something different about the
+              family. The score is how often it recommended what the family went on to choose.
+            </p>
+            {n.arms.map((a) => (
+              <Meter
+                key={a.arm}
+                muted={a.arm !== "habit"}
+                label={ARM_WORDS[a.arm]}
+                value={a.match_pct}
+                note={`${a.matched} of ${a.asked}: ${a.applies_matched} of ${a.applies_asked} where the habit applies, ${a.matched - a.applies_matched} of ${a.asked - a.applies_asked} where it doesn't. Reads about ${whole(a.read_tokens)} tokens on the family.`}
+              />
+            ))}
+            <Ran mode={n.mode} at={n.run_at} />
+          </>
+        )}
+      </div>
+
+      <div className="panel space-y-4">
+        <h3 className="text-[15px] font-semibold">3. Does it change the advice in the demo?</h3>
+        {s.error && <Unreadable message={s.error} />}
+        {!s.error && !s.measured && <NotYet command="kako demo run --save-effect" />}
+        {s.with_side && s.without_side && (
+          <>
+            <p className="text-[13.5px] text-muted">
+              {s.session}, played twice: once for the family that approved the habit, once as if Kako had
+              never learned it. Jun asks: &ldquo;{s.message}&rdquo;
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <SideCard label="With the habit" side={s.with_side} />
+              <SideCard label="Without it" side={s.without_side} />
+            </div>
+            <p className="text-[13.5px] font-medium">
+              {s.differs
+                ? "The habit changed what Kako recommends."
+                : "Kako recommends the same amounts either way."}
+            </p>
+          </>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+function SideCard({ label, side }: { label: string; side: SessionSide }) {
+  return (
+    <div className="space-y-1.5 rounded-xl border border-line px-4 py-3">
+      <p className="text-[12.5px] text-muted">{label}</p>
+      <p className="text-[14px] font-medium">{side.recommended ?? "Leaves the choice to the family"}</p>
+      {side.moves.map((move) => (
+        <p key={move} className="num text-[13.5px]">
+          {move}
+        </p>
+      ))}
+      {side.cites_habit && <p className="text-[12.5px] text-muted">The answer cites the habit.</p>}
+    </div>
+  );
+}
+
+function NotYet({ command }: { command: string }) {
+  return <p className="text-[13.5px] text-muted">Not measured yet: `{command}`.</p>;
+}
+
+function Ran({ mode, at }: { mode: string | null; at: string | null }) {
+  return (
+    <p className="text-[12.5px] text-muted">
+      {modeWords(mode)}
+      {at ? `, ${formatDay(at)}` : ""}.
+    </p>
+  );
+}
+
 function Learning({ metrics }: { metrics: Metrics }) {
   const { preference: p, dreaming: d, gaps } = metrics;
   return (
     <Section
       id="metrics-learning"
       title="What Kako learned, measured"
-      note="Dreaming reads each finished session and proposes what the household said that Kako doesn't hold; across sessions it finds patterns, such as a preference. A person approves each one before it is shared."
+      note="Dreaming reads each finished session and proposes what the household said that Kako doesn't hold; across sessions it looks for habits. A person approves each one before it is shared."
     >
       <div className="panel space-y-4">
-        <h3 className="text-[15px] font-semibold">The learned preference</h3>
+        <h3 className="text-[15px] font-semibold">The demo family&rsquo;s habit in the test set</h3>
         {p.error && <Unreadable message={p.error} />}
         {!p.error && !p.measured && (
           <p className="text-[13.5px] text-muted">
@@ -440,24 +552,24 @@ function Learning({ metrics }: { metrics: Metrics }) {
           <>
             <p className="text-[13.5px] text-muted">
               The test set&rsquo;s {plural(p.questions.length, "question")} whose good answer cites the
-              household&rsquo;s preference for flexibility, learned from Sessions 1 to 3, answered with it
-              and on a household that never learned it.
+              habit Kako found in Sessions 1 to 3, answered with it and on a household that never learned
+              it.
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-3">
-                <Meter label="With the preference" value={p.with_side.score_pct} />
+                <Meter label="With the habit" value={p.with_side.score_pct} />
                 <Meter muted label="Without it" value={p.without_side.score_pct} />
                 <p className="text-[12.5px] text-muted">Every check</p>
               </div>
               <div className="space-y-3">
-                <Meter label="With the preference" value={p.with_side.behaviour_pct} />
+                <Meter label="With the habit" value={p.with_side.behaviour_pct} />
                 <Meter muted label="Without it" value={p.without_side.behaviour_pct} />
                 <p className="text-[12.5px] text-muted">Leaving out the check that cites it: what the answer does</p>
               </div>
             </div>
             <div className="overflow-x-auto">
               <table className="num w-full min-w-[520px] text-[13.5px]">
-                <caption className="sr-only">Each preference question with and without the preference</caption>
+                <caption className="sr-only">Each question with and without the habit</caption>
                 <thead>
                   <tr className="text-left text-[12.5px] text-muted">
                     <th scope="col" className="py-2 pr-3 font-medium">Question</th>

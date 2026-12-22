@@ -3,9 +3,11 @@ results. Read only, and only the household's rows (the Meko call counter is this
 
 - `GET /api/v1/metrics`: each turn's model calls, tokens, cost and seconds (average and worst case)
   and its brief's size, for the household's sessions and for the agent test set's, by architecture;
-  the number check; the agent test set against the single-agent baseline; the learned preference's
-  effect; dreaming; Context Gaps' before and after scores; and the Meko calls each Free-tier
-  allowance has left. A saved result that can't be read is reported on its own, with the rest shown.
+  the number check; the agent test set against the single-agent baseline; the three tests of the
+  habits Kako finds (does it find real ones, do they help it advise, do they change Session 4) and
+  the learned habit's effect on the test set; dreaming; Context Gaps' before and after scores; and
+  the Meko calls each Free-tier allowance has left. A saved result that can't be read is reported
+  on its own, with the rest shown.
 - `GET /api/v1/metrics/meko`: Meko's own `datapack_metrics` for the household's datapack (its
   context size, efficiency and relevance), read live: one call, and a conversation for it once per
   process.
@@ -36,6 +38,8 @@ from kako.db.metrics_read import (
     read_turns,
 )
 from kako.db.models import Household
+from kako.evals.habits import read_habit_run
+from kako.evals.next_choices import ARMS, Arm, read_next_run
 from kako.evals.preference import EffectSide, PreferenceEffect, read_preference_effect
 from kako.evals.results import (
     DreamingRun,
@@ -44,6 +48,7 @@ from kako.evals.results import (
     read_dreaming_run,
     read_test_set_run,
 )
+from kako.evals.session_habit import SessionSide, read_session_habit
 from kako.health import safe_error
 from kako.meko.adapter import DatapackMetrics
 from kako.meko.client import MekoError, MekoUnreachable
@@ -143,6 +148,69 @@ class PreferenceOut(BaseModel):
     error: str | None = None
 
 
+class HabitFindingOut(BaseModel):
+    """Does Kako find real habits, and nothing where there is none?"""
+
+    measured: bool
+    run_at: datetime | None = None
+    mode: str | None = None
+    passed: bool | None = None
+    runs: int | None = None  # each a whole try at every household; the counts are over all of them
+    found: int | None = None
+    habits: int | None = None  # households whose choices hold a habit
+    found_pct: str | None = None
+    false: int | None = None  # habits proposed on a trap household
+    traps: int | None = None  # households whose choices only look like one
+    error: str | None = None
+
+
+class NextArmOut(BaseModel):
+    arm: Arm  # what Kako knew about the household: nothing, its past choices, or only the habit
+    asked: int
+    matched: int
+    match_pct: str
+    applies_asked: int  # where the habit's situation was there
+    applies_matched: int
+    read_tokens: int  # what it had to read about the household, on average
+
+
+class NextChoicesOut(BaseModel):
+    """Does a habit help Kako recommend what the household went on to choose?"""
+
+    measured: bool
+    run_at: datetime | None = None
+    mode: str | None = None
+    households: int | None = None
+    runs: int | None = None
+    arms: list[NextArmOut] = []
+    error: str | None = None
+
+
+class SessionSideOut(BaseModel):
+    recommended: str | None
+    moves: list[str]  # "₱10,000.00 a month to Credit card"
+    cites_habit: bool
+    run_at: datetime
+
+
+class SessionHabitOut(BaseModel):
+    """What Session 4 recommends with the habit and without it."""
+
+    measured: bool
+    session: str | None = None
+    message: str | None = None
+    differs: bool | None = None
+    with_side: SessionSideOut | None = None
+    without_side: SessionSideOut | None = None
+    error: str | None = None
+
+
+class HabitsOut(BaseModel):
+    finding: HabitFindingOut
+    next_choices: NextChoicesOut
+    session: SessionHabitOut
+
+
 class DreamingOut(BaseModel):
     runs_done: int
     runs_failed: int
@@ -196,6 +264,7 @@ class MetricsOut(BaseModel):
     brief_budget: int  # KAKO_BRIEF_TOKEN_BUDGET now
     turns: list[TurnGroupOut]
     test_set: TestSetsOut
+    habits: HabitsOut
     preference: PreferenceOut
     dreaming: DreamingOut
     gaps: GapsOut
@@ -322,6 +391,78 @@ def _preference(messages: dict[str, str]) -> PreferenceOut:
     )
 
 
+def _habit_finding() -> HabitFindingOut:
+    try:
+        run = read_habit_run()
+    except ResultsError as exc:
+        return HabitFindingOut(measured=False, error=str(exc))
+    if run is None:
+        return HabitFindingOut(measured=False)
+    found, habits, false, traps = (sum(counts) for counts in zip(*run.runs, strict=True))
+    return HabitFindingOut(
+        measured=True,
+        run_at=run.at,
+        mode=run.mode,
+        passed=run.passed,
+        runs=len(run.runs),
+        found=found,
+        habits=habits,
+        found_pct=_pct(Decimal(found) / habits) if habits else None,
+        false=false,
+        traps=traps,
+    )
+
+
+def _next_choices() -> NextChoicesOut:
+    try:
+        run = read_next_run()
+    except ResultsError as exc:
+        return NextChoicesOut(measured=False, error=str(exc))
+    if run is None:
+        return NextChoicesOut(measured=False)
+    return NextChoicesOut(
+        measured=True,
+        run_at=run.at,
+        mode=run.mode,
+        households=run.households,
+        runs=run.runs,
+        arms=[
+            NextArmOut(
+                arm=arm,
+                match_pct=_pct(Decimal(t.matched) / t.asked if t.asked else Decimal(0)),
+                **vars(t),
+            )
+            for arm, t in ((arm, run.arms[arm]) for arm in ARMS)
+        ],
+    )
+
+
+def _session_habit() -> SessionHabitOut:
+    try:
+        found = read_session_habit()
+    except ResultsError as exc:
+        return SessionHabitOut(measured=False, error=str(exc))
+    if found is None:
+        return SessionHabitOut(measured=False)
+
+    def side(s: SessionSide) -> SessionSideOut:
+        return SessionSideOut(
+            recommended=s.recommended,
+            moves=[f"{shown} a month to {name}" for name, shown in s.moves],
+            cites_habit=s.cites_habit,
+            run_at=s.run_at,
+        )
+
+    return SessionHabitOut(
+        measured=True,
+        session=found.session,
+        message=found.message,
+        differs=found.differs,
+        with_side=side(found.with_side),
+        without_side=side(found.without_side),
+    )
+
+
 def _dreaming(runs: DreamRuns) -> DreamingOut:
     out = DreamingOut(
         runs_done=runs.done,
@@ -409,6 +550,9 @@ async def read_metrics(request: Request, household_id: uuid.UUID | None = None) 
         brief_budget=settings.brief_token_budget,
         turns=[_group(g, stored.turns[g], stored.checks[g]) for g in GROUPS],
         test_set=_test_sets(),
+        habits=HabitsOut(
+            finding=_habit_finding(), next_choices=_next_choices(), session=_session_habit()
+        ),
         preference=_preference(_messages()),
         dreaming=_dreaming(stored.dreams),
         gaps=_gaps(stored.gaps),

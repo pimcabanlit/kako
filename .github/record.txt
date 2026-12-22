@@ -3,6 +3,8 @@
 # session-4-without-habit, learning), next-choices, or a test set (test-set-specialists,
 # test-set-single, test-set-specialists-without-preference). It spends: log a prediction in
 # docs/tuning-log.md first. Changing this file on the recording branch starts a run.
-# Run 4, Dec 22: Session 4 with the household's habit and without it (entry 22).
-session-4
-session-4-without-habit
+# Run 5, Dec 22: Sessions 2 and 3 and dreaming over Session 3 again, now that a waiting proposal says
+# whose words it rests on (entry 22). Session 4 follows, under the next day's cap.
+session-2
+session-3
+learning

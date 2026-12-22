@@ -1,12 +1,19 @@
 // The metrics screen's words. Every figure comes from the backend (api/metrics.py); these only
 // name and format what it sends.
 
-import type { MetricsGroup } from "./types.ts";
+import type { MetricsGroup, NextArm } from "./types.ts";
 
 export const GROUP_WORDS: Record<MetricsGroup, { label: string; note: string }> = {
   household: { label: "Household sessions", note: "the household's own turns" },
   specialists: { label: "Test set, specialists", note: "an orchestrator and four specialists" },
   single: { label: "Test set, one agent", note: "the single-agent baseline" },
+};
+
+/** What Kako knew about the household when it advised (the next-choice test). */
+export const ARM_WORDS: Record<NextArm["arm"], string> = {
+  nothing: "Knowing nothing about the family",
+  choices: "Reading all their past choices",
+  habit: "Knowing only the habit Kako found",
 };
 
 /** "US$0.0452": costs per turn are small, so four decimals. */

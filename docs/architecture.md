@@ -95,7 +95,7 @@ flowchart LR
 2. **Snapshot and figures.** The fact store builds the snapshot for the household's date. If its hash
    differs from the last calculation run, the engine computes a new run; otherwise the last run is
    reused. The engine is pure: same snapshot in, same figures out.
-3. **The brief.** Code builds a context brief within a size budget (about 3,000 tokens): the key
+3. **The brief.** Code builds a context brief within a size budget (at most 4,500 tokens): the key
    figures, the active decisions with their reasons, approved preferences and constraints, pending
    proposals, the household's last 5 life events, in a replan what changed (see "How a life event
    replans"), and the results of **one** `context_search` on the household's message (memories, shared

@@ -1198,3 +1198,33 @@ it led to.
 - **Decided before running:** both first recordings are kept and compared by the amounts recommended, not
   by the words. If they recommend the same, that is the result and the metrics screen says so. A new
   recording is made only for a fault, such as a wrong statement, and this entry says which.
+- **Result, first recordings** (US$0.2689 with the habit, 16 calls; US$0.2062 without it, 18 calls):
+  - **Turn 1** as predicted, both times.
+  - **With the habit:** "When you know a big cost is coming, you usually keep some cash back. The November
+    trip is over, and I don't see a known cost coming up now. So that habit isn't a reason to hold back
+    this time." Then it left the choice open: the avalanche approach points to the card, and the
+    3-month target points to the fund. The prediction of a recommendation was wrong.
+  - **Without it:** "Your last three choices all kept cash on hand for the roof, Lia's school and the trip.
+    Option A does a good deal of both." It leans on the habit where the habit no longer applies, and left
+    the choice open too.
+  - So the habit changed what the advice rests on, and not which option is recommended. For comparison,
+    the preference the option tags used to give made Kako recommend the cash split here (entry 17).
+- **The fault, which is why it is recorded again:** the answer with the habit tells Jun that "Mara mentioned
+  keeping ₱4,000 a month free". Jun said that, in Session 1. The brief listed the waiting proposal with its
+  quote and not whose it was. Three more things showed on reading the whole turn:
+  - The brief was at its 3,000-token budget: it left out Meko's results and the recaps of Sessions 1 to 3,
+    and said "Nothing found" for a search that had found something.
+  - The budget specialist's summary was refused for a quoted empty value (`""`), then for naming `P1`,
+    which read as one peso. Two or three calls of the five were spent on that.
+- **Changed before the second recordings, none of it about which option to recommend:** a waiting proposal
+  says who said it, in which session and when; the brief may take 4,500 tokens (all of Session 4's is
+  4,376) and a turn 250,000; what is left out is never called "nothing found"; both refusals are gone.
+  Every brief from Session 2 on holds that proposal, so Sessions 2 and 3 and dreaming over Session 3 are
+  recorded again too. The first recordings are kept as `session-4-run22.json` and
+  `session-4-without-habit-run22.json`.
+- **Prediction for the second recordings (written before them):**
+  - Sessions 2 and 3 as in entry 20. Dreaming finds the same habit, perhaps in other words: then the story
+    (changes.csv, row 6) takes the new words.
+  - Session 4 as the first time on both sides, with the ₱4,000 put down to Jun, and with what Meko found
+    cited or used at least once. I don't expect a recommendation now, on either side.
+  - US$0.25 for the first three today; US$0.45 for the two of Session 4, tomorrow, under the daily cap.

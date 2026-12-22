@@ -97,7 +97,7 @@ def test_foundry_endpoint_must_be_https(make_settings: MakeSettings, given: str)
 def test_spend_controls_have_safe_defaults(make_settings: MakeSettings) -> None:
     settings = make_settings()
     assert settings.model_mode == "live"
-    assert settings.turn_token_budget == 200_000
+    assert settings.turn_token_budget == 250_000
     assert settings.daily_spend_cap_usd == Decimal(3)
     assert settings.model_max_retries == 2
     # Claude by default: Opus 5.5 and Haiku 5.5 at Anthropic's list prices.
@@ -155,7 +155,7 @@ def test_blank_recording_and_effort_mean_unset(make_settings: MakeSettings) -> N
 
 
 def test_the_brief_budget_has_bounds(make_settings: MakeSettings) -> None:
-    assert make_settings().brief_token_budget == 3_000
+    assert make_settings().brief_token_budget == 4_500
     assert make_settings().brief_search_limit == 5
     with pytest.raises(ValidationError):
         make_settings(brief_token_budget=100)
