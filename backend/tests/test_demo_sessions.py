@@ -20,6 +20,7 @@ from kako.demo.sessions import (
     read_learning,
     read_sessions,
 )
+from kako.evals.preference import PREFERENCE
 
 PEOPLE = frozenset(p.key for p in read_demo().people)
 MANILA = timezone(timedelta(hours=8))
@@ -83,22 +84,29 @@ ACCEPT = (
 )
 
 
-def test_session_4s_debt_specialist_cites_the_learned_preference() -> None:
-    """Phase 4, task 4's done-when, as recorded on Foundry (docs/tuning-log.md entry 12): dreaming
-    learned the preference from Sessions 1 to 3 and it was shared, and in session 4's replan the
-    debt specialist cites it, though the household's message never mentions it."""
+def test_session_4s_answer_cites_the_habit_dreaming_found() -> None:
+    """Phase 4, task 4's done-when, as recorded (docs/tuning-log.md entry 22): dreaming found the
+    habit in Sessions 1 to 3 and it was shared, and session 4's replan cites it, though the
+    household's message never mentions it. Without it there is nothing to cite."""
     four = next(s for s in read_sessions(people=PEOPLE) if s.name == "session-4")
-    assert "flexib" not in four.turns[1].message.lower()
-    recorded = read_recording(four.recording)
+    assert "usually" not in four.turns[1].message.lower()
+    without = four.unlearned()
+    assert without is not None
+    assert PREFERENCE in _answer_sources(four.recording)
+    assert PREFERENCE not in _answer_sources(without.recording)
+
+
+def _answer_sources(recording: Path) -> list[str]:
+    """What the replan's kept answer cites, in one recording of session 4."""
+    recorded = read_recording(recording)
     cited = [
         json.loads(call.arguments)["sources"]
         for key, c in recorded.items()
-        if key.startswith("s4:t2/debt#")
+        if key.startswith("s4:t2/orchestrator/")
         for call in c.reply.tool_calls
-        if call.name == "submit_proposal"
+        if call.name == "submit_answer"
     ]
-    assert cited
-    assert "fact:preference.debt_vs_flexibility" in cited[-1]
+    return list(cited[-1])
 
 
 @pytest.mark.parametrize(

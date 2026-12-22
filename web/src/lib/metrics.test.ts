@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  effectWords,
   allowanceWords,
   fill,
   modeWords,
@@ -21,6 +22,16 @@ test("costs, shares and counts as the screen writes them", () => {
   assert.equal(pct(null), "Not yet");
   assert.equal(whole("51028"), "51,028");
   assert.equal(whole(648722), "648,722");
+});
+
+test("what a habit changed is said as it was measured", () => {
+  const open = { recommended: null, cites_habit: true };
+  assert.match(effectWords(false, open, { recommended: null }), /leaves the choice to the family\. The habit changes/);
+  assert.equal(
+    effectWords(false, { recommended: "A", cites_habit: false }, { recommended: "A" }),
+    "Kako recommends the same amounts both times.",
+  );
+  assert.match(effectWords(true, open, { recommended: "A" }), /changed what Kako recommends/);
 });
 
 test("a meter's fill stays between 0 and 100", () => {

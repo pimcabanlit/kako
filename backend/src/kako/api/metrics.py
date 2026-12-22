@@ -190,6 +190,7 @@ class SessionSideOut(BaseModel):
     recommended: str | None
     moves: list[str]  # "₱10,000.00 a month to Credit card"
     cites_habit: bool
+    reply: str
     run_at: datetime
 
 
@@ -450,6 +451,7 @@ def _session_habit() -> SessionHabitOut:
             recommended=s.recommended,
             moves=[f"{shown} a month to {name}" for name, shown in s.moves],
             cites_habit=s.cites_habit,
+            reply=s.reply,
             run_at=s.run_at,
         )
 

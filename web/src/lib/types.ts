@@ -600,6 +600,7 @@ export type SessionSide = {
   recommended: string | null;
   moves: string[];
   cites_habit: boolean;
+  reply: string;
   run_at: string;
 };
 

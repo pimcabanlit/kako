@@ -9,11 +9,13 @@ import { Disclaimer } from "@/components/composer";
 import { Failed, failure } from "@/components/plan-view";
 import { HistorySkeleton } from "@/components/timeline-view";
 import { TopBar } from "@/components/top-bar";
+import { Text } from "@/components/turn";
 import { ApiError, api } from "@/lib/api";
 import {
   ARM_WORDS,
   GROUP_WORDS,
   allowanceWords,
+  effectWords,
   fill,
   modeWords,
   outcomeWords,
@@ -492,9 +494,7 @@ function Habits({ metrics }: { metrics: Metrics }) {
               <SideCard label="Without it" side={s.without_side} />
             </div>
             <p className="text-[13.5px] font-medium">
-              {s.differs
-                ? "The habit changed what Kako recommends."
-                : "Kako recommends the same amounts either way."}
+              {effectWords(s.differs, s.with_side, s.without_side)}
             </p>
           </>
         )}
@@ -514,6 +514,10 @@ function SideCard({ label, side }: { label: string; side: SessionSide }) {
         </p>
       ))}
       {side.cites_habit && <p className="text-[12.5px] text-muted">The answer cites the habit.</p>}
+      <details className="group">
+        <summary className="cursor-pointer text-[13px] font-semibold text-teal">Read the answer</summary>
+        <Text text={side.reply} className="mt-2 text-[13.5px]" />
+      </details>
     </div>
   );
 }

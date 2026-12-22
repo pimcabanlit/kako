@@ -1238,7 +1238,25 @@ it led to.
     > than putting all of it on debt.
 
     The command stops there, as it should: the story must hold the recorded words. Row 6 does now.
-- **Spent on the plan so far:** US$2.88 of the US$15 approved.
+- **Result, Session 4 again** (kept; US$0.2740 with the habit, 12 calls; US$0.2391 without it, 13 calls. Pim
+  raised the day's cap to US$9 so that it ran on Dec 22):
+  - **With the habit:** "When a known cost is coming up, you usually keep extra cash in the fund. The trip
+    you saved for has now happened, and I don't know of any cost coming up. If the roof repair or Lia's
+    school costs are still ahead, that points to A. If they're paid for, B saves the most interest." It
+    cites the habit, leaves the choice open and asks whether the roof and the school are paid for.
+  - **Without it:** "three times now you chose to keep cash on hand: for the roof, for Lia's school and for
+    the trip", set against the card's interest. It leaves the choice open too and asks whether anything
+    big is coming.
+  - **So the habit doesn't change the recommendation here.** It changes what the answer weighs: with it, the
+    family's past choices count only if their reason is still there, and the answer says which option each
+    case points to. Without it, they count as a leaning towards cash. The metrics screen says that Kako
+    leaves the choice to the family both times, and shows both answers.
+  - Whose words are whose is right in both. As predicted, there is no recommendation on either side.
+  - One slip, in the answer without the habit: it calls option B "all the extra on the card" and says the
+    fund gets nothing new, but its what-if kept the fund's ₱5,050.00 a month. Its figures are right for
+    that what-if. The number check can't catch it, because no number is wrong. It is the comparison side
+    and doesn't change the result, so it isn't recorded again.
+- **Spent on the plan so far:** US$4.68 of the US$15 approved, entry 23 included.
 
 ### 23. Does a habit help Kako advise the family? The next-choice test (Dec 22, 2026)
 
@@ -1260,6 +1278,22 @@ it led to.
   - About 210 calls and US$0.80 to US$1.30, with a limit of US$1.50.
 - **Decided before running:** the first run is kept and shown whatever it says, and the questions aren't
   changed after it. If the habit doesn't beat knowing nothing, the metrics screen says so.
+- **Result (first run, kept):** US$1.2875, 210 calls. Dreaming found one habit for each of the ten
+  households.
+
+  | Kako knows | Same choice as the family | Where the habit applies | Where it doesn't | Reads |
+  | --- | --- | --- | --- | --- |
+  | Nothing | 40 of 60 (66.7%) | 19 of 30 | 21 of 30 | 13 tokens |
+  | All its past choices | 60 of 60 | 30 of 30 | 30 of 30 | 541 tokens |
+  | Only the habit found | 60 of 60 | 30 of 30 | 30 of 30 | 272 tokens |
+
+- **Against the prediction:** knowing nothing did better than I expected (50% to 60%), and both others did
+  better than their ranges. The habit is read in half the text of the past choices, not a fifth.
+- **What this shows, and doesn't:** a habit Kako found by itself, in one sentence, was enough to advise a
+  family the way it goes on to choose, also where the habit doesn't apply. But the households are made up,
+  each has one clear habit, and the same author wrote the choices and the hidden ones. At 60 of 60 the
+  test can't tell the habit from the whole history either. It is evidence that the idea works, not a rate
+  to expect from a real family.
 
 ### 24. Both test sets with the habit in place of the old preference (Dec 22, 2026)
 
