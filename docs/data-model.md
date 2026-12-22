@@ -1,4 +1,4 @@
-# Kako data model v0.22
+# Kako data model v0.23
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -67,7 +67,10 @@ the scenario's name and its own figures are left out of the stored run); and wha
 (V-10) also matches: a calculation, another date's figures, history lines and a cited document. No
 schema change. v0.22 (Nov 27) is Claude as the models' provider (Phase 5a, item 11): `llm_call` names
 the Claude model or the Foundry deployment that answered, its input counts what was read from and
-written to the prompt cache, and its cost prices cache writes at their own rate. No schema change.
+written to the prompt cache, and its cost prices cache writes at their own rate. No schema change. v0.23 (Dec 22) is Sessions 1 to 3
+as real conversations (Phase 5b, task 3): a session's `accept` and `ends`, changes 19 and 20, demo mode
+in time order, `learning.toml`'s recording, and `revises` naming several decisions, each one whose
+amounts the new one changes. No schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -551,7 +554,7 @@ Unique on (`session_id`, `meko_turn_seed`, `seq`).
 
 A decision is written only with an approved `decision` proposal of its household, with its options and
 assumptions in the same transaction. Afterwards it changes only by being revised or reversed once
-(`status`, `valid_to` and `replaced_by` together, when a later decision names it in `revises`) or by
+(`status`, `valid_to` and `replaced_by` together, when a later decision names it among those it `revises`) or by
 its `outcome` being written once; options and assumptions never change and are never deleted
 (migration 0005). A decision that accepts a plan (`plan_id` in its payload) marks the plan `accepted`
 and the household's earlier accepted plan `replaced`. Accepting an option in the app
@@ -635,7 +638,7 @@ second write with the same proposal.
 | `preference_pattern` | Either of the two above |
 | `retract_fact` | `fact_id`, `reason` |
 | `life_event` | `id` (chosen when proposed, so its facts can name it), `kind`, `description` (in the household's words), `occurs_on`, `source_ref` (the turn that reported it) |
-| `decision` | `id`, `session_id`, `question`, `reasoning`, `valid_from`, `chosen` (the chosen option's label), `options` (each `id`, `label`, `calc_run_id` or null, `rejected_reason`, null only for the chosen one, and `tags` from the fixed list), `assumptions` (fact ids), `plan_id` (the plan it accepts, or null), `revises` (the active decision it revises, or null) |
+| `decision` | `id`, `session_id`, `question`, `reasoning`, `valid_from`, `chosen` (the chosen option's label), `options` (each `id`, `label`, `calc_run_id` or null, `rejected_reason`, null only for the chosen one, and `tags` from the fixed list), `assumptions` (fact ids), `plan_id` (the plan it accepts, or null), `revises` (the active decisions it revises, a list; one id or null in an older payload) |
 | `promote` | `fact_id` (an active, open `preference.*` fact) or `decision_id` (an active decision): what it shares, by id only, so nothing in it is a number. The words shared are written by code from rows that never change (`upkeep/sentences.py`, `upkeep/records.py`). Approving one needs its second confirmation (`confirm_promotion` in the API, `--confirm-promotion` on the command line), because it can't be undone, and checks again that what it shares still holds. It writes no row: Meko upkeep shares it |
 
 Values are JSON: money and whole numbers as integers (money in centavos), a rate as a decimal string
@@ -1001,7 +1004,7 @@ rolls to the car loan, which is paid off in 22 months (₱38,914.35 of interest)
 **The diff Kako explains (F-DIFF-1):** income +₱16,000 because one fact was *replaced* by the new job;
 surplus ₱9,050 → ₱25,050; card extra ₱4,000 → ₱10,000; emergency target in 5 months, not 12; a new
 ₱5,050 a month for the house. The three decisions of Sessions 1 to 3 (the bigger buffer, "split the
-surplus" and the trip) each rested on Mara's old salary, so all three are listed **to revisit**, and
+surplus" and keeping it) each rested on Mara's old salary, so all three are listed **to revisit**, and
 plan v3 explains why it still leans toward flexibility, citing the promoted preference and the October
 session where it was learned. (Session 4's replan, on Nov 20, compares against the latest decision,
 Session 3's of Oct 18: the decision the household last made.)
@@ -1021,10 +1024,11 @@ that doesn't hold the household yet:
   proposal an adult approved (`decided_by`): a new or replaced fact, a preference pattern, or a life
   event, with the explanation the household saw. Loading writes the approved proposal, then exactly
   the fact it names (V-08); a fact may name the life event it belongs to. `--through` stops the replay
-  at a point in the story (without it, only the seed is loaded). The 18 changes are the worked example:
-  plan v2 (Sep 15), the Oct and Nov statements, the October preference pattern (row 6, from Oct 18,
-  Session 3's day), the new job (Nov 20) and plan v3 (Dec 1). Rows 10 and 11, the new job, are the
-  ones session 4 writes: their `source_ref` is its turn (`s4:t1`).
+  at a point in the story (without it, only the seed is loaded). The 20 changes are the worked example:
+  the buffer for the roof (row 19, Aug 15) and its end once the roof is fixed (row 20, Sep 12), plan v2 (Sep 15), the Oct and Nov statements, the October preference pattern (row 6, from Oct 18,
+  Session 3's day), the new job (Nov 20) and plan v3 (Dec 1). The sessions write
+  row 19 (session 1), rows 1 and 2 (session 2) and rows 10 and 11, the new job (session 4): their
+  `source_ref` is the session's turn. A `seq` names a row; the file's order is by time.
 - `decisions.toml`: the decisions of the story, each written right after the change it follows
   (`after`, a seq, at the same `recorded_at`) or, with no `after`, in its own moment, in time order
   with the changes (it may not share a change's `recorded_at`): its session's title and date, who
@@ -1033,15 +1037,18 @@ that doesn't hold the household yet:
   it takes effect, and every option with its tags (from `decision_option.tags`' fixed list) and, for
   each rejected one, the reason. Loading writes a session row, then a `decision` proposal approved by
   that person at that moment, with the facts it rests on as known then. Three decisions, each
-  choosing cash on hand: Jun's "B: bigger buffer" in Session 1 (Aug 15), Mara's "B: split" in
-  Session 2 (Sep 15) and Jun's "B: keep it for the trip" in Session 3 (Oct 18). Session 4's replan
-  lists all three to revisit.
+  choosing cash on hand with a family cost coming: Jun's "B: bigger buffer" in Session 1 (Aug 15, the
+  roof), Mara's "B: split" in Session 2 (Sep 15, Lia's school) and Jun's "B: keep the split" in
+  Session 3 (Oct 18, the trip in November). Session 4's replan lists all three to revisit. `kako demo
+  load` writes them from this file; in demo mode each session makes its own by accepting an option, and
+  is checked against this file (who, when, the words, and which way the option leans; its label is the
+  recording's).
 - `learning.toml`: what dreaming learns in the story between sessions, for demo mode (`kako demo
   run`): the session it dreams over (Session 3) and when, the `changes.csv` row its pattern must be
   (row 6, which demo mode leaves out of the load and lets dreaming propose; its `decided_by` approves
-  it at its `recorded_at`), and who confirms the sharing and when (`promote`, Jun at 9:30 PM on Oct
-  20). Demo mode plays it before the first session after that time: the dreaming run (code finds the
-  pattern; no model call), the approval, each `promote` it offers approved with its second
+  it at its `recorded_at`), its `recording` (the dreaming run's model calls), and who confirms the sharing and when (`promote`, Jun at 9:30 PM on Oct
+  20). Demo mode plays it before the first session after that time: the dreaming run (one model call
+  reads the session; code finds the pattern), the approval, each `promote` it offers approved with its second
   confirmation, and each shared in Meko. Checked against the story when read.
 - `statements/*.csv` (synthetic monthly bank, card and loan statements, cited by each statement fact's
   `source_ref`, and uploaded to the knowledge base),
@@ -1056,17 +1063,24 @@ Every file is checked before anything is written, and an error names the file an
   `data/recorded/`) and its turns, each with the speaker (a key in `people.csv`), a seed unique across
   the sessions, and the message. A turn may also name its own `known_at` (never before what the
   session knew already), and an `approve` step after it: `{ by = <an adult's key>, at = <time with its
-  zone> }`, the adult approving everything the turn proposed, at that moment in the story. A session
-  whose approvals write rows of `changes.csv` lists them in `writes` (their seq): each is a fact or a
+  zone> }`, the adult approving everything the turn proposed, at that moment in the story, or an
+  `accept` step: `{ by, at, words, amounts }`, the adult accepting the option that leaves the household
+  with exactly those amounts a month (by entity key, in pesos), for the reason in `words`, as "Accept
+  this option" does. It must be the session's decision in `decisions.toml`. The option is found by its
+  amounts, not its label, which a model writes; when no option has them, the replay stops. `ends`, when
+  the session names it, is the time it ends and is dreamed over, from the same recording. A session
+  whose approvals and choices write rows of `changes.csv` lists them in `writes` (their seq): each is a fact or a
   life event recorded at one of its approvals, a life event's facts go with it, and no two sessions
-  write the same row. Demo mode loads the story without them, and after the session checks that its
+  write the same row. Demo mode tells the story in time order: it
+  loads what comes before each session, without the rows the sessions write, and after a session checks that its
   own approved proposals wrote each one as the row has it (kind, entity, attribute, value, date). On a
-  database that holds them already, the session isn't replayed again. Sessions 2 and 4 are written;
-  sessions 1 and 3 join with dreaming, both adults taking part, and dreaming is tested on them too.
+  database that holds them already, the session isn't replayed again. Four are written:
+  Jun's in August and October, Mara's in September, and both of them in November.
 
-`data/recorded/` (beside the demo folder) holds model responses recorded on Foundry, keyed by turn seed,
-agent and call number, and checked against each request's digest when replayed: `session-2.json` and
-`session-4.json` for sessions 2 and 4 (`kako demo record <session>` records one on Foundry), and `test-set-specialists.json` and `test-set-single.json` for the agent test set. Each
+`data/recorded/` (beside the demo folder) holds recorded model responses, keyed by turn seed,
+agent and call number, and checked against each request's digest when replayed: `session-1.json` to
+`session-4.json` for the four sessions and `learning.json` for dreaming over Session 3 (`kako demo
+record <name>` records one, on an empty database, after replaying what comes before it), and `test-set-specialists.json` and `test-set-single.json` for the agent test set. Each
 recording is logged in `docs/tuning-log.md`. `data/test-set/questions.toml` is the agent test set:
 each question's date, `known_at`, message, why it is in the set and what a good answer must hold
 (`backend/src/kako/evals/`); `data/test-set/results/` keeps each architecture's last full run.

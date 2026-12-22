@@ -49,10 +49,10 @@ function option(label: string, chosen: boolean, leans: string[], reason: string 
 function decision(over: Partial<Decision> = {}): Decision {
   return {
     id: "d3",
-    question: "Should the bonus go to the card or the family trip?",
-    chosen: "B: keep it for the trip",
-    reasoning: "Keep cash for the family trip.",
-    quote: "Keep cash for the family trip.",
+    question: "Should everything extra go on the credit card, or should we keep the split we have?",
+    chosen: "B: keep the split",
+    reasoning: "The family trip is coming in November, and we want cash for it.",
+    quote: "The family trip is coming in November, and we want cash for it.",
     said_by: "Jun",
     decided_by: "Jun",
     decided_at: "2026-10-18T02:00:00Z",
@@ -65,8 +65,8 @@ function decision(over: Partial<Decision> = {}): Decision {
     outcome: null,
     plan_id: null,
     options: [
-      option("B: keep it for the trip", true, ["keeps cash on hand"]),
-      option("A: all on the card", false, ["pays debt off faster"], "Keep cash for the family trip."),
+      option("B: keep the split", true, ["keeps cash on hand"]),
+      option("A: all on the card", false, ["pays debt off faster"], "The family trip is coming in November, and we want cash for it."),
     ],
     rests_on: RESTS,
     revisit: [RAISE],
@@ -104,17 +104,14 @@ test("covers follow the session, oldest first, round the three covers", () => {
   );
 });
 
-test("a cover's picture comes from the choice first, then the question", () => {
+test("a cover's picture comes from the reason first, then the choice, then the question", () => {
   assert.equal(coverIcon(decision()), "trip");
-  assert.equal(
-    coverIcon({ question: "How hard should we pay down the credit card?", chosen: "B: split" }),
-    "card",
-  );
-  assert.equal(
-    coverIcon({ question: "Should we pay the car loan early or keep a bigger buffer?", chosen: "B: bigger buffer" }),
-    "buffer",
-  );
-  assert.equal(coverIcon({ question: "What now?", chosen: "A: wait" }), "book");
+  const card = "How hard should we pay down the credit card?";
+  assert.equal(coverIcon({ question: card, chosen: "B: split", reasoning: "Lia starts school." }), "school");
+  assert.equal(coverIcon({ question: card, chosen: "B: split", reasoning: "The roof needs fixing." }), "home");
+  assert.equal(coverIcon({ question: card, chosen: "B: bigger buffer", reasoning: "It feels safer." }), "buffer");
+  assert.equal(coverIcon({ question: card, chosen: "B: split", reasoning: "It feels safer." }), "card");
+  assert.equal(coverIcon({ question: "What now?", chosen: "A: wait", reasoning: "" }), "book");
 });
 
 test("across the shelf: the lean every chosen option shares, and the one only turned down", () => {

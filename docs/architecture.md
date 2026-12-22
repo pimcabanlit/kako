@@ -178,8 +178,9 @@ flowchart LR
 the proposal store and approved in their name, code writes a `plan.allocation` fact for each amount
 the option changes, from the household's date, and the `decision`: the question asked in the session,
 every option, the one chosen, their own words as the reason, and the facts it rests on. The plan
-becomes `accepted`, the one before it `replaced`, and the decision that had accepted that one is
-revised. It is refused for a child, for an option the plan doesn't have, for a plan already accepted
+becomes `accepted` and the one before it `replaced`. An earlier choice still in force is revised only
+when this one changes an amount it put in place: keeping the split in October leaves September's
+decision standing. The question kept is the message's longest sentence that asks one. It is refused for a child, for an option the plan doesn't have, for a plan already accepted
 with another option, when the household's facts have changed since the plan was worked out (a learned
 preference aside: the engine reads none), or when another plan already starts that day. Accepting the
 same option again changes nothing.
@@ -841,11 +842,14 @@ is planned as a second step, opt-in by setting, with `source` then saying which 
 
 **Demo mode** (for judges, Pim, Nov 17). One command starts Kako against local Meko and a local
 database with the demo household, and the model manager replays **recorded model responses** instead of
-calling a model, so no key or Azure account is needed. It replays the scripted sessions only; asking
+calling a model, so no key or Azure account is needed. It tells the story in time order (`Story`): what
+happened between the sessions is loaded up to each one, so a session finds the household as it was that
+day; then the session is replayed, its option accepted in the household's words by the same code as
+the app's button, and it is dreamed over. It replays the scripted sessions only; asking
 new questions needs live mode with a Claude key (`KAKO_ANTHROPIC_API_KEY`). The README says both plainly and gives setup steps
 for each. Between sessions it also plays what dreaming learns in the story (`learning.toml`): before
-session 4 it ends Session 3 and dreams over it (code finds the pattern in the three decisions of
-Sessions 1 to 3; no model call), Mara approves the preference, Jun confirms the sharing of it and of
+session 4 it ends Session 3 and dreams over it (one model call reads the session; code finds the
+pattern in the three decisions of Sessions 1 to 3), Mara approves the preference, Jun confirms the sharing of it and of
 Session 1's decision record, and both are shared in Meko. So session 4's brief marks the preference
 promoted, and the debt specialist cites it though nobody in the session mentions it.
 

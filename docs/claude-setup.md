@@ -24,8 +24,14 @@ to check it, and what has and hasn't been run. Azure AI Foundry stays available 
     Everyone who uses the environment, and commands in its sessions, can read it, and only a new
     session picks it up. Since Dec 22, 2026 at the latest, Claude's API answers this key with 403
     "Access restricted by network policy" from a cloud session, because a Console key belongs to
-    another organization than the session's. Runs that call Claude are made on the laptop.
+    another organization than the session's. Runs that call Claude are made on the laptop, or on GitHub.
   - **The laptop:** the gitignored `.env` beside the backend, as `KAKO_ANTHROPIC_API_KEY=`.
+  - **GitHub, for recordings** (Pim, Dec 22): a repository secret of the same name, read by one step of
+    `.github/workflows/record.yml` and nothing else. A recording needs Claude and local Meko on one
+    machine; the cloud session has no Claude and the Windows laptop no Meko. It is a key of its own, in
+    a workspace limited to US$15 a month, deleted after Jan 10, 2027. The workflow runs only when
+    `.github/record.txt` changes on the development branch, never on a pull request, so no fork can
+    reach it, and gives each recording back as an artifact: it can't write to the repository.
   - **CI:** none. CI replays recordings and never calls a model.
 - A spend limit on the key's workspace in the Console (Limits) backs up Kako's own daily cap.
 

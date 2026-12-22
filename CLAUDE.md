@@ -210,10 +210,10 @@ uv run kako figures --on 2026-09-15 --known-at 2026-09-15T18:00Z   # the engine'
 uv run kako demo upload                   # the demo's statements and reference documents into Meko's knowledge base (counted in meko_call)
 uv run kako ask "How hard should we pay down the card?" --on 2026-09-15 --seed s2:t1   # one planning turn (--title, --known-at, --household, --no-meko, --by Mara: who says it)
 KAKO_MODEL_MODE=replay KAKO_RECORDED_RESPONSES=../data/recorded/session-2.json uv run kako ask …   # the same turn from a recording, no model call
-uv run kako demo run                      # demo mode: migrate, load the whole story, upload the documents, replay the scripted sessions, with dreaming over Session 3 before session 4 (local Meko, no Azure)
+uv run kako demo run                      # demo mode: migrate, upload the documents, tell the story in time order: replay the scripted sessions, each choice accepted, with dreaming over Session 3 before session 4 (local Meko, no Azure)
 uv run kako demo run --test-set           # … and replay the agent test set for each recorded architecture (--strict: refuse a request that differs from its recording)
 uv run kako demo run --without-learning   # … the household as if dreaming had learned nothing (no preference, sessions from then on left out), on an empty database
-KAKO_MODEL_MODE=record uv run kako demo record session-4   # record one scripted session on the models, on an empty database (spends; log a prediction in docs/tuning-log.md first)
+KAKO_MODEL_MODE=record uv run kako demo record session-4   # record one scripted session (or `learning`, dreaming over Session 3) on the models, on an empty database (spends; log a prediction in docs/tuning-log.md first)
 uv run kako test-set                      # the agent test set's score, replayed from data/recorded/test-set-specialists.json (needs the household loaded through Dec 1)
 uv run kako test-set --architecture single --only q01,q07   # the single-agent baseline, some questions (--household, --save: data/test-set/results/)
 KAKO_MODEL_MODE=record uv run kako test-set   # the only way it calls the models: records a new run (spends; log a prediction in docs/tuning-log.md first)
@@ -252,6 +252,10 @@ CI (`.github/workflows/ci.yml`) runs the same lint, type check and tests on ever
 against a Postgres service and local Meko installed from its GitHub release at the version pinned
 there, or its newest when that one is gone. It sets `KAKO_REQUIRE_INTEGRATION=1`, so a
 missing test variable fails instead of skipping. It never touches Meko Cloud and uses no secrets.
+
+`.github/workflows/record.yml` (Record) is the one workflow that calls Claude: it runs `kako demo record`
+for the names in `.github/record.txt` when that file changes on the development branch, with local Meko,
+and keeps each recording as an artifact to read and commit (docs/claude-setup.md, "The key"). It spends.
 
 ## Code layout
 
@@ -429,13 +433,15 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   `replay_search` raise `SelfLearningUnavailable` on a Meko without the tools (local Meko);
   `api/gaps.py` is `/api/v1/gaps`. `demo/sessions.py` reads the scripted sessions
   (`data/demo-household/sessions/`) and `demo/mode.py` is `kako demo run`: local Meko only, the
-  household with its whole story, the documents uploaded once, each session replayed by call key
+  documents uploaded once, the story told in time order (`Story`: what happened up to each session is
+  loaded before it), each session replayed by call key
   (a request that differs from its recording, as when another machine's Meko ranks the brief's
   search results differently, is replayed and reported; `--strict` refuses it), a turn's `approve`
-  step approved at its time in the story, the `changes.csv` rows a session `writes` left out of
+  step approved at its time in the story, its `accept` step's option (found by its amounts) accepted in
+  the household's words, a session that `ends` dreamed over, the `changes.csv` rows a session `writes` left out of
   the load and checked after it, and `learn`, what dreaming learns in the story between sessions
   (`data/demo-household/learning.toml`, read by `read_learning` in `demo/sessions.py`): before
-  session 4, Session 3 dreamed over (code finds the pattern, no model call), the preference
+  session 4, Session 3 dreamed over (`learning.json`; code finds the pattern), the preference
   (changes.csv row 6, left out of the load) approved, its sharing confirmed and shared in Meko, once
   (`kako demo record` records a session the same way, after replaying the sessions before it).
   `db/llm_log.py`, `db/agent_steps.py` and `db/number_checks.py` write those three tables, each row
@@ -509,7 +515,10 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   `tests/integration/test_meko_off.py` runs session 4 through the API with `KAKO_MEKO_OFF` (a session
   kept in Kako only, the turn, the approval with no upkeep, the comparison, Meko's screens' 503s, a
   session kept in Meko refused, and no `meko_call` row); `test_api_health.py` the probe saying off;
-  `test_sides.py` which options are tagged, and `tests/integration/test_accept_option.py` an option
+  `test_sides.py` which options are tagged, `test_accept.py` the question a message asks,
+  `tests/integration/test_story.py` Sessions 1 to 3 and the learning step with a scripted model (three
+  choices accepted, all in force, the pattern found; a choice no option offers refused), and
+  `tests/integration/test_accept_option.py` an option
   accepted through the API (the facts, the decision, the plan before it replaced, twice the same) and
   every refusal;
   `test_demo_files.py` the demo files and each mistake they can hold (the three decisions of
@@ -574,7 +583,7 @@ missing test variable fails instead of skipping. It never touches Meko Cloud and
   done-when on session 4's recording (the debt specialist cites the learned preference);
   `tests/integration/test_demo_mode.py` runs `kako demo run --test-set` on a fresh database and local
   Meko with no Azure settings (dreaming over Session 3 before session 4, the preference and Session
-  1's decision record shared), then again (session 4 isn't replayed twice, nothing learned twice),
+  1's decision record shared), then again (no session is replayed twice, nothing learned twice),
   and its refusals, session 4 recorded from the scripted model with its approval and the rows it
   writes, and `kako demo record`'s refusals; `test_agents_proposing.py` tests `propose_change` on the worked example (held, and each
   refusal a model could cause), and `tests/integration/test_replan.py` runs session 4 with a scripted

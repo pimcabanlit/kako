@@ -286,7 +286,7 @@ export const MEKO: DocPage = {
                   title: "Session 2",
                   text: "Mara picks the split (plan v2). A conversation, a trace, memories of the new allocations.",
                 },
-                { when: "Oct 18", title: "Session 3", text: "Jun keeps the bonus for the trip. The third choice for flexibility." },
+                { when: "Oct 18", title: "Session 3", text: "Jun keeps the split, with the trip coming. The third choice for flexibility." },
                 {
                   when: "Oct 20",
                   title: "Dreaming",

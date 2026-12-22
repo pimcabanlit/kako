@@ -560,7 +560,8 @@ habits; code still counts, and a person still says yes. Each task is its own PR.
    `POST /plans/{id}/accept`, and "Accept this option" on the session and plan screens
    (docs/architecture.md, "Accepting an option").
 3. **Sessions 1 and 3 as real conversations (Dec 30).** Done when: both replay in the demo like
-   sessions 2 and 4.
+   sessions 2 and 4. Demo mode now tells the story in time order, and in Sessions 1 to 3 a person
+   accepts an option in their own words (`demo/mode.py`, docs/data-model.md, "Demo dataset").
 4. **Finder, checker and count in dreaming (Jan 3).** Done when: dreaming after Session 3 proposes
    the habit with its quotes.
 5. **Habits approved in the app (Jan 5).** Done when: Mara can approve or reject one without the

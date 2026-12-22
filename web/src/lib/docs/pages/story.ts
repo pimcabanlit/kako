@@ -41,7 +41,7 @@ export const STORY: DocPage = {
             {
               when: "Aug 15",
               title: "Session 1: a bigger buffer",
-              text: "Jun is asked whether to pay the car loan early or keep a bigger buffer. \"We'd rather have a bigger cash buffer.\"",
+              text: "Jun asks whether ₱5,050 a month should go to the car loan or the emergency fund, and chooses the fund: \"The roof needs fixing before the big rains, and we want the cash ready for it.\" The roof is fixed on Sep 12.",
             },
             {
               when: "Sep 15",
@@ -51,7 +51,7 @@ export const STORY: DocPage = {
             {
               when: "Oct 18",
               title: "Session 3: the trip",
-              text: "Jun keeps the bonus as cash for the family trip rather than putting it all on the card.",
+              text: "Jun asks whether everything extra should go on the card, and keeps the split: \"The family trip is coming in November, and we want cash for it.\"",
             },
             {
               when: "Oct 20",

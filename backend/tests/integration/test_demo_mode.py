@@ -52,7 +52,7 @@ def demo_env(test_database_url: str, test_meko_url: str, monkeypatch: pytest.Mon
     assert settings.foundry_endpoint is None
 
 
-async def test_demo_run_replays_session_2_and_the_test_set(
+async def test_demo_run_tells_the_whole_story_and_replays_the_test_set(
     migrated: AsyncEngine,
     demo_env: None,
     test_meko_url: str,
@@ -70,7 +70,7 @@ async def test_demo_run_replays_session_2_and_the_test_set(
 async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[str]) -> None:
     assert await asyncio.to_thread(_main, ["demo", "run", "--test-set"]) == 0
     out = capsys.readouterr().out
-    assert "Villanueva household: loaded with its whole story; 16 documents" in out
+    assert "Villanueva household: loaded; 16 documents" in out
     assert "== Session 2, turn s2:t1 ==" in out
     assert "A: all surplus on the card: ₱9,050.00 a month on the card" in out
     assert "B: ₱4,000 extra on the card, rest to the fund: Card paid off in 17 months" in out
@@ -104,7 +104,18 @@ async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[s
     checks = f"({saved['checks_passed']}/{saved['checks_total']} checks), {n} answered"
     line = next(x for x in out.splitlines() if x.startswith("Agent test set (specialists): "))
     assert f"over {n} questions {checks}" in line
-    assert "Demo mode replayed 2 session(s) from recordings" in out
+    # Sessions 1 to 3 each end with a choice in the household's words, and are dreamed over.
+    for who, words in (
+        ("Jun", "The roof needs fixing before the big rains, and we want the cash ready for it."),
+        ("Mara", "Lia starts school and we want cash on hand."),
+        ("Jun", "The family trip is coming in November, and we want cash for it."),
+    ):
+        assert any(
+            x.startswith(f"{who} accepted “") and x.endswith(f": “{words}”")
+            for x in out.splitlines()
+        )
+    assert out.count("\nDreamed over: ") == 2  # Session 3's is the learning step
+    assert "Demo mode replayed 4 session(s) from recordings" in out
     for line in out.splitlines():  # shown in the run's warnings, so a machine's drift is seen
         if "requests differed from the recording" in line:
             warnings.warn(line, stacklevel=1)
@@ -157,18 +168,18 @@ async def _demo_run_twice(migrated: AsyncEngine, capsys: pytest.CaptureFixture[s
     assert await asyncio.to_thread(_main, ["meko", "check"]) == 0
     assert "V-13 passes" in capsys.readouterr().out
 
-    # A second run keeps the household and the documents, and replays session 2 again; session 4
-    # wrote its changes in the first run, so it isn't replayed.
+    # A second run keeps the household and the documents. Every session wrote something in the first
+    # run (its changes, or the decision it accepted), so none is replayed again.
     assert await asyncio.to_thread(_main, ["demo", "run"]) == 0
     out = capsys.readouterr().out
     assert (
-        "Villanueva household: already loaded; 16 documents searchable in local Meko (0 new)" in out
-    )
-    assert "== Session 2, turn s2:t1 ==" in out
-    assert any(x.startswith("Session 2: ") for x in out.splitlines())  # matched, or reported
-    assert "Session 4: the changes it approves are in this database already" in out
+        "Villanueva household: already loaded with its whole story; 16 documents searchable in "
+        "local Meko (0 new)"
+    ) in out
+    for n in (1, 2, 3, 4):
+        assert f"Session {n}: what it writes is in this database already" in out
     assert "Dreaming over Session 3: learned in an earlier run, nothing to do." in out
-    assert "== Session 4" not in out
+    assert "== Session" not in out
     assert "Meko upkeep: 0 memories added, 0 rewritten, 0 deleted." in out
 
 
@@ -179,7 +190,8 @@ async def test_a_request_that_differs_is_reported_or_refused(
     recorded reply and reports the call; `--strict` refuses it."""
     demo = read_demo()
     async with migrated.connect() as conn:
-        household_id = await load_demo(conn, demo, through=max(c.recorded_at for c in demo.changes))
+        # The story up to Session 2: it accepts its option that morning.
+        household_id = await load_demo(conn, demo, through=datetime(2026, 9, 15, 9, tzinfo=MANILA))
         await conn.commit()
     (session,) = [s for s in read_sessions(people=PEOPLE) if s.name == "session-2"]
     recording = json.loads(session.recording.read_text(encoding="utf-8"))
