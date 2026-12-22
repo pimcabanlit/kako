@@ -28,7 +28,13 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, Final
 
 from kako.facts.attributes import attribute
-from kako.facts.proposals import FACT_KINDS, PayloadError, parse_fact, parse_life_event
+from kako.facts.proposals import (
+    FACT_KINDS,
+    PayloadError,
+    parse_fact,
+    parse_lesson,
+    parse_life_event,
+)
 from kako.facts.reading import MAX_PLACES, scan
 
 YEAR_DAYS: Final = 366
@@ -193,6 +199,23 @@ def payload_numbers(kind: str, payload: Mapping[str, Any]) -> list[Wanted]:
             except ValueError as exc:
                 raise PayloadError(f"valid_from: {valid_from!r} isn't a date") from exc
         return found
+    if kind == "lesson":
+        lesson = parse_lesson(payload)
+        wanted = [
+            Wanted("the payments", "number", Decimal(lesson.months)),
+            Wanted("learned_on", "date", lesson.learned_on, today_ok=True),
+        ]
+        # A zero is something nobody has to say: "no interest" names no number.
+        wanted += [
+            Wanted(what, "rate", rate)
+            for what, rate in (
+                ("the share paid now", lesson.down),
+                ("the rate a month", lesson.monthly),
+                ("the share kept", lesson.kept),
+            )
+            if rate
+        ]
+        return wanted + _text_numbers("a number in its words", f"{lesson.place}. {lesson.ask_for}")
     return []  # promote: ids only
 
 

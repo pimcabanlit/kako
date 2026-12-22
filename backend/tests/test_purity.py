@@ -25,6 +25,9 @@ PURE_MODULES = (
     "upkeep/records.py",
     "dreaming/habits.py",
     "gaps/questions.py",
+    "lessons/model.py",
+    "lessons/document.py",
+    "lessons/kept.py",
 )
 ALLOWED = ("kako.agents.present",)
 

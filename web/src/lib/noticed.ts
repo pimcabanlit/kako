@@ -46,7 +46,18 @@ export function noticedKind(p: Proposal): NoticedKind {
 }
 
 export function kindLabel(p: Proposal): string {
-  return KIND_LABEL[noticedKind(p)];
+  return isLessonShare(p) ? "Share with the family" : KIND_LABEL[noticedKind(p)];
+}
+
+/** Whether it offers a lesson to the family: a document in a memory of their own, which can be taken
+ * back, not something every agent of this household starts from. */
+export function isLessonShare(p: Pick<Proposal, "kind" | "payload">): boolean {
+  return p.kind === "promote" && typeof p.payload.lesson_id === "string";
+}
+
+/** The page that would leave the household, word for word. */
+export function pageShared(p: Proposal): string | null {
+  return isLessonShare(p) ? (p.evidence.find((e) => e.kind === "lesson")?.quote ?? null) : null;
 }
 
 function upperFirst(text: string): string {
@@ -56,6 +67,7 @@ function upperFirst(text: string): string {
 /** What a yes would keep, as one line. A share says what it shares: the preference as the household
  * approved it, or the decision in its own words. */
 export function statement(p: Proposal, all: readonly Proposal[] = []): string {
+  if (isLessonShare(p)) return p.shown.replace(/ \(.*\)$/, "");
   if (p.kind === "promote") {
     const factId = p.payload.fact_id;
     if (typeof factId === "string") {
@@ -150,6 +162,8 @@ export function noticed(all: readonly Proposal[]): { waiting: Proposal[]; decide
  * doubted, again after a no; a counted preference comes back with a new choice, and a note if it is said again. */
 export function whatYesDoes(p: Proposal): string {
   const kind = noticedKind(p);
+  if (isLessonShare(p))
+    return "This page is all that leaves the household. You can take the lesson back later, but what someone has read can't be unread.";
   if (kind === "share")
     return "Every agent that uses this household's memory in Meko starts from it. It can't be undone.";
   if (kind === "doubt")

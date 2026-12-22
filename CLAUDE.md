@@ -209,7 +209,8 @@ uv run kako proposals list                # what waits for the household (--stat
 uv run kako proposals approve <id>… --by Mara   # approve together and write what each names, offer what is now ready to share, then Meko upkeep (--no-meko; --confirm-promotion: a promotion's second yes); again changes nothing (reject: the same)
 uv run kako figures --on 2026-09-15 --known-at 2026-09-15T18:00Z   # the engine's figures then (--household, --save)
 uv run kako path                          # the household month by month at its plan, to the month a goal that waits is reached (--on, --known-at, --household, --months N; --facts 14: every fact month 14 read)
-uv run kako bill 70000 --offer "Lending app" 0% 6 6% 15% --offer "Hospital note" 30% 6 0% 0%   # one bill paid in different ways: what each costs and the day a goal that waits is reached (an offer: share now, payments, flat rate a month, share the lender keeps; --on, --known-at, --household)
+uv run kako bill 70000 --offer "Lending app" 0% 6 6% 15% --offer "Hospital note" 30% 6 0% 0%   # one bill paid in different ways: what each costs and the day a goal that waits is reached (an offer: share now, payments, flat rate a month, share the lender keeps; --at "San Roque Hospital" --bill-kind hospital: also the terms a kept lesson says the place takes; --on, --known-at, --household)
+uv run kako lessons                       # lessons people share (docs/data-model.md, "Lessons"): list, learn, test (beside a bill really paid), find --at --keep, went held|failed --tell-others, used, withdraw, sync; needs KAKO_MEKO_SHARED_DATAPACK_ID to cross to anyone else
 uv run kako months                        # what the household's real months say: each spend and pay beside what it told Kako, whether an average would have missed by less, and the date each way (--on, --known-at, --household; --propose: ask the household to use an average that earned it)
 uv run kako months --test                 # the same rule on 600 made-up families whose spends are known (--save: data/test-set/results/months.json)
 uv run kako demo upload                   # the demo's statements and reference documents into Meko's knowledge base (counted in meko_call)
@@ -286,11 +287,14 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `0005_approval_guard.py` the triggers that keep a decided proposal from changing, refuse a decision
   or life event without its approved proposal, and keep decisions, options and assumptions as recorded;
   `0010_no_overlap_and_attempts.py` the constraint that refuses two values at once, V-02, and a dreaming
-  run's attempts; `0011_path_flags.py` the two flags of a goal that waits); `db/hold.py` one worker at a time on a named piece of work, on a Postgres lock that
+  run's attempts; `0011_path_flags.py` the two flags of a goal that waits; `0013_lessons.py` the lessons, append-only, with the triggers that
+  keep a lesson's events in its own household); `db/hold.py` one worker at a time on a named piece of work, on a Postgres lock that
   goes when the worker dies (`hold`, `held`);
   `db/proposal_store.py` proposals and approvals: `propose` (pending, with evidence, V-09, once per
   idempotency key), `approve` (one or several in one transaction, each exactly its payload, once; again
   changes nothing), `reject`, `expire` (code closes one that no longer holds) and `list_proposals`;
+  `db/lesson_store.py` lessons and what happened to each: learn or keep one as a proposal, try it on a bill, mark it used, record
+  a result, withdraw it with the plans that used it named, offer it to be shared;
   `db/fact_store.py` records, replaces and retracts facts and reads snapshots, one transaction per
   write, each exactly what its proposal's payload names (only the seed loader calls
   `record_seed_fact`); `facts/` the pure fact rules (`attributes.py` the attribute catalog, `values.py`
@@ -334,7 +338,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   screen in words (the tiles, the split's shares, each version of the plan with what changed, each
   debt's facts and schedule rows with the rollover's source, the moments ahead); `planning/path.py` the path
   in words (`kako path`); `planning/months.py` the real months in words (`kako months`); `planning/ways.py`
-  the ways to pay a bill in words, and terms read as typed (`kako bill`); `planning/compare.py`
+  the ways to pay a bill in words, and terms read as typed (`kako bill`); `planning/lessons.py` lessons in
+  words (`kako lessons`); `planning/compare.py`
   a plan's options beside today's plan in words (`comparison`: the rows with each change, what each
   option puts in each month, the closings of each debt's months and the fund's climb). `metrics/turns.py` works out each turn's figures (model time as the turn ran it, average and
   worst case) and how they are written. `facts/`, `engine/`, `planning/` and `metrics/` use no database,
@@ -453,7 +458,13 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   approved for sharing: a preference's sentence added and promoted, never twice, or a decision
   record uploaded, each linked), `records.py` (pure: the decision record's Markdown), `recaps.py`
   (an ended session's recap, written by code, owed once as one of Kako's own memories, linked to the
-  session) and `check.py` (V-13, promoted memories, documents and recaps included). `gaps/` is Context Gaps: `questions.py` (pure:
+  session) and `check.py` (V-13, promoted memories, documents and recaps included). `lessons/` is what two
+  people's Kakos share (docs/architecture.md, "A lesson that crosses"): `model.py` (a lesson, V-21, and L-2, how it did beside the way
+  a bill was paid), `document.py` (the three documents that cross, written by code, and the strict reader: anything Kako
+  wouldn't write word for word is refused; under one Meko piece, `ONE_PIECE`) and `kept.py` (what happened to a lesson since), all pure;
+  `share.py` (the shared datapack as `kako:lessons`: `find_lessons`, and `sync_lessons`, which uploads what was approved for sharing,
+  tells agreed results, takes a withdrawn lesson back, note first, and notices others' withdrawals) and
+  `commands.py` (`kako lessons`, and the sync after an approval). `gaps/` is Context Gaps: `questions.py` (pure:
   which weak searches are a shortfall of coverage, and the question, written by code) and `store.py`
   (`collect_gaps` from Meko's search log, `answer_gap`, `dismiss_gap`, and `verify_gaps`, which
   replays an answered search once its proposal is approved and upkeep has written its facts'
@@ -533,6 +544,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `test_engine_path_properties.py` the same on seeded households (each month adds up, reads only what is
   true then, and meets F-DEBT-2 and F-GOAL-1) and `tests/integration/test_path.py` `kako path`, V-18 and
   a stored run;
+  `test_lessons.py` the lesson rules and documents (each field a reader refuses, the longest one in one piece, forged ones), and
+  `tests/integration/test_lessons.py` the story between two databases, Jun's and Carlo's, on the fake and on
+  local Meko: learned, tried, shared on a second yes, found, kept, held, withdrawn, with a stopped run at each step;
   `test_engine_ways.py` a bill's terms, each way's path worked by hand, the family's hospital bill, and seeded
   households where every payment is made;
   `test_engine_months.py` the real months worked by hand (what was told by each month's first day, a number

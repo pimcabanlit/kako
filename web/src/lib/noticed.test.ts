@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { decidedDay, kindLabel, monthsBehind, noticed, noticedKind, said, statement, whatYesDoes } from "./noticed.ts";
+import { decidedDay, kindLabel, monthsBehind, noticed, noticedKind, pageShared, said, statement, whatYesDoes } from "./noticed.ts";
 import type { Proposal } from "./types.ts";
 
 const HABIT = "When a family cost is coming, the household keeps cash for it.";
@@ -115,4 +115,18 @@ test("a number worked out from real months shows each month, the earliest first"
   assert.equal(monthsBehind(habit), null);
   assert.match(whatYesDoes(food), /two more months/);
   assert.deepEqual(noticed([share, food, habit]).waiting.map((p) => p.id), ["habit", "food", "share"]);
+});
+
+test("a lesson is offered to the family with the page that would leave, and can be taken back", () => {
+  const page = "# A way to pay a hospital bill at San Roque Hospital";
+  const lesson = proposal({
+    kind: "promote", from_dreaming: false, payload: { lesson_id: "l1" },
+    shown: "Share the lesson about a hospital bill at San Roque Hospital with the family (it can be withdrawn, but not unread)",
+    evidence: [{ kind: "lesson", ref: "r1", quote: page, said_by: null, session: null }],
+  });
+  assert.deepEqual([kindLabel(lesson), kindLabel(share)], ["Share with the family", "Share with every agent"]);
+  assert.equal(statement(lesson), "Share the lesson about a hospital bill at San Roque Hospital with the family");
+  assert.deepEqual([pageShared(lesson), pageShared(share)], [page, null]);
+  assert.deepEqual(said(lesson), []);
+  assert.match(whatYesDoes(lesson), /can take the lesson back later, but .* can't be unread/);
 });

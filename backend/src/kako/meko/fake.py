@@ -68,6 +68,16 @@ def _words(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", text.lower()))
 
 
+def _found(document: _Document) -> str:
+    """A document as Meko's search answers it: its name on a line, a Markdown heading on a second
+    (without its #), then the rest."""
+    name = document.filename.rsplit(".", 1)[0]
+    first, _, rest = document.text.partition("\n")
+    if document.filename.endswith(".md") and first.startswith("# "):
+        return f"Document: {name}\nSection: {first[2:]}\n\n{rest.strip()}"
+    return f"Document: {name}\n{document.text}"
+
+
 def _score(query: str, text: str) -> float:
     asked = _words(query)
     return len(asked & _words(text)) / len(asked) if asked else 0.0
@@ -160,7 +170,7 @@ class FakeMeko:
 
     def _knowledge(self, query: str, limit: int) -> tuple[KnowledgeHit, ...]:
         hits = [
-            KnowledgeHit(d.document_id, d.text, _score(query, d.text))
+            KnowledgeHit(d.document_id, _found(d), _score(query, d.text))
             for d in self.documents.values()
         ]
         hits += [  # like Meko: a promoted memory is found in the knowledge base, by no document

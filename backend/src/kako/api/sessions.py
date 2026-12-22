@@ -86,6 +86,8 @@ class Services:
     http: httpx.AsyncClient  # for local Meko's call log
     turn_lock: asyncio.Lock
     running: Running | None = None  # set while a turn runs (one at a time)
+    # The family's shared datapack, for lessons only; None: none is set (kako/lessons/share.py).
+    open_shared: OpenMeko | None = None
     # Meko conversations the routes made for their own calls, by session key, so each is made
     # once per process (`conversation_create` is capped on Meko Cloud).
     conversations: dict[str, str] = field(default_factory=dict)
@@ -512,6 +514,7 @@ def services_from(settings: Settings, engine: AsyncEngine, http: httpx.AsyncClie
     """The real services: Meko over MCP (counted in `meko_call`), and the model backend
     `KAKO_MODEL_MODE` asks for, built per turn."""
     from kako.agents.model_manager import chat_backend
+    from kako.lessons.share import shared_settings
     from kako.meko.mcp import open_meko
 
     @asynccontextmanager
@@ -522,4 +525,18 @@ def services_from(settings: Settings, engine: AsyncEngine, http: httpx.AsyncClie
         async with open_meko(settings, log, max_calls=max_calls) as adapter:
             yield adapter
 
-    return Services(settings, engine, meko, lambda: chat_backend(settings), http, asyncio.Lock())
+    @asynccontextmanager
+    async def shared(log: DbCallLog, max_calls: int) -> AsyncIterator[Meko | None]:
+        async with open_meko(shared_settings(settings), log, max_calls=max_calls) as adapter:
+            yield adapter
+
+    has_shared = settings.meko_shared_datapack_id is not None and not settings.meko_off
+    return Services(
+        settings,
+        engine,
+        meko,
+        lambda: chat_backend(settings),
+        http,
+        asyncio.Lock(),
+        open_shared=shared if has_shared else None,
+    )

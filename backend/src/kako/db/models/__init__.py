@@ -9,6 +9,7 @@ from kako.db.models.dreaming import DreamRun, Proposal, ProposalEvidence
 from kako.db.models.engine import CalcInput, CalcRun, Figure
 from kako.db.models.facts import Fact, LifeEvent
 from kako.db.models.household import Entity, Household, Person
+from kako.db.models.lessons import Lesson, LessonEvent
 from kako.db.models.meko import ContextGap, MekoLink
 from kako.db.models.planning import (
     AgentStep,
@@ -35,6 +36,8 @@ __all__ = [
     "Fact",
     "Figure",
     "Household",
+    "Lesson",
+    "LessonEvent",
     "LifeEvent",
     "LlmCall",
     "MekoCall",

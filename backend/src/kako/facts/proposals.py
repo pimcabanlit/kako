@@ -11,6 +11,7 @@ decimal string such as "0.035" (never a float), a date is "YYYY-MM-DD", and ids 
 
 from __future__ import annotations
 
+import re
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -146,6 +147,7 @@ KINDS: Final = (
     "decision",
     "preference_pattern",
     "promote",
+    "lesson",
 )
 FACT_KINDS: Final = RECORD_KINDS | REPLACE_KINDS
 LIFE_EVENT_KINDS: Final = ("new_job", "job_loss", "raise", "baby", "move", "big_expense", "other")
@@ -460,25 +462,121 @@ def parse_retract(payload: Any) -> tuple[uuid.UUID, str]:
 
 
 # A promotion: what it shares, by id. Nothing in it is a number; the words shared are written by
-# code from the row (a preference fact, or a decision with its options and assumptions), which never
-# changes once written, so what a person approves is what is shared.
-PROMOTE_TARGETS: Final = ("fact", "decision")
+# code from the row (a preference fact, a decision with its options and assumptions, or a lesson),
+# which never changes once written, so what a person approves is what is shared.
+PROMOTE_TARGETS: Final = ("fact", "decision", "lesson")
 
 
 def promote_payload(target: str, row_id: uuid.UUID) -> dict[str, Any]:
-    """The payload of a proposal that shares a preference fact (collective memory) or a decision
-    (a decision record in shared knowledge)."""
+    """The payload of a proposal that shares a preference fact (collective memory), a decision
+    (a decision record in shared knowledge) or a lesson (the family's shared datapack)."""
     if target not in PROMOTE_TARGETS:
         raise PayloadError(f"only a {' or a '.join(PROMOTE_TARGETS)} is promoted")
     return {f"{target}_id": str(row_id)}
 
 
 def parse_promote(payload: Any) -> tuple[str, uuid.UUID]:
-    """(`fact` or `decision`, its id)."""
+    """(`fact`, `decision` or `lesson`, its id)."""
+    wrong = PayloadError("a promote payload names one fact_id, one decision_id or one lesson_id")
     if not isinstance(payload, Mapping) or len(payload) != 1:
-        raise PayloadError("a promote payload names one fact_id or one decision_id")
+        raise wrong
     (key,) = payload
     target = str(key).removesuffix("_id")
     if key != f"{target}_id" or target not in PROMOTE_TARGETS:
-        raise PayloadError("a promote payload names one fact_id or one decision_id")
+        raise wrong
     return target, _uuid(payload[key], key)
+
+
+# A lesson: terms somebody found out a place accepts (docs/data-model.md, "Lessons"). Shares and
+# rates are decimal strings, as every rate in a payload is; its words carry no numbers, so every
+# number in it is one of its terms or its day, and each is held to its quote (V-09, V-20).
+LESSON_FIELDS: Final = {
+    "ref",
+    "origin",
+    "place",
+    "bill",
+    "ask_for",
+    "down",
+    "months",
+    "monthly",
+    "kept",
+    "learned_on",
+    "shared_by",
+}
+LESSON_ORIGINS: Final = ("own", "received")
+LESSON_BILLS: Final = ("hospital", "school", "utility", "rent", "other")
+_LESSON_WORDS: Final = re.compile(r"[^\W\d_][^\d_<>\r\n]*")
+# Short enough that a lesson's whole document comes back from Meko in one piece, so it can be read
+# (`lessons/document.py`, ONE_PIECE).
+MAX_PLACE: Final = 60
+MAX_ASK_FOR: Final = 80
+MAX_SHARED_BY: Final = 40
+
+
+@dataclass(frozen=True)
+class LessonWrite:
+    ref: uuid.UUID
+    origin: str
+    place: str
+    bill: str
+    ask_for: str
+    down: Decimal  # the share of the bill paid now
+    months: int  # the payments after it, one a month
+    monthly: Decimal  # the flat rate added every month
+    kept: Decimal  # the share of the loan the lender keeps first
+    learned_on: date
+    shared_by: str | None  # who shared it, for one received
+
+
+def _lesson_words(raw: Any, name: str, limit: int) -> str:
+    words = _words(raw, name, limit)
+    if (
+        words != " ".join(words.split())
+        or not words.isprintable()  # nothing that moves a cursor or turns the text around
+        or _LESSON_WORDS.fullmatch(words) is None
+    ):
+        raise PayloadError(f"a lesson's {name} is one line of words, with no numbers in it")
+    return words
+
+
+def _share(raw: Any, name: str) -> Decimal:
+    if not isinstance(raw, str):
+        raise PayloadError(f'{name} is written as a decimal string, such as "0.3"')
+    try:
+        value = Decimal(raw)
+    except InvalidOperation as exc:
+        raise PayloadError(f"{name}: {raw!r} isn't a number") from exc
+    if not value.is_finite() or not 0 <= value <= 1 or value != value.quantize(_RATE_PLACES):
+        raise PayloadError(f"{name} is a share from 0 to 1, with at most 6 decimals")
+    return value
+
+
+def parse_lesson(payload: Any) -> LessonWrite:
+    if not isinstance(payload, Mapping):
+        raise PayloadError("a lesson's payload is an object")
+    _keys(payload, LESSON_FIELDS, "a lesson's payload")
+    if payload["origin"] not in LESSON_ORIGINS:
+        raise PayloadError("a lesson is the household's own or received")
+    if payload["bill"] not in LESSON_BILLS:
+        raise PayloadError(f"{payload['bill']!r} isn't a kind of bill")
+    months = payload["months"]
+    if isinstance(months, bool) or not isinstance(months, int) or months < 1:
+        raise PayloadError("a lesson's terms leave something to pay later, in 1 payment or more")
+    shared_by = payload["shared_by"]
+    if (shared_by is None) != (payload["origin"] == "own"):
+        raise PayloadError("a lesson received names who shared it, and one's own doesn't")
+    return LessonWrite(
+        ref=_uuid(payload["ref"], "ref"),
+        origin=payload["origin"],
+        place=_lesson_words(payload["place"], "place", MAX_PLACE),
+        bill=payload["bill"],
+        ask_for=_lesson_words(payload["ask_for"], "ask_for", MAX_ASK_FOR),
+        down=_share(payload["down"], "down"),
+        months=months,
+        monthly=_share(payload["monthly"], "monthly"),
+        kept=_share(payload["kept"], "kept"),
+        learned_on=_date(payload["learned_on"], "learned_on"),
+        shared_by=(
+            None if shared_by is None else _lesson_words(shared_by, "shared_by", MAX_SHARED_BY)
+        ),
+    )

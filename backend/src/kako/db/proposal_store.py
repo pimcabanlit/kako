@@ -7,7 +7,8 @@ says yes or no (docs/data-model.md, `proposal`; docs/architecture.md, "A person 
   The idempotency key makes it once only: proposing the same thing from the same turn again returns
   the first proposal, and proposing something different under the same key is refused.
 - `approve` writes what each proposal names, exactly and once (V-08), in one transaction: the fact
-  through the fact store, the life event, or the decision with its options and assumptions.
+  through the fact store, the life event, the decision with its options and assumptions, or the
+  lesson.
   Approving a proposal that is already approved changes nothing and returns what it wrote.
 - `reject` closes a pending proposal without writing anything.
 
@@ -20,7 +21,7 @@ import json
 import uuid
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, fields
 from datetime import date, datetime
 from typing import Any, Final, Literal, cast
 
@@ -39,6 +40,8 @@ from kako.db.models import (
     Entity,
     Fact,
     Household,
+    Lesson,
+    LessonEvent,
     LifeEvent,
     Person,
     Plan,
@@ -55,6 +58,7 @@ from kako.facts.proposals import (
     KINDS,
     MAX_TEXT,
     DecisionWrite,
+    LessonWrite,
     PayloadError,
     canonical_payload,
     parse_decision,
@@ -63,6 +67,7 @@ from kako.facts.proposals import (
     parse_promote,
     parse_retract,
 )
+from kako.lessons.model import check_lesson, leaks, lesson_of
 
 PROPOSAL = cast(Table, Proposal.__table__)
 EVIDENCE = cast(Table, ProposalEvidence.__table__)
@@ -70,6 +75,8 @@ PERSON = cast(Table, Person.__table__)
 HOUSEHOLD = cast(Table, Household.__table__)
 ENTITY = cast(Table, Entity.__table__)
 FACT = cast(Table, Fact.__table__)
+LESSON = cast(Table, Lesson.__table__)
+LESSON_EVENT = cast(Table, LessonEvent.__table__)
 LIFE_EVENT = cast(Table, LifeEvent.__table__)
 DECISION = cast(Table, Decision.__table__)
 OPTION = cast(Table, DecisionOption.__table__)
@@ -86,6 +93,7 @@ EVIDENCE_KINDS: Final = (
     "fact",
     "decision",
     "worked_out",
+    "lesson",  # a lesson's document, word for word: somebody else's, or one's own to be shared
 )
 # Meko's own words: shown with a proposal, never a quote that holds one of its numbers (V-09).
 NOT_QUOTED: Final = frozenset({"extracted_memory", "learning"})
@@ -103,6 +111,7 @@ PHASE: Final = {
     "replace_fact": 2,
     "preference_pattern": 2,
     "decision": 3,
+    "lesson": 3,
     "promote": 4,
 }
 
@@ -119,7 +128,7 @@ class ProposalConflict(ProposalError):
 
 @dataclass(frozen=True)
 class Evidence:
-    kind: str  # turn, memory, extracted_memory, learning, fact, decision, worked_out
+    kind: str  # one of EVIDENCE_KINDS
     ref: str  # a turn's `<conversation id>:<seed>`, a memory id, or a Kako id
     quote: str  # the words the proposal rests on
     person_id: uuid.UUID | None = None  # who said it, for a turn
@@ -133,7 +142,7 @@ class Proposed:
 
 @dataclass(frozen=True)
 class Written:
-    table: str  # fact, life_event, decision
+    table: str  # fact, life_event, decision, lesson
     row_id: uuid.UUID
 
 
@@ -169,6 +178,8 @@ def _check_payload(kind: str, payload: Any) -> None:
         parse_life_event(payload)
     elif kind == "decision":
         parse_decision(payload, DECISION_TAGS)
+    elif kind == "lesson":
+        check_lesson(payload)
     elif kind == "promote":
         parse_promote(payload)
     else:
@@ -211,15 +222,43 @@ async def _check_rows(
             raise ProposalError(f"fact {fact_id} isn't active, so it can't be retracted")
     elif kind == "decision":
         await _check_decision_rows(conn, household_id, parse_decision(payload, DECISION_TAGS))
+    elif kind == "lesson":
+        await _check_new_lesson(conn, household_id, check_lesson(payload))
     elif kind == "promote":
         await _check_promotable(conn, household_id, *parse_promote(payload))
+
+
+async def _check_new_lesson(
+    conn: AsyncConnection, household_id: uuid.UUID, write: LessonWrite
+) -> None:
+    """A lesson is kept once, and one's own is told in words anyone could use (V-21)."""
+    held = select(LESSON.c.id).where(
+        LESSON.c.household_id == household_id, LESSON.c.ref == write.ref
+    )
+    if (await conn.execute(held)).first() is not None:
+        raise ProposalError("the household already keeps this lesson")
+    if write.origin == "own":
+        await _check_words(conn, household_id, write)
+
+
+async def _check_words(conn: AsyncConnection, household_id: uuid.UUID, write: LessonWrite) -> None:
+    people = await conn.execute(
+        select(PERSON.c.display_name).where(PERSON.c.household_id == household_id)
+    )
+    things = await conn.execute(select(ENTITY.c.name).where(ENTITY.c.household_id == household_id))
+    named = leaks(lesson_of(write), people.scalars(), things.scalars())
+    if named:
+        raise ProposalError(
+            f"the lesson's words name {', '.join(named)}, which is the household's own (V-21): "
+            "keep it in words anyone could use"
+        )
 
 
 async def _check_promotable(
     conn: AsyncConnection, household_id: uuid.UUID, target: str, row_id: uuid.UUID
 ) -> None:
-    """What a promotion shares is the household's, and still holds: an active preference fact,
-    or an active decision. Checked when proposed and again when approved."""
+    """What a promotion shares is the household's, and still holds: an active preference fact, an
+    active decision, or a lesson fit to share. Checked when proposed and again when approved."""
     if target == "fact":
         row = await _one(conn, select(FACT).where(FACT.c.id == row_id))
         if row is None or row["household_id"] != household_id:
@@ -229,11 +268,46 @@ async def _check_promotable(
         if row["status"] != "active" or row["valid_to"] is not None:
             raise ProposalError(f"fact {row_id} no longer holds, so it isn't promoted")
         return
+    if target == "lesson":
+        await _check_shareable(conn, household_id, row_id)
+        return
     row = await _one(conn, select(DECISION).where(DECISION.c.id == row_id))
     if row is None or row["household_id"] != household_id:
         raise ProposalError(f"decision {row_id} isn't this household's")
     if row["status"] != "active":
         raise ProposalError(f"decision {row_id} is {row['status']}, so it isn't shared")
+
+
+async def _check_shareable(
+    conn: AsyncConnection, household_id: uuid.UUID, lesson_id: uuid.UUID
+) -> None:
+    """L-3: a lesson leaves the household only when it is the household's own, still holds, passed
+    its last test against what happened, and gives away no name of the household's (V-21)."""
+    row = await _one(conn, select(LESSON).where(LESSON.c.id == lesson_id))
+    if row is None or row["household_id"] != household_id:
+        raise ProposalError(f"lesson {lesson_id} isn't this household's")
+    if row["origin"] != "own":
+        raise ProposalError("only the person who learned a lesson shares it")
+    events = list(
+        await conn.execute(
+            select(LESSON_EVENT.c.kind, LESSON_EVENT.c.passed)
+            .where(LESSON_EVENT.c.lesson_id == lesson_id)
+            .order_by(LESSON_EVENT.c.recorded_at.desc(), LESSON_EVENT.c.id)
+        )
+    )
+    if any(e.kind == "withdrawn" for e in events):
+        raise ProposalError(f"lesson {lesson_id} was withdrawn, so it isn't shared")
+    if not next((e.passed for e in events if e.kind == "tested"), False):
+        raise ProposalError(
+            "a lesson is shared once the engine has set it beside what happened, and it would have "
+            "been better"
+        )
+    await _check_words(conn, household_id, lesson_row(row))
+
+
+def lesson_row(row: Any) -> LessonWrite:
+    """A `lesson` row as the write that made it."""
+    return LessonWrite(**{f.name: row[f.name] for f in fields(LessonWrite)})
 
 
 async def _check_life_event_named(
@@ -522,9 +596,14 @@ async def _locked(
 
 
 async def written_by(conn: AsyncConnection, proposal_id: uuid.UUID) -> tuple[Written, ...]:
-    """What an approved proposal wrote: its fact, life event or decision."""
+    """What an approved proposal wrote: its fact, life event, decision or lesson."""
     found: list[Written] = []
-    for table, t in (("fact", FACT), ("life_event", LIFE_EVENT), ("decision", DECISION)):
+    for table, t in (
+        ("fact", FACT),
+        ("life_event", LIFE_EVENT),
+        ("decision", DECISION),
+        ("lesson", LESSON),
+    ):
         ids = (await conn.execute(select(t.c.id).where(t.c.proposal_id == proposal_id))).scalars()
         found += [Written(table, row_id) for row_id in ids]
     if not found:  # a retraction marks the fact it names rather than writing a row
@@ -691,6 +770,21 @@ async def _write_decision(conn: AsyncConnection, proposal: Any) -> Written:
     return Written("decision", write.id)
 
 
+async def _write_lesson(conn: AsyncConnection, proposal: Any) -> Written:
+    write = check_lesson(proposal["payload"])
+    await _check_new_lesson(conn, proposal["household_id"], write)
+    lesson_id = uuid.uuid4()
+    await conn.execute(
+        LESSON.insert().values(
+            id=lesson_id,
+            household_id=proposal["household_id"],
+            proposal_id=proposal["id"],
+            **asdict(write),
+        )
+    )
+    return Written("lesson", lesson_id)
+
+
 async def approve(
     conn: AsyncConnection,
     proposal_ids: Sequence[uuid.UUID],
@@ -701,8 +795,8 @@ async def approve(
 ) -> list[Decided]:
     """Approve the proposals and write what each names, all in one transaction: if any write is
     refused, none is made. A proposal that is already approved is left as it is. A promotion can't
-    be undone, so it needs its second confirmation (`confirm_promotion`); it writes nothing here,
-    and Meko upkeep shares it."""
+    be undone (a shared lesson can be withdrawn, but not unread), so it needs its second
+    confirmation (`confirm_promotion`); it writes nothing here, and Meko upkeep shares it."""
     if decided_at.tzinfo is None:
         raise ProposalError("decided_at must carry its time zone (UTC)")
     results: list[Decided] = []
@@ -722,12 +816,18 @@ async def approve(
                     f"proposal {row['id']} is {row['status']}; it can't be approved"
                 )
             if row["kind"] == "promote":
+                target, row_id = parse_promote(row["payload"])
                 if not confirm_promotion:
-                    raise ProposalError(
-                        f"proposal {row['id']} shares with every agent and can't be undone: "
-                        "approve it again with its second confirmation"
+                    what = (
+                        "shares outside the household, and what others have read can't be unread"
+                        if target == "lesson"
+                        else "shares with every agent and can't be undone"
                     )
-                await _check_promotable(conn, household_id, *parse_promote(row["payload"]))
+                    raise ProposalError(
+                        f"proposal {row['id']} {what}: approve it again with its second "
+                        "confirmation"
+                    )
+                await _check_promotable(conn, household_id, target, row_id)
             await conn.execute(
                 update(PROPOSAL)
                 .where(PROPOSAL.c.id == row["id"], PROPOSAL.c.status == "pending")
@@ -747,6 +847,8 @@ async def approve(
                     written = Written("fact", fact_id)
                 elif row["kind"] == "life_event":
                     written = await _write_life_event(conn, row, decided_at)
+                elif row["kind"] == "lesson":
+                    written = await _write_lesson(conn, row)
                 else:
                     written = await _write_decision(conn, row)
             except (FactStoreError, PayloadError) as exc:

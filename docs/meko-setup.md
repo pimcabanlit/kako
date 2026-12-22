@@ -18,6 +18,12 @@ each with what was run. Keep it current when Meko changes or a fallback is chose
   demo); local Meko has no ceiling.
 - `KAKO_MEKO_DATAPACK_ID` names the datapack every call uses (unset: the default one), and
   `KAKO_MEKO_LANGFUSE_PROJECT_ID` gives the "See the trace" link on Meko Cloud.
+- `KAKO_MEKO_SHARED_DATAPACK_ID` names a second datapack, the one two people's Kakos share. It holds lesson
+  documents only ([data-model.md](data-model.md#lessons)). Unset, no lesson leaves or arrives.
+  What local Meko does with those documents, tried on Dec 23, 2026 (1.20261215.0): a search hit is a piece
+  of a document of about 1,000 characters, with its first heading turned into a `Section:` line, so Kako
+  keeps each lesson in one piece; a deleted document answers "not found" from then on; and the same
+  content uploaded again answers `already_uploaded`.
 - Knowledge-base files go up with `knowledgebase_upload_document` and a POST to the one-time link it
   returns, which works on local Meko and Meko Cloud alike (`knowledgebase_upload_file` reads a path on
   Meko's own machine, so it can't reach Meko Cloud). The link carries its own authorisation: the API key
