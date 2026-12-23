@@ -170,15 +170,7 @@ function Overview({ money, onChoose }: { money: Money; onChoose: (v: View) => vo
             )
           }
         >
-          {money.milestones.length > 0 ? (
-            <ul className="panel divide-y divide-line p-0">
-              {money.milestones.slice(0, 4).map((ms) => (
-                <MilestoneItem key={`${ms.kind}-${ms.name}`} milestone={ms} />
-              ))}
-            </ul>
-          ) : (
-            <Empty>No milestone is in sight at this plan.</Empty>
-          )}
+          <Milestones money={money} most={4} />
         </Section>
         <Section title="Coming up">
           <ul className="panel divide-y divide-line p-0">
@@ -206,6 +198,25 @@ function Overview({ money, onChoose }: { money: Money; onChoose: (v: View) => vo
           </ul>
         </Section>
       </div>
+    </>
+  );
+}
+
+/** The milestones ahead (the first few, with `most`), and when all of it is done once the household
+ * says that what a month leaves over goes on, which the milestones don't count. */
+function Milestones({ money, most }: { money: Money; most?: number }) {
+  return (
+    <>
+      {money.milestones.length > 0 ? (
+        <ul className="panel divide-y divide-line p-0">
+          {money.milestones.slice(0, most).map((ms) => (
+            <MilestoneItem key={`${ms.kind}-${ms.name}`} milestone={ms} />
+          ))}
+        </ul>
+      ) : (
+        <Empty>No milestone is in sight at this plan.</Empty>
+      )}
+      {money.all_done && <p className="num text-[13px] text-muted">{money.all_done}</p>}
     </>
   );
 }
@@ -563,15 +574,7 @@ function Moments({ money }: { money: Money }) {
         )}
       </Section>
       <Section title="Milestones">
-        {money.milestones.length > 0 ? (
-          <ul className="panel divide-y divide-line p-0">
-            {money.milestones.map((ms) => (
-              <MilestoneItem key={`${ms.kind}-${ms.name}`} milestone={ms} />
-            ))}
-          </ul>
-        ) : (
-          <Empty>No milestone is in sight at this plan.</Empty>
-        )}
+        <Milestones money={money} />
       </Section>
       <Section title="Decisions in force">
         {money.decisions.length > 0 ? (
@@ -637,15 +640,7 @@ function NetWorth({ money }: { money: Money }) {
         <HoldingList title="What it owes" holdings={s.owes} total={s.owed} empty="No debts on record." />
       </div>
       <Section title="The road ahead">
-        {money.milestones.length > 0 ? (
-          <ul className="panel divide-y divide-line p-0">
-            {money.milestones.map((ms) => (
-              <MilestoneItem key={`${ms.kind}-${ms.name}`} milestone={ms} />
-            ))}
-          </ul>
-        ) : (
-          <Empty>No milestone is in sight at this plan.</Empty>
-        )}
+        <Milestones money={money} />
       </Section>
     </>
   );

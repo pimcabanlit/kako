@@ -17,6 +17,7 @@ import type {
   Lessons,
   Metrics,
   Money,
+  OptionsTried,
   Plan,
   PlanSummary,
   Proposal,
@@ -129,10 +130,13 @@ export const api = {
     call<Plan>(`/plans/${encodeURIComponent(planId)}`, { signal }),
   compare: (planId: string, signal?: AbortSignal) =>
     call<Comparison>(`/plans/${encodeURIComponent(planId)}/compare`, { signal }),
-  acceptOption: (planId: string, option: string, personId: string, words: string) =>
+  /** The plan's options beside every plan that fits in a sentence. */
+  optionsTried: (planId: string, signal?: AbortSignal) =>
+    call<OptionsTried>(`/plans/${encodeURIComponent(planId)}/tried`, { signal }),
+  acceptOption: (planId: string, option: string, personId: string, words: string, leftover: boolean) =>
     call<{ already: boolean }>(`/plans/${encodeURIComponent(planId)}/accept`, {
       method: "POST",
-      json: { option, person_id: personId, words },
+      json: { option, person_id: personId, words, leftover },
     }),
   timeline: (signal?: AbortSignal) => call<Timeline>("/timeline", { signal }),
   decisions: (signal?: AbortSignal) =>

@@ -37,6 +37,8 @@ from kako.facts.snapshot import Snapshot
 
 NeedKind = Literal["debts", "fund", "saved", "after"]
 FUND_MONTHS: Final = "household.emergency_months_target"
+LEFTOVER: Final = "plan.leftover"  # what happens to money a month leaves over
+GOES_ON: Final = "next"  # it goes into the next open thing (P-3)
 STILL_MONTHS: Final = (
     12  # a whole year in which nothing gets nearer, with nothing ahead to change it
 )
@@ -412,7 +414,7 @@ class Walk:
             accounts=accounts,
             liquid=frozenset(liquid),
             goals=[g for *_, g in sorted(ranked, key=lambda r: r[:3])],
-            sweeps=t.text(None, "plan.leftover") == "next",
+            sweeps=t.text(None, LEFTOVER) == GOES_ON,
             targets=targets,
         )
 
@@ -706,6 +708,13 @@ def _why_never(unmet: dict[NeedKind, bool]) -> Flag:
     return "no_allocation" if unmet.get("fund") or unmet.get("saved") else "short_after"
 
 
+def told(snapshot: Snapshot, entities: Iterable[EntityRow]) -> tuple[EntityRow, ...]:
+    """The household's things Kako had been told anything about by then. One it was told of only
+    later is not part of the household yet: that nothing is known of it is no missing fact."""
+    known = {f.entity_id for f in snapshot.known()}
+    return tuple(e for e in entities if e.id in known)
+
+
 def walk(
     snapshot: Snapshot,
     entities: Iterable[EntityRow],
@@ -754,6 +763,8 @@ def _no_nearer(before: tuple[dict[uuid.UUID, int], int, dict[uuid.UUID, int]], w
 
 
 __all__ = [
+    "GOES_ON",
+    "LEFTOVER",
     "BadMonth",
     "Missing",
     "Month",
@@ -764,6 +775,7 @@ __all__ = [
     "Step",
     "Stopped",
     "Walk",
+    "told",
     "waiting_goal",
     "walk",
 ]

@@ -13,9 +13,13 @@
   own snapshot): what each reaches and what each changes, and its months one by one
   (`planning.compare`; docs/data-model.md, "Before and after an option"). 409 when the turn's
   snapshot can't be taken again exactly.
+- `GET /api/v1/plans/{id}/tried` sets the same options beside every plan that fits in a sentence,
+  each as it was said and with what a month leaves over going on (docs/data-model.md, "Every plan
+  tried", T-6). 409 as above, or when there is nothing to try.
 - `POST /api/v1/plans/{id}/accept` keeps the option an adult picked as the household's decision,
   with their reason in their own words, and writes its amounts (`db.accept_store`). Accepting the
-  same option again changes nothing (`already`); 409 says why an option can't be accepted. Then, as
+  same option again changes nothing (`already`); 409 says why an option can't be accepted. With
+  `leftover`, the adult also says that what a month leaves over goes on (T-6). Then, as
   after any approval, what is ready to share is offered and Meko upkeep runs.
 
 The reads are read-only, and only the household's rows (`db.plan_read`). Every value is the engine's
@@ -38,6 +42,7 @@ from kako.api.sessions import _household, _services
 from kako.db.accept_store import MAX_WORDS, AcceptError, NoSuchPlan, accept_option
 from kako.db.compare_read import NotComparable, read_compare
 from kako.db.plan_read import list_plans, read_plan
+from kako.db.tried_read import NoPlans, read_options_tried
 
 router = APIRouter(prefix="/api/v1/plans", tags=["plans"])
 
@@ -52,6 +57,7 @@ class AcceptedOptionOut(_Out):
     words: str
     by: str | None
     on: date
+    goes_on: bool
 
 
 class PlanSummaryOut(_Out):
@@ -297,6 +303,7 @@ class AcceptIn(BaseModel):
     words: Annotated[  # why, in their own words: what dreaming later reads
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_WORDS)
     ]
+    leftover: bool = False  # what a month leaves over goes on, too
     household_id: uuid.UUID | None = None  # unset: the only household
 
 
@@ -325,6 +332,7 @@ async def accept_plan_option(
                 person_id=body.person_id,
                 words=body.words,
                 now=now,
+                leftover=body.leftover,
             )
         except NoSuchPlan as exc:
             raise HTTPException(404, str(exc)) from None
@@ -440,3 +448,49 @@ async def compare_plan(
     if found is None:
         raise HTTPException(404, "no such plan")
     return CompareOut.model_validate(found)
+
+
+# --- Beside every plan tried ---------------------------------------------------------------------
+
+
+class OutcomeOut(_Out):
+    on: date | None
+    why_not: str | None
+    interest: str
+    short: int
+    beaten_by: int
+
+
+class OfferOut(_Out):
+    label: str
+    said: OutcomeOut
+    goes_on: OutcomeOut | None
+    idle: str | None
+    gain: str | None
+    beaten: str
+
+
+class OffersOut(_Out):
+    as_of: date
+    plans: int
+    bad: int
+    words: str
+    today: OutcomeOut
+    options: list[OfferOut]
+
+
+@router.get("/{plan_id}/tried", response_model=OffersOut)
+async def read_plan_tried(
+    plan_id: uuid.UUID, request: Request, household_id: uuid.UUID | None = None
+) -> OffersOut:
+    """The plan's options beside every plan that fits in a sentence."""
+    services = _services(request)
+    household, _ = await _household(services.engine, household_id)
+    async with services.engine.connect() as conn:
+        try:
+            found = await read_options_tried(conn, household, plan_id)
+        except (NotComparable, NoPlans) as exc:
+            raise HTTPException(409, str(exc)) from None
+    if found is None:
+        raise HTTPException(404, "no such plan")
+    return OffersOut.model_validate(found)

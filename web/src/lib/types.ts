@@ -256,6 +256,7 @@ export type AcceptedOption = {
   words: string;
   by: string | null;
   on: string; // YYYY-MM-DD: the day it starts
+  goes_on: boolean; // they also said that what a month leaves over goes on
 };
 
 export type FigureWhy = {
@@ -800,6 +801,7 @@ export type Money = {
     negative: boolean;
   };
   milestones: MoneyMilestone[];
+  all_done: string | null; // when all of it is, once what a month leaves over goes on
   moments: MoneyMoment[];
   decisions: {
     id: string;
@@ -989,6 +991,35 @@ export type EveryPlan = {
   months: string[]; // the day each month tried starts
   shown: TriedPlan[];
   spots: PlanSpot[];
+};
+
+// A plan's options beside every plan tried (backend/src/kako/api/plans.py, GET /plans/{id}/tried).
+
+/** How a plan comes out, and how many of the plans tried are better on every count. */
+export type TriedOutcome = {
+  on: string | null; // the day everything is paid and filled, or the goal that waits is reached
+  why_not: string | null;
+  interest: string;
+  short: number;
+  beaten_by: number;
+};
+
+export type TriedOption = {
+  label: string;
+  said: TriedOutcome; // as Kako proposed it
+  goes_on: TriedOutcome | null; // with what a month leaves over going on; null: they already said so
+  idle: string | null;
+  gain: string | null; // what that changes; null: it isn't better on every count
+  beaten: string;
+};
+
+export type OptionsTried = {
+  as_of: string;
+  plans: number;
+  bad: number;
+  words: string;
+  today: TriedOutcome;
+  options: TriedOption[];
 };
 
 // The bill screen (backend/src/kako/api/bill.py).

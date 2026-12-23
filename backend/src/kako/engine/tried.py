@@ -1,4 +1,4 @@
-"""Every plan tried (docs/data-model.md, "Every plan tried", T-1 to T-5).
+"""Every plan tried (docs/data-model.md, "Every plan tried", T-1 to T-6).
 
 A model asked for a plan guesses a few. Code can try them all: every plan that can be said in one
 sentence ("keep ₱100,000 in the emergency fund first, then everything on the debts") is walked month
@@ -16,12 +16,12 @@ from __future__ import annotations
 import uuid
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
-from typing import Final
+from typing import Final, NamedTuple
 
 from kako.engine.debts import Strategy
 from kako.engine.figures import Flag
 from kako.engine.inputs import Inputs, Override
-from kako.engine.path import BadMonth, Missing, Rule, Step, Stopped, Walk
+from kako.engine.path import GOES_ON, LEFTOVER, BadMonth, Missing, Rule, Step, Stopped, Walk, told
 from kako.facts.model import EntityRow
 from kako.facts.snapshot import Snapshot
 
@@ -55,6 +55,7 @@ class Trial:
     month: int | None  # when it is done: the goal that waits is reached, or nothing is left to do
     flag: Flag | None  # why it never is
     interest: int  # paid on the way, over every debt
+    idle: int  # what came in on the way and the plan puts nowhere
     short: tuple[BadMonth, ...]  # the bad months in which the savings run out
     latest: int | None  # when it is done in the worst of the bad months it gets through
 
@@ -102,6 +103,21 @@ class Tried:
         return tuple(sorted((t for t in self.plain if t.beats(trial)), key=_soonest))
 
 
+@dataclass(frozen=True)
+class Offer:
+    """An option Kako proposed, tried like any other plan: as it was said, then with one sentence
+    added, that what a month leaves over goes on to the next open thing (T-6)."""
+
+    label: str
+    said: Trial
+    goes_on: Trial | None  # None: the household already said so
+
+    @property
+    def helps(self) -> bool:
+        """Whether the sentence makes it better on every count (T-4)."""
+        return self.goes_on is not None and self.goes_on.beats(self.said)
+
+
 def _simple(t: Trial) -> tuple[int, int, bool]:
     """Between plans that come out the same: the one with less to remember."""
     if t.rule is None:
@@ -132,6 +148,13 @@ def rules(owing: int, target: int | None) -> tuple[Rule, ...]:
     )
 
 
+class _Walked(NamedTuple):
+    done: int | None
+    interest: int
+    idle: int
+    stood: list[Walk]
+
+
 class _Trier:
     """Walks the plans of one snapshot, which read the same facts once."""
 
@@ -144,22 +167,23 @@ class _Trier:
         read = self.read.setdefault(tuple(o.id for o in overrides), {})
         return Walk(self.snapshot, self.entities, overrides, rule=rule, read=read)
 
-    def walk(self, w: Walk) -> tuple[int | None, int, list[Walk]]:
-        """To its end: the month it is done, the interest paid, and the walk as it stood before
-        each of the first months, for the bad ones to start from."""
-        paid = 0
+    def walk(self, w: Walk) -> _Walked:
+        """To its end: the month it is done, the interest paid, what was left unplanned, and the
+        walk as it stood before each of the first months, for the bad ones to start from."""
+        paid = idle = 0
         stood: list[Walk] = []
 
         def each(step: Step) -> None:
-            nonlocal paid
+            nonlocal paid, idle
             paid += sum(step.charged.values())
+            idle += step.left
             if step.number < BAD_MONTHS:
                 stood.append(w.fork())
 
         w.go(0, each)  # reads the first day and walks nothing
         stood.append(w.fork())
         w.go(FARTHEST, each)
-        return w.done, paid, stood
+        return _Walked(w.done, paid, idle, stood)
 
     def through(self, stood: Walk, bad: BadMonth) -> tuple[bool, int | None]:
         """Whether the savings run out when this month goes wrong, and when the plan is done."""
@@ -170,14 +194,14 @@ class _Trier:
 
     def trial(
         self,
-        walked: tuple[int | None, int, list[Walk]],
+        walked: _Walked,
         flag: Flag | None,
         bad: Sequence[BadMonth],
         *,
         name: str | None = None,
         rule: Rule | None = None,
     ) -> Trial:
-        done, interest, stood = walked
+        done, stood = walked.done, walked.stood
         short, latest = [], done
         for b in bad:
             if b.month <= len(stood):
@@ -190,7 +214,7 @@ class _Trier:
                 short.append(b)
             elif latest is not None:
                 latest = None if late is None else max(latest, late)
-        return Trial(name, rule, done, flag, interest, tuple(short), latest)
+        return Trial(name, rule, done, flag, walked.interest, walked.idle, tuple(short), latest)
 
 
 def try_plans(
@@ -204,7 +228,7 @@ def try_plans(
     """Every plain plan, today's plan and the `others` (what-ifs, by name), each walked as things
     stand and through every bad month: a `bill`, or the largest pay stopping for `without` months.
     A missing fact stops it with the reason a path gives (`Trial.flag`)."""
-    t = _Trier(snapshot, entities)
+    t = _Trier(snapshot, told(snapshot, entities))
     first = t.start(Rule(0, 100, "avalanche"))  # reads the first day whatever the order of debts
     try:
         facts, target = first.first_day()
@@ -219,7 +243,7 @@ def try_plans(
     plans += [(name, None, t.start(None, values)) for name, values in others]
     plans += [(None, r, t.start(r)) for r in rules(sum(map(bool, first.owed.values())), target)]
     walked = [(name, rule, w, t.walk(w)) for name, rule, w in plans]
-    ends = [done for *_, (done, _, _) in walked if done is not None]
+    ends = [x.done for *_, x in walked if x.done is not None]
     last = min([BAD_MONTHS, *ends])
     bad = tuple(BadMonth(m, bill=bill) for m in range(1, last + 1) if bill)
     if pay is not None and without:
@@ -253,12 +277,39 @@ def try_plans(
     )
 
 
+def try_options(
+    snapshot: Snapshot,
+    entities: Sequence[EntityRow],
+    options: Sequence[tuple[str, Sequence[Override]]],
+    *,
+    bill: int | None = None,
+    without: int = WITHOUT,
+) -> tuple[Tried, tuple[Offer, ...]]:
+    """T-6: the options Kako proposed (each by its label, with its amounts), set beside every plain
+    plan. The options are among the plans tried, so all of them go through the same bad months."""
+    says = snapshot.get(None, LEFTOVER)
+    silent = says is None or says.value_text != GOES_ON
+    others: list[tuple[str, Sequence[Override]]] = []
+    for label, values in options:
+        others.append((label, values))
+        if silent:
+            on = uuid.uuid5(snapshot.household_id, f"{label}: {LEFTOVER}")
+            others.append((label, [*values, Override(on, None, LEFTOVER, GOES_ON, snapshot.on)]))
+    tried = try_plans(snapshot, entities, bill=bill, without=without, others=others)
+    own = iter(tried.own[1:])
+    return tried, tuple(
+        Offer(label, next(own), next(own) if silent else None) for label, _ in options
+    )
+
+
 __all__ = [
     "BAD_MONTHS",
     "WITHOUT",
     "NothingToTry",
+    "Offer",
     "Trial",
     "Tried",
     "rules",
+    "try_options",
     "try_plans",
 ]

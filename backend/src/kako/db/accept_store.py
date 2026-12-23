@@ -5,6 +5,8 @@ other change (V-08), code proposes and approves in their name:
 
 - a `replace_fact` or `new_fact` for each `plan.allocation` the option changes, so the plan the
   household lives by is the one it chose;
+- when they also ticked that what a month leaves over goes on (T-6), a `plan.leftover` fact that
+  says so;
 - the `decision`: the question asked in the session, every option of the plan with the chosen one,
   their own words as the reason, and the facts it rests on (`decisions.assumptions`). It marks the
   plan accepted and the one before it replaced, and revises each earlier choice whose amounts it
@@ -51,7 +53,8 @@ from kako.db.models import RecommendationSource as SourceModel
 from kako.db.proposal_store import Evidence, ProposalError, approve, propose
 from kako.decisions.assumptions import assumptions
 from kako.decisions.sides import Monthly, side_tags
-from kako.facts.model import EntityRow, FactRow
+from kako.engine.path import GOES_ON, LEFTOVER
+from kako.facts.model import EntityRow, FactRow, FactValue
 from kako.facts.proposals import (
     MAX_LABEL,
     MAX_TEXT,
@@ -63,6 +66,7 @@ from kako.facts.proposals import (
     idempotency_key,
 )
 from kako.facts.snapshot import Snapshot, take_snapshot
+from kako.planning.tried import GOES_ON as GOES_ON_WORDS
 
 PLAN = cast(Table, Plan.__table__)
 REC = cast(Table, Recommendation.__table__)
@@ -101,6 +105,7 @@ class AcceptedOption:
     words: str  # why, in the household's own words
     by: str | None  # who accepted it
     on: date  # the household's date it starts
+    goes_on: bool  # they also said that what a month leaves over goes on
 
 
 @dataclass(frozen=True)
@@ -114,7 +119,7 @@ async def accepted_options(
     conn: AsyncConnection, household_id: uuid.UUID
 ) -> dict[uuid.UUID, AcceptedOption]:
     """The option the household accepted, for each plan it accepted one of."""
-    rows = await conn.execute(
+    found = await conn.execute(
         select(
             PROPOSAL.c.payload["plan_id"].astext.label("plan_id"),
             DECISION.c.id,
@@ -132,10 +137,30 @@ async def accepted_options(
             PROPOSAL.c.payload["plan_id"].astext.is_not(None),
         )
     )
+    rows = found.all()
+    keys = {plan_id: _key(uuid.UUID(plan_id), None, LEFTOVER, on) for plan_id, *_, on in rows}
+    ticked = set(
+        (
+            await conn.execute(
+                select(PROPOSAL.c.idempotency_key).where(
+                    PROPOSAL.c.household_id == household_id,
+                    PROPOSAL.c.status == "approved",
+                    PROPOSAL.c.idempotency_key.in_(keys.values()),
+                )
+            )
+        ).scalars()
+    )
     return {
-        uuid.UUID(plan_id): AcceptedOption(decision_id, label, words, by, on)
+        uuid.UUID(plan_id): AcceptedOption(
+            decision_id, label, words, by, on, goes_on=keys[plan_id] in ticked
+        )
         for plan_id, decision_id, label, words, by, on in rows
     }
+
+
+def _key(plan_id: uuid.UUID, entity_id: uuid.UUID | None, attribute: str, on: date) -> str:
+    """What accepting this plan proposes about one attribute, once."""
+    return idempotency_key(f"accept:{plan_id}", "new_fact", fact_target(entity_id, attribute, on))
 
 
 def _worked_out_from(snapshot: Snapshot) -> tuple[set[uuid.UUID], set[uuid.UUID]]:
@@ -256,6 +281,13 @@ async def option_with(
     return None
 
 
+async def _goes_on(conn: AsyncConnection, household_id: uuid.UUID, on: date, now: datetime) -> bool:
+    """Whether the household says on this day that what a month leaves over goes on."""
+    facts = await load_facts(conn, household_id)
+    says = take_snapshot(household_id, facts, on, now).get(None, LEFTOVER)
+    return says is not None and says.value_text == GOES_ON
+
+
 def _shown(amounts: Mapping[uuid.UUID, int], names: Mapping[uuid.UUID, EntityRow]) -> str:
     return "; ".join(f"{names[e].name} {money(v)} a month" for e, v in amounts.items())
 
@@ -279,9 +311,11 @@ async def accept_option(
     person_id: uuid.UUID,
     words: str,
     now: datetime,
+    leftover: bool = False,
 ) -> Accepted:
-    """Keep the option of the plan as the household's decision, in the caller's transaction. The
-    same option accepted again changes nothing and says so."""
+    """Keep the option of the plan as the household's decision, in the caller's transaction, and
+    with `leftover` that what a month leaves over goes on (T-6). The same option accepted again
+    changes nothing and says so."""
     words = " ".join(words.split())
     if not words or len(words) > MAX_WORDS:
         raise AcceptError(f"say why in 1 to {MAX_WORDS} characters")
@@ -314,6 +348,13 @@ async def accept_option(
     if plan.status != "proposed":
         before = (await accepted_options(conn, household_id)).get(plan_id)
         if before is not None and before.option == option:
+            if leftover and not (
+                before.goes_on or await _goes_on(conn, household_id, max(today, before.on), now)
+            ):
+                raise AcceptError(
+                    f"plan v{plan.version} was already accepted, with nothing said of what a month "
+                    "leaves over"
+                )
             return Accepted(plan_id, before, already=True)
         chosen = f" with {before.option!r}" if before is not None else ""
         raise AcceptError(f"plan v{plan.version} was already accepted{chosen}")
@@ -335,16 +376,21 @@ async def accept_option(
     revises = await _revised(conn, household_id, on, {**already, **amounts})
     turn = f"{plan.meko_conversation_id}:{seed}"
     said = Evidence("turn", turn, words, person_id)
-    shown = Evidence("turn", turn, f"{option}: {_shown(amounts, entities)}")
-
+    rest = snapshot.get(None, LEFTOVER)
+    ticked = leftover and (rest is None or rest.value_text != GOES_ON)
+    changes = [
+        _Change(e, ALLOCATION, v, current.get(e), f"{entities[e].name} {money(v)} a month")
+        for e, v in amounts.items()
+        if v != _centavos(current.get(e))
+    ]
+    if ticked:
+        changes.append(_Change(None, LEFTOVER, GOES_ON, rest, GOES_ON_WORDS))
+    card = f"{option}: {_shown(amounts, entities)}{f'; {GOES_ON_WORDS}' if ticked else ''}"
+    shown = Evidence("turn", turn, card)
     made = [
-        await _propose_amount(
-            conn, household_id, plan_id, option, entities[entity_id], current.get(entity_id),
-            centavos, on, (shown, said), now,
-        )
-        for entity_id, centavos in amounts.items()
-        if centavos != _centavos(current.get(entity_id))
-    ]  # fmt: skip
+        await _propose_change(conn, household_id, plan_id, option, c, on, (shown, said), now)
+        for c in changes
+    ]
     question = (
         await conn.execute(
             select(SESSION_TURN.c.message).where(
@@ -372,7 +418,10 @@ async def accept_option(
                 for label, a in options.items()
             ]
         ),
-        assumptions=assumptions(snapshot),
+        # What it says of a month's end is the choice itself, like its amounts.
+        assumptions=tuple(
+            i for i in assumptions(snapshot) if not (ticked and rest is not None and i == rest.id)
+        ),
         plan_id=plan_id,
         revises=revises,
     )
@@ -418,41 +467,48 @@ async def _options(
     return options, seed
 
 
-async def _propose_amount(
+@dataclass(frozen=True)
+class _Change:
+    """One fact the choice writes, over the one the household lives by now."""
+
+    entity_id: uuid.UUID | None  # None: the household
+    attribute: str
+    value: FactValue
+    old: FactRow | None
+    words: str
+
+
+async def _propose_change(
     conn: AsyncConnection,
     household_id: uuid.UUID,
     plan_id: uuid.UUID,
     option: str,
-    entity: EntityRow,
-    old: FactRow | None,
-    centavos: int,
+    change: _Change,
     on: date,
     evidence: tuple[Evidence, ...],
     now: datetime,
 ) -> uuid.UUID:
+    old = change.old
     if old is not None and old.valid_from >= on:
         raise AcceptError(
-            f"the plan's amount for {entity.name} already changed on {day(old.valid_from)}; "
-            "another can start the day after"
+            f"the plan already changed on {day(old.valid_from)} ({change.words}); another can "
+            "start the day after"
         )
     payload: dict[str, Any] = fact_payload(
-        entity_id=entity.id,
-        attribute_key=ALLOCATION,
-        value=centavos,
+        entity_id=change.entity_id,
+        attribute_key=change.attribute,
+        value=change.value,
         valid_from=on,
         replaces=old.id if old is not None else None,
     )
-    kind = "new_fact" if old is None else "replace_fact"
     with _refused():
         proposed = await propose(
             conn,
             household_id=household_id,
-            kind=kind,
+            kind="new_fact" if old is None else "replace_fact",
             payload=payload,
-            explanation=f"Accepted {option}: {entity.name} {money(centavos)} a month",
-            idempotency_key=idempotency_key(
-                f"accept:{plan_id}", kind, fact_target(entity.id, ALLOCATION, on)
-            ),
+            explanation=f"Accepted {option}: {change.words}",
+            idempotency_key=_key(plan_id, change.entity_id, change.attribute, on),
             evidence=evidence,
             today=on,
             created_at=now,

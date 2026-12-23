@@ -16,6 +16,8 @@ Worked out from one snapshot and its run, like every figure, and pure like the r
   reached, from the figures.
 - **The plan before its last change** (M-6): the day the month's plan last changed (a new value of a
   fact a line reads), so the screen can show the plan the day before beside it, line by line.
+- **When all of it is done** (M-7): with `plan.leftover` = `next`, the path's own last day (P-3),
+  since the milestones count only the plan's monthly amounts.
 
 A value the snapshot doesn't have stays unknown (None), and so does everything built from it.
 """
@@ -30,11 +32,12 @@ from decimal import Decimal
 from typing import Literal
 
 from kako.engine.arith import ratio
-from kako.engine.dates import add_months
+from kako.engine.dates import HORIZON_MONTHS, add_months
 from kako.engine.debts import Debt, Payoff, Strategy, simulate, strategy_order
 from kako.engine.engine import compute
 from kako.engine.figures import Run
 from kako.engine.inputs import Inputs
+from kako.engine.path import GOES_ON, LEFTOVER, Walk, told
 from kako.facts.model import EntityRow, FactRow
 from kako.facts.snapshot import Snapshot
 
@@ -133,6 +136,14 @@ class Milestone:
 
 
 @dataclass(frozen=True)
+class AllDone:
+    """The day the path is done, once what a month leaves over goes on."""
+
+    on: date
+    goal: str | None  # the goal that waits; None: everything is paid and filled
+
+
+@dataclass(frozen=True)
 class MoneyView:
     on: date
     run: Run
@@ -141,6 +152,7 @@ class MoneyView:
     schedules: tuple[DebtSchedule, ...]  # empty when the order or a debt's facts are missing
     standing: Standing
     milestones: tuple[Milestone, ...]  # soonest first
+    all_done: AllDone | None
 
 
 def _money(inputs: Inputs, entity_id: uuid.UUID | None, attribute: str) -> int | None:
@@ -375,6 +387,19 @@ def milestones(run: Run, entities: Iterable[EntityRow]) -> tuple[Milestone, ...]
     return tuple(sorted(found, key=lambda m: (m.on, m.name)))
 
 
+def all_done(snapshot: Snapshot, entities: Iterable[EntityRow]) -> AllDone | None:
+    """M-7: when everything is paid and filled, or the goal that waits is reached. Only once the
+    household says that what a month leaves over goes on: the milestones don't count it."""
+    says = snapshot.get(None, LEFTOVER)
+    if says is None or says.value_text != GOES_ON:
+        return None
+    path = Walk(snapshot, told(snapshot, entities), ())
+    path.go(HORIZON_MONTHS, lambda _: None)
+    if path.done is None:
+        return None
+    return AllDone(add_months(snapshot.on, path.done), path.goal.name if path.goal else None)
+
+
 # The facts M-1's lines read: a new value of any of them changes the month's plan.
 PLAN_ATTRIBUTES = frozenset(
     {
@@ -436,4 +461,5 @@ def money_view(snapshot: Snapshot, entities: Iterable[EntityRow]) -> MoneyView:
         schedules=schedules,
         standing=standing(snapshot, inputs, [s.entity_id for s in schedules]),
         milestones=milestones(run, entities),
+        all_done=all_done(snapshot, entities),
     )

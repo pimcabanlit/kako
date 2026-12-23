@@ -4,8 +4,10 @@ scripted model.
 Session 4 through the API proposes a plan with two options. `GET /api/v1/plans/{id}/compare` takes
 the turn's snapshot again exactly (its hash is the stored run's), runs each option's allocations on
 it, and sets each beside today's plan: what each reaches, what it changes, and its months one by
-one. Another household's plan and an unknown one are 404; a turn whose snapshot can't be taken again
-as it was is 409, never a comparison on different facts.
+one. `GET /api/v1/plans/{id}/tried` sets the same options beside every plan that fits in a sentence,
+as they were said and with what a month leaves over going on. Another household's plan and an
+unknown one are 404; a turn whose snapshot can't be taken again as it was is 409, never a comparison
+on different facts.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 from datetime import datetime
+from typing import Any
 
 import httpx
 import pytest
@@ -73,13 +76,21 @@ async def test_each_option_beside_today(migrated: AsyncEngine, make_settings: Ma
             plan = (await api.get(f"/api/v1/plans/{plan_id}")).json()
             found = await api.get(f"/api/v1/plans/{plan_id}/compare")
             again = await api.get(f"/api/v1/plans/{plan_id}/compare")
+            tried = await api.get(f"/api/v1/plans/{plan_id}/tried")
 
             missing = await api.get(f"/api/v1/plans/{uuid.uuid4()}/compare")
             elsewhere = await api.get(
                 f"/api/v1/plans/{plan_id}/compare", params={"household_id": str(uuid.uuid4())}
             )
+            untried = [
+                await api.get(f"/api/v1/plans/{uuid.uuid4()}/tried"),
+                await api.get(
+                    f"/api/v1/plans/{plan_id}/tried", params={"household_id": str(uuid.uuid4())}
+                ),
+            ]
             await _tamper(migrated, uuid.UUID(plan_id))
             changed = await api.get(f"/api/v1/plans/{plan_id}/compare")
+            untried.append(await api.get(f"/api/v1/plans/{plan_id}/tried"))
 
     assert found.status_code == 200, found.text
     c = found.json()
@@ -147,10 +158,41 @@ async def test_each_option_beside_today(migrated: AsyncEngine, make_settings: Ma
         if fund is not None:
             assert fund["rows"][-1]["to_go"] is None or len(fund["rows"]) == 120
 
+    assert tried.status_code == 200, tried.text
+    _beside_every_plan(tried.json(), labels)
+
+    assert [r.status_code for r in untried] == [404, 404, 409]
     assert missing.status_code == 404
     assert elsewhere.status_code == 404
     assert changed.status_code == 409
     assert "can't be compared" in changed.json()["detail"]
+
+
+def _beside_every_plan(t: dict[str, Any], labels: list[str]) -> None:
+    """The same options beside every plan code can try: neither says what to do with the 13th-month
+    pay, and with that one sentence no plain plan beats putting everything on the card."""
+    assert (t["as_of"], t["plans"], t["bad"]) == ("2026-12-01", 100, 26)
+    assert [o["label"] for o in t["options"]] == labels
+    assert t["today"] == {
+        "on": "2029-06-01", "why_not": None, "interest": "₱71,426.21", "short": 4, "beaten_by": 84
+    }  # fmt: skip
+    card, split = t["options"]
+    assert card["said"] == {
+        "on": "2028-03-01", "why_not": None, "interest": "₱28,609.08", "short": 11, "beaten_by": 50
+    }  # fmt: skip
+    assert card["goes_on"] == {
+        "on": "2028-01-01", "why_not": None, "interest": "₱22,418.42", "short": 11, "beaten_by": 0
+    }  # fmt: skip
+    assert card["idle"] == (
+        "This option says nothing about ₱139,180.29 that comes in by Mar 1, 2028, 13th-month pay "
+        "included."
+    )
+    assert card["gain"] == (
+        "2 months sooner, ₱6,190.66 less interest, short in as many bad months."
+    )
+    assert card["beaten"].startswith("None of them beats it on every count")
+    assert (split["said"]["beaten_by"], split["goes_on"]["beaten_by"]) == (84, 14)
+    assert split["gain"].startswith("9 months sooner, ₱21,331.43 less interest")
 
 
 def _pesos(text_: str) -> int:

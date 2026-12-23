@@ -10,7 +10,9 @@ import { AnswerLabels, CalculationCard, ScenarioCard, SourceChips } from "@/comp
 import { ApprovalCard } from "@/components/approval-card";
 import { BillCard } from "@/components/bill-ways";
 import { BeforeAfter, ComparePanels, useCompare, useMonthsOpen } from "@/components/compare-view";
+import { OptionsTried, useOptionsTried } from "@/components/options-tried";
 import { LiveWorking, Working } from "@/components/working";
+import { worthAsking } from "@/lib/options-tried";
 import { blocks, bolded, optionParts, parseChange, splitLabel } from "@/lib/text";
 import { goesOnFrom, whyItStopped } from "@/lib/turns";
 import type {
@@ -251,7 +253,9 @@ export function KakoAnswer({
   onDecided: () => void;
 }) {
   // Each option beside today's plan, worked out by the engine for the plan this turn proposed.
-  const compared = useCompare(answer.options.length > 0 ? (answer.plan?.id ?? null) : null);
+  const planId = answer.options.length > 0 ? (answer.plan?.id ?? null) : null;
+  const compared = useCompare(planId);
+  const tried = useOptionsTried(planId);
   const months = useMonthsOpen();
   const plan = plans.find((p) => p.id === answer.plan?.id);
   return (
@@ -296,12 +300,20 @@ export function KakoAnswer({
                 key={o.label}
                 option={o}
                 compared={<BeforeAfter state={compared} label={o.label} months={months} />}
-                accept={<AcceptOption plan={plan} label={o.label} onAccepted={onDecided} />}
+                accept={
+                  <AcceptOption
+                    plan={plan}
+                    label={o.label}
+                    gain={tried?.kind === "ready" ? worthAsking(tried.value, o.label) : null}
+                    onAccepted={onDecided}
+                  />
+                }
               />
             ))}
           </div>
         )}
         <ComparePanels state={compared} months={months} />
+        {compared?.kind !== "error" && <OptionsTried state={tried} />}
         {answer.plan && (
           <Link
             href={`/plans/${answer.plan.id}`}

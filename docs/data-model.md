@@ -1,4 +1,4 @@
-# Kako data model v0.35
+# Kako data model v0.36
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -103,7 +103,11 @@ turns that survive a crash (Phase 5c, task 6): `turn_run` holds a turn from the 
 and `turn_call` what it has been told so far, so one whose process died is finished without asking again
 for what it had (migration 0014). A turn's answer and everything it writes are now one transaction. v0.35 (Dec 23) is
 "Every plan tried" (T-1 to T-5; Phase 5c, task 7): every plan that fits in a sentence, walked month by
-month and through every bad month tried, beside today's plan. No schema change, nothing stored.
+month and through every bad month tried, beside today's plan. No schema change, nothing stored. v0.36
+(Dec 23) sets a plan's options beside them (T-6): each as Kako proposed it, then with one sentence
+added, that what a month leaves over goes on. An adult who accepts an option can say that sentence too,
+which writes `plan.leftover`, and the money screen then says when all of it is done (M-7). No schema
+change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -299,7 +303,7 @@ same change.
 | `goal.priority` | goal | int | 1 is highest |
 | `goal.waits_for` | goal | text | `debts`, `fund` or `debts_and_fund`: the goal is reached when every debt is paid, when the emergency fund covers the household's target in months, or both, and what comes in afterwards covers what goes out ("The path"). At most one such goal on any date (V-18). Like the two `after_goal` amounts, only a household's own file writes it so far: no agent proposes one |
 | `plan.allocation` | debt, account, goal | money | How much of the monthly surplus the household agreed to put here (extra debt payment or a contribution) |
-| `plan.leftover` | (household) | text | What happens to money a month leaves over: `next` puts it into the next open thing (the debts in payoff order, then the emergency fund, then the goals), `keep` leaves it unplanned. None means `keep`. Only the path reads it ("The path", P-3) |
+| `plan.leftover` | (household) | text | What happens to money a month leaves over: `next` puts it into the next open thing (the debts in payoff order, then the emergency fund, then the goals), `keep` leaves it unplanned. None means `keep`. Only the path reads it ("The path", P-3). An adult says it with the box beside "Accept this option" (T-6), or it comes from a file; no agent proposes it |
 | `household.emergency_months_target` | (household) | int | The household's own target, such as 3 months (1 to 24) |
 | `preference.debt_vs_flexibility` | (household) | text | `speed`, `balanced` or `flexibility`. A household may state it; dreaming no longer proposes it (`preference.habit` does that with its reason) |
 | `preference.debt_strategy` | (household) | text | `avalanche` (highest rate first) or `snowball` (smallest balance first). Required once the household has two open debts; the engine reports a missing strategy instead of assuming one |
@@ -676,8 +680,9 @@ assumptions in the same transaction. Afterwards it changes only by being revised
 its `outcome` being written once; options and assumptions never change and are never deleted
 (migration 0005). A decision that accepts a plan (`plan_id` in its payload) marks the plan `accepted`
 and the household's earlier accepted plan `replaced`. Accepting an option in the app
-(`db/accept_store.py`) writes that decision together with the option's `plan.allocation` facts, so
-the plan in force and the reason for it are never out of step.
+(`db/accept_store.py`) writes that decision together with the option's `plan.allocation` facts, and
+`plan.leftover` = `next` when the adult ticked the box beside it, so the plan in force and the reason
+for it are never out of step.
 
 ### `decision_option`
 
@@ -1206,7 +1211,9 @@ told Kako; on its real months, ₱8,300.00.
 A model asked for a plan guesses a few. Code can try them all: `engine/tried.py` walks the path (P-1 to
 P-4) with every plan that can be said in one sentence, once as things stand and once for each bad month
 that could come, and sets them beside the household's own plan. `kako every-plan` prints it, the
-date screen draws it and `planning/tried.py` puts it in words (pure, like the engine). No model is asked and nothing is stored.
+date screen draws it, the session and plan screens set a plan's options beside it (T-6), and `planning/tried.py`
+puts it in words (pure, like the engine). No model is asked and nothing is stored. A thing Kako had not
+been told of yet on the day it looks is not part of the household that day.
 
 | Rule | What it is |
 | --- | --- |
@@ -1215,6 +1222,7 @@ date screen draws it and `planning/tried.py` puts it in words (pure, like the en
 | `T-3` | **What is measured** for each plan: the month it is done (the goal that waits is reached, or with no such goal nothing is owed and the fund and goals are full), the interest paid until then, the bad months in which the savings run out ("comes up short"; savings that shrink a little every month with nothing getting nearer run out too, only later), and the latest day it is done over the bad months it gets through |
 | `T-4` | **Better on every count.** One plan beats another when it is done no later, pays no more interest, comes up short in no more bad months, and is better on one of the three. A plan that is never done is worse than any that is |
 | `T-5` | **What is shown.** Today's plan, with how many plain plans beat it; the soonest; the steadiest (short in the fewest bad months); and when there is one, a plan steadier than the soonest and done at most three months after it. Between plans that come out the same, the one with less to remember. It counts the bad months it tried and says nothing about how likely one is |
+| `T-6` | **The options beside them** (`GET /plans/{id}/tried`). Each option of a plan is tried like any other plan, on the snapshot of the turn that proposed it (taken again and held to its hash, as for C-1), with the option's amounts as overrides. It is walked twice: as Kako proposed it, then with `plan.leftover` = `next` added, unless the household already says so. The second is shown only when it beats the first (T-4). Beside it goes the money the option gives no job: what is left unplanned on the way, summed over the months until it is done. Every option goes through the same bad months as the plain plans, and says how many of those beat it |
 
 The family with a mother abroad, today's plan beside the steadiest plain plan, which in December is also
 the soonest (`tests/test_tried.py`):
@@ -1234,6 +1242,20 @@ debts: done 4 months sooner (Jul 1, 2028 instead of Nov 1, 2028), ₱20,924.91 l
 unplanned. Had the household said that what is left over goes on (`plan.leftover` = `next`), its plan
 would be done on Aug 1, 2028 for ₱33,378.94 of interest, and 22 plain plans would still beat it.
 
+Session 4's two options, on the snapshot of Dec 1, 2026 that turn read, beside its 100 plain plans and 26
+bad months (`tests/integration/test_compare_api.py`):
+
+| Plan | All done | Interest | Comes up short | Plain plans that beat it |
+| --- | --- | --- | --- | --- |
+| Today's | Jun 1, 2029 | ₱71,426.21 | 4 of 26 | 84 |
+| ₱10,000 on the card, the rest in the fund | Oct 1, 2028 | ₱48,273.15 | 1 of 26 | 84 |
+| the same, and what is left over goes on | Jan 1, 2028 | ₱26,941.72 | 1 of 26 | 14 |
+| All ₱25,050 on the card | Mar 1, 2028 | ₱28,609.08 | 11 of 26 | 50 |
+| the same, and what is left over goes on | Jan 1, 2028 | ₱22,418.42 | 11 of 26 | none |
+
+The first option says nothing about ₱399,516.22 that comes in before it is done. One more sentence gives
+that money a job, and the option is done 9 months sooner for ₱21,331.43 less interest.
+
 ### The money screen
 
 `GET /api/v1/money` lays out where the household's money stands on its date
@@ -1251,6 +1273,7 @@ built from it.
 | `M-4` | Where the household stands | What it owns: each open account's `account.balance` and each open goal's `goal.saved_amount` (a goal that waits, with no amount to save and nothing saved, holds no money and isn't listed). What it owes: each open debt's `debt.balance`. Net worth is owned − owed, each with the date its fact took effect |
 | `M-5` | The milestones ahead | The emergency fund at its target (F-SAV-3), each debt paid off (F-DEBT-2) and each goal reached (F-GOAL-1, with F-GOAL-3's on track), each with its date and the months until then, soonest first. One already reached, or with no date, is left out |
 | `M-6` | The plan before its last change | The latest `valid_from` among the facts M-1 reads (pay, expenses, minimums, allocations) on or before the as-of date. When any such fact took effect before it, M-1 is also worked out the day before, and each line of today's plan says what it was then (`was ₱52,000.00`) or that it is `new` |
+| `M-7` | When all of it is done | Only with `plan.leftover` = `next`: M-5's dates count the plan's monthly amounts alone, so the path (P-1 to P-4) also gives the day everything is paid and filled, or the goal that waits is reached. Not said when the path never gets there |
 
 The screen also shows the household's four headline numbers (F-INC-1, F-CF-1, F-SAV-1 and M-4's net
 worth), 13th-month pay (`income.thirteenth_month`, in December of the as-of year), the facts that

@@ -42,7 +42,7 @@ PHRASES: Final[dict[str, str]] = {
     "goal.priority": "priority among goals (1 is first)",
     "goal.waits_for": "what it waits for",
     "plan.allocation": "planned amount a month",
-    "plan.leftover": "rule for what is left at a month's end (next: to the next open thing)",
+    "plan.leftover": "place for what a month leaves over",
     "household.emergency_months_target": "emergency fund target, in months of essential spending",
     "preference.debt_vs_flexibility": (
         "preference between paying debt off faster (speed) and keeping cash on hand (flexibility)"

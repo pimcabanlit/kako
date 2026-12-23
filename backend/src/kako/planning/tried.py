@@ -1,6 +1,7 @@
 """Every plan tried, in words (`engine/tried.py`; docs/data-model.md, "Every plan tried"): each plan
 as one sentence, what was tried, and what a plan would change against today's. `kako every-plan`
-prints them, and `screen` lays them out for the date screen.
+prints them, `screen` lays them out for the date screen, and `offers` sets the options of a plan
+beside them for the session and plan screens.
 
 Pure: what was tried and the household's rows in, plain text out.
 """
@@ -16,7 +17,7 @@ from typing import Final
 from kako.agents.present import FLAGS, day, money, months
 from kako.engine.dates import add_months
 from kako.engine.path import Rule
-from kako.engine.tried import FARTHEST, NothingToTry, Trial, Tried
+from kako.engine.tried import FARTHEST, NothingToTry, Offer, Trial, Tried
 from kako.facts.model import EntityRow
 from kako.upkeep.sentences import PHRASES
 
@@ -28,6 +29,12 @@ TITLES: Final = {
     "between": "Steadier, and nearly as soon",
     "steadiest": "The steadiest",
 }
+
+
+# What a household says when it ticks the box beside an option (T-6): `plan.leftover` = `next`.
+GOES_ON: Final = (
+    "what a month leaves over goes on to the debts, then the emergency fund, then the goals"
+)
 
 
 @dataclass(frozen=True)
@@ -92,6 +99,39 @@ class TriedView:
     months: tuple[date, ...]  # the day each month tried starts
     shown: tuple[PlanView, ...]
     spots: tuple[Spot, ...]
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """How one plan comes out, and how many plain plans are better on every count."""
+
+    on: date | None
+    why_not: str | None
+    interest: str
+    short: int
+    beaten_by: int
+
+
+@dataclass(frozen=True)
+class OfferView:
+    """One option of a plan (T-6)."""
+
+    label: str
+    said: Outcome
+    goes_on: Outcome | None  # with the sentence added; None: the household already said it
+    gain: str | None  # what the sentence changes; None: it isn't better on every count
+    idle: str | None  # with a gain: what the option gives no job, in a sentence
+    beaten: str  # what is said of the better of the two
+
+
+@dataclass(frozen=True)
+class OffersView:
+    as_of: date
+    plans: int
+    bad: int
+    words: str  # what was tried
+    today: Outcome
+    options: tuple[OfferView, ...]
 
 
 def rule_title(rule: Rule, asked: Asked) -> str:
@@ -203,7 +243,8 @@ def trial_row(tried: Tried, trial: Trial, title: str) -> tuple[str, ...]:
 def against(trial: Trial, today: Trial) -> str:
     """What the plan would change against today's: when, for how much, and how often it is short."""
     if trial.month is None:
-        return "It is never done."
+        either = f"It is never done either, {_shorter(trial, today)}."
+        return either if today.month is None else "It is never done."
     if today.month is None:
         return "Today's plan is never done, and this one is."
     if trial.marks == today.marks:
@@ -219,14 +260,15 @@ def against(trial: Trial, today: Trial) -> str:
         if more == 0
         else f"{money(abs(more))} {'more' if more > 0 else 'less'} interest"
     )
+    return f"{when}, {cost}, {_shorter(trial, today)}."
+
+
+def _shorter(trial: Trial, today: Trial) -> str:
     fewer = len(today.short) - len(trial.short)
-    short = (
-        "short in as many bad months"
-        if fewer == 0
-        else f"short in {abs(fewer)} {'fewer' if fewer > 0 else 'more'} bad "
-        f"month{'' if abs(fewer) == 1 else 's'}"
-    )
-    return f"{when}, {cost}, {short}."
+    if fewer == 0:
+        return "short in as many bad months"
+    many = f"{abs(fewer)} {'fewer' if fewer > 0 else 'more'}"
+    return f"short in {many} bad month{'' if abs(fewer) == 1 else 's'}"
 
 
 def beaten_words(tried: Tried, trial: Trial, asked: Asked) -> str:
@@ -356,6 +398,70 @@ def screen(tried: Tried, entities: Sequence[EntityRow]) -> TriedView:
     )
 
 
+def _outcome(tried: Tried, trial: Trial) -> Outcome:
+    on = done_on(tried, trial.month)
+    return Outcome(
+        on=on,
+        why_not=None if on is not None else _never(trial),
+        interest=money(trial.interest),
+        short=len(trial.short),
+        beaten_by=len(tried.beaten_by(trial)),
+    )
+
+
+def idle_words(tried: Tried, trial: Trial) -> str | None:
+    """What comes in on the way and the plan gives no job. December's month brings the 13th-month
+    pay (P-1), so it is named when the way goes through one."""
+    if not trial.idle or trial.month is None:
+        return None
+    start = tried.snapshot.on
+    december = any(add_months(start, m).month == 12 for m in range(trial.month))
+    extra = any(f.attribute == "income.thirteenth_month" and f.value_money
+                for f in tried.snapshot.facts)  # fmt: skip
+    until = day(add_months(start, trial.month))
+    return (
+        f"This option says nothing about {money(trial.idle)} that comes in by {until}"
+        f"{', 13th-month pay included' if december and extra else ''}."
+    )
+
+
+def _gain(tried: Tried, offer: Offer) -> str | None:
+    """What the sentence changes, when it makes the option better on every count."""
+    if offer.goes_on is None or not offer.helps:
+        return None
+    on = done_on(tried, offer.goes_on.month)
+    if offer.said.month is None and on is not None:
+        return f"Done on {day(on)}. Without it, this option never is."
+    if on is None:
+        return f"Still never done, but {_shorter(offer.goes_on, offer.said)}."
+    return against(offer.goes_on, offer.said)
+
+
+def offers(tried: Tried, offered: Sequence[Offer], entities: Sequence[EntityRow]) -> OffersView:
+    """What the plan screen shows of a plan's options, beside every plain plan."""
+    asked = asked_of(tried, entities)
+    return OffersView(
+        as_of=tried.snapshot.on,
+        plans=len(tried.plain),
+        bad=len(tried.bad),
+        words=was_tried(tried, asked),
+        today=_outcome(tried, tried.own[0]),
+        options=tuple(
+            OfferView(
+                label=o.label,
+                said=_outcome(tried, o.said),
+                goes_on=None if o.goes_on is None else _outcome(tried, o.goes_on),
+                gain=_gain(tried, o),
+                idle=idle_words(tried, o.said) if o.helps else None,
+                beaten=beaten_words(
+                    tried, o.goes_on if o.goes_on is not None and o.helps else o.said, asked
+                ),
+            )
+            for o in offered
+        ),
+    )
+
+
 def table(rows: Sequence[tuple[str, ...]]) -> list[str]:
     """`HEADS` and the rows, lined up: the plan to the left, its figures to the right."""
     every = [HEADS, *rows]
@@ -376,9 +482,13 @@ def asked_of(tried: Tried, entities: Sequence[EntityRow]) -> Asked:
 
 
 __all__ = [
+    "GOES_ON",
     "HEADS",
     "TITLES",
     "Asked",
+    "OfferView",
+    "OffersView",
+    "Outcome",
     "PlanView",
     "Spot",
     "Strip",
@@ -389,7 +499,9 @@ __all__ = [
     "covered_from",
     "days_words",
     "done_on",
+    "idle_words",
     "nothing",
+    "offers",
     "picks",
     "rule_title",
     "rule_words",

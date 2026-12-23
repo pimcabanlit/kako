@@ -224,8 +224,9 @@ def _the_long_way(drawn: Drawn, trial: Trial, tried: Tried) -> Trial:
         elif latest is not None:
             latest = None if done is None else max(latest, done)
     interest = sum(m.interest for month in path.months for m in month.moves)
+    idle = sum(month.unplanned for month in path.months)
     done = path.ready if path.goal_id else trial.month
-    return Trial(trial.name, trial.rule, done, path.flag, interest, tuple(short), latest)
+    return Trial(trial.name, trial.rule, done, path.flag, interest, idle, tuple(short), latest)
 
 
 @pytest.mark.parametrize("seed", range(40))
@@ -317,8 +318,8 @@ def test_every_month_of_a_rule_adds_up_and_a_larger_bill_never_helps(seed: int) 
 
 
 def test_a_plan_that_is_never_done_is_beaten_by_one_that_is() -> None:
-    never = Trial("today", None, None, "runs_out", 5_00, (), None)
-    done = Trial(None, Rule(0, 100, "avalanche"), 40, None, 900_00, (), 40)
+    never = Trial("today", None, None, "runs_out", 5_00, 0, (), None)
+    done = Trial(None, Rule(0, 100, "avalanche"), 40, None, 900_00, 0, (), 40)
     assert done.beats(never)
     assert not never.beats(done)
 
@@ -521,7 +522,7 @@ def test_a_household_with_everything_done_is_told_so() -> None:
 
 def test_the_table_says_never_with_the_reason() -> None:
     tried, _ = _tried(DEC_3)
-    never = Trial("today", None, None, "never_pays_off", 0, (), None)
+    never = Trial("today", None, None, "never_pays_off", 0, 0, (), None)
     assert words.trial_row(tried, never, "Your plan today") == (
         "Your plan today", "never (never paid off at this payment)", "-", "-", "-"
     )  # fmt: skip

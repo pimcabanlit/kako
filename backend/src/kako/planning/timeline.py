@@ -57,6 +57,9 @@ CHANGE_TITLES: Final[dict[str, str]] = {
     "household_entry": "Entered by the household",
     "months": "Learned from the household's months",
 }
+# What the household's plan says, accepted together: its amounts, and what a month leaves over.
+THE_PLAN: Final = frozenset({"plan.allocation", "plan.leftover"})
+LEFT_OVER: Final = "What a month leaves over"
 PLAN_STATUS: Final[dict[str, str]] = {
     "proposed": "Proposed",
     "accepted": "Accepted: the current plan",
@@ -213,13 +216,13 @@ def _fact_events(
             continue
         source = sources.get(fact.id, Source("")).words
         one_month = attribute(fact.attribute).one_month
-        key = (fact.valid_from, source, fact.attribute == "plan.allocation", one_month)
+        key = (fact.valid_from, source, fact.attribute in THE_PLAN, one_month)
         batches.setdefault(key, []).append(fact)
-    for (on, source, allocation, _), batch in batches.items():
+    for (on, source, the_plan, _), batch in batches.items():
         rows = sorted(batch, key=lambda f: fact_title(f, _entity(f, by_entity)))
         title = (
-            "The plan's amounts a month"
-            if allocation
+            ("The plan's amounts a month" if any(f.entity_id for f in rows) else LEFT_OVER)
+            if the_plan
             else f"What {on:%B %Y} came to"
             if all(attribute(f.attribute).one_month for f in rows)
             else CHANGE_TITLES.get(rows[0].source_kind, "Changed")

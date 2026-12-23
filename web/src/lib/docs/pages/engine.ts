@@ -106,6 +106,15 @@ export const ENGINE: DocPage = {
           when: "Dec 1, 2026",
           text: "44 of the 100 plain plans beat the Villanuevas' own agreed plan on every count, and Kako says so. The soonest of them, keeping ₱200,000.00 first and then putting everything on the debts, is done Jul 1, 2028 instead of Nov 1, 2028, for ₱20,924.91 less interest. Run `kako every-plan` to see it.",
         },
+        {
+          kind: "p",
+          text: "The session and plan screens set Kako's own options beside the same plans, so a weak option shows. Each is tried as Kako proposed it, then with one sentence added: **what a month leaves over goes on** to the debts, then the emergency fund, then the goals. When that sentence makes an option better on every count, accepting it asks whether the household says so. The box starts unticked: it is theirs to say.",
+        },
+        {
+          kind: "story",
+          when: "Dec 1, 2026",
+          text: "Session 4's first option says nothing about ₱399,516.22 that comes in before it is done, 13th-month pay included. With the sentence added it is done Jan 1, 2028 instead of Oct 1, 2028, for ₱21,331.43 less interest, and 14 of the 100 plain plans still beat it instead of 84.",
+        },
       ],
     },
     {

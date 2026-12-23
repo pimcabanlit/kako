@@ -18,6 +18,7 @@ from kako.agents.present import day, fact_value, figure_value, money, months
 from kako.engine.figures import Run
 from kako.engine.inputs import Inputs
 from kako.engine.money import (
+    AllDone,
     DebtSchedule,
     Holding,
     PlanLine,
@@ -164,6 +165,7 @@ class MoneyScreen:
     debts: tuple[DebtView, ...]
     standing: StandingView
     milestones: tuple[MilestoneView, ...]
+    all_done: str | None  # when everything is, once what a month leaves over goes on
     moments: tuple[MomentView, ...]
     decisions: tuple[DecisionLine, ...]  # in force, newest first
 
@@ -341,6 +343,16 @@ def moments(
     return tuple(sorted(found, key=lambda m: (m.on, m.title)))
 
 
+def _all_done(found: AllDone | None) -> str | None:
+    if found is None:
+        return None
+    what = "everything is paid and filled" if found.goal is None else f"“{found.goal}” is reached"
+    return (
+        "These dates count only the plan's monthly amounts. What a month leaves over goes on too, "
+        f"and with it {what} by {day(found.on)}."
+    )
+
+
 def money_screen(
     facts: Sequence[FactRow], entities: Sequence[EntityRow], household_id: uuid.UUID, on: date
 ) -> MoneyScreen:
@@ -402,6 +414,7 @@ def money_screen(
             MilestoneView(m.kind, m.on, months(m.months), m.name, m.on_track)
             for m in view.milestones
         ),
+        all_done=_all_done(view.all_done),
         moments=moments(snapshot, facts, by_id),
         decisions=(),
     )
