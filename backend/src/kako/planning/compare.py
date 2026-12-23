@@ -142,7 +142,7 @@ def _label(o: Outcome) -> str:
         "debt_interest": f"{o.name} interest",
         "interest_total": "Interest on every debt",
         "emergency_fund": "Emergency fund at its target",
-        "goal_reached": f"{o.name} reached",
+        "goal_reached": f"Goal reached: {o.name}",
         "unplanned": "Left unplanned a month",
     }[o.kind]
 

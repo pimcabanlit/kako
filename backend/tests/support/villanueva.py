@@ -1,7 +1,8 @@
 """The worked example's household (docs/data-model.md, "Worked example: a new job") as fact rows in
 memory, built from the demo files (`data/demo-household/`) the way the loader writes them: the seed,
 then every change through `through`, each a replacement or a new fact. So the engine tests and the
-demo data can't drift apart.
+demo data can't drift apart. `build` does the same for any household in files, such as the family
+with a mother abroad (`FAMILY_DIR`), its real months included.
 """
 
 from __future__ import annotations
@@ -27,8 +28,10 @@ class Villanueva:
     ids: dict[str, uuid.UUID] = field(default_factory=dict)
 
 
-def build(through: datetime | None = datetime(2027, 1, 1, tzinfo=UTC)) -> Villanueva:
-    demo = read_demo()
+def build(
+    through: datetime | None = datetime(2027, 1, 1, tzinfo=UTC), demo: DemoHousehold | None = None
+) -> Villanueva:
+    demo = demo or read_demo()
     h = Villanueva(demo)
     for e in demo.entities:
         h.ids[e.key] = uuid.uuid4()
@@ -78,4 +81,21 @@ def build(through: datetime | None = datetime(2027, 1, 1, tzinfo=UTC)) -> Villan
                 old, valid_to=new.valid_from, replaced_by=new.id, status="replaced"
             )
         h.facts.append(new)
+    kinds = {e.key: e.kind for e in demo.entities}
+    for month in demo.months:
+        if through is not None and month.recorded_at <= through:
+            h.facts += [
+                fact(
+                    h.ids[key],
+                    f"{kinds[key]}.actual",
+                    amount,
+                    month.first.isoformat(),
+                    valid_to=month.end,
+                    recorded_at=month.recorded_at.astimezone(UTC),
+                    source_kind="statement",
+                    source_ref=month.source_ref,
+                    proposal_id=uuid.uuid4(),
+                )
+                for key, amount in month.actuals
+            ]
     return h

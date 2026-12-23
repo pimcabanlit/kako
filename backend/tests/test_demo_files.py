@@ -135,9 +135,9 @@ def test_a_change_names_a_known_entity_and_person(folder: Path) -> None:
         read_demo(folder)
 
 
-def test_a_change_is_decided_by_a_known_person(folder: Path) -> None:
+def test_a_change_is_decided_by_an_adult(folder: Path) -> None:
     _edit(folder / "changes.csv", "plan-v2,,mara,", "plan-v2,,lola,")
-    with pytest.raises(DemoDataError, match="change 1 decided by unknown person"):
+    with pytest.raises(DemoDataError, match="change 1 isn't decided by an adult"):
         read_demo(folder)
 
 

@@ -1,0 +1,5 @@
+date,description,amount
+2026-07-01,Opening balance,174600.00
+2026-07-31,Interest (2% a month),3492.00
+2026-07-31,Payment,-9000.00
+2026-07-31,Closing balance,169092.00

@@ -1,0 +1,22 @@
+date,entity,description,amount
+2026-09-03,rent,Rent,9000.00
+2026-09-04,school,"Tuition, monthly",4000.00
+2026-09-05,mara_pay,"From Mara, exchanged and sent home",37480.00
+2026-09-06,food,Groceries,4190.00
+2026-09-08,medicine,Lola's maintenance medicine,2070.75
+2026-09-09,food,"Rice, half a sack",985.25
+2026-09-10,transport,Fares and fuel,1720.25
+2026-09-11,school,Class project and field trip,350.00
+2026-09-12,utilities,Electricity,4061.81
+2026-09-13,food,Market and groceries,4390.00
+2026-09-14,utilities,Water,619.19
+2026-09-15,jun_pay,"Jun's pay, first half",12000.00
+2026-09-16,carlo_share,Carlo's share,6000.00
+2026-09-18,utilities,Internet,1699.00
+2026-09-20,food,Groceries,3900.75
+2026-09-21,utilities,Phone load,600.00
+2026-09-23,food,"Rice, half a sack",914.75
+2026-09-24,medicine,Lola's medicine and checkup,2029.25
+2026-09-25,transport,Fares and fuel,1519.75
+2026-09-27,food,Market and groceries,3859.25
+2026-09-30,jun_pay,"Jun's pay, second half",12000.00

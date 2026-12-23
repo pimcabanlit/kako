@@ -628,11 +628,13 @@ async def _connected(work: Callable[[AsyncConnection], Awaitable[int]]) -> int:
 
 
 async def _demo_load(through: datetime | None, folder: Path | None) -> int:
+    from kako.db.fact_store import FactStoreError
     from kako.demo.files import DEMO_DIR, DemoDataError, read_demo
     from kako.demo.load import DemoLoadError, load_demo
 
+    folder = folder or DEMO_DIR
     try:
-        demo = read_demo(folder or DEMO_DIR)
+        demo = read_demo(folder)
     except DemoDataError as exc:
         print(f"The demo files don't fit the data model: {exc}", file=sys.stderr)
         return 1
@@ -640,12 +642,16 @@ async def _demo_load(through: datetime | None, folder: Path | None) -> int:
     async def work(conn: AsyncConnection) -> int:
         try:
             household_id = await load_demo(conn, demo, through=through)
-        except DemoLoadError as exc:
-            print(str(exc), file=sys.stderr)
+        except (DemoLoadError, FactStoreError) as exc:
+            print(f"Nothing loaded: {exc}", file=sys.stderr)
             return 1
         applied = sum(1 for c in demo.changes if through is not None and c.recorded_at <= through)
+        kept = [m for m in demo.months if through is not None and m.recorded_at <= through]
+        months = f" and {len(kept)} months that are over" if kept else ""
         print(f"Loaded {demo.household.name} ({household_id}): {len(demo.facts)} seed facts, "
-              f"{applied} approved changes.")  # fmt: skip
+              f"{applied} approved changes{months}.")  # fmt: skip
+        if folder.resolve() != DEMO_DIR:
+            print(f"Answers read this household's documents with KAKO_DOCUMENTS_DIR={folder}")
         return 0
 
     return await _connected(work)

@@ -203,6 +203,7 @@ uv run kako migrate                       # Alembic upgrade to the latest schema
 uv run kako api                           # /api/v1 on 127.0.0.1:8000 (loopback only: no sign-in yet); /api/v1/health, /api/v1/sessions (turns, trace), /api/v1/plans (each with its why, /accept: an adult takes an option and says why, and /compare: its options beside today's plan), /api/v1/timeline, /api/v1/decisions, /api/v1/metrics (and /metrics/meko), /api/v1/money, docs at /api/v1/docs
 uv run kako check-models                  # the provider's settings, sign-in (Claude: KAKO_ANTHROPIC_API_KEY; Foundry: Entra ID), one tiny call per model; exit 1 on a FAIL
 uv run kako demo load --through 2026-12-01T12:00+08:00   # the demo household: its seed, then each approved change up to then
+uv run kako demo load --data ../data/homecoming/family --through 2026-12-03T20:00+08:00   # the family with a mother abroad and its six real months, in a database of its own (the app reads one household); set KAKO_DOCUMENTS_DIR to the same folder before asking about them
 uv run kako validate                      # V-01 to V-08, V-16, V-18 and V-19 over the household's facts; exit 1 on any (--household)
 uv run kako proposals list                # what waits for the household (--status pending|approved|rejected|expired|all, --household)
 uv run kako proposals approve <id>… --by Mara   # approve together and write what each names, offer what is now ready to share, then Meko upkeep (--no-meko; --confirm-promotion: a promotion's second yes); again changes nothing (reject: the same)
@@ -318,7 +319,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `db/plan_store.py` keeps a turn's what-ifs (a scenario, its overrides,
   its run, and the `agent_step` rows that ran it then name it; the tools write nothing) and the plan
   it proposes (recommendations per option with their sources, reconciliation), in one transaction; `demo/` the demo household (`files.py` reads and checks
-  `data/demo-household/`, `load.py` loads it through the fact store, each change as an approved
+  `data/demo-household/` and the second family's `data/homecoming/family/`, its months added up from their rows, `load.py` loads it through the fact store, each change as an approved
   proposal and then its write). `planning/reconcile.py` holds the reconciliation rules: the
   specialists' asks together through the engine, over-allocation, opposite moves and missed goal
   dates, and the same rules on one split; `planning/why.py` how the plan screen explains a plan in
@@ -555,7 +556,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   accepted through the API (the facts, the decision, the plan before it replaced, twice the same) and
   every refusal;
   `test_demo_files.py` the demo files and each mistake they can hold (the three decisions of
-  Sessions 1 to 3 among them);
+  Sessions 1 to 3 among them); `test_family.py` the family with a mother abroad (`data/homecoming/family/`): its
+  months added up, its books balanced to the centavo, each mistake in a month's file, and the three dates its
+  numbers give, and `tests/integration/test_family.py` the same in Postgres, once its months are approved;
   `tests/integration/test_demo_load.py` the demo loaded into Postgres: every rule passes, its figures
   there are the worked example's (also as known at an earlier time), a run's round trip and the commands;
   `tests/integration/test_fact_store.py` each status transition, the rules on each write and the

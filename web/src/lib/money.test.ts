@@ -36,7 +36,7 @@ test("months and moments in words", () => {
   assert.equal(momentWhen({ on: "2026-12-01", month_only: false }, day), "day 2026-12-01");
   assert.equal(milestoneTitle({ kind: "debt_paid", name: "Credit card" }), "Credit card paid off");
   assert.equal(milestoneTitle({ kind: "emergency_fund", name: "Emergency fund" }), "Emergency fund at its target");
-  assert.equal(milestoneTitle({ kind: "goal_reached", name: "House fund" }), "House fund reached");
+  assert.equal(milestoneTitle({ kind: "goal_reached", name: "House fund" }), "Goal reached: House fund");
 });
 
 test("a long schedule shows its first year until asked for all of it", () => {
