@@ -80,12 +80,12 @@ export type Track = {
 const days = (when: When | undefined): string[] => (when?.on ? [when.on] : []);
 
 /** One line of months that every one of these days fits on. Null when there are none. */
-export function trackAcross(isos: readonly string[]): Track | null {
+export function trackAcross(isos: readonly string[], most = 4): Track | null {
   if (isos.length === 0) return null;
   const all = isos.map(monthsOf);
   const from = Math.floor(Math.min(...all)) - 1;
   const to = Math.ceil(Math.max(...all)) + 1;
-  return { at: (iso) => (monthsOf(iso) - from) / (to - from), ticks: ticksBetween(from, to, 4) };
+  return { at: (iso) => (monthsOf(iso) - from) / (to - from), ticks: ticksBetween(from, to, most) };
 }
 
 /** The date screen's line: every answer, with the day the household set, so each look's dot can be
