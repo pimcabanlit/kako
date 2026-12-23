@@ -21,8 +21,8 @@ is why a result is a count of what people said, never a chance.
 from __future__ import annotations
 
 import uuid
-from collections.abc import AsyncIterator, Iterable
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final, cast
@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from kako.db.hold import hold
 from kako.db.lesson_store import read_lessons, withdrawn_by_owner
+from kako.db.meko_log import DbCallLog
 from kako.db.models import MekoLink, Proposal
 from kako.facts.proposals import parse_promote
 from kako.health import safe_error
@@ -100,7 +101,6 @@ async def open_shared(
     engine: AsyncEngine, settings: Settings, *, max_calls: int
 ) -> AsyncIterator[Meko]:
     """The shared datapack, every call counted in `meko_call`."""
-    from kako.db.meko_log import DbCallLog
     from kako.meko.mcp import open_meko
 
     shared = shared_settings(settings)
@@ -143,6 +143,25 @@ async def find_lessons(
     for words in ("A way to pay", "Withdrawn: a way to pay", "How a lesson went:"):
         docs += _docs(await _search(meko, conversation_id, f"{words} {about}"))
     return for_bill(gather(docs), place, bill)
+
+
+def family_lessons(
+    engine: AsyncEngine,
+    open_shared: Callable[[DbCallLog, int], AbstractAsyncContextManager[Meko | None]],
+    household_id: uuid.UUID,
+    session_id: uuid.UUID | None = None,
+) -> Callable[[str, str], Awaitable[tuple[Found, ...]]]:
+    """What a turn asks when someone brings up a bill (`agents.bills`): the family's lessons for a
+    kind of bill at a place, its Meko calls counted under the session."""
+
+    async def find(place: str, bill: str) -> tuple[Found, ...]:
+        try:
+            async with open_shared(DbCallLog(engine, session_id), FIND_CALLS) as meko:
+                return () if meko is None else await find_lessons(meko, household_id, place, bill)
+        except LessonsOff as exc:
+            raise MekoError(str(exc)) from None
+
+    return find
 
 
 # --- Keeping the shared datapack in line ---------------------------------------------------------
@@ -388,6 +407,7 @@ __all__ = [
     "MAX_CALLS",
     "LessonReport",
     "LessonsOff",
+    "family_lessons",
     "find_lessons",
     "lessons_owed",
     "open_shared",

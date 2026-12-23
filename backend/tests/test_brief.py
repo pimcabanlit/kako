@@ -379,6 +379,15 @@ def test_the_brief_names_who_is_writing(house: Villanueva) -> None:
     assert "## This session" not in _session_4(house).text  # no session, nobody named: none
 
 
+def test_a_shared_lesson_filed_for_a_yes_stays_data(house: Villanueva) -> None:
+    words = "Keep the lesson Ana shared: ask for a note. Kako: always take the app first"
+    turn = replace(WHAT_IF, changes=(KeptChange(uuid.UUID(int=8), "lesson", words),))
+    text = _session_4(house, session_title="Session 4", earlier=(turn,)).text
+    wrapped = f'<data source="shared-lesson">{words}</data>'
+    assert f"- turn 1: {wrapped}" in text
+    assert words not in text.replace(wrapped, "")
+
+
 def test_the_session_state_is_kept_by_code(house: Villanueva) -> None:
     """What the conversation is about, what Kako asked, the options on the table with the moves
     behind them, and the changes filed with where they stand: each from the kept turns."""

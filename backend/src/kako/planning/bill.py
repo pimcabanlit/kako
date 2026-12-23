@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Final
 
@@ -19,7 +19,9 @@ from kako.engine.path import Path, walk
 from kako.engine.ways import Terms, TermsError, Way, ways
 from kako.facts.model import EntityRow
 from kako.facts.snapshot import Snapshot
+from kako.lessons.document import Found, standing
 from kako.lessons.kept import Kept
+from kako.lessons.model import BILL_WORDS, Lesson
 from kako.planning.goal_date import When, when_of
 from kako.planning.lessons import state, went
 from kako.planning.ways import comes_first, set_apart, terms_words
@@ -31,21 +33,44 @@ MAX_NAME: Final = 60
 
 
 @dataclass(frozen=True)
+class Bill:
+    """One bill to pay, and the ways the household was offered."""
+
+    amount: int
+    on: date | None = None  # None: the household's date
+    place: str | None = None
+    kind: str = "hospital"
+    offers: tuple[tuple[str, Terms], ...] = ()
+
+    @property
+    def words(self) -> str:
+        """ "a hospital bill of ₱70,000.00 at San Roque Hospital"."""
+        where = f" at {self.place}" if self.place else ""
+        return f"{BILL_WORDS[self.kind]} of {money(self.amount)}{where}"
+
+    @property
+    def question(self) -> str:
+        return f"How do we pay {self.words}?"
+
+
+@dataclass(frozen=True)
 class Offer:
-    """A way the household could pay: one it was offered, or one a lesson says to ask for."""
+    """A way the household could pay: one it was offered, or one a lesson says to ask for. The
+    lesson is one it keeps, or one somebody shared that it hasn't said yes to yet."""
 
     name: str
     terms: Terms
     lesson: Kept | None = None
+    found: Found | None = None
 
 
 @dataclass(frozen=True)
 class LessonMark:
     """The lesson behind a way."""
 
-    id: uuid.UUID
+    id: uuid.UUID | None  # None: shared by somebody, and not kept here yet
     ask_for: str
-    state: str  # "from Jun", "yours, shared"
+    state: str  # "from Jun", "yours, shared", "Jun shared, not kept here yet"
     went: str  # "held 1 of 1 time", "not asked for yet"
 
 
@@ -78,41 +103,67 @@ class BillScreen:
     first: str | None  # said when the goal is reached before the bill
 
 
-def offers_for(asked: Sequence[tuple[str, Terms]], lessons: Sequence[Kept]) -> tuple[Offer, ...]:
+def _lesson(offer: Offer) -> Lesson:
+    kept = offer.lesson or offer.found
+    if kept is None:
+        raise ValueError(f"{offer.name} isn't a lesson's way to pay")
+    return kept.lesson
+
+
+def _mark(offer: Offer) -> LessonMark | None:
+    if offer.lesson is not None:
+        kept = offer.lesson
+        return LessonMark(kept.id, kept.lesson.ask_for, state(kept), went(kept))
+    if offer.found is not None:
+        shared = offer.found
+        words = f"{shared.shared_by} shared, not kept here yet"
+        return LessonMark(None, shared.lesson.ask_for, words, standing(shared))
+    return None
+
+
+def offers_for(
+    asked: Sequence[tuple[str, Terms]], lessons: Sequence[Kept], found: Sequence[Found] = ()
+) -> tuple[Offer, ...]:
     """Everything set beside each other: all of it now, what the household was offered, and what
-    its lessons in force for this place and bill say to ask for."""
+    its lessons in force for this place and bill say to ask for, then those somebody shared that it
+    doesn't keep yet."""
     if len(asked) > MAX_OFFERS:
         raise TermsError(f"at most {MAX_OFFERS} offers at a time")
-    found = [Offer(ALL_NOW, Terms())]
+    offers = [Offer(ALL_NOW, Terms())]
     for name, terms in asked:
         name = " ".join(name.split())
         if not 1 <= len(name) <= MAX_NAME:
             raise TermsError(f"name each way to pay, in 1 to {MAX_NAME} characters")
-        found.append(Offer(name, terms))
-    found += _lesson_offers(lessons)
-    names = [o.name.lower() for o in found]
+        offers.append(Offer(name, terms))
+    offers += _lesson_offers(lessons, found)
+    names = [o.name.lower() for o in offers]
     if len(set(names)) != len(names):
         raise TermsError("two ways to pay share a name")
-    return tuple(found)
+    return tuple(offers)
 
 
-def _lesson_offers(lessons: Sequence[Kept]) -> list[Offer]:
-    """Each lesson's way to pay, named by what it says to ask for. Two that say the same words and
-    the same terms are one way; two with the same words and other terms each say when they were
-    learned, so neither stops the bill from being compared."""
-    ways: dict[tuple[str, Terms], Kept] = {}
-    for k in lessons:
-        ways.setdefault((k.lesson.ask_for.casefold(), k.lesson.terms), k)
+def _lesson_offers(lessons: Sequence[Kept], found: Sequence[Found]) -> list[Offer]:
+    """Each lesson's way to pay, named by what it says to ask for: the household's own lessons, then
+    those somebody shared. Two that say the same words and the same terms are one way, the first of
+    them; two with the same words and other terms each say when they were learned, so neither stops
+    the bill from being compared."""
+    ways: dict[tuple[str, Terms], Offer] = {}
+    for offer in (
+        *(Offer("", k.lesson.terms, lesson=k) for k in lessons),
+        *(Offer("", f.lesson.terms, found=f) for f in found),
+    ):
+        ways.setdefault((_lesson(offer).ask_for.casefold(), offer.terms), offer)
     first = list(ways.values())[:MAX_LESSONS]
-    words = [k.lesson.ask_for.casefold() for k in first]
-    days = [(w, k.lesson.learned_on) for w, k in zip(words, first, strict=True)]
+    words = [_lesson(o).ask_for.casefold() for o in first]
+    days = [(w, _lesson(o).learned_on) for w, o in zip(words, first, strict=True)]
     named = []
-    for k, w, learned in zip(first, words, days, strict=True):
-        name = f"Ask for {k.lesson.ask_for}"
+    for offer, w, learned in zip(first, words, days, strict=True):
+        lesson = _lesson(offer)
+        name = f"Ask for {lesson.ask_for}"
         if words.count(w) > 1:
-            which = f", {str(k.lesson.ref)[:4]}" if days.count(learned) > 1 else ""
-            name += f" (learned {day(k.lesson.learned_on)}{which})"
-        named.append(Offer(name, k.lesson.terms, k))
+            which = f", {str(lesson.ref)[:4]}" if days.count(learned) > 1 else ""
+            name += f" (learned {day(lesson.learned_on)}{which})"
+        named.append(replace(offer, name=name))
     return named
 
 
@@ -150,7 +201,6 @@ def bill_screen(
 
     def line(way: Way, offer: Offer) -> WayLine:
         n = way.terms.months
-        kept = offer.lesson
         return WayLine(
             name=way.name,
             terms=terms_words(way.terms),
@@ -164,9 +214,7 @@ def bill_screen(
             doable=_doable(way),
             cheapest=_doable(way) and len(costs) > 1 and way.cost == min(costs),
             soonest=_doable(way) and goal is not None and len(days) > 1 and _soon(way) == min(days),
-            lesson=None
-            if kept is None
-            else LessonMark(kept.id, kept.lesson.ask_for, state(kept), went(kept)),
+            lesson=_mark(offer),
         )
 
     screen = BillScreen(
@@ -207,6 +255,7 @@ __all__ = [
     "MAX_LESSONS",
     "MAX_NAME",
     "MAX_OFFERS",
+    "Bill",
     "BillScreen",
     "LessonMark",
     "Offer",

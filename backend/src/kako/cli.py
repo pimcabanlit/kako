@@ -1396,7 +1396,7 @@ async def _ask(
     use_meko: bool,
     by: str | None = None,
 ) -> int:
-    from contextlib import AsyncExitStack
+    from contextlib import AsyncExitStack, suppress
 
     from sqlalchemy import select
 
@@ -1409,6 +1409,7 @@ async def _ask(
     from kako.db.engine import make_engine
     from kako.db.meko_log import DbCallLog
     from kako.db.models import Household
+    from kako.lessons.share import LessonsOff, family_lessons, shared_settings
     from kako.meko.client import MekoError
     from kako.meko.mcp import open_meko
 
@@ -1435,6 +1436,13 @@ async def _ask(
                 if speaker is None:
                     print(f"No one called {by} in the household.", file=sys.stderr)
                     return 1
+        family = None
+        if use_meko:
+            with suppress(LessonsOff):  # no shared datapack: nobody else's lessons to find
+                shared = shared_settings(settings)
+                family = family_lessons(
+                    engine, lambda log, most: open_meko(shared, log, max_calls=most), chosen
+                )
         async with AsyncExitStack() as stack:
             calls = DbCallLog(engine)
             meko = (
@@ -1455,6 +1463,7 @@ async def _ask(
                 seed=seed,
                 call_log=calls,
                 speaker=speaker,
+                family=family,
             )
         print(render_answer(asked, settings))
         return 0
@@ -2354,7 +2363,7 @@ async def _bill(
     try:
         bill = read_bill(amount)
         asked = [("All of it now", Terms())]
-        asked += [(name, read_terms(*terms)) for name, *terms in offers]
+        asked += [(name, read_terms(*terms, bill=bill)) for name, *terms in offers]
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 1

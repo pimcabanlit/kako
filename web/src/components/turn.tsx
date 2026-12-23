@@ -8,6 +8,7 @@ import { AcceptOption } from "@/components/accept-option";
 import type { Loaded } from "@/components/app-shell";
 import { AnswerLabels, CalculationCard, ScenarioCard, SourceChips } from "@/components/answer-parts";
 import { ApprovalCard } from "@/components/approval-card";
+import { BillCard } from "@/components/bill-ways";
 import { BeforeAfter, ComparePanels, useCompare, useMonthsOpen } from "@/components/compare-view";
 import { LiveWorking, Working } from "@/components/working";
 import { blocks, bolded, optionParts, parseChange, splitLabel } from "@/lib/text";
@@ -283,6 +284,9 @@ export function KakoAnswer({
             ))}
           </div>
         )}
+        {(answer.bills ?? []).map((bill) => (
+          <BillCard key={bill.ref} bill={bill} sessionId={answer.session_id} seed={answer.seed} />
+        ))}
         {answer.options.length > 0 && (
           <div className={`grid gap-3 ${answer.options.length > 1 ? "lg:grid-cols-2" : ""}`}>
             {answer.options.map((o) => (
@@ -307,8 +311,19 @@ export function KakoAnswer({
         )}
         {answer.replan && <ReplanPanel replan={answer.replan} />}
         {answer.resolution && <ResolutionPanel resolution={answer.resolution} />}
-        {answer.changes.length > 0 && (
-          <ApprovalCard changes={answer.changes} proposals={proposals} onDecided={onDecided} />
+        {[
+          answer.changes.filter((c) => c.kind !== "lesson"),
+          ...answer.changes.filter((c) => c.kind === "lesson").map((c) => [c]),
+        ].map(
+          (changes) =>
+            changes.length > 0 && (
+              <ApprovalCard
+                key={changes[0].proposal_id}
+                changes={changes}
+                proposals={proposals}
+                onDecided={onDecided}
+              />
+            ),
         )}
         {answer.not_proposed.length > 0 && (
           <div role="note" className="rounded-xl border border-rose/40 bg-rose-soft px-3 py-2 text-[13.5px] text-rose">

@@ -10,9 +10,10 @@ parts.
 from __future__ import annotations
 
 import uuid
+from datetime import date
 from typing import TYPE_CHECKING, Final, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from kako.agents.answers import DOCUMENT, FILE, Citation, TurnAnswer
 from kako.agents.present import figure_value, money
@@ -27,6 +28,7 @@ from kako.upkeep.sentences import PHRASES
 
 if TYPE_CHECKING:
     from kako.agents.ask import Asked
+    from kako.agents.bills import Compared
     from kako.agents.calculator import Calculation
     from kako.agents.scenarios import Change
     from kako.agents.tools import TurnState, WhatIf
@@ -157,6 +159,80 @@ class CalculationOut(BaseModel):
     result: str
 
 
+class _FromScreen(BaseModel):
+    model_config = ConfigDict(from_attributes=True)  # read off `planning/bill.py`'s screen
+
+
+class WhenOut(_FromScreen):
+    """The day a goal is reached, or why there is none."""
+
+    on: date | None
+    within: str | None
+    why_not: str | None
+
+
+class LessonMarkOut(_FromScreen):
+    id: uuid.UUID | None  # null: shared by somebody, and not kept here yet
+    ask_for: str
+    state: str
+    went: str
+
+
+class WayOut(_FromScreen):
+    """One way to pay a bill, beside the others."""
+
+    name: str
+    terms: str
+    now: str
+    payment: str | None
+    months: str | None
+    cost: str
+    free: bool
+    when: WhenOut
+    later: int | None
+    doable: bool
+    cheapest: bool
+    soonest: bool
+    lesson: LessonMarkOut | None
+
+
+class BillOut(_FromScreen):
+    on: date
+    amount: str
+    goal: str | None
+    target: date | None
+    without: WhenOut | None
+    ways: list[WayOut]
+    apart: str | None
+    first: str | None  # said when the goal is reached before the bill
+
+
+class AskedOfferOut(_FromScreen):
+    name: str
+    down: str
+    months: str
+    monthly: str
+    kept: str
+
+
+class AskedBillOut(BaseModel):
+    """The bill as the bill screen's form takes it, so it opens there as it was asked here."""
+
+    amount: str
+    on: date | None
+    place: str
+    kind: str
+    offers: list[AskedOfferOut]
+
+
+class ComparedBillOut(BaseModel):
+    """A bill the turn compared (`agents.bills`): the ways beside each other, nothing saved."""
+
+    ref: str  # B1
+    asked: AskedBillOut
+    screen: BillOut
+
+
 class TurnOut(BaseModel):
     session_id: uuid.UUID
     seed: str
@@ -180,6 +256,7 @@ class TurnOut(BaseModel):
     sources: list[SourceOut] = []
     scenarios: list[ScenarioOut] = []
     calculations: list[CalculationOut] = []
+    bills: list[ComparedBillOut] = []  # the ways to pay the answer cites
 
 
 GENERAL: Final = "General information"
@@ -266,12 +343,27 @@ def calculation_shown(calc: Calculation) -> CalculationOut:
     )
 
 
+def bill_shown(compared: Compared) -> ComparedBillOut:
+    bill = compared.bill
+    return ComparedBillOut(
+        ref=compared.ref,
+        asked=AskedBillOut(
+            amount=money(bill.amount),
+            on=bill.on,
+            place=bill.place or "",
+            kind=bill.kind,
+            offers=[AskedOfferOut.model_validate(o) for o in compared.typed],
+        ),
+        screen=BillOut.model_validate(compared.screen),
+    )
+
+
 def labels_of(answer: TurnAnswer, state: TurnState | None) -> list[str]:
     """The labels under a reply, from what it is and what it cites: General information,
     Scenario, nothing saved, Calculated, From your documents."""
     labels: list[str] = []
     if answer.kind in ("inform", "advise") and not any(
-        c.kind in ("figure", "fact", "history") for c in answer.sources
+        c.kind in ("figure", "fact", "history", "way", "lesson") for c in answer.sources
     ):
         labels.append(GENERAL)
     hypothetical = state is not None and any(
@@ -279,7 +371,7 @@ def labels_of(answer: TurnAnswer, state: TurnState | None) -> list[str]:
         for c in answer.sources
         if c.what_if is not None
     )
-    if hypothetical:
+    if hypothetical or any(c.kind == "way" for c in answer.sources):
         labels.append(SCENARIO)
     if any(c.kind == "calculation" for c in answer.sources):
         labels.append(CALCULATED)
@@ -357,6 +449,7 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
         )
     scenarios: list[ScenarioOut] = []
     calculations: list[CalculationOut] = []
+    bills: list[ComparedBillOut] = []
     if state is not None:
         cited_what_ifs = dict.fromkeys(
             c.what_if for c in answer.sources if c.what_if in state.what_ifs
@@ -371,6 +464,8 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
             for c in answer.sources
             if c.kind == "calculation" and c.source_id in state.calculations
         ]
+        cited_bills = {c.source_id.partition("-")[0] for c in answer.sources if c.kind == "way"}
+        bills = [bill_shown(b) for ref, b in state.bills.items() if ref in cited_bills]
     conversation = asked.conversation_id
     in_meko = conversation is not None and not conversation.startswith(LOCAL_PREFIX)
     return TurnOut(
@@ -411,4 +506,5 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
         sources=[_source_out(c) for c in answer.sources],
         scenarios=scenarios,
         calculations=calculations,
+        bills=bills,
     )

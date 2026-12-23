@@ -646,6 +646,12 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    others, and a lesson's whole life on screen, from the words it came from to the decision marked to
    revisit once it is withdrawn. Tests: the screen's words and refusals (`test_bill.py`), and Jun's lesson
    deciding Carlo's bill between two databases through the API (`tests/integration/test_bill_api.py`).
+   The conversation's part built Dec 23: `compare_ways_to_pay` (`agents/bills.py`; docs/architecture.md, "A
+   bill in a session"). Carlo asks how to pay the hospital, and Jun's way is one of the rows, worked out on
+   Carlo's own facts and held for Carlo's yes. Tests: each refusal a model could cause
+   (`test_agents_bills.py`), and the whole of it between two databases through the API, asked twice, kept,
+   refused and withdrawn (`tests/integration/test_bill_chat.py`), with a scripted model. How a real model
+   uses the tool is not measured yet: it is one of task 7's recordings.
 6. **Turns that survive a crash (Jan 5).** Done when: a turn killed between model calls finishes without
    paying for the finished calls again.
 7. **Every plan tried, and one honest table (Jan 5 to 8).** Done when: the options Kako shows are set

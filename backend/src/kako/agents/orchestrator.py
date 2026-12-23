@@ -41,6 +41,7 @@ from kako.agents.answers import (
     SpecialistProposal,
     TurnAnswer,
 )
+from kako.agents.bills import bill_tool, bills_apply
 from kako.agents.brief import data
 from kako.agents.calculator import calculate_tool
 from kako.agents.chat import ToolSpec
@@ -429,6 +430,7 @@ async def answer_turn(manager: ModelManager, turn: TurnContext, state: TurnState
     """The orchestrator's checked answer to the household's message."""
     asked = AskedSpecialists()
     reconciler = Reconciler(state, lambda: [p for p in asked.proposals if p is not None])
+    bills = bills_apply(state)
     tools = [
         *read_tools(state),
         decisions_tool(state),
@@ -438,6 +440,7 @@ async def answer_turn(manager: ModelManager, turn: TurnContext, state: TurnState
         document_tool(state),
         calculate_tool(state, PATH),
         reconciler.split_tool(what_if_tool(state, PATH, changes=True)),
+        *([bill_tool(state)] if bills else []),
         *(_ask_tool(manager, turn, state, s, asked) for s in SPECIALISTS),
         proposal_tool(state),
         answer_tool(state, asked, reconciler),
@@ -451,7 +454,7 @@ async def answer_turn(manager: ModelManager, turn: TurnContext, state: TurnState
         agent="orchestrator",
         path=PATH,
         tier="strong",
-        system=role_prompt("orchestrator"),
+        system=role_prompt("orchestrator", *(("bills",) if bills else ())),
         user=user,
         tools=tools,
         history=state.history.messages if state.history is not None else (),

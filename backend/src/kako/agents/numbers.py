@@ -16,17 +16,19 @@ any other number written in digits, and a spelled-out number with a unit ("nine 
 - a figure of a run on another date (`get_figures_on`), a value Kako held over time that
   `get_history` read, and a calculation's result, inputs and the numbers in its formula
   (`calculate`);
-- a number in a document the answer cites (`doc:`): a statement or a reference document, read
-  with `read_document` or found by Meko (the brief's `K1`, a search's). Only when cited, so the
-  answer says where it comes from.
+- a bill compared this turn (`agents.bills`): its amount, what each way to pay it asks for and
+  costs, the day each brings the goal that waits, and how far apart code found them;
+- a number in a lesson the answer cites (`lesson:`), or in a document it cites (`doc:`): a
+  statement or a reference document, read with `read_document` or found by Meko (the brief's `K1`,
+  a search's). Only when cited, so the answer says where it comes from.
 
 A negative figure matches its amount ("₱5,050.00 more than the surplus" for -₱5,050.00).
 Written at a lower precision a value is rounded half up to it ("2.1 months", "₱12,460").
 Never a match: a number run into letters (`W1`), a number with a multiplier (`150k`, `₱2M`,
 "12 thousand"), or one written with more than 6 decimals. Agents write numbers as the tools show
 them. A specialist's summary, which the orchestrator reads, may name the turn's own refs exactly
-(`debt1-W1`, `figure:debt1-W1:<ref>`, `fact:<ref>`, and the brief's `D1`, `P1`, `M1`, `K1`); the
-reply, the options and the reason may not.
+(`debt1-W1`, `figure:debt1-W1:<ref>`, `fact:<ref>`, and the brief's `D1`, `P1`, `M1`, `K1`, `L1`);
+the reply, the options and the reason may not.
 Other spelled-out numbers ("two options") aren't checked.
 
 The texts: the reply, each option's label and summary, the resolution's reason and each
@@ -44,6 +46,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Final
 
 from kako.agents.answers import Citation
+from kako.agents.bills import beside
 from kako.agents.checks import Number, Subject, TextCheck
 from kako.agents.tools import MESSAGE_CHARS, TurnState, said_amounts
 from kako.engine.figures import Figure
@@ -235,6 +238,38 @@ def _add_calculation(pool: Pool, state: TurnState, ref: str) -> None:
         pool.percent.setdefault(constant, name)
 
 
+def _add_bill(pool: Pool, state: TurnState, ref: str) -> None:
+    """A bill compared this turn: its amount, what each way asks for and costs, the day it brings
+    the goal, and how far apart they are, each worked out by the engine or by code from it."""
+    compared = state.bills[ref]
+    bill = f"bill:{ref}"
+    pool.refs |= {ref, bill}
+    pool.money.setdefault(Decimal(compared.bill.amount) / 100, bill)
+    pool.dates.setdefault(compared.screen.on, bill)
+    if compared.screen.without is not None and compared.screen.without.on is not None:
+        pool.dates.setdefault(compared.screen.without.on, bill)
+    if compared.screen.target is not None:
+        pool.dates.setdefault(compared.screen.target, bill)
+    for n, (way, line) in enumerate(zip(compared.ways, compared.screen.ways, strict=True)):
+        name = f"way:{compared.ref_of(n)}"
+        pool.refs |= {compared.ref_of(n), name}
+        for centavos in (way.now, way.payment, way.cost):
+            pool.money.setdefault(Decimal(centavos) / 100, name)
+        for share in (way.terms.down, way.terms.monthly, way.terms.kept):
+            pool.percent.setdefault(share * 100, name)
+        pool.months.setdefault(Decimal(way.terms.months), name)
+        pool.counts.setdefault(Decimal(way.terms.months), name)
+        if line.when.on is not None:
+            pool.dates.setdefault(line.when.on, name)
+        if line.later is not None:
+            pool.months.setdefault(Decimal(abs(line.later)), name)
+        if line.lesson is not None:  # "held 1 of 1 time, last tried on Jan 12, 2027"
+            _add_quoted(pool, line.lesson.went, name)
+    for b in beside(compared):
+        pool.money.setdefault(Decimal(b.more) / 100, f"way:{b.ref} beside way:{b.than}")
+        pool.months.setdefault(Decimal(b.later), f"way:{b.ref} beside way:{b.than}")
+
+
 def pool_of(state: TurnState, cited: Sequence[Citation] = ()) -> Pool:
     """Everything a number in this turn may match: the turn's run first, then each what-if in the
     order it ran, the snapshot's facts, the what-ifs' allocations, the household's own words."""
@@ -281,8 +316,10 @@ def pool_of(state: TurnState, cited: Sequence[Citation] = ()) -> Pool:
             pool.dates.setdefault(fact.valid_to, f"history:{ref}")
     for ref in state.calculations:
         _add_calculation(pool, state, ref)
-    for citation in cited:  # a document the answer cites: its numbers, under its ref
-        if citation.kind == "knowledge":
+    for ref in state.bills:
+        _add_bill(pool, state, ref)
+    for citation in cited:  # a document or a lesson the answer cites: its numbers, under its ref
+        if citation.kind in ("knowledge", "lesson"):
             _add_quoted(pool, citation.shown, citation.ref)
     # The brief's own refs (D1, P1, M1, K1), which a specialist's summary may name too.
     brief = state.brief
@@ -291,6 +328,7 @@ def pool_of(state: TurnState, cited: Sequence[Citation] = ()) -> Pool:
         ("proposal", brief.proposals),
         ("memory", brief.memories),
         ("doc", brief.knowledge),
+        ("lesson", brief.lessons),
     )
     for prefix, short_refs in named:
         pool.refs |= {r for ref in short_refs for r in (ref, f"{prefix}:{ref}")}

@@ -26,7 +26,16 @@ from kako.engine.figures import Figure
 from kako.planning.reconcile import Conflict
 
 SourceKind = Literal[
-    "figure", "fact", "decision", "memory", "knowledge", "conversation", "calculation", "history"
+    "figure",
+    "fact",
+    "decision",
+    "memory",
+    "knowledge",
+    "conversation",
+    "calculation",
+    "history",
+    "way",
+    "lesson",
 ]
 # A document Kako read from its own files (`read_document`) is cited as kind "knowledge" with
 # this prefix on its source id, and shown as a document, never as Meko's.

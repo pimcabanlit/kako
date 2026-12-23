@@ -65,12 +65,15 @@ def system_prompt(role: PromptName, brief: Brief) -> SystemPrompt:
     )
 
 
-def role_prompt(role: PromptName) -> SystemPrompt:
-    """The shared rules, then the role, with no brief: the orchestrator's system prompt, which stays
-    the same from turn to turn. Its brief comes after the conversation, in the turn's own message
-    (`agents.orchestrator`)."""
-    common, own = load_prompt("common"), load_prompt(role)
-    return SystemPrompt(f"{shared_rules()}\n\n{own.text}", (common.version, own.version))
+def role_prompt(role: PromptName, *more: PromptName) -> SystemPrompt:
+    """The shared rules, then the role (and what `more` adds to it), with no brief: the
+    orchestrator's system prompt, which stays the same from turn to turn. Its brief comes after the
+    conversation, in the turn's own message (`agents.orchestrator`)."""
+    common, own = load_prompt("common"), [load_prompt(name) for name in (role, *more)]
+    return SystemPrompt(
+        "\n\n".join([shared_rules(), *(p.text for p in own)]),
+        (common.version, *(p.version for p in own)),
+    )
 
 
 def proposal_tool(state: TurnState, specialist: Specialist, path: str, prefix: str) -> Tool:

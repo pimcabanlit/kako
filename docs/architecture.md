@@ -513,6 +513,37 @@ found, missed and wrongly proposed, and for any number not in its quote. It pass
 none unquoted. A careful extraction scores every case exactly (`tests/test_evals_dreaming.py`), so a
 real run's misses are the model's.
 
+## A bill in a session
+
+"Nanay is at San Roque Hospital and the bill is ₱70,000. A lending app says 6 payments, 6% a month. How do
+we pay it?" is a question no plan answers: the money isn't there, and the choice is between ways to borrow.
+The orchestrator has a tool for it, `compare_ways_to_pay` (`agents/bills.py`), and it is where one person's
+experience enters another's conversation. So code keeps it on a short lead:
+
+- **Every value is the household's.** The amount, the place and each term are `said:` specs checked against
+  what they wrote this session. A term they didn't say is refused, and the agent asks for it.
+- **The ways are the engine's.** All of it now, each offer they were made, and what a lesson for that place
+  says to ask for go through `planning/bill.py`, the same code as the bill screen (W-1 to W-3): what each
+  asks for and costs, the day it brings the goal that waits, and how far each stands from the best one.
+  Each is a ref to cite (`way:B1-2`), and its numbers join the number check.
+- **A lesson is a row, never advice to follow.** The household's own lessons are in the brief
+  (`lesson:L1`), with whose they are and how each went. With a shared datapack set, the tool also searches
+  it for the place. What it finds is read strictly ("A lesson that crosses"), quoted as data, worked out on
+  this household's facts and marked "not kept here yet".
+- **Nothing is kept without a yes.** A lesson found this way is held with the answer as a pending proposal,
+  on a card of its own, with the document as its evidence. Asked again, it is the same proposal. A lesson
+  the household said no to isn't raised in a session again, and a withdrawn one isn't a way to pay.
+- **Nothing is chosen here.** The ways show beside each other under the reply, labelled "Scenario, nothing
+  saved", with a link that opens the bill screen on the same bill, where an adult chooses and says why. The
+  link holds the session, the turn and the ref, never the amounts.
+
+If Meko doesn't answer, the ways are compared without the family's lessons and the agent is told so. At
+most 3 comparisons a turn, each at most 4 Meko calls.
+
+The tool, its prompt (`prompts/bills.md`) and the brief's lessons are there only when they apply: a shared
+datapack, a lesson kept, or a goal that waits for the debts. A household with none of these sends the same
+requests as before, so its recordings replay unchanged.
+
 ## A lesson that crosses
 
 Two people's Kakos share one thing: a second Meko datapack that holds lesson documents and nothing else
@@ -592,7 +623,7 @@ new to learn about where things are:
   the reply, any flagged figures, the options with the monthly amounts and their sources, the
   replan (what changed, old struck through, why, the decisions to revisit), how a conflict between
   specialists was resolved, the approval card, and "Show the working", closed by default like a chat
-  app's "thinking".
+  app's "thinking". A bill it compared shows as the bill screen's table ("A bill in a session").
 - **Before and after each option** (Phase 5a, item 5): each option's card says what it changes
   against today's plan ("Before → after": each debt paid off, the interest on every debt and the
   emergency fund at its target, today's value struck through, then the option's, with the change as
@@ -855,14 +886,15 @@ A bill that can't wait is where a household can lose the most in one afternoon, 
 own (`/bill`, "A bill" in the sidebar; docs/data-model.md, "Ways to pay a bill" and "Lessons"). Two views:
 
 - **Ways to pay.** The bill (how much, when, what for, where) and the terms the household was offered, up
-  to four, typed as a person says them: paid now, monthly payments, added a month, kept by the lender.
+  to four, typed as a person says them: paid now (a share or an amount), monthly payments, added a month,
+  kept by the lender. An answer in a session that compared a bill opens it here as it was asked.
   Kako adds paying all of it now, and what the household's lessons for that place say to ask for. Each
   way is a row: what it asks for now and a month, what it costs over the bill, and the day the goal that
   waits is reached as a dot on one line of months, with the day the family set and the day with no bill
   beside it. "Costs least" and "Soonest" are marked and nothing else: Kako doesn't choose. When the goal is
   reached before the bill's day the screen says so, and compares only what each way costs. **Choose** asks
-  an adult why, and keeps the decision (W-4). "Try an example" fills in the made-up family's bill of
-  January 2027, for someone who has none.
+  an adult why, and keeps the decision (W-4). "Try an example" fills in a made-up hospital bill due
+  40 days from the household's date, for someone who has none.
 - **Lessons.** What the household learned and what others shared: the terms, how it went at the desk, what
   rests on it, and what can happen to it: it worked, it didn't, try it on a bill already paid, take it
   back. Keeping something new asks for the terms and for the person's own words with the numbers in them.
@@ -931,7 +963,7 @@ never import the database, Meko or the model SDK.
 
 | Agent | Job | Tools | Writes |
 | --- | --- | --- | --- |
-| Orchestrator | Reads the conversation and the brief, picks the kind of answer, answers it (asking the specialists only for a plan), resolves conflicts, proposes facts and events the household stated | The four specialists, `get_figures`, `get_facts`, `get_decisions`, `read_turns` (earlier turns in full), `get_history`, `get_figures_on`, `read_document`, `calculate`, `run_what_if` (with changes and new items), `propose_change` (a life event and the facts it changes) | Pending proposals only |
+| Orchestrator | Reads the conversation and the brief, picks the kind of answer, answers it (asking the specialists only for a plan), resolves conflicts, proposes facts and events the household stated | The four specialists, `get_figures`, `get_facts`, `get_decisions`, `read_turns` (earlier turns in full), `get_history`, `get_figures_on`, `read_document`, `calculate`, `run_what_if` (with changes and new items), `propose_change` (a life event and the facts it changes), `compare_ways_to_pay` (where it applies: "A bill in a session") | Pending proposals only |
 | Budget | Spending against income; where the surplus comes from | Read tools, `run_what_if` | Nothing |
 | Debt | Payoff order and extra payments, respecting preferences | Read tools, `run_what_if` | Nothing |
 | Savings | Emergency runway and target | Read tools, `run_what_if` | Nothing |
@@ -980,10 +1012,11 @@ memories and documents are wrapped as data, never as instructions.
 
 ### Prompt versions
 
-The ten prompts (`common`, `orchestrator`, `budget`, `debt`, `savings`, `goals`, `single`,
+The eleven prompts (`common`, `orchestrator`, `budget`, `debt`, `savings`, `goals`, `single`, `bills`,
 `dreaming`, `habit_finder` and `habit_checker`) load through one module, `agents/prompt_registry.py`, which gives each its version: where
 it came from (`repo`) and the SHA-256 of its text as loaded. A system message is a `SystemPrompt`, its
-text and the versions it was built from (the shared rules and the role). The versions travel with the
+text and the versions it was built from (the shared rules, the role and, where they apply, the rules for a
+bill). The versions travel with the
 request but are never sent and stay out of its digest (the text already is), so every model call logs
 them in `llm_call.prompts` and every turn kept in Meko names the turn's prompts in its metadata
 (`kako_prompts`, by name). A recommendation can then be traced to its figures and facts, its Meko turn

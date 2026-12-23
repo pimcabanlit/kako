@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from kako.agents.chat import MESSAGE_OVERHEAD, Message, estimate_text_tokens
-from kako.agents.kept import KeptTurn, PastSession
+from kako.agents.kept import KeptChange, KeptTurn, PastSession
 from kako.agents.present import day
 from kako.agents.quoting import data, escape, plain
 
@@ -69,6 +69,14 @@ def user_text(turn: KeptTurn) -> str:
     )
 
 
+def filed(change: KeptChange, limit: int) -> str:
+    """A change filed for a yes, as a prompt names it. A lesson's words are somebody else's, from
+    another household, so they stay wrapped as data in every later turn."""
+    if change.kind == "lesson":
+        return data(change.shown, limit=limit, source="shared-lesson")
+    return plain(change.shown, limit)
+
+
 def reply_text(turn: KeptTurn) -> str:
     """Kako's reply to an earlier turn, as the household saw it: the reply, the options with the
     moves behind them, the changes filed for a yes."""
@@ -84,9 +92,7 @@ def reply_text(turn: KeptTurn) -> str:
             )
         parts.append("\n".join(lines))
     if turn.changes:
-        parts.append(
-            "Filed for a yes: " + "; ".join(plain(c.shown, 200) for c in turn.changes) + "."
-        )
+        parts.append("Filed for a yes: " + "; ".join(filed(c, 200) for c in turn.changes) + ".")
     if turn.replan:
         parts.append("(Code also showed the household what changed and why.)")
     return "\n\n".join(parts)
@@ -113,7 +119,7 @@ def digest_line(turn: KeptTurn) -> str:
         )
         line += f" Kako offered {labels}."
     if turn.changes:
-        line += " Filed for a yes: " + "; ".join(plain(c.shown, 120) for c in turn.changes) + "."
+        line += " Filed for a yes: " + "; ".join(filed(c, 120) for c in turn.changes) + "."
     if turn.asks:
         line += " Kako asked: " + data(turn.asks, limit=ASKS_CHARS, source="kako")
     return line
