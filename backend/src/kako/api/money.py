@@ -148,6 +148,7 @@ class MoneyOut(_Out):
     debts: list[DebtOut]
     standing: StandingOut
     milestones: list[MilestoneOut]
+    all_done: str | None
     moments: list[MomentOut]
     decisions: list[DecisionLineOut]
 

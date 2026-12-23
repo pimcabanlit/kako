@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { acceptState } from "./accept.ts";
 
-const choice = { decision_id: "d1", option: "B: split", words: "Cash first.", by: "Jun", on: "2026-12-01" };
+const choice = { decision_id: "d1", option: "B: split", words: "Cash first.", by: "Jun", on: "2026-12-01", goes_on: false };
 
 test("every option of a proposed plan can be accepted", () => {
   assert.equal(acceptState({ status: "proposed", accepted: null }, "A: card"), "open");

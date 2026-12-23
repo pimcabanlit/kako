@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -149,6 +149,13 @@ def _kind_rank(kind: str) -> int:
     return KIND_ORDER.index(kind) if kind in KIND_ORDER else len(KIND_ORDER)
 
 
+# The values that say more than their name does.
+SAID: Final[Mapping[tuple[str, str], str]] = {
+    ("plan.leftover", "next"): "the next debt, then savings",
+    ("plan.leftover", "keep"): "nowhere: it is kept",
+}
+
+
 def fact_value(fact: FactRow) -> str:
     """A fact's value in words: money as pesos, a rate as a percentage, a date in full."""
     value = fact.value
@@ -160,4 +167,4 @@ def fact_value(fact: FactRow) -> str:
         return f"{percent:f}% {period}"
     if isinstance(value, date):
         return day(value)
-    return str(value)
+    return SAID.get((fact.attribute, str(value)), str(value))

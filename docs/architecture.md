@@ -186,10 +186,13 @@ the option changes, from the household's date, and the `decision`: the question 
 every option, the one chosen, their own words as the reason, and the facts it rests on. The plan
 becomes `accepted` and the one before it `replaced`. An earlier choice still in force is revised only
 when this one changes an amount it put in place: keeping the split in October leaves September's
-decision standing. The question kept is the message's longest sentence that asks one. It is refused for
-a child, for an option the plan doesn't have, for a plan already accepted with another option, when the
-household's facts have changed since the plan was worked out (a learned preference aside: the engine
-reads only the order of the debts), or when another plan already starts that day. Accepting the
+decision standing. When saying where the money left over goes would make the option better on every
+count, the form also asks that, in a box that starts unticked (docs/data-model.md, T-6): ticked, the same
+transaction writes `plan.leftover` = `next`. The question kept is the message's longest sentence that asks
+one. It is refused for a child, for an option the plan doesn't have, for a plan already accepted with
+another option, when the household's facts have changed since the plan was worked out (a learned
+preference aside: the engine reads only the order of the debts), or when another plan already starts that
+day. Accepting the
 same option again changes nothing.
 
 
@@ -704,9 +707,18 @@ new to learn about where things are:
   rolls in marked, and the emergency fund climbing to its target. Every value and change is the
   engine's (docs/data-model.md, "Before and after an option", C-1 to C-3), read from
   `GET /plans/{id}/compare`; an older turn whose snapshot can't be taken again says so plainly.
+- **The options beside every plan code can try** (Phase 5c, task 7): under the comparison, today's plan
+  and each option with the day all of it is done, the interest, the bad months it comes up short in, and
+  how many of about a hundred plain plans beat it on every count, read from `GET /plans/{id}/tried`
+  (docs/data-model.md, T-6). An option that leaves money with no job says how much, and shows a second
+  row with the one sentence that gives it one. Kako's own options can come out worse than a plain plan,
+  and the screen says so.
 - **Accept this option.** Each option of a proposed plan has the button. It asks one thing, "Why this
   one?", and accepts as the adult chosen in the composer; a child can't. The card then says
-  "Accepted", who by, from when, and their words, and the other options lose the button. A refusal
+  "Accepted", who by, from when, and their words, and the other options lose the button. When the
+  sentence of T-6 would make the option better on every count, the form offers it as a box to tick, with
+  what it changes ("9 months sooner, ₱21,331.43 less interest"). The box starts unticked, because it is
+  the household's to say. A refusal
   says why in plain words (the figures have changed: ask Kako to plan again).
 - **Approval cards inline.** A change the household stated waits on a gold card with the value it
   replaces struck through, who said it and their words. Approve or reject acts as the adult chosen
@@ -769,7 +781,8 @@ different from before?" from the rows, never from a model:
   each number in the option's texts and what it matched, or that it matched nothing and was
   flagged. The check proves each number is one the engine, a fact, the option's amount or the
   household's words produced, not that the sentence uses it rightly, and the screen says so.
-- **Compare the options and month by month**: under the options, as on the session screen.
+- **Compare the options, month by month, and beside every plan code can try**: under the options, as on
+  the session screen.
 - **How Kako weighed the specialists**: a reconciliation's conflict, the splits tried and the
   option rejected.
 - **The turn that proposed it**: who asked and their words, the turn's Meko calls (tool, agent,
@@ -911,13 +924,14 @@ result that can't be read is reported in its place; the screen has loading and e
 Where the household's money stands on its date, the first screen in the sidebar (`/money`), so a
 household that doesn't read plans and sessions can still see everything at once, like the tabs of
 a household's own budget spreadsheet (Phase 5a, item 4, approved Nov 25). Every number is worked
-out in code (docs/data-model.md, "The money screen", M-1 to M-6, beside the figures); the screen
+out in code (docs/data-model.md, "The money screen", M-1 to M-7, beside the figures); the screen
 only lays it out. Five views as chips, the chosen one in the address (`?view=plan`):
 
 - **Overview:** four headline numbers (total salary, free after expenses, months of emergency
   cover, net worth), where each peso of the pay goes as a donut with its legend (each part's amount
   and share in words, so the colour never stands alone), the next milestones, and what is coming
-  up: 13th-month pay and the decisions in force with how many to revisit.
+  up: 13th-month pay and the decisions in force with how many to revisit. Once the household has said
+  that what a month leaves over goes on, a line under the milestones gives the day all of it is done.
 - **Monthly plan:** the month line by line (line, a month, what is left after it, what changed),
   ending with what is left unplanned; the plan before its last change beside it, one at a time.
 - **Debts:** each debt with its balance and statement date, its rate, what is paid a month (minimum
@@ -1035,7 +1049,7 @@ No API of its own.
 | Component | Where | What it does |
 | --- | --- | --- |
 | Web app | `web/` | Next.js App Router, TypeScript strict, Tailwind and Lucide icons (shadcn/ui once its registry is reachable). Rewrites `/api/v1/*` to the backend. Never sees database rows, only response schemas. Until there is sign-in it listens on loopback only and refuses any Host but `localhost`, `127.0.0.1` or `[::1]` (`src/proxy.ts`): the rewrite reaches the backend with the backend's own Host, so without this a rebound name could reach the backend through the web app. Only the pictures in `public/` (the swirl art, the mark) are served on any Host, each by its exact path (a list in `src/lib/hosts.ts`, held to the folder by its test): Next.js's image optimizer reads it with a request of its own that carries no Host, and the files are the public repo's own. Laid out like the chat apps people already know (ChatGPT, Claude, Gemini): the sessions down the left (a drawer on a phone), the conversation in the middle, the composer at the bottom with who is writing in it. Built: the session screen (Phase 5, task 1), the plan screen (task 2), the timeline and decisions screens (task 3), the metrics screen (task 4), the money screen (Phase 5a, item 4), the documentation screen (item 7) and the date screen (Phase 5c, task 5), see their sections above |
-| API | `backend/src/kako/api/` | FastAPI routes under `/api/v1`: sessions and turns (built: `GET /sessions`, `POST /sessions`, `GET /sessions/{id}`, `GET /sessions/{id}/turns`, `POST /sessions/{id}/turns`, `POST /sessions/{id}/turns/{seed}/finish`, `GET /sessions/{id}/trace`; one turn at a time; until there is sign-in, `kako api` listens on loopback only and the app refuses any other Host header, which stops DNS rebinding), proposals and approvals (built: `GET /proposals`, `POST /proposals/approve`, `POST /proposals/reject`, JSON only, the deciding adult named in the request until there is sign-in), the household and its people (built: `GET /household`, adults first), Context Gaps (built: `GET /gaps`, `POST /gaps/sync`, `POST /gaps/{id}/answer`, `POST /gaps/{id}/dismiss`, JSON only), plans and their why (built: `GET /plans`, newest version first, and `GET /plans/{id}`: the options, each one's why down to the facts with where each came from, the number check's matches, the turn's Meko calls and trace link, and what changed against the last plan or decision, with the decisions to revisit; `GET /plans/{id}/compare`: each option beside today's plan, the turn's own snapshot taken again, with what each reaches, what it changes and its months one by one, 409 when that snapshot can't be taken again exactly; read-only, the household's rows only), the timeline and decisions (built: `GET /timeline`, what happened newest first with who approved or decided each and each thing's values over time with their windows and states, and `GET /decisions`, every decision with its options, the facts it rests on (each with what it is about: its thing, kind and words) and what to revisit; read-only, the household's rows only), metrics (built: `GET /metrics`, every figure worked out in code from stored rows and saved results, a saved result that can't be read reported on its own; `GET /metrics/meko`, Meko's `datapack_metrics` with the brief against it; read-only, the household's rows only), the money screen (built: `GET /money`, where the money stands on the household's date: M-1 to M-6 with the headline figures, 13th-month pay, changes ahead and the decisions in force; read-only, the household's rows only), the date screen (built: `GET /date`, the day a goal that waits is reached, D-1 to D-5; `GET /every-plan`, every plan code can try beside today's, T-1 to T-5; read-only, the household's rows only), the bill screen (built: `POST /bill`, one bill each way it can be paid, W-1 to W-3, saving nothing; `POST /bill/choose`, the way an adult chose as a decision, W-4; `GET /lessons` with what happened to each and what rests on it, `POST /lessons`, `/lessons/find`, `/lessons/keep`, `/lessons/check`, and for one lesson `/test`, `/went` and `/withdraw`; JSON only, the deciding adult named in the request), what-ifs |
+| API | `backend/src/kako/api/` | FastAPI routes under `/api/v1`: sessions and turns (built: `GET /sessions`, `POST /sessions`, `GET /sessions/{id}`, `GET /sessions/{id}/turns`, `POST /sessions/{id}/turns`, `POST /sessions/{id}/turns/{seed}/finish`, `GET /sessions/{id}/trace`; one turn at a time; until there is sign-in, `kako api` listens on loopback only and the app refuses any other Host header, which stops DNS rebinding), proposals and approvals (built: `GET /proposals`, `POST /proposals/approve`, `POST /proposals/reject`, JSON only, the deciding adult named in the request until there is sign-in), the household and its people (built: `GET /household`, adults first), Context Gaps (built: `GET /gaps`, `POST /gaps/sync`, `POST /gaps/{id}/answer`, `POST /gaps/{id}/dismiss`, JSON only), plans and their why (built: `GET /plans`, newest version first, and `GET /plans/{id}`: the options, each one's why down to the facts with where each came from, the number check's matches, the turn's Meko calls and trace link, and what changed against the last plan or decision, with the decisions to revisit; `GET /plans/{id}/compare`: each option beside today's plan, the turn's own snapshot taken again, with what each reaches, what it changes and its months one by one, 409 when that snapshot can't be taken again exactly; `GET /plans/{id}/tried`: the same options beside every plan code can try, T-6, 409 the same way or when there is nothing to try; read-only, the household's rows only), the timeline and decisions (built: `GET /timeline`, what happened newest first with who approved or decided each and each thing's values over time with their windows and states, and `GET /decisions`, every decision with its options, the facts it rests on (each with what it is about: its thing, kind and words) and what to revisit; read-only, the household's rows only), metrics (built: `GET /metrics`, every figure worked out in code from stored rows and saved results, a saved result that can't be read reported on its own; `GET /metrics/meko`, Meko's `datapack_metrics` with the brief against it; read-only, the household's rows only), the money screen (built: `GET /money`, where the money stands on the household's date: M-1 to M-7 with the headline figures, 13th-month pay, changes ahead and the decisions in force; read-only, the household's rows only), the date screen (built: `GET /date`, the day a goal that waits is reached, D-1 to D-5; `GET /every-plan`, every plan code can try beside today's, T-1 to T-5; read-only, the household's rows only), the bill screen (built: `POST /bill`, one bill each way it can be paid, W-1 to W-3, saving nothing; `POST /bill/choose`, the way an adult chose as a decision, W-4; `GET /lessons` with what happened to each and what rests on it, `POST /lessons`, `/lessons/find`, `/lessons/keep`, `/lessons/check`, and for one lesson `/test`, `/went` and `/withdraw`; JSON only, the deciding adult named in the request), what-ifs |
 | Engine | `backend/src/kako/engine/` | Pure functions from a snapshot (and optional hypothetical allocations or overrides) to figures, each citing the facts and figures it read, the household month by month to the month a goal that waits is reached (`path.py`), what moved that month (`looks.py`), every plan that fits in a sentence tried through every bad month (`tried.py`), and the diff between two runs (F-DIFF-1, with the decisions to revisit). No database, network, clock or randomness; `tests/test_purity.py` enforces it |
 | Fact store | `backend/src/kako/facts/` (pure rules) and `backend/src/kako/db/fact_store.py` (the writes) | The attribute catalog, snapshots (`on`, `known_at`), the validation rules, replace and retract, what an event touches |
 | Planning | `backend/src/kako/planning/` | Plans, recommendations and sources, reconciliation rules (`reconcile.py`, pure like the engine), diff, what-ifs |

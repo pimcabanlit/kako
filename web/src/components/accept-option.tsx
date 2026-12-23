@@ -6,23 +6,28 @@ import { type FormEvent, useId, useState } from "react";
 import { useShell } from "@/components/app-shell";
 import { acceptState, WORDS_MAX } from "@/lib/accept";
 import { api, ApiError } from "@/lib/api";
+import { GOES_ON } from "@/lib/options-tried";
 import { formatDay } from "@/lib/text";
 import type { PlanSummary } from "@/lib/types";
 
 /** On an option's card: accept it and say why, or who accepted it and their words. The choice is
- * saved as the household's decision, in the words typed here; only an adult can make it. */
+ * saved as the household's decision, in the words typed here; only an adult can make it. When the
+ * option says nothing of what a month leaves over and it would help, a box to tick says it too. */
 export function AcceptOption({
   plan,
   label,
+  gain,
   onAccepted,
 }: {
   plan: PlanSummary | undefined; // undefined until the household's plans are read
   label: string;
+  gain: string | null; // what it changes when what a month leaves over goes on, if it does
   onAccepted: () => void;
 }) {
   const { household, speakerId, noteChange } = useShell();
   const [asking, setAsking] = useState(false);
   const [words, setWords] = useState("");
+  const [goesOn, setGoesOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const id = useId();
@@ -44,6 +49,7 @@ export function AcceptOption({
         <p className="quote text-[13.5px]">
           <q className="text-fg">{a.words}</q>
         </p>
+        {a.goes_on && <p className="text-[13px] text-muted">{GOES_ON}</p>}
       </div>
     );
   }
@@ -60,7 +66,7 @@ export function AcceptOption({
     setBusy(true);
     setError(null);
     try {
-      await api.acceptOption(plan.id, label, speakerId, said);
+      await api.acceptOption(plan.id, label, speakerId, said, goesOn && gain !== null);
       setAsking(false);
       onAccepted();
       noteChange();
@@ -100,6 +106,19 @@ export function AcceptOption({
       <p id={`${id}-note`} className="text-[12.5px] text-muted">
         Kako saves your choice and your reason, and makes this the household&rsquo;s plan.
       </p>
+      {gain !== null && (
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-raised/60 px-3 py-2.5 text-[13.5px]">
+          <input
+            type="checkbox"
+            checked={goesOn}
+            onChange={(e) => setGoesOn(e.target.checked)}
+            className="mt-1 size-4 shrink-0 accent-[var(--emerald)]"
+          />
+          <span>
+            {GOES_ON} <span className="block text-muted">{gain}</span>
+          </span>
+        </label>
+      )}
       {error && (
         <p role="alert" className="text-[13px] text-rose">
           {error}

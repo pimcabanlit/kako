@@ -6,10 +6,11 @@
 // every change in words is the engine's, from GET /plans/{id}/compare.
 
 import { ArrowRight, ChevronDown, ChevronUp, X } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import type { Loaded } from "@/components/app-shell";
-import { api, ApiError } from "@/lib/api";
+import { usePlanRead } from "@/components/use-plan-read";
+import { api } from "@/lib/api";
 import { cardRows, changeTone, isTotal, moved, optionIndex, rolledNote } from "@/lib/compare";
 import { monthYear, ROWS_SHOWN, rowsShown } from "@/lib/money";
 import { optionParts } from "@/lib/text";
@@ -17,29 +18,7 @@ import type { CompareCell, CompareDebt, CompareFund, Comparison } from "@/lib/ty
 
 /** The plan's options beside today's plan; null with no plan to read. */
 export function useCompare(planId: string | null): Loaded<Comparison> | null {
-  const [state, setState] = useState<Loaded<Comparison>>({ kind: "loading" });
-  const [read, setRead] = useState(planId);
-  if (read !== planId) {
-    // A different plan: start again before the next read (React's "adjust state on a prop change").
-    setRead(planId);
-    setState({ kind: "loading" });
-  }
-  useEffect(() => {
-    if (!planId) return;
-    const controller = new AbortController();
-    api.compare(planId, controller.signal).then(
-      (value) => setState({ kind: "ready", value }),
-      (error: unknown) => {
-        if (controller.signal.aborted) return;
-        const message =
-          error instanceof ApiError ? error.message : "Couldn't set these options beside today's plan.";
-        if (!(error instanceof ApiError)) console.error("Reading the comparison failed", error);
-        setState({ kind: "error", message });
-      },
-    );
-    return () => controller.abort();
-  }, [planId]);
-  return planId ? state : null;
+  return usePlanRead(planId, api.compare, "Couldn't set these options beside today's plan.");
 }
 
 /** The option's months, open in the panel below the options, and the panel's id for aria-controls. */

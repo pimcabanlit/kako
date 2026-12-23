@@ -674,6 +674,13 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    the search held to each plan walked alone on 40 made-up households (`test_tried.py`). On screen the same
    day: the date screen's second view, `api/tried.py` and `every-plan-view.tsx` (docs/architecture.md, "The
    date screen").
+   The options beside them built the same day: `try_options` (T-6), `GET /plans/{id}/tried` and a table
+   on the session and plan screens. Session 4's two options left ₱399,516.22 and ₱139,180.29 with no job; one sentence, that
+   what a month leaves over goes on, brings the first 9 months sooner and leaves none of the 100 plain plans
+   better than the second on every count. An adult can say it while accepting, in a box that starts
+   unticked, and the money screen then says when all of it is done (M-7). Trying 800 made-up households
+   also found a mistake in the engine: a plan whose savings shrank a little every month was not counted as
+   running out. Fixed, with a test (`test_tried.py`, `test_tried_options.py`).
 8. **A way to try and break it (Jan 8).** Done when: one command kills workers and writes at the same time,
    then checks that nothing approved was lost.
 

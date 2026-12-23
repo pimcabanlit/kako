@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 from kako.api.app import create_app
 from kako.api.sessions import Services
 from kako.db.accept_store import Accepted, AcceptError, accept_option, asked
-from kako.db.fact_store import validate_household
+from kako.db.fact_store import NewFact, record_seed_fact, validate_household
 from tests.conftest import MakeSettings
 from tests.integration.test_plans_api import _no_meko
 from tests.integration.test_replan import (
@@ -52,10 +52,10 @@ class Offered:
     plan: uuid.UUID
     people: dict[str, uuid.UUID]
 
-    async def accept(self, option: str, who: str, words: str = WHY) -> httpx.Response:
+    async def accept(self, option: str, who: str, words: str = WHY, **more: Any) -> httpx.Response:
         return await self.api.post(
             f"/api/v1/plans/{self.plan}/accept",
-            json={"option": option, "person_id": str(self.people[who]), "words": words},
+            json={"option": option, "person_id": str(self.people[who]), "words": words, **more},
         )
 
     async def rows(self, sql: str, **params: Any) -> list[Any]:
@@ -105,6 +105,7 @@ async def test_a_choice_in_the_app_becomes_a_decision_in_their_words(
         assert (accepted["option"], accepted["words"], accepted["by"], accepted["on"]) == (
             A, WHY, "Jun", "2026-12-01",
         )  # fmt: skip
+        assert accepted["goes_on"] is False  # nothing was said of what a month leaves over
 
         # Both screens read it: the plan is the current one, and says who chose what and why.
         head = (await offered.api.get("/api/v1/plans")).json()[0]
@@ -163,6 +164,9 @@ async def test_a_choice_in_the_app_becomes_a_decision_in_their_words(
         again = await offered.accept(A, "Mara", "Again")
         assert (again.status_code, again.json()["already"]) == (200, True)
         assert again.json()["accepted"] == accepted
+        late = await offered.accept(A, "Mara", leftover=True)
+        assert late.status_code == 409  # not silently kept without what it asked for
+        assert "nothing said of what a month leaves over" in late.json()["detail"]
         other = await offered.accept(B, "Mara")
         assert other.status_code == 409
         assert "already accepted" in other.json()["detail"]
@@ -197,7 +201,124 @@ async def test_a_choice_in_the_app_becomes_a_decision_in_their_words(
         assert [tuple(r) for r in first] == [("revised", changed.accepted.decision_id)]
 
 
-async def _accept(conn: AsyncConnection, offered: Offered, plan: uuid.UUID) -> Accepted:
+async def test_what_a_month_leaves_over_goes_on_when_they_say_so(
+    migrated: AsyncEngine, make_settings: MakeSettings
+) -> None:
+    async with _offered(migrated, make_settings) as offered:
+        assert (await offered.api.get("/api/v1/money")).json()["all_done"] is None
+        done = await offered.accept(A, "Jun", leftover=True)
+        assert done.status_code == 200, done.text
+        accepted = done.json()["accepted"]
+        assert accepted["goes_on"] is True
+        said = await offered.rows(
+            "SELECT f.entity_id, f.value_text, f.valid_from, f.source_kind, p.status, "
+            "p.explanation, d.display_name FROM fact f JOIN proposal p ON p.id = f.proposal_id "
+            "JOIN person d ON d.id = p.decided_by_person_id WHERE f.attribute = 'plan.leftover'"
+        )
+        assert [tuple(r) for r in said] == [
+            (
+                None, "next", date(2026, 12, 1), "session", "approved",
+                f"Accepted {A}: what a month leaves over goes on to the debts, then the emergency "
+                "fund, then the goals",
+                "Jun",
+            )
+        ]  # fmt: skip
+        # The decision doesn't rest on it: it is part of the choice, like the amounts.
+        assumed = await offered.rows(
+            "SELECT f.attribute FROM decision_assumption a JOIN fact f ON f.id = a.fact_id"
+        )
+        assert "plan.leftover" not in {a for (a,) in assumed}
+        async with migrated.connect() as conn:
+            assert await validate_household(conn, offered.household) == []
+
+        # From the day it starts, the screens say it: the plan's card, the money screen, and every
+        # plan tried.
+        [plan] = (await offered.api.get("/api/v1/plans")).json()
+        assert plan["accepted"] == accepted
+        async with migrated.begin() as conn:
+            await conn.execute(text("UPDATE household SET as_of_date = '2026-12-01'"))
+        money = (await offered.api.get("/api/v1/money")).json()
+        assert money["all_done"] == (
+            "These dates count only the plan's monthly amounts. What a month leaves over goes on "
+            "too, and with it everything is paid and filled by Jan 1, 2028."
+        )
+        tried = (await offered.api.get(f"/api/v1/plans/{offered.plan}/tried")).json()
+        assert tried["options"][0]["goes_on"]["on"] == "2028-01-01"  # as its turn saw it, still
+        events = (await offered.api.get("/api/v1/timeline")).json()["events"]
+        [together] = [e for e in events if "leaves over" in str(e["changes"])]
+        assert together["title"] == "The plan's amounts a month"
+        assert [(c["title"], c["after"]) for c in together["changes"]] == [
+            ("Credit card (planned amount a month)", "₱25,050.00"),
+            ("Emergency fund (planned amount a month)", "₱0.00"),
+            (
+                "The household's place for what a month leaves over",
+                "the next debt, then savings",
+            ),
+        ]
+        every = (await offered.api.get("/api/v1/every-plan")).json()
+        assert (every["shown"][0]["on"], every["beaten_by"]) == ("2028-01-01", 0)
+
+        before = await offered.rows(COUNTS)
+        again = await offered.accept(A, "Mara", "Again", leftover=True)
+        assert (again.status_code, again.json()["already"]) == (200, True)
+        assert await offered.rows(COUNTS) == before
+
+        # A later choice needs no second word on it: it is still what the household does.
+        async with migrated.begin() as conn:
+            await conn.execute(text("UPDATE household SET as_of_date = '2026-12-02'"))
+        next_plan = await _another_plan(offered, known_at=datetime.now(UTC))
+        async with migrated.begin() as conn:
+            changed = await _accept(conn, offered, next_plan, leftover=True)
+        assert changed.accepted.goes_on is False
+        async with migrated.begin() as conn:  # sent twice, it says the same: they said it before
+            twice = await _accept(conn, offered, next_plan, leftover=True)
+        assert (twice.already, twice.accepted) == (True, changed.accepted)
+        assert len(await offered.rows("SELECT 1 FROM fact WHERE attribute = 'plan.leftover'")) == 1
+
+
+async def test_it_takes_the_place_of_keeping_it(
+    migrated: AsyncEngine, make_settings: MakeSettings
+) -> None:
+    async with _offered(migrated, make_settings) as offered:
+        kept = await _keep(offered)
+        later = await _another_plan(offered, known_at=datetime.now(UTC))
+        async with migrated.begin() as conn:
+            done = await _accept(conn, offered, later, leftover=True)
+        assert done.accepted.goes_on
+        rows = await offered.rows(
+            "SELECT id, value_text, status, valid_to, replaces FROM fact "
+            "WHERE attribute = 'plan.leftover' ORDER BY valid_from"
+        )
+        assert [tuple(r)[1:] for r in rows] == [
+            ("keep", "replaced", date(2026, 12, 1), None),
+            ("next", "active", None, kept),
+        ]
+        assumed = await offered.rows("SELECT fact_id FROM decision_assumption")
+        assert kept not in {a for (a,) in assumed}
+
+
+async def _keep(offered: Offered) -> uuid.UUID:
+    """The household said in November that what a month leaves over is kept."""
+    async with offered.engine.begin() as conn:
+        row = await record_seed_fact(
+            conn,
+            NewFact(
+                household_id=offered.household,
+                entity_id=None,
+                attribute="plan.leftover",
+                value="keep",
+                valid_from=date(2026, 11, 1),
+                source_kind="seed",
+                source_ref="test",
+            ),
+            recorded_at=datetime.now(UTC),
+        )
+    return row.id
+
+
+async def _accept(
+    conn: AsyncConnection, offered: Offered, plan: uuid.UUID, *, leftover: bool = False
+) -> Accepted:
     return await accept_option(
         conn,
         household_id=offered.household,
@@ -206,6 +327,7 @@ async def _accept(conn: AsyncConnection, offered: Offered, plan: uuid.UUID) -> A
         person_id=offered.people["Jun"],
         words="We want cash on hand again.",
         now=datetime.now(UTC),
+        leftover=leftover,
     )
 
 

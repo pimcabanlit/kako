@@ -28,14 +28,13 @@ from kako.engine.looks import (
 )
 from kako.engine.money import milestones
 from kako.engine.months import AMOUNT, lines
-from kako.engine.path import Need, NeedKind, Path
+from kako.engine.path import GOES_ON, LEFTOVER, Need, NeedKind, Path
 from kako.facts.model import EntityRow, FactRow
 from kako.planning.months import averages, dates
 from kako.planning.path import why_not
 from kako.upkeep.sentences import PHRASES
 
 TARGET_DATE: Final = "goal.target_date"
-LEFTOVER: Final = "plan.leftover"
 # The changes said in one short line: what a thing costs or brings in a month.
 A_MONTH: Final = frozenset({*AMOUNT.values(), "plan.allocation"})
 NEED_TITLES: Final[dict[NeedKind, str]] = {
@@ -237,7 +236,7 @@ def _sooner(look: Look, on: date | None, entities: Sequence[EntityRow]) -> str |
     """The money screen dates each debt by what the plan puts on it (F-DEBT-2). The path also sweeps
     what a month leaves over (P-3), so its debts can be gone sooner, and the reader sees both."""
     rest = look.snapshot.get(None, LEFTOVER)
-    if on is None or rest is None or rest.value_text != "next":
+    if on is None or rest is None or rest.value_text != GOES_ON:
         return None
     ends = [m.on for m in milestones(compute(look.snapshot, entities), entities)
             if m.kind == "debt_paid"]  # fmt: skip

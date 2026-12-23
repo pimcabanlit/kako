@@ -18,6 +18,7 @@ import { AcceptOption } from "@/components/accept-option";
 import type { Loaded } from "@/components/app-shell";
 import { BeforeAfter, ComparePanels, type MonthsOpen, useCompare, useMonthsOpen } from "@/components/compare-view";
 import { Disclaimer } from "@/components/composer";
+import { OptionsTried, useOptionsTried } from "@/components/options-tried";
 import { TopBar } from "@/components/top-bar";
 import { PersonMessage, Text } from "@/components/turn";
 import { api, ApiError } from "@/lib/api";
@@ -29,6 +30,7 @@ import {
   planStatus,
   versionLabel,
 } from "@/lib/plan";
+import { worthAsking } from "@/lib/options-tried";
 import { formatDay, optionParts } from "@/lib/text";
 import type {
   ChangedFact,
@@ -328,7 +330,9 @@ export function ChangedFactRow({ fact }: { fact: ChangedFact }) {
 
 /** The plan's options, each set beside today's plan, then the comparison and the months. */
 function PlanOptions({ plan, onAccepted }: { plan: Plan; onAccepted: () => void }) {
-  const compared = useCompare(plan.options.length > 0 ? plan.plan.id : null);
+  const planId = plan.options.length > 0 ? plan.plan.id : null;
+  const compared = useCompare(planId);
+  const tried = useOptionsTried(planId);
   const months = useMonthsOpen();
   return (
     <>
@@ -338,11 +342,13 @@ function PlanOptions({ plan, onAccepted }: { plan: Plan; onAccepted: () => void 
           option={o}
           plan={plan}
           compared={compared}
+          gain={tried?.kind === "ready" ? worthAsking(tried.value, o.label) : null}
           months={months}
           onAccepted={onAccepted}
         />
       ))}
       <ComparePanels state={compared} months={months} />
+      {compared?.kind !== "error" && <OptionsTried state={tried} />}
     </>
   );
 }
@@ -351,12 +357,14 @@ function OptionPanel({
   option,
   plan,
   compared,
+  gain,
   months,
   onAccepted,
 }: {
   option: PlanOption;
   plan: Plan;
   compared: ReturnType<typeof useCompare>;
+  gain: string | null;
   months: MonthsOpen;
   onAccepted: () => void;
 }) {
@@ -413,7 +421,7 @@ function OptionPanel({
           {option.specialists.length === 1 ? "specialist" : "specialists"}
         </p>
       )}
-      <AcceptOption plan={plan.plan} label={option.label} onAccepted={onAccepted} />
+      <AcceptOption plan={plan.plan} label={option.label} gain={gain} onAccepted={onAccepted} />
       <details open={option.recommended} className="group rounded-2xl border border-line bg-surface/70">
         <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-[13.5px] [&::-webkit-details-marker]:hidden">
           <ChevronDown className="size-4 shrink-0 -rotate-90 text-muted transition-transform group-open:rotate-0" aria-hidden />
