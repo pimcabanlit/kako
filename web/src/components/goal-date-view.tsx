@@ -37,9 +37,12 @@ import { listOf, plural } from "@/lib/working";
 /** When the goal that waits is reached, and why that day: the day beside the one the household set,
  * what its real months say, what it would take to be on time, every time the day moved with what
  * moved it, and the road there. Beside it, every plan code can try. The view is in the address
- * (?view=plans). Every date and amount is the engine's; this only lays them out. */
+ * (?view=plans), and so is the answer in a session it was opened from. Every date and amount is the engine's; this only lays them out. */
 export function GoalDateView() {
-  const view = dateViewOf(useSearchParams().get("view"));
+  const params = useSearchParams();
+  const view = dateViewOf(params.get("view"));
+  const session = params.get("session");
+  const from = session ? { session, turn: params.get("turn"), tried: params.get("tried") } : null;
   const router = useRouter();
   const [found, setFound] = useState<Loaded<{ goal: GoalDate | null }>>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -87,7 +90,7 @@ export function GoalDateView() {
                 className="space-y-8"
               >
                 {view === "plans" ? (
-                  <EveryPlanView goal={goal.name} />
+                  <EveryPlanView goal={goal.name} from={from} />
                 ) : (
                   <>
                     <Hero goal={goal} />

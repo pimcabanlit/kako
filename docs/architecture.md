@@ -617,6 +617,34 @@ The tool, its prompt (`prompts/bills.md`) and the brief's lessons are there only
 datapack, a lesson kept, or a goal that waits for the debts. A household with none of these sends the same
 requests as before, so its recordings replay unchanged.
 
+## Every plan in a session
+
+"Is our plan the best we can do?" and "what if there's no work for 6 months?" are the questions where a
+model sounds surest and knows least: it would think of a plan or two, and a figure for each. So the
+question goes to code. `try_every_plan` (`agents/every_plan.py`) tries every plan that fits in a sentence
+(docs/data-model.md, T-1 to T-5) and hands the model what it may speak of. The model explains the choice,
+and never makes one up:
+
+- **What it is given:** today's plan, the soonest, the steadiest and the one between them when there is
+  one. For each, the day, the interest, the bad months it comes up short in, how that differs from today's
+  plan and how to follow it. Then how many of the plans beat today's on every count, and how much more a
+  month today's plan would need to make the day the household set.
+- **What it may ask for:** the bill and the pause a bad month brings, `usual` or a `said:` spec checked
+  against the household's words. Nothing else about the plans is its to choose.
+- **What it may say:** each plan is a ref to cite (`tried:E1-2`), and its numbers join the number check.
+  A day or an amount for a plan nobody tried matches nothing, so the answer is sent back.
+- **Its own splits, too.** A what-if of the turn that only moves the monthly amounts can be set beside the
+  plans, as it is and with what a month leaves over going on (T-6). The model sees how many plain plans
+  beat its idea before it offers it.
+
+The plans the answer cites show as a table under it, labelled "Scenario, nothing saved", with a link that
+opens the date screen's "Every plan tried" on the same bill and pause. The link holds the session, the turn
+and the ref, never the amounts. At most 2 calls a turn. Nothing is written, and following a plain plan
+isn't a button yet.
+
+The tool and its prompt (`prompts/every_plan.md`) are there only for a household with a goal that waits.
+Any other sends the same requests as before, so its recordings replay unchanged.
+
 ## A lesson that crosses
 
 Two people's Kakos share one thing: a second Meko datapack that holds lesson documents and nothing else
@@ -696,7 +724,8 @@ new to learn about where things are:
   the reply, any flagged figures, the options with the monthly amounts and their sources, the
   replan (what changed, old struck through, why, the decisions to revisit), how a conflict between
   specialists was resolved, the approval card, and "Show the working", closed by default like a chat
-  app's "thinking". A bill it compared shows as the bill screen's table ("A bill in a session").
+  app's "thinking". A bill it compared shows as the bill screen's table ("A bill in a session"),
+  and the plans it speaks of as a table of their own ("Every plan in a session").
 - **Before and after each option** (Phase 5a, item 5): each option's card says what it changes
   against today's plan ("Before → after": each debt paid off, the interest on every debt and the
   emergency fund at its target, today's value struck through, then the option's, with the change as
@@ -982,7 +1011,7 @@ sentence:
 
 It counts the bad months tried and says nothing about how likely one is. Following a plain plan isn't a
 button yet: the household's plan is a set of monthly amounts, and a rule such as "keep ₱100,000 first" is
-not one of them.
+not one of them. An answer in a session that tried every plan opens this view on the same bill and pause.
 
 The APIs are `GET /date` and `GET /every-plan` (`bill`, `without`), read-only, the household's rows only, no
 model asked. `db/goal_date_read.py` adds whether the household has been asked about its real months, and what
@@ -1071,7 +1100,7 @@ never import the database, Meko or the model SDK.
 
 | Agent | Job | Tools | Writes |
 | --- | --- | --- | --- |
-| Orchestrator | Reads the conversation and the brief, picks the kind of answer, answers it (asking the specialists only for a plan), resolves conflicts, proposes facts and events the household stated | The four specialists, `get_figures`, `get_facts`, `get_decisions`, `read_turns` (earlier turns in full), `get_history`, `get_figures_on`, `read_document`, `calculate`, `run_what_if` (with changes and new items), `propose_change` (a life event and the facts it changes), `compare_ways_to_pay` (where it applies: "A bill in a session") | Pending proposals only |
+| Orchestrator | Reads the conversation and the brief, picks the kind of answer, answers it (asking the specialists only for a plan), resolves conflicts, proposes facts and events the household stated | The four specialists, `get_figures`, `get_facts`, `get_decisions`, `read_turns` (earlier turns in full), `get_history`, `get_figures_on`, `read_document`, `calculate`, `run_what_if` (with changes and new items), `propose_change` (a life event and the facts it changes), `compare_ways_to_pay` and `try_every_plan` (where they apply: "A bill in a session", "Every plan in a session") | Pending proposals only |
 | Budget | Spending against income; where the surplus comes from | Read tools, `run_what_if` | Nothing |
 | Debt | Payoff order and extra payments, respecting preferences | Read tools, `run_what_if` | Nothing |
 | Savings | Emergency runway and target | Read tools, `run_what_if` | Nothing |

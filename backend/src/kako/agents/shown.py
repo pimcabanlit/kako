@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from kako.agents.ask import Asked
     from kako.agents.bills import Compared
     from kako.agents.calculator import Calculation
+    from kako.agents.every_plan import EveryPlan
     from kako.agents.scenarios import Change
     from kako.agents.tools import TurnState, WhatIf
 
@@ -238,6 +239,32 @@ class ComparedBillOut(BaseModel):
     screen: BillOut
 
 
+class TriedRowOut(_FromScreen):
+    """A plan the answer had to choose from (`agents.every_plan.Row`)."""
+
+    title: str
+    plan: str | None  # null: the household's own, or a split the turn worked out
+    how: str | None
+    on: date | None
+    why_not: str | None
+    interest: str
+    short: int
+    beside: str | None  # against today's plan; null: it is today's
+
+
+class TriedPlansOut(BaseModel):
+    """Every plan tried in the turn, and those the answer was given, nothing saved."""
+
+    ref: str  # E1
+    goal: str | None
+    words: str  # what was tried
+    beaten: str  # whether any beats today's plan
+    bad: int
+    bill: str  # what the date screen opens with, to try them again there
+    without: int
+    rows: list[TriedRowOut]
+
+
 class TurnOut(BaseModel):
     session_id: uuid.UUID
     seed: str
@@ -262,6 +289,7 @@ class TurnOut(BaseModel):
     scenarios: list[ScenarioOut] = []
     calculations: list[CalculationOut] = []
     bills: list[ComparedBillOut] = []  # the ways to pay the answer cites
+    tries: list[TriedPlansOut] = []  # every plan tried, when the answer cites one
 
 
 GENERAL: Final = "General information"
@@ -363,12 +391,25 @@ def bill_shown(compared: Compared) -> ComparedBillOut:
     )
 
 
+def tried_shown(plan: EveryPlan) -> TriedPlansOut:
+    return TriedPlansOut(
+        ref=plan.ref,
+        goal=plan.goal,
+        words=plan.words,
+        beaten=plan.beaten,
+        bad=len(plan.tried.bad),
+        bill=money(plan.tried.bill),
+        without=plan.tried.without,
+        rows=[TriedRowOut.model_validate(row.view) for row in plan.rows],
+    )
+
+
 def labels_of(answer: TurnAnswer, state: TurnState | None) -> list[str]:
     """The labels under a reply, from what it is and what it cites: General information,
     Scenario, nothing saved, Calculated, From your documents."""
     labels: list[str] = []
     if answer.kind in ("inform", "advise") and not any(
-        c.kind in ("figure", "fact", "history", "way", "lesson") for c in answer.sources
+        c.kind in ("figure", "fact", "history", "way", "tried", "lesson") for c in answer.sources
     ):
         labels.append(GENERAL)
     hypothetical = state is not None and any(
@@ -376,7 +417,7 @@ def labels_of(answer: TurnAnswer, state: TurnState | None) -> list[str]:
         for c in answer.sources
         if c.what_if is not None
     )
-    if hypothetical or any(c.kind == "way" for c in answer.sources):
+    if hypothetical or any(c.kind in ("way", "tried") for c in answer.sources):
         labels.append(SCENARIO)
     if any(c.kind == "calculation" for c in answer.sources):
         labels.append(CALCULATED)
@@ -455,6 +496,7 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
     scenarios: list[ScenarioOut] = []
     calculations: list[CalculationOut] = []
     bills: list[ComparedBillOut] = []
+    tries: list[TriedPlansOut] = []
     if state is not None:
         cited_what_ifs = dict.fromkeys(
             c.what_if for c in answer.sources if c.what_if in state.what_ifs
@@ -471,6 +513,8 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
         ]
         cited_bills = {c.source_id.partition("-")[0] for c in answer.sources if c.kind == "way"}
         bills = [bill_shown(b) for ref, b in state.bills.items() if ref in cited_bills]
+        cited_tries = {c.source_id.partition("-")[0] for c in answer.sources if c.kind == "tried"}
+        tries = [tried_shown(t) for ref, t in state.tries.items() if ref in cited_tries]
     conversation = asked.conversation_id
     in_meko = conversation is not None and not conversation.startswith(LOCAL_PREFIX)
     return TurnOut(
@@ -514,4 +558,5 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
         scenarios=scenarios,
         calculations=calculations,
         bills=bills,
+        tries=tries,
     )

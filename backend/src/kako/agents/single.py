@@ -18,6 +18,7 @@ from typing import Final
 from kako.agents.answers import TurnAnswer
 from kako.agents.bills import bill_tool, bills_apply
 from kako.agents.calculator import calculate_tool
+from kako.agents.every_plan import every_plan_tool, plans_apply
 from kako.agents.lookups import document_tool, figures_on_tool, history_tool
 from kako.agents.model_manager import ModelManager
 from kako.agents.numbers import check_texts
@@ -28,6 +29,7 @@ from kako.agents.orchestrator import (
     replan_note,
     turn_message,
 )
+from kako.agents.prompt_registry import PromptName
 from kako.agents.proposing import proposal_tool
 from kako.agents.reconciling import Reconciler
 from kako.agents.specialists import role_prompt
@@ -54,7 +56,8 @@ async def answer_alone(manager: ModelManager, turn: TurnContext, state: TurnStat
     """One agent's checked answer to the household's message."""
     asked = AskedSpecialists()  # never anyone: the options name no specialist
     reconciler = Reconciler(state, lambda: [])  # no proposals, so never a conflict
-    bills = bills_apply(state)
+    bills, plans = bills_apply(state), plans_apply(state)
+    also: tuple[tuple[PromptName, bool], ...] = (("bills", bills), ("every_plan", plans))
     tools = [
         *read_tools(state, PATH),
         decisions_tool(state),
@@ -66,6 +69,7 @@ async def answer_alone(manager: ModelManager, turn: TurnContext, state: TurnStat
         search_tool(state, PATH, "kako:orchestrator"),
         what_if_tool(state, PATH, changes=True),
         *([bill_tool(state)] if bills else []),
+        *([every_plan_tool(state)] if plans else []),
         proposal_tool(state),
         answer_tool(state, asked, reconciler),
     ]
@@ -76,7 +80,7 @@ async def answer_alone(manager: ModelManager, turn: TurnContext, state: TurnStat
         agent="orchestrator",
         path=PATH,
         tier="strong",
-        system=role_prompt("single", *(("bills",) if bills else ())),
+        system=role_prompt("single", *(name for name, applies in also if applies)),
         user=user,
         tools=tools,
         history=state.history.messages if state.history is not None else (),

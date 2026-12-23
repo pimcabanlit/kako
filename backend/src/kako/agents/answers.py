@@ -35,6 +35,7 @@ SourceKind = Literal[
     "calculation",
     "history",
     "way",
+    "tried",
     "lesson",
 ]
 # A document Kako read from its own files (`read_document`) is cited as kind "knowledge" with

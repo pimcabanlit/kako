@@ -324,9 +324,9 @@ def days_words(tried: Tried) -> str:
     return f"{every} done {when}.{rest}"
 
 
-def _view(tried: Tried, title: str, trial: Trial, asked: Asked) -> PlanView:
+def view(tried: Tried, title: str, trial: Trial, asked: Asked) -> PlanView:
+    """One plan as it is shown: today's has nothing to stand beside."""
     on = done_on(tried, trial.month)
-    own = trial.rule is None
     return PlanView(
         title=title,
         plan=None if trial.rule is None else rule_title(trial.rule, asked),
@@ -336,7 +336,7 @@ def _view(tried: Tried, title: str, trial: Trial, asked: Asked) -> PlanView:
         interest=money(trial.interest),
         short=len(trial.short),
         latest=done_on(tried, trial.latest),
-        beside=None if own else against(trial, tried.own[0]),
+        beside=None if trial is tried.own[0] else against(trial, tried.own[0]),
         strips=strips(tried, trial, asked),
     )
 
@@ -393,7 +393,7 @@ def screen(tried: Tried, entities: Sequence[EntityRow]) -> TriedView:
         beaten=beaten_words(tried, today, asked),
         beaten_by=len(tried.beaten_by(today)),
         months=tuple(add_months(tried.snapshot.on, m) for m in range(last)),
-        shown=tuple(_view(tried, title, t, asked) for title, t in picks(tried)),
+        shown=tuple(view(tried, title, t, asked) for title, t in picks(tried)),
         spots=_spots(tried, asked),
     )
 
@@ -508,5 +508,6 @@ __all__ = [
     "screen",
     "table",
     "trial_row",
+    "view",
     "was_tried",
 ]

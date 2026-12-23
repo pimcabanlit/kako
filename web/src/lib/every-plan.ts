@@ -2,13 +2,35 @@
 // every-plan.test.ts. Every date and amount comes from GET /api/v1/every-plan.
 
 import { amountTicks, type Box, fullMonth, shortPesos } from "./goal-date.ts";
-import type { PlanSpot, PlanStrip } from "./types.ts";
+import type { KeptTurn, PlanSpot, PlanStrip } from "./types.ts";
 
 /** "₱115,500.00" as a person would type it in the box: "115,500". No bill (a household with no
  * essential spending) leaves the box empty, which asks for the usual one again. */
 export function typedBill(amount: string): string {
   if (amount === "₱0.00") return "";
   return amount.replace("₱", "").replace(/\.00$/, "");
+}
+
+/** What to try: a bill as a person types it (blank: three months of essentials), and how many months
+ * the largest pay stops. */
+export type Asked = { bill: string; without: number };
+
+export const USUAL: Asked = { bill: "", without: 3 };
+
+/** The date screen, opened with the bill and the pause an answer in a session tried. The address
+ * holds where to read them, never the amounts. */
+export const triedHref = (sessionId: string, seed: string, ref: string): string =>
+  `/date?${new URLSearchParams({ view: "plans", session: sessionId, turn: seed, tried: ref }).toString()}`;
+
+/** What an address points at, among a session's kept turns; null when it isn't there. */
+export function triedIn(turns: readonly KeptTurn[], seed: string | null, ref: string | null): Asked | null {
+  const tried = turns.find((t) => t.seed === seed)?.answer?.tries?.find((t) => t.ref === ref);
+  return tried ? { bill: typedBill(tried.bill), without: tried.without } : null;
+}
+
+/** The pauses to choose from, with one a session asked about that isn't among them. */
+export function stops(asked: number): number[] {
+  return [...new Set([0, 1, 2, 3, 4, 6, 9, 12, asked])].sort((a, b) => a - b);
 }
 
 /** From when the savings hold, whatever month it comes in: "Holds from April 2027". */
