@@ -39,6 +39,7 @@ from kako.agents.present import day, fact_value, money
 from kako.api.sessions import Services, _household, _services
 from kako.db.fact_store import load_entities, load_facts
 from kako.db.models import Decision, Person, Session
+from kako.db.moment import write_moment
 from kako.db.proposal_store import (
     MAX_BATCH,
     Decided,
@@ -420,11 +421,12 @@ async def _verify_gaps(services: Services, household_id: uuid.UUID) -> None:
         log.warning("Context Gaps weren't replayed after upkeep: %s", safe_error(exc))
 
 
-async def _offer_promotions(services: Services, household_id: uuid.UUID, now: datetime) -> None:
-    """After an approval, in a transaction of its own: what now holds may be ready to share, so it
-    is offered at once (pending, for a yes). It never undoes the approval."""
+async def _offer_promotions(services: Services, household_id: uuid.UUID) -> None:
+    """After an approval, in a transaction of its own and dated after it: what now holds may be
+    ready to share, so it is offered at once (pending, for a yes). It never undoes the approval."""
     try:
         async with services.engine.begin() as conn:
+            now = await write_moment(conn, household_id)
             await propose_promotions(conn, household_id, now=now)
     except (ProposalError, PayloadError) as exc:
         log.warning("Promotions after an approval weren't offered: %s", safe_error(exc))
@@ -439,7 +441,6 @@ async def _decide(
     _json_only(request)
     services: Services = _services(request)
     household, _ = await _household(services.engine, body.household_id)
-    now = datetime.now(UTC)
     async with services.engine.begin() as conn:
         mine = await list_proposals(
             conn, household, proposal_ids=body.proposal_ids, limit=MAX_BATCH
@@ -452,17 +453,14 @@ async def _decide(
                     conn,
                     body.proposal_ids,
                     person_id=body.person_id,
-                    decided_at=now,
                     confirm_promotion=body.confirm_promotion,
                 )
             else:
-                decided = await reject(
-                    conn, body.proposal_ids, person_id=body.person_id, decided_at=now
-                )
+                decided = await reject(conn, body.proposal_ids, person_id=body.person_id)
         except ProposalError as exc:
             raise HTTPException(409, str(exc)) from None
     if action == "approve" and any(not d.already for d in decided):
-        await _offer_promotions(services, household, now)
+        await _offer_promotions(services, household)
     if tasks is not None and any(not d.already for d in decided):
         tasks.add_task(_upkeep, services, household)
         tasks.add_task(_share_lessons, services, household)

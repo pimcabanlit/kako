@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone, tzinfo
 from typing import Any
 
 import pytest
@@ -114,8 +114,16 @@ async def _promoted(engine: AsyncEngine, household_id: uuid.UUID, known_at: date
     return approval.promoted
 
 
+class AMinuteSlow(datetime):
+    """The clock of a machine a minute behind Postgres's."""
+
+    @classmethod
+    def now(cls, tz: tzinfo | None = None) -> datetime:
+        return datetime.now(tz) - timedelta(minutes=1)
+
+
 async def test_dreaming_proposes_the_habit_and_upkeep_shares_what_was_approved(
-    migrated: AsyncEngine, make_settings: MakeSettings
+    migrated: AsyncEngine, make_settings: MakeSettings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async with migrated.connect() as conn:
         household_id, people, sessions = await _story(conn)
@@ -147,9 +155,11 @@ async def test_dreaming_proposes_the_habit_and_upkeep_shares_what_was_approved(
         assert await propose_promotions(conn, household_id, now=DREAMT) == []
 
     async with _api(migrated, make_settings) as api:
-        # Mara approves the habit: it is offered for sharing at once.
+        # Mara approves the habit: it is offered for sharing at once, whatever this machine's clock.
         body = {"proposal_ids": [str(found.proposal_id)], "person_id": str(people["mara"])}
-        approved = await api.post("/api/v1/proposals/approve", json=body)
+        with monkeypatch.context() as patch:
+            patch.setattr("kako.api.proposals.datetime", AMinuteSlow)
+            approved = await api.post("/api/v1/proposals/approve", json=body)
         assert approved.status_code == 200, approved.text
         offers = await _promotes(migrated, household_id)
         (fact_id,) = [k for k in offers if k != str(august)]

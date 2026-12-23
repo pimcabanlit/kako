@@ -69,6 +69,7 @@ from kako.db.lesson_store import LessonError, propose_received
 from kako.db.llm_log import DbLlmLog
 from kako.db.meko_log import DbCallLog
 from kako.db.models import LlmCall, Session
+from kako.db.moment import read_moment, write_moment
 from kako.db.number_checks import write_checks
 from kako.db.plan_store import SavedAnswer, save_answer
 from kako.db.proposal_store import Evidence, ProposalError, propose
@@ -350,16 +351,22 @@ async def _answer(
     kept: Journal = journal
     conversation = session.conversation_id if meko is not None else None
     searched = remembering(meko, kept)
+    # One moment for everything the turn reads. What somebody approves while it thinks is dated
+    # after it: the figures stay the ones they were worked out from, and the plan is out of date.
+    read_at = run.known_at
+    if read_at is None:
+        async with engine.begin() as conn:
+            read_at = await read_moment(conn, session.household_id)
     async with engine.connect() as conn:
         changes = await session_changes(
-            conn, session.household_id, session.session_id, session.on, run.known_at
+            conn, session.household_id, session.session_id, session.on, read_at
         )
         brief, inputs = await gather_brief(
             conn,
             searched,
             household_id=session.household_id,
             on=changes.on if changes is not None else session.on,
-            known_at=run.known_at,
+            known_at=read_at,
             message=run.message,
             conversation_id=conversation,
             budget=settings.brief_token_budget,
@@ -390,7 +397,7 @@ async def _answer(
     )
     answer = await answerer(manager, turn, state)
     async with engine.begin() as conn:
-        now = datetime.now(UTC)
+        now = await write_moment(conn, session.household_id)
         # The turn's run, stored with its figures: what the number check held the texts to.
         calc_run_id = await save_run(conn, inputs.run, created_at=now)
         before_run_id = None

@@ -328,7 +328,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   month by month beside today's plan); `decisions/`, pure too (`tags.py` the fixed option tags, V-15;
   `assumptions.py` the facts a decision rests on: not balances, savings or allocations; `revisit.py`
   what has moved under a decision since, by everything Kako knows now; `sides.py` each option's tags, from
-  what it puts on debts and keeps each month). `db/calc_store.py` stores a run with the facts it read and its
+  what it puts on debts and keeps each month). `db/moment.py` when Kako knew something, by one clock: `read_moment`
+  (read a household at it, as `known_at`) and `write_moment` (date a write with it), both under the household's
+  lock. `db/calc_store.py` stores a run with the facts it read and its
   figures, and reads it back; `db/accept_store.py` accepts one option of a plan (`accept_option`: its `plan.allocation` facts and the
   decision in the household's words, one transaction, refused once the facts have changed);
   `db/plan_store.py` keeps a turn's what-ifs (a scenario, its overrides,

@@ -180,9 +180,45 @@ async def _session(
     return session, people
 
 
-async def _dream(engine: AsyncEngine, settings: Settings, run_id: uuid.UUID, backend: Any) -> Any:
+async def _dream(
+    engine: AsyncEngine,
+    settings: Settings,
+    run_id: uuid.UUID,
+    backend: Any,
+    now: datetime | None = ENDED,
+) -> Any:
     async with open_meko(settings, DbCallLog(engine), max_calls=4) as meko:
-        return await run_dream(engine, meko, settings, backend, run_id, now=ENDED)
+        return await run_dream(engine, meko, settings, backend, run_id, now=now)
+
+
+class Watched(ScriptedBackend):
+    """Notes Postgres's time when the model is asked what the session said."""
+
+    engine: AsyncEngine
+    asked_at: datetime
+
+    async def chat(self, request: ChatRequest, *, deployment: str, key: str) -> ChatReply:
+        if key == KEY:
+            self.asked_at = await _scalar(self.engine, "SELECT clock_timestamp()")
+        return await super().chat(request, deployment=deployment, key=key)
+
+
+async def test_what_dreaming_proposes_is_dated_when_it_is_proposed(
+    migrated: AsyncEngine, test_meko_url: str, make_settings: MakeSettings
+) -> None:
+    """The model may think for minutes: a turn that reads the household meanwhile didn't see what
+    is proposed after it, so nothing may be dated before."""
+    settings = _settings(make_settings, test_meko_url)
+    session, _ = await _session(migrated, settings)
+    run_id = await end_session(migrated, session.session_id, ENDED)
+    backend = Watched(script())
+    backend.engine = migrated
+    report = await _dream(migrated, settings, run_id, backend, now=None)
+    assert [o.outcome for o in report.outcomes] == ["new", "replace", "replace", "refused"]
+    first = await _scalar(
+        migrated, "SELECT min(created_at) FROM proposal WHERE dream_run_id = :s", run_id
+    )
+    assert backend.asked_at < first < await _scalar(migrated, "SELECT clock_timestamp()")
 
 
 async def test_dreaming_proposes_what_is_new_once_with_its_quote_and_speaker(
@@ -656,9 +692,10 @@ async def _exec(engine: AsyncEngine, sql: str, value: Any) -> None:
         await conn.execute(text(sql), {"s": value} if value is not None else {})
 
 
-async def _scalar(engine: AsyncEngine, sql: str, value: Any) -> Any:
+async def _scalar(engine: AsyncEngine, sql: str, value: Any = None) -> Any:
     async with engine.connect() as conn:
-        return (await conn.execute(text(sql), {"s": value})).scalar_one()
+        said = {} if value is None else {"s": value}
+        return (await conn.execute(text(sql), said)).scalar_one()
 
 
 async def _count(conn: Any, sql: str) -> int:

@@ -35,7 +35,7 @@ import uuid
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Any, Final, Self, cast
 
 from sqlalchemy import Table, select, update
@@ -54,6 +54,7 @@ from kako.db.fact_store import load_entities, load_facts
 from kako.db.hold import held, hold
 from kako.db.llm_log import DbLlmLog
 from kako.db.models import DreamRun, Household, LifeEvent, Person, Proposal, Session
+from kako.db.moment import read_moment, write_moment
 from kako.db.proposal_store import Evidence, ProposalError, propose
 from kako.dreaming.candidates import MAX_NOTED, Candidate, Noted, Settled, noted_memories, settle
 from kako.dreaming.claims import SaidTurn
@@ -471,7 +472,7 @@ async def _propose(
     session: DreamSession,
     attempt: Attempt,
     findings: list[Finding],
-    at: datetime,
+    now: datetime | None,
     named: dict[int, list[Noted]] | None = None,
 ) -> list[Outcome]:
     """Each claim's proposals in one transaction (a life event with its facts, a retraction with
@@ -515,6 +516,7 @@ async def _propose(
         try:
             async with engine.begin() as conn:
                 await _still_ours(conn, attempt)
+                at = await _dated(conn, session, now)
                 for f, p, key in keyed:
                     if id(f) not in fresh or f.turn is None:
                         continue
@@ -556,13 +558,19 @@ async def _propose(
     return sorted(outcomes, key=lambda o: order[id(o.finding)])
 
 
+async def _dated(conn: AsyncConnection, session: DreamSession, now: datetime | None) -> datetime:
+    """The time a proposal carries: the story's, when it was given, or this write's own."""
+    return now or await write_moment(conn, session.household_id)
+
+
 async def look_for_habits(
     engine: AsyncEngine,
     manager: ModelManager,
     session: DreamSession,
     attempt: Attempt,
     names: Sequence[str],
-    now: datetime,
+    read_at: datetime,
+    now: datetime | None,
     steps: StepLog,
 ) -> HabitLook | None:
     """Two AI steps over the household's choices, then a proposal for each habit that holds
@@ -571,7 +579,7 @@ async def look_for_habits(
     `habits:<the session's date>/…`, the same on any database. A model that can't be asked ends
     the look, not the run: what the session said is proposed, and the next run looks again."""
     async with engine.connect() as conn:
-        past = await choices_to_read(conn, session.household_id, now)
+        past = await choices_to_read(conn, session.household_id, read_at)
         held = await habits_to_read_again(conn, session.household_id, past) if past else []
     if not past:
         return None
@@ -592,7 +600,7 @@ async def look_for_habits(
             past,
             sought,
             on=session.on,
-            now=now,
+            now=await _dated(conn, session, now),
             dream_run_id=attempt.run_id,
         )
     if not held or look.error is not None:
@@ -613,7 +621,7 @@ async def look_for_habits(
             held,
             sides,
             on=session.on,
-            now=now,
+            now=await _dated(conn, session, now),
             dream_run_id=attempt.run_id,
         )
     return with_doubts(look, doubted, calls, None)
@@ -696,14 +704,16 @@ async def run_dream(
     backend: ChatBackend,
     run_id: uuid.UUID,
     *,
-    now: datetime,
+    now: datetime | None = None,
 ) -> DreamReport:
-    """Run one waiting dreaming run at `now` (the time its proposals are made): queued, failed, or
-    left running by a worker that died. A run that is done, or running elsewhere, does nothing."""
-    if now.tzinfo is None:
+    """Run one waiting dreaming run: queued, failed, or left running by a worker that died. A run
+    that is done, or running elsewhere, does nothing. `now` is for a story told later: the time the
+    run reads and proposes at. Without it each reading and each proposal is dated when its turn
+    comes (`kako.db.moment`), since the model may think for minutes between them."""
+    if now is not None and now.tzinfo is None:
         raise DreamError("now must carry its time zone")
     async with hold(engine, _hold_name(run_id)) as ours:
-        claimed = await _claim_run(engine, run_id, now) if ours else None
+        claimed = await _claim_run(engine, run_id, now or datetime.now(UTC)) if ours else None
         if claimed is not None:
             attempt = Attempt(run_id, claimed.attempt)
             return await _run_attempt(
@@ -730,14 +740,19 @@ async def _run_attempt(
     backend: ChatBackend,
     attempt: Attempt,
     session_id: uuid.UUID,
-    now: datetime,
+    now: datetime | None,
 ) -> DreamReport:
     """One attempt at a run this worker holds, from its session's turns to its end."""
     try:
         async with engine.connect() as conn:
             session = await read_session(conn, session_id)
+        read_at = now
+        if read_at is None:
+            async with engine.begin() as conn:
+                read_at = await read_moment(conn, session.household_id)
+        async with engine.connect() as conn:
             household = await people(conn, session.household_id)
-            known, events = await household_known(conn, session.household_id, now)
+            known, events = await household_known(conn, session.household_id, read_at)
         names = {p.id: p.display_name for p in household}
         # A session with no Meko conversation (one written outside a planning turn, such as a
         # decision of the demo's story) has no turns to read: its run is steps 4 and 5 alone.
@@ -749,7 +764,7 @@ async def _run_attempt(
             tuple((p.display_name, p.role) for p in household),
             session.on,
             tuple(known.entities.values()),
-            take_snapshot(session.household_id, known.facts, session.on, now).facts,
+            take_snapshot(session.household_id, known.facts, session.on, read_at).facts,
             events,
             turns,
             noted,
@@ -769,20 +784,21 @@ async def _run_attempt(
         outcomes = await _propose(engine, session, attempt, findings, now, named)
         candidates = _fates(noted, named, extraction, outcomes, session.on)
         habits = await look_for_habits(
-            engine, manager, session, attempt, list(names.values()), now, steps
+            engine, manager, session, attempt, list(names.values()), read_at, now, steps
         )
         async with engine.begin() as conn:
             await _still_ours(conn, attempt)
+            at = await _dated(conn, session, now)
             promotions = await propose_promotions(
-                conn, session.household_id, now=now, dream_run_id=attempt.run_id
+                conn, session.household_id, now=at, dream_run_id=attempt.run_id
             )
             looked = await propose_from_months(
-                conn, session.household_id, on=session.on, now=now, dream_run_id=attempt.run_id
+                conn, session.household_id, on=session.on, now=at, dream_run_id=attempt.run_id
             )
             from_months = tuple(m.proposal_id for m in looked if m.proposal_id is not None)
     except Exception as exc:
         error = safe_error(exc)
-        await _finish(engine, attempt, "failed", now, {"error": error})
+        await _finish(engine, attempt, "failed", now or datetime.now(UTC), {"error": error})
         raise
     counts = _counts(outcomes, extraction, candidates)
     if habits is not None:
@@ -790,7 +806,7 @@ async def _run_attempt(
     counts["promotions"] = [str(i) for i in promotions]
     if from_months:
         counts["months"] = [str(i) for i in from_months]
-    if not await _finish(engine, attempt, "done", now, counts):
+    if not await _finish(engine, attempt, "done", now or datetime.now(UTC), counts):
         raise DreamError(attempt.lost)
     return DreamReport(
         attempt.run_id,

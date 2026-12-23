@@ -30,7 +30,7 @@ or a fact's, written out by code. Kako has no sign-in yet: the app answers only 
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
@@ -41,6 +41,7 @@ from kako.api.proposals import _json_only, _offer_promotions, _upkeep
 from kako.api.sessions import _household, _services
 from kako.db.accept_store import MAX_WORDS, AcceptError, NoSuchPlan, accept_option
 from kako.db.compare_read import NotComparable, read_compare
+from kako.db.moment import write_moment
 from kako.db.plan_read import list_plans, read_plan
 from kako.db.tried_read import NoPlans, read_options_tried
 
@@ -321,8 +322,8 @@ async def accept_plan_option(
     _json_only(request)
     services = _services(request)
     household, _ = await _household(services.engine, body.household_id)
-    now = datetime.now(UTC)
     async with services.engine.begin() as conn:
+        now = await write_moment(conn, household)
         try:
             done = await accept_option(
                 conn,
@@ -339,7 +340,7 @@ async def accept_plan_option(
         except AcceptError as exc:
             raise HTTPException(409, str(exc)) from None
     if not done.already:
-        await _offer_promotions(services, household, now)
+        await _offer_promotions(services, household)
         tasks.add_task(_upkeep, services, household)
     return AcceptOut(
         plan_id=done.plan_id,

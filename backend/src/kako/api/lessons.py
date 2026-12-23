@@ -44,6 +44,7 @@ from kako.db import lesson_store as store
 from kako.db.fact_store import load_entities
 from kako.db.meko_log import DbCallLog
 from kako.db.models import Household, Person, Proposal
+from kako.db.moment import write_moment
 from kako.db.proposal_store import ProposalError, approve
 from kako.engine import EngineInputError
 from kako.engine.ways import Terms, TermsError, Way
@@ -331,8 +332,8 @@ async def learn(body: LearnIn, request: Request) -> LessonOut:
     _json_only(request)
     services = _services(request)
     household, _ = await _household(services.engine, body.household_id)
-    now = datetime.now(UTC)
     async with services.engine.begin() as conn, _refusing():
+        now = await write_moment(conn, household)
         await _adult(conn, household, body.person_id)
         today, _ = await _head(conn, household)
         place, ask_for = " ".join(body.place.split()), " ".join(body.ask_for.split())
@@ -399,7 +400,6 @@ async def keep(body: KeepIn, request: Request) -> LessonOut:
     _json_only(request)
     services = _services(request)
     household, _ = await _household(services.engine, body.household_id)
-    now = datetime.now(UTC)
     found = await _find(services, household, body)
     one = next((f for f in found if f.lesson.ref == body.ref), None)
     if one is None:
@@ -409,6 +409,7 @@ async def keep(body: KeepIn, request: Request) -> LessonOut:
             409, "that lesson says something else now: look again before you keep it"
         )
     async with services.engine.begin() as conn, _refusing():
+        now = await write_moment(conn, household)
         await _adult(conn, household, body.person_id)
         made = await store.propose_received(conn, household, one, now=now)
         return await _kept(conn, household, made.proposal_id, body.person_id, now)
@@ -443,8 +444,8 @@ async def test(lesson_id: uuid.UUID, body: TestIn, request: Request) -> TriedOut
     _json_only(request)
     services = _services(request)
     household, _ = await _household(services.engine, body.household_id)
-    now = datetime.now(UTC)
     async with services.engine.begin() as conn, _refusing():
+        now = await write_moment(conn, household)
         lesson = await _one(conn, household, lesson_id)
         today, zone = await _head(conn, household)
         if body.on > today:
@@ -486,8 +487,8 @@ async def how_it_went(
     _json_only(request)
     services = _services(request)
     household, _ = await _household(services.engine, body.household_id)
-    now = datetime.now(UTC)
     async with services.engine.begin() as conn, _refusing():
+        now = await write_moment(conn, household)
         await _one(conn, household, lesson_id)
         today, _ = await _head(conn, household)
         await store.record_result(
@@ -508,8 +509,8 @@ async def take_back(
     _json_only(request)
     services = _services(request)
     household, _ = await _household(services.engine, body.household_id)
-    now = datetime.now(UTC)
     async with services.engine.begin() as conn, _refusing():
+        now = await write_moment(conn, household)
         await _one(conn, household, lesson_id)
         today, _ = await _head(conn, household)
         relied = await store.withdraw(

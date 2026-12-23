@@ -52,6 +52,7 @@ from kako.agents.shown import TurnOut, turn_shown
 from kako.agents.tools import MESSAGE_CHARS
 from kako.db.meko_log import DbCallLog
 from kako.db.models import Household, LlmCall, Person, Session
+from kako.db.moment import NotYet, past_moment
 from kako.db.turn_journal import DIED, TURN_RUN, Run, unfinished
 from kako.db.turn_store import StepRow, list_sessions, read_steps, read_turns
 from kako.dreaming.job import DREAM_RUN, DreamError, end_session
@@ -375,6 +376,12 @@ async def take_turn(session_id: uuid.UUID, body: NewTurn, request: Request) -> T
         seed = await _seed(services.engine, session_id, body.seed)
         if body.person_id is not None:
             await _person(services.engine, session.household_id, body.person_id)
+        if body.known_at is not None:
+            try:
+                async with services.engine.begin() as conn:
+                    await past_moment(conn, session.household_id, body.known_at)
+            except NotYet as exc:
+                raise HTTPException(422, f"known_at: {exc}") from None
         async with _for_a_turn(services, session) as (meko, family):
             asked = await run_turn(
                 services.engine,

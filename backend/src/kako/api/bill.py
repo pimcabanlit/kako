@@ -15,7 +15,7 @@ loopback, and these routes take JSON only.
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Request
@@ -26,6 +26,7 @@ from kako.api.proposals import _json_only
 from kako.api.sessions import _household, _services
 from kako.db.bill_store import MAX_WORDS, choose_way, compare_ways
 from kako.db.lesson_store import LessonError
+from kako.db.moment import write_moment
 from kako.db.proposal_store import ProposalError
 from kako.engine import EngineInputError
 from kako.engine.ways import TermsError
@@ -122,10 +123,11 @@ async def choose(body: ChooseIn, request: Request) -> ChosenOut:
     services = _services(request)
     household, _ = await _household(services.engine, body.household_id)
     async with services.engine.begin() as conn:
+        now = await write_moment(conn, household)
         try:
             chosen = await choose_way(
                 conn, household, read(body), chosen=body.chosen, words=body.words,
-                person_id=body.person_id, now=datetime.now(UTC),
+                person_id=body.person_id, now=now,
             )  # fmt: skip
         except TermsError as exc:
             raise HTTPException(422, str(exc)) from None

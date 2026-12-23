@@ -34,6 +34,7 @@ from kako.db.hold import hold
 from kako.db.lesson_store import read_lessons, withdrawn_by_owner
 from kako.db.meko_log import DbCallLog
 from kako.db.models import MekoLink, Proposal
+from kako.db.moment import write_moment
 from kako.facts.proposals import parse_promote
 from kako.health import safe_error
 from kako.lessons.document import (
@@ -316,7 +317,7 @@ async def _carry_out(
             await conn.execute(MEKO_LINK.insert().values(_row("lesson_event", event.id, key, now)))
         report.withdrawn += 1
     elif item.kind == "check":
-        await _look_up(engine, meko, household_id, conversation_id, kept, now, report)
+        await _look_up(engine, meko, household_id, conversation_id, kept, report)
 
 
 async def _take_back(meko: Meko, conversation_id: str, doc: LessonDoc, key: str | None) -> None:
@@ -352,7 +353,6 @@ async def _look_up(
     household_id: uuid.UUID,
     conversation_id: str,
     kept: Kept,
-    now: datetime,
     report: LessonReport,
 ) -> None:
     """Whether the person who shared a lesson has taken it back since."""
@@ -366,6 +366,7 @@ async def _look_up(
     if not gone:
         return
     async with engine.begin() as conn:
+        now = await write_moment(conn, household_id)
         relied = await withdrawn_by_owner(conn, household_id, kept.id, on=min(gone), now=now)
     report.ended.append((kept, relied))
 
