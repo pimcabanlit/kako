@@ -9,6 +9,7 @@ import type {
   Comparison,
   DatapackMetrics,
   Decisions,
+  EveryPlan,
   FoundLesson,
   GoalDate,
   Household,
@@ -139,6 +140,9 @@ export const api = {
   metrics: (signal?: AbortSignal) => call<Metrics>("/metrics", { signal }),
   money: (signal?: AbortSignal) => call<Money>("/money", { signal }),
   date: (signal?: AbortSignal) => call<{ goal: GoalDate | null }>("/date", { signal }),
+  /** Every plan code can try, beside today's. The bill as typed; none: three months' essentials. */
+  everyPlan: (bill: string, without: number, signal?: AbortSignal) =>
+    call<EveryPlan>(`/every-plan?${new URLSearchParams({ bill, without: String(without) })}`, { signal }),
   /** Each way to pay a bill. A look: nothing is saved. */
   bill: (asked: BillAsked, signal?: AbortSignal) =>
     call<BillScreen>("/bill", { method: "POST", json: asked, signal }),

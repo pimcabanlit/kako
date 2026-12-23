@@ -144,3 +144,36 @@ async def test_a_household_whose_goals_wait_for_nothing_has_no_date_screen(
         assert (await api.get("/api/v1/household")).json()["waiting_goal"] is None
         response = await api.get("/api/v1/date")
         assert (response.status_code, response.json()) == (200, {"goal": None})
+
+
+async def test_every_plan_code_can_try_beside_today_s(
+    migrated: AsyncEngine, make_settings: MakeSettings
+) -> None:
+    async with migrated.connect() as conn:
+        await load_demo(conn, read_demo(FAMILY_DIR), through=DEC_3)
+        await conn.commit()
+    async with _api(migrated, make_settings) as api:
+        found = (await api.get("/api/v1/every-plan")).json()
+        assert (found["plans"], found["bad"], found["bill"]) == (110, 26, "₱115,500.00")
+        assert [(p["title"], p["on"], p["interest"], p["short"]) for p in found["shown"]] == [
+            ("Your plan today", "2028-01-03", "₱10,250.78", 14),
+            ("The soonest, and the steadiest", "2028-01-03", "₱17,389.17", 6),
+        ]
+        assert found["shown"][1]["plan"] == "Keep ₱100,000.00 first, then everything on the debts"
+        assert sum(s["plans"] for s in found["spots"] if not s["today"]) == 110
+
+        # Another bill, typed as a person writes it, and a pay that never stops.
+        asked = {"bill": "₱70,000", "without": 0}
+        other = (await api.get("/api/v1/every-plan", params=asked)).json()
+        assert (other["bill"], other["bad"]) == ("₱70,000.00", 13)
+        assert [s["title"] for s in other["shown"][0]["strips"]] == ["A bill of ₱70,000.00"]
+
+        for wrong, status, said in [
+            ({"bill": "0"}, 422, "a bill is more than ₱0"),
+            ({"bill": "lots"}, 422, "an amount in pesos"),
+            ({"household_id": str(uuid.uuid4())}, 404, "household"),
+        ]:
+            refused = await api.get("/api/v1/every-plan", params=wrong)
+            assert refused.status_code == status, refused.text
+            assert said in refused.json()["detail"]
+        assert (await api.get("/api/v1/every-plan", params={"without": 13})).status_code == 422

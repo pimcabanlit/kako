@@ -5,6 +5,7 @@ round, and to what the docs say of the two households."""
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
@@ -416,6 +417,51 @@ def test_part_of_what_beats_it_is_the_13th_month_pay_nobody_planned_for() -> Non
     today = tried.own[0]
     assert _said(tried, asked, today) == ("today", date(2028, 8, 1), 33_378_94, 2)
     assert len(tried.beaten_by(today)) == 22
+
+
+# --- On screen ------------------------------------------------------------------------------------
+
+
+def test_the_screen_shows_each_month_that_could_go_wrong() -> None:
+    tried, asked = _tried(DEC_3)
+    view = words.screen(tried, list(asked.entities.values()))
+    assert (view.plans, view.bad, view.bill, view.pay) == (110, 26, "₱115,500.00", "Mara's pay")
+    assert (view.months[0], view.months[-1], len(view.months)) == (DEC_3, date(2027, 12, 3), 13)
+    assert view.days == "All of them are done on Jan 3, 2028."
+    today, best = view.shown
+    assert (today.title, today.plan, today.beside) == ("Your plan today", None, None)
+    assert (best.title, best.plan) == (
+        "The soonest, and the steadiest", "Keep ₱100,000.00 first, then everything on the debts"
+    )  # fmt: skip
+    # A bill in December would be more than either has; the steadier plan holds one from April on.
+    bill, pay = (s.title for s in best.strips)
+    assert (bill, pay) == ("A bill of ₱115,500.00", "Mara's pay stops for 3 months")
+    assert [s.short.count(True) for s in today.strips] == [8, 6]
+    assert best.strips[0].short == (True,) * 4 + (False,) * 9
+    assert sum(sum(s.short) for s in best.strips) == best.short == 6
+
+
+def test_every_plan_is_somewhere_on_the_chart() -> None:
+    tried, asked = _tried(JUN_1, bill=70_000_00)
+    view = words.screen(tried, list(asked.entities.values()))
+    plain = [s for s in view.spots if not s.today]
+    assert sum(s.plans for s in plain) == 110
+    assert view.days == "All of them are done between Nov 1, 2027 and Jan 1, 2028."
+    assert {s.picked for s in plain if s.picked} == {"The soonest", "The steadiest"}
+    last = view.spots[-1]
+    assert (last.today, last.plan, last.interest, last.short) == (
+        True, "Your plan today", 32_874_14, 21
+    )  # fmt: skip
+
+
+def test_the_days_of_plans_that_are_never_done() -> None:
+    tried, _ = _tried(DEC_3)
+    done = tried.plain[0]
+    never = replace(done, month=None, flag="runs_out", latest=None)
+    some = replace(tried, plain=(done, never))
+    assert words.days_words(some) == "1 of them is done on Jan 3, 2028. The other 1 never is."
+    none = replace(tried, plain=(never,), soonest=None, steadiest=None)
+    assert words.days_words(none) == "None of them is ever done."
 
 
 # --- In words ------------------------------------------------------------------------------------

@@ -5,6 +5,22 @@ import { monthYear } from "./money.ts";
 import type { GoalDate, GoalMove, RoadPoint, When } from "./types.ts";
 import { plural } from "./working.ts";
 
+export const DATE_VIEWS = [
+  { id: "day", label: "The day" },
+  { id: "plans", label: "Every plan tried" },
+] as const;
+
+export type DateView = (typeof DATE_VIEWS)[number]["id"];
+
+/** The view in the address (?view=), or the day. */
+export function dateViewOf(value: string | null): DateView {
+  return DATE_VIEWS.some((v) => v.id === value) ? (value as DateView) : "day";
+}
+
+export function dateHref(view: DateView): string {
+  return view === "day" ? "/date" : `/date?view=${view}`;
+}
+
 const FULL_MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",

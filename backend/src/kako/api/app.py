@@ -31,6 +31,7 @@ from kako.api.plans import router as plans_router
 from kako.api.proposals import router as proposals_router
 from kako.api.sessions import Services, finish_after_a_crash, services_from
 from kako.api.sessions import router as sessions_router
+from kako.api.tried import router as tried_router
 from kako.db.engine import make_engine, probe_postgres
 from kako.health import HealthReport, MekoStatus, ServiceStatus
 from kako.meko.health import probe_meko
@@ -125,6 +126,7 @@ def create_app(
     app.include_router(metrics_router)
     app.include_router(money_router)
     app.include_router(goal_date_router)
+    app.include_router(tried_router)
     app.include_router(bill_router)
     app.include_router(lessons_router)
     return app

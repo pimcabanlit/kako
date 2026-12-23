@@ -84,12 +84,27 @@ export const ENGINE: DocPage = {
       blocks: [
         {
           kind: "p",
-          text: "A what-if runs the engine on the same snapshot with different monthly allocations, in memory, and is never written as a fact. An agent names each amount as a spec, never a number it worked out: `none`, `rest` (the rest of the surplus, worked out in code), `figure:<ref>`, `fact:<ref>` or `said:<amount>` (an amount the household typed). Code refuses a what-if that spends more than the surplus.",
+          text: "A what-if runs the engine on the same snapshot with different monthly allocations, or with a fact changed or added (a raise, a second car loan), in memory, and is never written as a fact. An agent names each amount as a spec, never a number it worked out: `none`, `rest` (the rest of the surplus, worked out in code), `figure:<ref>`, `fact:<ref>` or `said:<amount>` (an amount the household typed). Code refuses a what-if that spends more than the surplus.",
         },
         {
           kind: "story",
           when: "Session 2, Sep 15",
           text: "Paying only the minimums, the card is paid off on Aug 15, 2030, with ₱111,635.47 of interest. Option A (all ₱9,050.00 on the card): Jun 15, 2027, ₱12,460.10. Option B (₱4,000.00 on the card, ₱5,050.00 to the emergency fund): Feb 15, 2028, ₱24,303.62, and the fund reaches its target in 12 months.",
+        },
+      ],
+    },
+    {
+      id: "every-plan",
+      title: "Every plan tried",
+      blocks: [
+        {
+          kind: "p",
+          text: "A model asked for a plan guesses a few. Code can try them all. A plain plan fits in a sentence: how much to keep in the emergency fund first, what share of the rest goes on the debts, and which debt comes first. The engine walks up to 110 of them month by month, once as things stand and once for each bad month tried: a bill nobody planned, or the largest pay stopping for three months. Then it sets them beside the household's own plan by when it is done, the interest paid, and how many bad months it comes up short in. It counts those months and says nothing about how likely one is.",
+        },
+        {
+          kind: "story",
+          when: "Dec 1, 2026",
+          text: "44 of the 100 plain plans beat the Villanuevas' own agreed plan on every count, and Kako says so. The soonest of them, keeping ₱200,000.00 first and then putting everything on the debts, is done Jul 1, 2028 instead of Nov 1, 2028, for ₱20,924.91 less interest. Run `kako every-plan` to see it.",
         },
       ],
     },
@@ -117,7 +132,7 @@ export const ENGINE: DocPage = {
         {
           kind: "placeholder",
           label: "Planned",
-          text: "What-ifs change how the monthly surplus is split. They can't yet try a one-off amount (the ₱48,000.00 13th-month pay), a change in spending or a change in income without recording it first.",
+          text: "A plain plan such as \"keep ₱200,000.00 first\" can be tried but not agreed to with a button. The household's plan is a set of monthly amounts, and a rule like that isn't one of them.",
         },
       ],
     },

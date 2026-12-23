@@ -1205,8 +1205,8 @@ told Kako; on its real months, ₱8,300.00.
 
 A model asked for a plan guesses a few. Code can try them all: `engine/tried.py` walks the path (P-1 to
 P-4) with every plan that can be said in one sentence, once as things stand and once for each bad month
-that could come, and sets them beside the household's own plan. `kako every-plan` prints it and
-`planning/tried.py` puts it in words, both pure. No model is asked and nothing is stored.
+that could come, and sets them beside the household's own plan. `kako every-plan` prints it, the
+date screen draws it and `planning/tried.py` puts it in words (pure, like the engine). No model is asked and nothing is stored.
 
 | Rule | What it is |
 | --- | --- |

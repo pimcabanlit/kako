@@ -1,6 +1,6 @@
 """Every plan tried, in words (`engine/tried.py`; docs/data-model.md, "Every plan tried"): each plan
 as one sentence, what was tried, and what a plan would change against today's. `kako every-plan`
-prints them.
+prints them, and `screen` lays them out for the date screen.
 
 Pure: what was tried and the household's rows in, plain text out.
 """
@@ -37,6 +37,61 @@ class Asked:
     entities: Mapping[uuid.UUID, EntityRow]
     debts: tuple[str, ...]
     target: int
+
+
+@dataclass(frozen=True)
+class Strip:
+    """One way a month can go wrong, tried in every month: whether the savings run out in each."""
+
+    title: str  # "A bill of ₱115,500.00"
+    short: tuple[bool, ...]
+
+
+@dataclass(frozen=True)
+class PlanView:
+    """Today's plan, or a plain one worth showing (T-5)."""
+
+    title: str  # "Your plan today", "The steadiest"
+    plan: str | None  # in a line; None: the household's own
+    how: str | None  # in full
+    on: date | None
+    why_not: str | None
+    interest: str
+    short: int
+    latest: date | None
+    beside: str | None  # what it would change against today's plan
+    strips: tuple[Strip, ...]
+
+
+@dataclass(frozen=True)
+class Spot:
+    """The plain plans that come out the same: one place on the chart."""
+
+    plans: int
+    plan: str  # the one with the least to remember
+    on: date
+    interest: int  # centavos, for the chart
+    interest_text: str
+    short: int
+    today: bool = False  # today's plan, which is not one of them
+    picked: str | None = None  # "The soonest", when it is one of the plans shown
+
+
+@dataclass(frozen=True)
+class TriedView:
+    as_of: date
+    plans: int
+    bad: int
+    bill: str
+    pay: str | None  # the pay that stops; None: there is none
+    without: int
+    words: str  # what was tried
+    days: str  # when they are done, all of them together
+    beaten: str  # whether any beats today's plan
+    beaten_by: int
+    months: tuple[date, ...]  # the day each month tried starts
+    shown: tuple[PlanView, ...]
+    spots: tuple[Spot, ...]
 
 
 def rule_title(rule: Rule, asked: Asked) -> str:
@@ -85,20 +140,20 @@ def was_tried(tried: Tried, asked: Asked) -> str:
     """What the counts are out of."""
     last = max((b.month for b in tried.bad), default=0)
     until = day(add_months(tried.snapshot.on, last)) if last else ""
-    wrongs = []
+    bads = []
     if tried.bill:
-        wrongs.append(f"a bill of {money(tried.bill)} nobody planned")
+        bads.append(f"a bill of {money(tried.bill)} nobody planned")
     if tried.pay_id is not None and tried.without:
         name = asked.entities[tried.pay_id].name
-        wrongs.append(f"{name} stopping for {months(tried.without)}")
+        bads.append(f"{name} stopping for {months(tried.without)}")
     first = f"{len(tried.plain)} plans that fit in a sentence"
-    if not wrongs:
+    if not bads:
         return f"{first}, each worked out month by month."
     if not tried.bad:
         return f"{first}. Everything is already done, so no bad month was tried."
     return (
         f"{first}, each worked out month by month: once as things stand, and once for each of "
-        f"{len(tried.bad)} bad months, {' or '.join(wrongs)}, in any month up to {until}."
+        f"{len(tried.bad)} bad months, {' or '.join(bads)}, in any month up to {until}."
     )
 
 
@@ -126,12 +181,15 @@ def covered_from(tried: Tried, trial: Trial, *, bill: bool) -> date | None:
     return add_months(tried.snapshot.on, max(short, default=0))
 
 
+def _never(trial: Trial) -> str:
+    return FLAGS.get(trial.flag or "", f"not within {FARTHEST // 12} years")
+
+
 def trial_row(tried: Tried, trial: Trial, title: str) -> tuple[str, ...]:
     """One plan's figures, in the order of `HEADS`."""
     on, latest = done_on(tried, trial.month), done_on(tried, trial.latest)
     if on is None:
-        why = FLAGS.get(trial.flag or "", f"not within {FARTHEST // 12} years")
-        return (title, f"never ({why})", "-", "-", "-")
+        return (title, f"never ({_never(trial)})", "-", "-", "-")
     bad = len(tried.bad)
     return (
         title,
@@ -192,6 +250,112 @@ def picks(tried: Tried) -> list[tuple[str, Trial]]:
     return [*rows, *((TITLES[key], t) for key, t in plain if t is not None)]
 
 
+def wrongs(tried: Tried, asked: Asked) -> list[tuple[str, bool]]:
+    """The ways a month went wrong in what was tried: each in words, and whether it is the bill."""
+    ways = [(f"A bill of {money(tried.bill)}", True)] if tried.bill else []
+    if tried.pay_id is not None and tried.without:
+        name = asked.entities[tried.pay_id].name
+        ways.append((f"{name} stops for {months(tried.without)}", False))
+    return ways
+
+
+def strips(tried: Tried, trial: Trial, asked: Asked) -> tuple[Strip, ...]:
+    short = set(trial.short)
+    return tuple(
+        Strip(title, tuple(b in short for b in tried.bad if (b.bill > 0) == bill))
+        for title, bill in wrongs(tried, asked)
+    )
+
+
+def days_words(tried: Tried) -> str:
+    """When the plain plans are done, all of them together."""
+    done = sorted(t.month for t in tried.plain if t.month is not None)
+    never = len(tried.plain) - len(done)
+    if not done:
+        return "None of them is ever done."
+    first, last = (day(add_months(tried.snapshot.on, m)) for m in (done[0], done[-1]))
+    every = (
+        f"{len(done)} of them {'is' if len(done) == 1 else 'are'}" if never else "All of them are"
+    )
+    when = f"on {first}" if first == last else f"between {first} and {last}"
+    rest = f" The other {never} never {'is' if never == 1 else 'are'}." if never else ""
+    return f"{every} done {when}.{rest}"
+
+
+def _view(tried: Tried, title: str, trial: Trial, asked: Asked) -> PlanView:
+    on = done_on(tried, trial.month)
+    own = trial.rule is None
+    return PlanView(
+        title=title,
+        plan=None if trial.rule is None else rule_title(trial.rule, asked),
+        how=None if trial.rule is None else rule_words(trial.rule, asked),
+        on=on,
+        why_not=None if on is not None else _never(trial),
+        interest=money(trial.interest),
+        short=len(trial.short),
+        latest=done_on(tried, trial.latest),
+        beside=None if own else against(trial, tried.own[0]),
+        strips=strips(tried, trial, asked),
+    )
+
+
+def _spots(tried: Tried, asked: Asked) -> tuple[Spot, ...]:
+    """Every plan that is ever done, as a place on the chart; today's is drawn last, on top."""
+    called = {t.marks: title for title, t in picks(tried) if t.rule is not None}
+    found = []
+    for group in tried.outcomes():
+        t, on = group[0], done_on(tried, group[0].month)
+        if on is None or t.rule is None:
+            continue
+        found.append(
+            Spot(
+                plans=len(group),
+                plan=rule_title(t.rule, asked),
+                on=on,
+                interest=t.interest,
+                interest_text=money(t.interest),
+                short=len(t.short),
+                picked=called.get(t.marks),
+            )
+        )
+    today = tried.own[0]
+    on = done_on(tried, today.month)
+    if on is not None:
+        found.append(
+            Spot(
+                plans=1,
+                plan=TITLES["today"],
+                on=on,
+                interest=today.interest,
+                interest_text=money(today.interest),
+                short=len(today.short),
+                today=True,
+            )
+        )
+    return tuple(found)
+
+
+def screen(tried: Tried, entities: Sequence[EntityRow]) -> TriedView:
+    """What the date screen shows of every plan tried."""
+    asked, today = asked_of(tried, entities), tried.own[0]
+    last = max((b.month for b in tried.bad), default=0)
+    return TriedView(
+        as_of=tried.snapshot.on,
+        plans=len(tried.plain),
+        bad=len(tried.bad),
+        bill=money(tried.bill),
+        pay=None if tried.pay_id is None else asked.entities[tried.pay_id].name,
+        without=tried.without,
+        words=was_tried(tried, asked),
+        days=days_words(tried),
+        beaten=beaten_words(tried, today, asked),
+        beaten_by=len(tried.beaten_by(today)),
+        months=tuple(add_months(tried.snapshot.on, m) for m in range(last)),
+        shown=tuple(_view(tried, title, t, asked) for title, t in picks(tried)),
+        spots=_spots(tried, asked),
+    )
+
+
 def table(rows: Sequence[tuple[str, ...]]) -> list[str]:
     """`HEADS` and the rows, lined up: the plan to the left, its figures to the right."""
     every = [HEADS, *rows]
@@ -215,15 +379,21 @@ __all__ = [
     "HEADS",
     "TITLES",
     "Asked",
+    "PlanView",
+    "Spot",
+    "Strip",
+    "TriedView",
     "against",
     "asked_of",
     "beaten_words",
     "covered_from",
+    "days_words",
     "done_on",
     "nothing",
     "picks",
     "rule_title",
     "rule_words",
+    "screen",
     "table",
     "trial_row",
     "was_tried",
