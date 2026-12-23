@@ -209,6 +209,7 @@ uv run kako proposals list                # what waits for the household (--stat
 uv run kako proposals approve <id>… --by Mara   # approve together and write what each names, offer what is now ready to share, then Meko upkeep (--no-meko; --confirm-promotion: a promotion's second yes); again changes nothing (reject: the same)
 uv run kako figures --on 2026-09-15 --known-at 2026-09-15T18:00Z   # the engine's figures then (--household, --save)
 uv run kako path                          # the household month by month at its plan, to the month a goal that waits is reached (--on, --known-at, --household, --months N; --facts 14: every fact month 14 read)
+uv run kako bill 70000 --offer "Lending app" 0% 6 6% 15% --offer "Hospital note" 30% 6 0% 0%   # one bill paid in different ways: what each costs and the day a goal that waits is reached (an offer: share now, payments, flat rate a month, share the lender keeps; --on, --known-at, --household)
 uv run kako months                        # what the household's real months say: each spend and pay beside what it told Kako, whether an average would have missed by less, and the date each way (--on, --known-at, --household; --propose: ask the household to use an average that earned it)
 uv run kako months --test                 # the same rule on 600 made-up families whose spends are known (--save: data/test-set/results/months.json)
 uv run kako demo upload                   # the demo's statements and reference documents into Meko's knowledge base (counted in meko_call)
@@ -303,7 +304,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   rounding and ratios; `dates.py` calendar months and the 100-year horizon; `inputs.py` what it
   reads; `trace.py` the facts and figures a figure read; `path.py` `walk`: the household month by month
   (docs/data-model.md, "The path"), to the month a goal that waits is reached, each month with the
-  facts it read; `months.py` a spend's or a pay's real months beside what the household told Kako, tested
+  facts it read; `ways.py` one bill paid in different ways, what each costs and the path with it, W-1 to
+  W-3; `months.py` a spend's or a pay's real months beside what the household told Kako, tested
   month by month on what it knew then, R-1 to R-5 (docs/data-model.md, "Real months against the plan");
   `figures.py` the figure and the run; `diff.py` F-DIFF-1, what changed between two runs and
   why, and the decisions to revisit; `money.py` the money screen's M-1 to M-6 from a snapshot and
@@ -331,7 +333,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   values over time with their state (current, coming, past, corrected); `planning/money.py` the money
   screen in words (the tiles, the split's shares, each version of the plan with what changed, each
   debt's facts and schedule rows with the rollover's source, the moments ahead); `planning/path.py` the path
-  in words (`kako path`); `planning/months.py` the real months in words (`kako months`); `planning/compare.py`
+  in words (`kako path`); `planning/months.py` the real months in words (`kako months`); `planning/ways.py`
+  the ways to pay a bill in words, and terms read as typed (`kako bill`); `planning/compare.py`
   a plan's options beside today's plan in words (`comparison`: the rows with each change, what each
   option puts in each month, the closings of each debt's months and the fund's climb). `metrics/turns.py` works out each turn's figures (model time as the turn ran it, average and
   worst case) and how they are written. `facts/`, `engine/`, `planning/` and `metrics/` use no database,
@@ -530,6 +533,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `test_engine_path_properties.py` the same on seeded households (each month adds up, reads only what is
   true then, and meets F-DEBT-2 and F-GOAL-1) and `tests/integration/test_path.py` `kako path`, V-18 and
   a stored run;
+  `test_engine_ways.py` a bill's terms, each way's path worked by hand, the family's hospital bill, and seeded
+  households where every payment is made;
   `test_engine_months.py` the real months worked by hand (what was told by each month's first day, a number
   tried only on months after it, a change already agreed, the dates each way), `test_evals_months.py` the saved result is what the rule
   gives, and `tests/integration/test_months.py` a run proposing the average, its approval, a refusal kept, a

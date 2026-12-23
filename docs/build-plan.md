@@ -624,6 +624,9 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
 5. **A lesson that crosses (Jan 2).** Done when: a lesson one person approved to share changes a second
    person's plan through Meko, never carries a private fact, keeps count of when it held and failed, and
    leaves every plan it touched named when it is withdrawn.
+   The engine's part built Dec 23: `engine/ways.py` and `kako bill` (docs/data-model.md, "Ways to pay a
+   bill", W-1 to W-3): one bill paid in different ways, what each costs, and the day each brings a goal.
+   Tests: each way worked out by hand and the family's hospital bill (`test_engine_ways.py`).
 6. **Turns that survive a crash (Jan 5).** Done when: a turn killed between model calls finishes without
    paying for the finished calls again.
 7. **Every plan tried, and one honest table (Jan 5 to 8).** Done when: the options Kako shows are set

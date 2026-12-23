@@ -166,8 +166,10 @@ class _Walk:
         snapshot: Snapshot,
         entities: Iterable[EntityRow],
         overrides: Iterable[Override],
+        scheduled: frozenset[uuid.UUID],
     ) -> None:
         self.snapshot = snapshot
+        self.scheduled = scheduled
         self.entities = tuple(entities)
         self.overrides = tuple(overrides)
         edges = set(snapshot.changes_after())
@@ -361,14 +363,16 @@ class _Walk:
 
         # What a debt paid off on the way was getting, minimum and extra, moves to the next thing
         # still open: the first open debt, or once there is none, the fund and then the goals.
-        moving = sum(f.debts[d].minimum + f.debts[d].extra for d in self.paid_off if d in f.debts)
+        done = [d for d in self.paid_off - self.scheduled if d in f.debts]
+        moving = sum(f.debts[d].minimum + f.debts[d].extra for d in done)
         put: dict[uuid.UUID, int] = {}
-        for d in open_debts:
-            want = f.debts[d].extra + (moving if d == open_debts[0] else 0)
+        ahead = [d for d in open_debts if d not in self.scheduled]
+        for d in ahead:
+            want = f.debts[d].extra + (moving if d == ahead[0] else 0)
             put[d] = min(want, self.owed[d], left)
             self.owed[d] -= put[d]
             left -= put[d]
-        if open_debts:
+        if ahead:
             moving = 0
         target = self.fund_target(f)
         for a in f.accounts:
@@ -396,12 +400,12 @@ class _Walk:
             self.saved[g.id] += put[g.id]
             left -= put[g.id]
         if f.sweeps:
-            left = self._sweep(f, open_debts, put, left)
+            left = self._sweep(f, ahead, put, left)
         self.paid_off |= {d for d in open_debts if self.owed[d] == 0}
 
         names = f.inputs.entities
         moves = [
-            Move(d, "debt", names[d].name, paid[d] + put[d], charged[d], self.owed[d])
+            Move(d, "debt", names[d].name, paid[d] + put.get(d, 0), charged[d], self.owed[d])
             for d in open_debts
         ]
         moves += [Move(a.id, "account", a.name, put[a.id], 0, self.held[a.id]) for a in f.accounts]
@@ -506,11 +510,13 @@ def walk(
     overrides: Iterable[Override] = (),
     *,
     months: int | None = None,
+    scheduled: frozenset[uuid.UUID] = frozenset(),
 ) -> Path:
     """The household month by month from the snapshot's date. With a goal that waits, to the month
     it is reached; without one, until every debt is paid and the fund and the goals are full.
-    `months` stops it sooner."""
-    w = _Walk(snapshot, entities, overrides)
+    `months` stops it sooner. A debt in `scheduled` is paid by its lender's schedule and
+    nothing else: it takes no extra, and once paid its payment moves on to nothing (W-3)."""
+    w = _Walk(snapshot, entities, overrides, scheduled)
     limit = HORIZON_MONTHS if months is None else min(months, HORIZON_MONTHS)
     walked: list[Month] = []
     last_unmet: dict[NeedKind, int] = {}

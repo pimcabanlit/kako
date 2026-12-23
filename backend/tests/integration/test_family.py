@@ -129,3 +129,45 @@ async def test_the_command_says_what_it_loaded(
     said = capsys.readouterr().out
     assert "33 seed facts, 12 approved changes and 6 months that are over." in said
     assert f"KAKO_DOCUMENTS_DIR={FAMILY_DIR}" in said
+
+
+async def test_a_hospital_bill_is_set_out_every_way_it_can_be_paid(
+    migrated: AsyncEngine,
+    test_database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from kako.cli import main
+
+    async with migrated.connect() as conn:
+        household_id = await load_demo(conn, read_demo(FAMILY_DIR), through=SIX_MONTHS_IN)
+        await conn.commit()
+        before = await load_facts(conn, household_id)
+    monkeypatch.setenv("KAKO_DATABASE_URL", test_database_url)
+    ask = ["bill", "70,000", "--on", "2027-01-12"]
+    app = ["--offer", "Lending app", "0%", "6", "6%", "15%"]
+    note = ["--offer", "Hospital note", "30%", "6", "0%", "0%"]
+    assert await asyncio.to_thread(main, [*ask, *app, *note]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[1] == "With no bill: Mara comes home for good: Feb 12, 2028, in 13 months."
+    assert lines[3].endswith("can't be done: the savings run out on the way")
+    assert "₱42,000.00" in lines[4]
+    assert lines[4].endswith("Jun 12, 2028")
+    assert "₱0.00" in lines[5]
+    assert lines[5].endswith("Apr 12, 2028")
+    assert lines[7] == (
+        "  Hospital note: 30% now, the rest in 6 payments, one a month, with no interest"
+    )
+    # Asking wrote nothing down.
+    async with migrated.connect() as conn:
+        assert await load_facts(conn, household_id) == before
+        assert (await conn.execute(text("SELECT count(*) FROM scenario"))).scalar_one() == 0
+    # Terms a person can't have meant, and amounts, are refused in words.
+    for wrong, said in [
+        (["bill", "0"], "a bill is more than ₱0"),
+        ([*ask, "--offer", "App", "0%", "0", "6%", "0%"], "what isn't paid now needs payments"),
+        ([*ask, "--offer", "App", "0", "6", "6%", "0%"], "the share paid now is a percentage"),
+        ([*ask, "--known-at", "2026-12-03T20:00"], "--known-at needs its time zone"),
+    ]:
+        assert await asyncio.to_thread(main, wrong) == 1
+        assert said in capsys.readouterr().err
