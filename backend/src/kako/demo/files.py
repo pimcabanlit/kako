@@ -398,6 +398,7 @@ def _decision(raw: Any) -> DemoDecision:
 
 def _check_references(demo: DemoHousehold) -> None:
     people = {p.key for p in demo.people}
+    adults = {p.key for p in demo.people if p.role == "adult"}  # who may approve
     entities = {e.key for e in demo.entities}
     for entity in demo.entities:
         if entity.owner is not None and entity.owner not in people:
@@ -413,8 +414,8 @@ def _check_references(demo: DemoHousehold) -> None:
         last = (change.recorded_at, change.seq)
         if change.entity is not None and change.entity not in entities:
             raise DemoDataError(f"changes.csv: change {change.seq} has unknown entity")
-        if change.decided_by not in people:
-            raise DemoDataError(f"changes.csv: change {change.seq} decided by unknown person")
+        if change.decided_by not in adults:
+            raise DemoDataError(f"changes.csv: change {change.seq} isn't decided by an adult")
         if change.kind == "life_event":
             if change.life_event is None:
                 raise DemoDataError(f"changes.csv: life event {change.seq} needs a key")
@@ -423,8 +424,8 @@ def _check_references(demo: DemoHousehold) -> None:
             raise DemoDataError(f"changes.csv: change {change.seq} names a later life event")
     before: MonthFile | None = None
     for month in demo.months:
-        if month.decided_by not in people:
-            raise DemoDataError(f"months.csv: {month.first:%Y-%m} decided by unknown person")
+        if month.decided_by not in adults:
+            raise DemoDataError(f"months.csv: {month.first:%Y-%m} isn't added by an adult")
         if before is not None and (
             month.first <= before.first or month.recorded_at < before.recorded_at
         ):
@@ -447,8 +448,8 @@ def _check_references(demo: DemoHousehold) -> None:
                 raise DemoDataError(
                     f"decisions.toml: decision {n} is recorded with the change it follows"
                 )
-        if decision.decided_by not in people:
-            raise DemoDataError(f"decisions.toml: decision {n} decided by unknown person")
+        if decision.decided_by not in adults:
+            raise DemoDataError(f"decisions.toml: decision {n} isn't decided by an adult")
 
 
 __all__ = [

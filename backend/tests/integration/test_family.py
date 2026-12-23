@@ -5,8 +5,10 @@ figure for the day Mara can come home moves with them. No model is asked anywher
 from __future__ import annotations
 
 import asyncio
+import shutil
 import uuid
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 from sqlalchemy import text
@@ -98,3 +100,32 @@ async def test_a_month_is_known_only_once_it_was_added(migrated: AsyncEngine) ->
             if f.attribute == "expense.actual"
         }
         assert months == {date(2026, 6, 1), date(2026, 7, 1)}
+
+
+async def test_the_command_says_what_it_loaded(
+    migrated: AsyncEngine,
+    test_database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> None:
+    from kako.cli import main
+
+    monkeypatch.setenv("KAKO_DATABASE_URL", test_database_url)
+    load = ["demo", "load", "--through", SIX_MONTHS_IN.isoformat(), "--data"]
+
+    # Food can't have a cost before it opened (V-06): said in words, and nothing is loaded.
+    copy = tmp_path / "family"
+    shutil.copytree(FAMILY_DIR, copy)
+    entities = (copy / "entities.csv").read_text(encoding="utf-8")
+    assert "food,expense,Food,,," in entities
+    (copy / "entities.csv").write_text(
+        entities.replace("food,expense,Food,,,", "food,expense,Food,,2026-07-15,"), encoding="utf-8"
+    )
+    assert await asyncio.to_thread(main, [*load, str(copy)]) == 1
+    assert "Nothing loaded: " in capsys.readouterr().err
+
+    assert await asyncio.to_thread(main, [*load, str(FAMILY_DIR)]) == 0
+    said = capsys.readouterr().out
+    assert "33 seed facts, 12 approved changes and 6 months that are over." in said
+    assert f"KAKO_DOCUMENTS_DIR={FAMILY_DIR}" in said

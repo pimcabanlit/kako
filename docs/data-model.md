@@ -607,8 +607,9 @@ The facts a decision rested on. When one of these facts is replaced, the replan 
 
 Which facts (`kako/decisions/assumptions.py`): every fact in the snapshot on the decision's date, as
 known when it was made, except those that move as the plan works: `debt.balance`, `account.balance`,
-`goal.saved_amount` and `plan.allocation` (the decision itself). So a new statement doesn't send a
-decision back to the household, and a new job does.
+`goal.saved_amount`, what one month came to (`income.actual`, `expense.actual`) and `plan.allocation`
+(the decision itself). So a new statement doesn't send a decision back to the household, and a new job
+does.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -982,7 +983,7 @@ built from it.
 | `M-1` | The month's plan, line by line | Take-home pay first (each `income.monthly_net`, by name), then each expense (essential first, largest first), each debt's minimum in strategy order, each extra `plan.allocation` to a debt in the same order, then the allocations to accounts and to goals (only those above ₱0). Each line keeps what is left after it: the pay so far less every line so far. What is left after the last line is F-ALLOC-1, `plan.unallocated` |
 | `M-2` | Where each peso goes | The lines of M-1 in four parts: needs (essential expenses), wants (the other expenses), debt (minimums and extras), savings (allocations to accounts and goals), and what isn't planned yet (`plan.unallocated` when above zero). A plan that goes over the pay has no unplanned part and says by how much. Each part's share of the pay is rounded half up to a whole percent |
 | `M-3` | Each debt's schedule | F-DEBT-2's months for each open debt, one row each: the month (as-of + *k* months), what was owed, the interest, the payment, the principal (payment − interest) and what is left. The month a paid-off debt's payment rolls in shows the amount rolled in (the payment less its own scheduled payment) and the debt it came from. The totals are the payments, the interest (F-DEBT-2's `debt.total_interest`) and the principal. A debt that never pays off keeps its first 12 months, to show why |
-| `M-4` | Where the household stands | What it owns: each open account's `account.balance` and each open goal's `goal.saved_amount` (a goal that waits, with nothing saved for it, holds no money and isn't listed). What it owes: each open debt's `debt.balance`. Net worth is owned − owed, each with the date its fact took effect |
+| `M-4` | Where the household stands | What it owns: each open account's `account.balance` and each open goal's `goal.saved_amount` (a goal that waits, with no amount to save and nothing saved, holds no money and isn't listed). What it owes: each open debt's `debt.balance`. Net worth is owned − owed, each with the date its fact took effect |
 | `M-5` | The milestones ahead | The emergency fund at its target (F-SAV-3), each debt paid off (F-DEBT-2) and each goal reached (F-GOAL-1, with F-GOAL-3's on track), each with its date and the months until then, soonest first. One already reached, or with no date, is left out |
 | `M-6` | The plan before its last change | The latest `valid_from` among the facts M-1 reads (pay, expenses, minimums, allocations) on or before the as-of date. When any such fact took effect before it, M-1 is also worked out the day before, and each line of today's plan says what it was then (`was ₱52,000.00`) or that it is `new` |
 
@@ -1195,7 +1196,8 @@ whether its habit applies, none of which a model is shown. `kako dream next` sco
 (`kako demo load --data ../data/homecoming/family --through 2026-12-03T20:00+08:00`). Mara works abroad
 and sends most of the income; Jun is at home with their daughter Lia; Mara's brother Carlo gives a
 share. Mara has said she will be home for good by Christmas 2027. The goal waits for the debts and for six
-months of expenses ("The path").
+months of expenses ("The path"). To ask Kako about them in a session, set `KAKO_DOCUMENTS_DIR` to the same
+folder: without it, answers read the demo household's statements. The load says so.
 
 - `months.csv` and `months/2026-06.csv` to `months/2026-11.csv`: the six months they kept. Each file lists
   every amount that came in or went out (`date`, `entity`, `description`, `amount`), and `months.csv` says when

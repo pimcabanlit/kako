@@ -1,6 +1,6 @@
 """The family with a mother abroad (`data/homecoming/family/`): its files add up, each mistake in a
 month's file is named, and its real months move the date Mara can come home (docs/data-model.md,
-"The household files")."""
+"The family with a mother abroad")."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from kako.engine.path import walk
 from kako.facts.snapshot import take_snapshot
 from kako.planning.money import money_screen
 from kako.planning.months import averages
-from tests.support.facts import HOUSEHOLD
+from tests.support.facts import HOUSEHOLD, fact
 from tests.support.villanueva import Villanueva, build
 
 MANILA = timezone(timedelta(hours=8))
@@ -148,6 +148,23 @@ def test_the_money_screen_shows_where_they_stand(family: Villanueva) -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    ("saved", "owned"), [(None, None), (0, "₱30,000.00"), (5_000_00, "₱35,000.00")]
+)
+def test_a_goal_that_waits_and_has_an_amount_to_save_is_listed(
+    family: Villanueva, saved: int | None, owned: str | None
+) -> None:
+    """Nobody has said what is saved: what the family owns isn't known, and the screen says so."""
+    home = next(e.id for e in family.entities if e.kind == "goal")
+    more = [fact(home, "goal.target_amount", 100_000_00, "2026-06-01")]
+    if saved is not None:
+        more.append(fact(home, "goal.saved_amount", saved, "2026-06-01"))
+    screen = money_screen([*family.facts, *more], family.entities, HOUSEHOLD, DEC_3)
+    assert [h.name for h in screen.standing.owns] == ["Emergency fund", "Mara comes home for good"]
+    assert screen.standing.owned == owned
+    assert (screen.standing.net is None) == (saved is None)
+
+
 def _replace(name: str, old: str, new: str) -> Callable[[Path], None]:
     def edit(folder: Path) -> None:
         text = (folder / name).read_text(encoding="utf-8")
@@ -180,7 +197,14 @@ def _replace(name: str, old: str, new: str) -> Callable[[Path], None]:
             _replace("months.csv", "2026-07-03T19:00:00+08:00", "2026-07-03T19:00:00"),
             r"^months\.csv:2: recorded_at needs its time zone",
         ),
-        (_replace("months.csv", "19:00:00+08:00,jun", "19:00:00+08:00,ana"), "unknown person"),
+        (
+            _replace("months.csv", "19:00:00+08:00,jun", "19:00:00+08:00,ana"),
+            r"^months\.csv: 2026-06 isn't added by an adult",
+        ),
+        (
+            _replace("months.csv", "19:00:00+08:00,jun", "19:00:00+08:00,lia"),  # she is seven
+            r"^months\.csv: 2026-06 isn't added by an adult",
+        ),
         (
             _replace("months.csv", "2026-07,2026-08-03", "2026-06,2026-08-03"),
             r"^months\.csv: 2026-06 is out of order",
