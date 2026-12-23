@@ -183,9 +183,10 @@ the option changes, from the household's date, and the `decision`: the question 
 every option, the one chosen, their own words as the reason, and the facts it rests on. The plan
 becomes `accepted` and the one before it `replaced`. An earlier choice still in force is revised only
 when this one changes an amount it put in place: keeping the split in October leaves September's
-decision standing. The question kept is the message's longest sentence that asks one. It is refused for a child, for an option the plan doesn't have, for a plan already accepted
-with another option, when the household's facts have changed since the plan was worked out (a learned
-preference aside: the engine reads none), or when another plan already starts that day. Accepting the
+decision standing. The question kept is the message's longest sentence that asks one. It is refused for
+a child, for an option the plan doesn't have, for a plan already accepted with another option, when the
+household's facts have changed since the plan was worked out (a learned preference aside: the engine
+reads only the order of the debts), or when another plan already starts that day. Accepting the
 same option again changes nothing.
 
 
