@@ -859,7 +859,8 @@ own (`/bill`, "A bill" in the sidebar; docs/data-model.md, "Ways to pay a bill" 
   Kako adds paying all of it now, and what the household's lessons for that place say to ask for. Each
   way is a row: what it asks for now and a month, what it costs over the bill, and the day the goal that
   waits is reached as a dot on one line of months, with the day the family set and the day with no bill
-  beside it. "Costs least" and "Soonest" are marked and nothing else: Kako doesn't choose. **Choose** asks
+  beside it. "Costs least" and "Soonest" are marked and nothing else: Kako doesn't choose. When the goal is
+  reached before the bill's day the screen says so, and compares only what each way costs. **Choose** asks
   an adult why, and keeps the decision (W-4). "Try an example" fills in the made-up family's bill of
   January 2027, for someone who has none.
 - **Lessons.** What the household learned and what others shared: the terms, how it went at the desk, what

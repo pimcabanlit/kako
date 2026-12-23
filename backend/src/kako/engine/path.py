@@ -511,11 +511,13 @@ def walk(
     *,
     months: int | None = None,
     scheduled: frozenset[uuid.UUID] = frozenset(),
+    past: date | None = None,
 ) -> Path:
     """The household month by month from the snapshot's date. With a goal that waits, to the month
     it is reached; without one, until every debt is paid and the fund and the goals are full.
     `months` stops it sooner. A debt in `scheduled` is paid by its lender's schedule and
-    nothing else: it takes no extra, and once paid its payment moves on to nothing (W-3)."""
+    nothing else: it takes no extra, and once paid its payment moves on to nothing (W-3). The goal
+    isn't reached on `past` or before it: something due that day is still to be paid."""
     w = _Walk(snapshot, entities, overrides, scheduled)
     limit = HORIZON_MONTHS if months is None else min(months, HORIZON_MONTHS)
     walked: list[Month] = []
@@ -536,7 +538,7 @@ def walk(
             unmet = w.unmet(on)
             for kind, lacking in unmet.items():
                 last_unmet[kind] = number + 1 if lacking else last_unmet.get(kind, 0)
-            if w.goal is not None and not any(unmet.values()):
+            if w.goal is not None and not any(unmet.values()) and (past is None or on > past):
                 ready = number
                 break
             if still >= STILL_MONTHS or number >= HORIZON_MONTHS:

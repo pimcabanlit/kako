@@ -772,7 +772,7 @@ async def test_from_the_command_line(
     out = await kako(*bill)
     row = next(line.split() for line in out.splitlines() if line.startswith("Lesson "))
     assert row[:6] == ["Lesson", "₱21,000.00", "₱8,166.67", "6", "months", "₱0.00"]
-    assert " ".join(row[6:]) == "Mara comes home for good: Apr 12, 2028"
+    assert " ".join(row[6:]) == "Mara comes home for good: Mar 3, 2028"
     assert "No lesson kept here" in await kako(*bill, "--bill-kind", "school")
 
     test = ("lessons", "test", lesson, "--bill", "60000", "--on", "2026-11-28", "--known-at")

@@ -94,11 +94,11 @@ async def test_one_bill_each_way_and_the_way_an_adult_chooses(
     async with _kako(home, make_settings) as api:
         screen = await _post(api, "bill", asked)
         assert (screen["amount"], screen["goal"]) == ("₱70,000.00", "Mara comes home for good")
-        assert screen["without"]["on"] == "2028-02-12"
+        assert screen["without"]["on"] == "2028-01-03"
         assert [(w["name"], w["cost"], w["when"]["on"]) for w in screen["ways"]] == [
             ("All of it now", "₱0.00", None),
-            ("The lending app", "₱42,000.00", "2028-06-12"),
-            ("The hospital's note", "₱0.00", "2028-04-12"),
+            ("The lending app", "₱42,000.00", "2028-05-03"),
+            ("The hospital's note", "₱0.00", "2028-03-03"),
         ]
         # Looking saves nothing.
         assert await _rows(home, "decision") == decisions
@@ -250,7 +250,7 @@ async def test_a_lesson_from_jun_s_kako_decides_carlo_s_bill(
 
         way = (await _post(carlos, "bill", BILL))["ways"][-1]
         assert (way["name"], way["cost"], way["when"]["on"], way["soonest"]) == (
-            f"Ask for {ASK_FOR}", "₱0.00", "2028-04-12", True,
+            f"Ask for {ASK_FOR}", "₱0.00", "2028-03-03", True,
         )  # fmt: skip
         assert way["lesson"] == {
             "id": mine["id"], "ask_for": ASK_FOR, "state": "from Jun", "went": "not asked for yet",

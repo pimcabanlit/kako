@@ -28,6 +28,7 @@ import {
   foundWords,
   KINDS,
   laterWords,
+  lessonWords,
   missing,
   NAME_MAX,
   NO_TERMS,
@@ -295,6 +296,7 @@ function Ways({
           <span className="num font-normal text-muted">, {formatDay(screen.on)}</span>
         </h2>
         {screen.apart && <p className="text-[14px] text-muted">{screen.apart}.</p>}
+        {screen.first && <p className="max-w-[70ch] text-[14px] text-muted">{screen.first}</p>}
         {stale && (
           <p className="text-[13.5px] text-orange">The bill above has changed since. Compare again to see it.</p>
         )}
@@ -393,7 +395,7 @@ function WayRow({
             <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-gold" aria-hidden />
             <span>
               <Link href={billHref("lessons")} className="font-semibold text-fg hover:underline">
-                A lesson {way.lesson.state}
+                {lessonWords(way.lesson)}
               </Link>
               , {way.lesson.went}
             </span>

@@ -969,6 +969,7 @@ export type BillScreen = {
   without: When | null; // with no bill
   ways: BillWay[];
   apart: string | null;
+  first: string | null; // said when the goal is reached before the bill
 };
 
 // The lessons (backend/src/kako/api/lessons.py).

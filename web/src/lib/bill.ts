@@ -102,6 +102,11 @@ export function laterWords(way: Pick<BillWay, "later">): string | null {
   return way.later === 0 ? "the same month as with no bill" : `${apart(way.later)} than with no bill`;
 }
 
+/** Whose lesson a way comes from: "Your lesson, not shared", "A lesson from Jun". */
+export function lessonWords(mark: { state: string }): string {
+  return mark.state.startsWith("yours, ") ? `Your lesson, ${mark.state.slice(7)}` : `A lesson ${mark.state}`;
+}
+
 /** What a way asks for: "₱21,000.00 now, then ₱8,166.67 a month for 6 months". */
 export function paysWords(way: Pick<BillWay, "now" | "payment" | "months">): string {
   if (!way.payment) return `${way.now} now`;

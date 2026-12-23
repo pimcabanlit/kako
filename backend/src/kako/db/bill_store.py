@@ -90,8 +90,8 @@ async def compare_ways(
     kept = await read_lessons(conn, household_id) if bill.place else ()
     offers = offers_for(bill.offers, for_place(kept, bill.place or "", bill.kind))
     entities = await load_entities(conn, household_id)
-    snap = await snapshot(conn, household_id, on, known_at)
-    screen, ways = bill_screen(snap, entities, bill.amount, offers)
+    snap = await snapshot(conn, household_id, today, known_at)
+    screen, ways = bill_screen(snap, entities, bill.amount, offers, on)
     return Compared(screen, snap, offers, ways)
 
 
@@ -122,7 +122,7 @@ async def choose_way(
     if not 1 <= len(words) <= MAX_WORDS:
         raise ProposalError(f"say why in 1 to {MAX_WORDS} characters")
     compared = await compare_ways(conn, household_id, bill, now)
-    on, by_name = compared.snapshot.on, {w.name: w for w in compared.ways}
+    on, by_name = compared.screen.on, {w.name: w for w in compared.ways}
     if chosen not in by_name:
         raise ProposalError(f"{chosen!r} isn't one of the ways to pay this bill")
     if by_name[chosen].path.flag == "runs_out":
@@ -166,7 +166,7 @@ async def choose_way(
             )
             for w in (way, *others)
         ),
-        assumptions=assumptions(compared.snapshot),
+        assumptions=assumptions(compared.snapshot.at(on)),
         plan_id=None,
         revises=(),
     )  # fmt: skip

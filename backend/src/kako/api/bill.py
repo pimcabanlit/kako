@@ -115,6 +115,7 @@ class BillOut(_Out):
     without: WhenOut | None
     ways: list[WayOut]
     apart: str | None
+    first: str | None
 
 
 class ChosenOut(_Out):

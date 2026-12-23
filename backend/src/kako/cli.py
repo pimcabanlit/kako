@@ -196,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     bill.add_argument("--household", type=uuid.UUID, help="needed when there are several")
     bill.add_argument(
-        "--on", type=date.fromisoformat, help="the date (default: the household's as-of date)"
+        "--on", type=date.fromisoformat, help="the bill's day (default: the household's as-of date)"
     )
     bill.add_argument(
         "--known-at",
@@ -2339,6 +2339,7 @@ async def _bill(
     from kako.lessons.kept import for_place
     from kako.planning.lessons import headline, state
     from kako.planning.ways import (
+        comes_first,
         read_bill,
         read_terms,
         table,
@@ -2368,17 +2369,22 @@ async def _bill(
         )
         entities = await load_entities(conn, chosen)
         names = {e.id: e for e in entities}
-        snap = await snapshot(conn, chosen, on or head["as_of_date"], known_at)
+        # Walked from the household's own date, as the date is; the bill falls on its day.
+        today = head["as_of_date"]
+        day_ = on or today
+        snap = await snapshot(conn, chosen, min(day_, today), known_at)
         lessons = for_place(await read_lessons(conn, chosen), place, kind) if place else ()
         named = {f"Lesson {n}" if n > 1 else "Lesson": k for n, k in enumerate(lessons, start=1)}
         offered = [*asked, *((name, k.lesson.terms) for name, k in named.items())]
         try:
-            without, found = walk(snap, entities), ways(snap, entities, bill, offered)
+            without, found = walk(snap, entities), ways(snap, entities, bill, offered, day_)
         except EngineInputError as exc:
             print(f"The engine can't read these facts: {exc}", file=sys.stderr)
             return 1
-        print(f"{head['name']}, a bill of {money(bill)} on {snap.on}")
+        print(f"{head['name']}, a bill of {money(bill)} on {day_}")
         if (line := without_it(without, names)) is not None:
+            print(line)
+        if (line := comes_first(found, names)) is not None:
             print(line)
         print("\n".join(table([way_row(w, names) for w in found])))
         for way in found[1:]:

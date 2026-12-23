@@ -22,7 +22,7 @@ from kako.facts.snapshot import Snapshot
 from kako.lessons.kept import Kept
 from kako.planning.goal_date import When, when_of
 from kako.planning.lessons import state, went
-from kako.planning.ways import set_apart, terms_words
+from kako.planning.ways import comes_first, set_apart, terms_words
 
 ALL_NOW: Final = "All of it now"
 MAX_OFFERS: Final = 4
@@ -75,6 +75,7 @@ class BillScreen:
     without: When | None  # the day with no bill
     ways: tuple[WayLine, ...]
     apart: str | None  # the best of them beside the worst
+    first: str | None  # said when the goal is reached before the bill
 
 
 def offers_for(asked: Sequence[tuple[str, Terms]], lessons: Sequence[Kept]) -> tuple[Offer, ...]:
@@ -130,12 +131,18 @@ def _apart(found: Sequence[Way]) -> str | None:
 
 
 def bill_screen(
-    snapshot: Snapshot, entities: Sequence[EntityRow], bill: int, offers: Sequence[Offer]
+    snapshot: Snapshot,
+    entities: Sequence[EntityRow],
+    bill: int,
+    offers: Sequence[Offer],
+    on: date | None = None,
 ) -> tuple[BillScreen, tuple[Way, ...]]:
-    """The screen, and the ways it was drawn from."""
+    """The screen, and the ways it was drawn from. Every path starts on the snapshot's day, so the
+    day with no bill is the one the date screen shows; the bill falls on its own (None: that day).
+    """
     names = {e.id: e for e in entities}
     without = walk(snapshot, entities)
-    found = ways(snapshot, entities, bill, [(o.name, o.terms) for o in offers])
+    found = ways(snapshot, entities, bill, [(o.name, o.terms) for o in offers], on)
     able = [w for w in found if _doable(w)]
     costs, days = {w.cost for w in able}, {_soon(w) for w in able}
     goal = names.get(without.goal_id) if without.goal_id else None
@@ -163,13 +170,14 @@ def bill_screen(
         )
 
     screen = BillScreen(
-        on=snapshot.on,
+        on=on or snapshot.on,
         amount=money(bill),
         goal=goal.name if goal else None,
         target=set_for.value_date if set_for else None,
         without=when_of(without, names) if goal else None,
         ways=tuple(line(w, o) for w, o in zip(found, offers, strict=True)),
         apart=_apart(found),
+        first=comes_first(found, names),
     )
     return screen, found
 

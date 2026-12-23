@@ -100,6 +100,18 @@ def without_it(path: Path, entities: Mapping[uuid.UUID, EntityRow]) -> str | Non
     return next((f"With no bill: {line}" for line in reached(path, entities)), None)
 
 
+def comes_first(found: Sequence[Way], entities: Mapping[uuid.UUID, EntityRow]) -> str | None:
+    """When the goal is reached before the bill's day, no way of paying moves it: what is compared
+    then, and what isn't. None when the bill comes first."""
+    if not found or not found[0].after_goal:
+        return None
+    line = next(iter(reached(found[0].path, entities)))
+    return (
+        f"{line} That is before this bill, so no way of paying it moves that day. Kako compares "
+        "what each way costs, but not whether the savings can carry it by then."
+    )
+
+
 def way_row(way: Way, entities: Mapping[uuid.UUID, EntityRow]) -> tuple[str, ...]:
     """One way's figures, in the order of `HEADS`."""
     n = way.terms.months
@@ -142,6 +154,7 @@ def set_apart(better: Way, worse: Way) -> str | None:
 
 __all__ = [
     "HEADS",
+    "comes_first",
     "read_bill",
     "read_share",
     "read_terms",

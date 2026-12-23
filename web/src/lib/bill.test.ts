@@ -10,6 +10,7 @@ import {
   example,
   foundWords,
   laterWords,
+  lessonWords,
   missing,
   NO_TERMS,
   paysWords,
@@ -85,6 +86,8 @@ test("a way in words", () => {
   assert.equal(laterWords(way({})), "2 months later than with no bill");
   assert.equal(laterWords(way({ later: 0 })), "the same month as with no bill");
   assert.equal(laterWords(way({ later: null })), null);
+  assert.equal(lessonWords({ state: "yours, not shared" }), "Your lesson, not shared");
+  assert.equal(lessonWords({ state: "from Jun" }), "A lesson from Jun");
 });
 
 test("a number nobody said is asked for in plain words", () => {

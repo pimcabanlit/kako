@@ -96,7 +96,9 @@ evidence (migration 0013). v0.32 (Dec 23) is "What moved the date" (D-1 to D-5; 
 a goal that waits is reached, looked at on every day the household told Kako something, with what moved
 it. No schema change, nothing stored. v0.33 (Dec 23) is the bill on screen (Phase 5c, task 5): W-4, the way
 an adult chooses to pay a bill kept as a decision, in a `session` row that no list shows, and a decision
-made on a lesson that was withdrawn since marked to revisit (L-5). No schema change.
+made on a lesson that was withdrawn since marked to revisit (L-5). A bill ahead falls on its own day in the
+path that starts on the household's date (W-3), so the bill screen and the date screen agree on the day
+with no bill. No schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -1072,17 +1074,17 @@ nothing is saved until an adult chooses one (W-4).
 | --- | --- |
 | `W-1` | **The terms.** A way to pay is four numbers: the share of the bill paid now, how many equal payments a month follow, the flat rate a month a lender adds (on the amount lent, however much is left), and the share of the loan the lender keeps before paying it out. Terms that couldn't be offered are refused: shares outside 0% to 100%, more than 60 payments, a rest with no payments or payments with no rest |
 | `W-2` | **What it costs.** Paid now = the bill × its share, half up to the centavo. Lent = what is left ÷ (1 − the share the lender keeps), so that what reaches the hospital covers it. Owed = lent × (1 + the flat rate × the payments). A payment is owed ÷ the payments, rounded up, so the last one is the smaller. The cost of the way = paid now + owed − the bill |
-| `W-3` | **What it does to the path.** What is paid now is spending in the first month, from savings when the month is short (P-1); a way the savings can't carry says `runs_out`. What is owed is a debt with no further interest, paid by the lender's schedule and nothing else: no extra goes to it, because paying a flat-rate loan early saves nothing, and once it is paid its payment moves on to nothing. (Were it to move on, as P-3 says of the household's own debts, a dearer loan with a larger payment could look like the faster way home.) A goal that waits for the debts waits for this one too |
+| `W-3` | **What it does to the path.** Every path starts on the household's own date, as the date screen's does, and the bill falls in the path's month that holds its day, so what comes in and is paid before the bill still counts and the day with no bill is the one on the date screen. (`kako bill --on` a day already past, and trying a lesson on a bill already paid (L-2), start on the bill's day.) What is paid now is spending in that month, from savings when the month is short (P-1); a way the savings can't carry says `runs_out`. What is owed is a debt with no further interest, its first payment a month after the bill and in the month that holds that day, paid by the lender's schedule and nothing else: no extra goes to it, because paying a flat-rate loan early saves nothing, and once it is paid its payment moves on to nothing. (Were it to move on, as P-3 says of the household's own debts, a dearer loan with a larger payment could look like the faster way home.) A goal that waits for the debts waits for this one too. A goal reached before the bill's day isn't moved by any way of paying it: each path is then the household's own, the ways are compared by what they cost, and the screen says that Kako doesn't work out whether the savings can carry the bill by then. A bill due on the very day the goal is reached is still to be paid |
 | `W-4` | **Choosing one.** An adult picks a way and says why in their own words, and that is kept as a `decision` through an approved proposal like any other. The ways are worked out again from the household's facts, never taken from what the screen sends. The options are every way compared, the one chosen first, each of the others with what the engine says against it beside the one chosen: how much more it costs, how much later the goal, or that the savings run out. A way the savings can't carry can't be chosen. If a lesson said to ask for that way, the lesson keeps that this decision used it (a `used` event), so the decision is named the day the lesson is withdrawn (L-5). The same bill chosen the same way again changes nothing. The payments aren't added to the plan: the loan is a fact the household tells once it is real |
 
-On the family with a mother abroad, Lola's ₱70,000 hospital bill of January 12, 2027, before the family
-has looked at its real months. With no bill Mara is home on February 12, 2028:
+On the family with a mother abroad on December 3, 2026, Lola's ₱70,000 hospital bill of January 12,
+2027, before the family has looked at its real months. With no bill Mara is home on January 3, 2028:
 
 | Way to pay | Now | Then a month | Costs | Mara is home |
 | --- | --- | --- | --- | --- |
 | All of it from savings | ₱70,000.00 | | ₱0.00 | can't be done: the savings run out |
-| Lending app: 6 payments, 6% a month flat, 15% kept first | ₱0.00 | ₱18,666.67 | ₱42,000.00 | Jun 12, 2028 |
-| Instalment note at the hospital: 30% now, 6 payments, no interest | ₱21,000.00 | ₱8,166.67 | ₱0.00 | Apr 12, 2028 |
+| Lending app: 6 payments, 6% a month flat, 15% kept first | ₱0.00 | ₱18,666.67 | ₱42,000.00 | May 3, 2028 |
+| Instalment note at the hospital: 30% now, 6 payments, no interest | ₱21,000.00 | ₱8,166.67 | ₱0.00 | Mar 3, 2028 |
 
 The terms are made up, like everything about this family. They are typed in each time, or come from a
 lesson the household keeps about that place (`kako bill … --at`): Kako holds no list of lenders or

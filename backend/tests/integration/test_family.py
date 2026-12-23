@@ -149,12 +149,12 @@ async def test_a_hospital_bill_is_set_out_every_way_it_can_be_paid(
     note = ["--offer", "Hospital note", "30%", "6", "0%", "0%"]
     assert await asyncio.to_thread(main, [*ask, *app, *note]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[1] == "With no bill: Mara comes home for good: Feb 12, 2028, in 13 months."
+    assert lines[1] == "With no bill: Mara comes home for good: Jan 3, 2028, in 13 months."
     assert lines[3].endswith("can't be done: the savings run out on the way")
     assert "₱42,000.00" in lines[4]
-    assert lines[4].endswith("Jun 12, 2028")
+    assert lines[4].endswith("May 3, 2028")
     assert "₱0.00" in lines[5]
-    assert lines[5].endswith("Apr 12, 2028")
+    assert lines[5].endswith("Mar 3, 2028")
     assert lines[7] == (
         "  Hospital note: 30% now, the rest in 6 payments, one a month, with no interest"
     )
