@@ -171,3 +171,39 @@ async def test_a_hospital_bill_is_set_out_every_way_it_can_be_paid(
     ]:
         assert await asyncio.to_thread(main, wrong) == 1
         assert said in capsys.readouterr().err
+
+
+async def test_every_plan_is_tried_and_set_beside_today_s(
+    migrated: AsyncEngine,
+    test_database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from kako.cli import main
+
+    async with migrated.connect() as conn:
+        household_id = await load_demo(conn, read_demo(FAMILY_DIR), through=SIX_MONTHS_IN)
+        await conn.commit()
+        before = await load_facts(conn, household_id)
+    monkeypatch.setenv("KAKO_DATABASE_URL", test_database_url)
+    assert await asyncio.to_thread(main, ["every-plan"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].startswith(
+        "Reyes household on 2026-12-03. 110 plans that fit in a sentence, each worked out month by "
+        "month: once as things stand, and once for each of 26 bad months"
+    )
+    assert [" ".join(line.split()) for line in lines[2:4]] == [
+        "Your plan today Jan 3, 2028 ₱10,250.78 14 of 26 May 3, 2028",
+        "The soonest, and the steadiest Jan 3, 2028 ₱17,389.17 6 of 26 May 3, 2028",
+    ]
+    assert lines[-1] == "  These are counts of the bad months tried, not how likely one is."
+    # With a pay that never stops, only the bill is left to go wrong.
+    assert await asyncio.to_thread(main, ["every-plan", "--bill", "70,000", "--without", "0"]) == 0
+    first = capsys.readouterr().out.splitlines()[0]
+    assert "each of 13 bad months, a bill of ₱70,000.00 nobody planned, in any month up to" in first
+    assert await asyncio.to_thread(main, ["every-plan", "--bill", "0"]) == 1
+    assert "a bill is more than ₱0" in capsys.readouterr().err
+    # Asking wrote nothing down.
+    async with migrated.connect() as conn:
+        assert await load_facts(conn, household_id) == before
+        assert (await conn.execute(text("SELECT count(*) FROM scenario"))).scalar_one() == 0

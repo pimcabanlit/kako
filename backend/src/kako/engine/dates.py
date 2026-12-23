@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import calendar
 from datetime import date
+from functools import lru_cache
 from typing import Final
 
 # How far ahead the engine looks: 100 years. A debt still owed then never pays off; a goal that far
@@ -11,6 +12,7 @@ from typing import Final
 HORIZON_MONTHS: Final = 1200
 
 
+@lru_cache(maxsize=4096)  # trying every plan asks for the same few days thousands of times
 def add_months(start: date, months: int) -> date:
     """The same day `months` later; a day the month doesn't have becomes its last day (Jan 31 +
     1 month is Feb 28, or Feb 29 in a leap year)."""

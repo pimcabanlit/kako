@@ -1,4 +1,4 @@
-# Kako data model v0.34
+# Kako data model v0.35
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -101,7 +101,9 @@ path that starts on the household's date (W-3), so the bill screen and the date 
 with no bill. No schema change. v0.34 (Dec 23) is
 turns that survive a crash (Phase 5c, task 6): `turn_run` holds a turn from the moment Kako starts on it
 and `turn_call` what it has been told so far, so one whose process died is finished without asking again
-for what it had (migration 0014). A turn's answer and everything it writes are now one transaction.
+for what it had (migration 0014). A turn's answer and everything it writes are now one transaction. v0.35 (Dec 23) is
+"Every plan tried" (T-1 to T-5; Phase 5c, task 7): every plan that fits in a sentence, walked month by
+month and through every bad month tried, beside today's plan. No schema change, nothing stored.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -1198,6 +1200,39 @@ On the family with a mother abroad, as it stands on December 3, 2026 (`tests/tes
 
 Mara said December 25, 2027. ₱900.00 more a month from December 3 would keep it on the numbers the family
 told Kako; on its real months, ₱8,300.00.
+
+### Every plan tried
+
+A model asked for a plan guesses a few. Code can try them all: `engine/tried.py` walks the path (P-1 to
+P-4) with every plan that can be said in one sentence, once as things stand and once for each bad month
+that could come, and sets them beside the household's own plan. `kako every-plan` prints it and
+`planning/tried.py` puts it in words, both pure. No model is asked and nothing is stored.
+
+| Rule | What it is |
+| --- | --- |
+| `T-1` | **A plain plan** says three things: how much to keep in the emergency fund first, what share of what is left after that goes on the debts, and which debt comes first. Each month, once the bills, the interest and the minimum payments are paid (P-1), what is left first fills the reachable savings to the amount kept, and again whenever some of it was used; then the share goes on the debts, in that order, and the rest into the emergency fund up to its target, then the goals. What one side has no use for goes to the other, so nothing is left unplanned while something is still open. The household's own amounts (`plan.allocation`) count for nothing in a plain plan. Tried: the amount kept from ₱0 to the fund's target in tenths, each rounded up to ₱5,000; 100%, 75%, 50%, 25% and 0% on the debts; the highest interest first and the smallest first. That is at most 110 plans: fewer when the rounding makes two steps the same, and half with a single debt. A fund the household can't reach (`account.liquid` = `no`) isn't filled |
+| `T-2` | **A bad month** is one of two things: a bill nobody planned (three months of essential spending, or the amount asked about), or the largest pay stopping for three months, its 13th-month pay with it. Each is tried in every month from the first to the one in which the first plan is done, at most 24, and the same ones for every plan. One bad month at a time, paid from the savings (P-1); a household that would borrow or cut its spending does better than this says |
+| `T-3` | **What is measured** for each plan: the month it is done (the goal that waits is reached, or with no such goal nothing is owed and the fund and goals are full), the interest paid until then, the bad months in which the savings run out ("comes up short"; savings that shrink a little every month with nothing getting nearer run out too, only later), and the latest day it is done over the bad months it gets through |
+| `T-4` | **Better on every count.** One plan beats another when it is done no later, pays no more interest, comes up short in no more bad months, and is better on one of the three. A plan that is never done is worse than any that is |
+| `T-5` | **What is shown.** Today's plan, with how many plain plans beat it; the soonest; the steadiest (short in the fewest bad months); and when there is one, a plan steadier than the soonest and done at most three months after it. Between plans that come out the same, the one with less to remember. It counts the bad months it tried and says nothing about how likely one is |
+
+The family with a mother abroad, today's plan beside the steadiest plain plan, which in December is also
+the soonest (`tests/test_tried.py`):
+
+| As of | Plan | Mara is home | Interest | Comes up short |
+| --- | --- | --- | --- | --- |
+| Jun 1, 2026, a ₱70,000 bill | today's | Nov 1, 2027 | ₱32,874.14 | 21 of 34 |
+| | keep ₱75,000 first, then everything on the debts | Dec 1, 2027 | ₱44,845.71 | 4 of 34 |
+| Dec 3, 2026, a ₱115,500 bill | today's | Jan 3, 2028 | ₱10,250.78 | 14 of 26 |
+| | keep ₱100,000 first, then everything on the debts | Jan 3, 2028 | ₱17,389.17 | 6 of 26 |
+
+In June today's plan is itself the soonest, and none of the plain plans beats it on every count on either
+day: more cash costs interest. In the demo household (Dec 1, 2026) 44 of the 100 plain plans beat Kako's
+own agreed plan on every count. The soonest of them keeps ₱200,000 first, then puts everything on the
+debts: done 4 months sooner (Jul 1, 2028 instead of Nov 1, 2028), ₱20,924.91 less interest, and short in
+0 of 38 bad months instead of 2. Part of the reason is the 13th-month pay, which the agreed plan leaves
+unplanned. Had the household said that what is left over goes on (`plan.leftover` = `next`), its plan
+would be done on Aug 1, 2028 for ₱33,378.94 of interest, and 22 plain plans would still beat it.
 
 ### The money screen
 

@@ -662,8 +662,16 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    that wakes up and writes nothing (`test_journal.py`, `tests/integration/test_crash.py`). Dreaming
    keeps task 1's way of being finished: a run that dies asks its models again.
 7. **Every plan tried, and one honest table (Jan 5 to 8).** Done when: the options Kako shows are set
-   beside every split code can try, the same questions are answered three ways (no memory, notes, Kako),
-   and one table reports what was measured, misses included.
+   beside every plan code can try, the same hospital-bill cases are answered three ways (no lesson, the
+   lesson found through Meko, the same lesson pasted straight in; in some of them the lesson doesn't
+   apply), and one table reports what was measured, misses included.
+   Every plan tried built Dec 23: `engine/tried.py`, `planning/tried.py` and `kako every-plan`
+   (docs/data-model.md, "Every plan tried", T-1 to T-5): about 110 plans that fit in a sentence, each walked
+   as things stand and through every bad month tried, a bill or a pay that stops. For the family, keeping
+   ₱100,000 first brings Mara home in the same month as today's plan and comes up short in 6 of 26 bad
+   months instead of 14, for ₱7,138.39 more interest. For the demo household, 44 of 100 plain plans beat
+   Kako's own agreed plan on every count, and it says so. Tests: plans and bad months worked by hand, and
+   the search held to each plan walked alone on 40 made-up households (`test_tried.py`).
 8. **A way to try and break it (Jan 8).** Done when: one command kills workers and writes at the same time,
    then checks that nothing approved was lost.
 
