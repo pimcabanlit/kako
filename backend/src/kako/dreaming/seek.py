@@ -18,7 +18,7 @@ from kako.agents.chat import ToolSpec
 from kako.agents.model_manager import ModelManager
 from kako.agents.present import day
 from kako.agents.prompt_registry import SystemPrompt, load_prompt
-from kako.agents.quoting import data, plain
+from kako.agents.quoting import data, label, plain
 from kako.agents.tool_loop import Tool, ToolInputError, ToolResult, run_agent
 from kako.agents.tools import object_schema
 from kako.agents.turn import TurnContext, short
@@ -53,12 +53,12 @@ def render_choices(choices: Sequence[PastChoice]) -> str:
     lines = ["## The household's choices, oldest first"]
     sittings = {s: n for n, s in enumerate(dict.fromkeys(c.sitting for c in choices), start=1)}
     for c in choices:
-        others = "; ".join(plain(o) for o in c.options if o != c.chosen) or "none"
+        others = "; ".join(label(o, typed=c.typed) for o in c.options if o != c.chosen) or "none"
         lines += [
             f"- {c.ref} (sitting {sittings[c.sitting]}, {day(c.on)}, "
             f"{plain(c.decided_by)} decided)",
             f"  Question: {data(c.question, source='household')}",
-            f"  They chose: {plain(c.chosen, MAX_QUOTE)}. Not chosen: {others}",
+            f"  They chose: {label(c.chosen, MAX_QUOTE, typed=c.typed)}. Not chosen: {others}",
             f"  In their words: {data(c.words, limit=MAX_QUOTE, source='household')}",
         ]
     return "\n".join(lines)

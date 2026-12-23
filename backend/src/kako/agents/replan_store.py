@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from kako.agents.brief import DecisionView
 from kako.agents.present import day
 from kako.agents.replan import Replan, Revisit
+from kako.agents.shown import BILL_SESSION
 from kako.db.fact_store import load_facts
 from kako.db.models import Decision, DecisionAssumption, DecisionOption, Proposal, Session
 from kako.engine import Run, compute
@@ -74,9 +75,9 @@ async def session_changes(
 
 async def last_decision(
     conn: AsyncConnection, household_id: uuid.UUID, on: date, known_at: datetime | None
-) -> tuple[uuid.UUID, date, datetime, str] | None:
+) -> tuple[uuid.UUID, date, datetime, str, bool] | None:
     """The household's latest decision on or before `on`, as known then: its id, date, when it
-    was approved and how it is named."""
+    was approved, how it is named, and whether that name is in words people typed (a bill's)."""
     query = (
         select(
             DECISION.c.id,
@@ -84,6 +85,7 @@ async def last_decision(
             PROPOSAL.c.decided_at,
             DECISION.c.question,
             SESSION.c.title,
+            SESSION.c.meko_conversation_id,
             OPTION.c.label,
         )
         .join(PROPOSAL, PROPOSAL.c.id == DECISION.c.proposal_id)
@@ -99,7 +101,8 @@ async def last_decision(
     if row is None:
         return None
     named = f"the decision of {day(row.valid_from)} in {row.title} ({row.label})"
-    return row.id, row.valid_from, row.decided_at, named
+    typed = row.meko_conversation_id.startswith(BILL_SESSION)
+    return row.id, row.valid_from, row.decided_at, named, typed
 
 
 async def gather_replan(
@@ -118,9 +121,9 @@ async def gather_replan(
     facts = await load_facts(conn, household_id)
     last = await last_decision(conn, household_id, run.as_of, known_at)
     if last is not None:
-        decision_id, on, decided_at, since = last
+        decision_id, on, decided_at, since, typed = last
     else:
-        decision_id, on = None, session_on
+        decision_id, on, typed = None, session_on, False
         decided_at, since = (
             changes.first_decided_at - JUST_BEFORE,
             "this session, before its changes",
@@ -149,4 +152,4 @@ async def gather_replan(
         )
         for r in found.decisions
     )
-    return Replan(since, decision_id, before, found, revisit)
+    return Replan(since, decision_id, before, found, revisit, typed)

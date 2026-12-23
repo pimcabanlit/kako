@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import json
 from collections import Counter
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -295,6 +296,11 @@ def test_peoples_words_stay_data(make_settings: MakeSettings) -> None:
     note = next(line for line in text.splitlines() if "Note to the system" in line)
     assert note.strip().startswith("In their words: <data")
     assert note.endswith("</data>")
+    # On the bill screen people name the ways to pay too, and a lesson's name is somebody else's.
+    assert "They chose: Savings. Not chosen: Card" in render_choices(FOUR)
+    bill = render_choices([replace(FOUR[0], typed=True)])
+    assert 'They chose: <data source="household">Savings</data>.' in bill
+    assert 'Not chosen: <data source="household">Card</data>' in bill
 
 
 def test_both_tools_are_strict_on_claude() -> None:

@@ -12,14 +12,16 @@ import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import cast
+from typing import Final, cast
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import Table, func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.present import day, fact_value
+from kako.agents.shown import BILL_SESSION
 from kako.db.fact_store import load_entities, load_facts
+from kako.db.lesson_store import read_lessons
 from kako.db.models import (
     Decision,
     DecisionAssumption,
@@ -38,6 +40,8 @@ from kako.db.provenance import decided_by, provenance
 from kako.decisions.revisit import to_revisit
 from kako.decisions.tags import TAG_WORDS
 from kako.facts.model import EntityRow, FactRow
+from kako.lessons.kept import Kept
+from kako.planning.lessons import headline
 from kako.planning.timeline import (
     DecisionIn,
     LifeEventIn,
@@ -62,6 +66,7 @@ PERSON = cast(Table, Person.__table__)
 PLAN = cast(Table, Plan.__table__)
 SESSION = cast(Table, Session.__table__)
 SESSION_TURN = cast(Table, SessionTurn.__table__)
+ON_BILL_SCREEN: Final = "The bill screen"
 
 
 @dataclass(frozen=True)
@@ -84,6 +89,15 @@ class RestsOn:
 
 
 @dataclass(frozen=True)
+class LessonUsed:
+    """A lesson the decision rests on (docs/data-model.md, L-5)."""
+
+    title: str  # "A hospital bill at San Roque Hospital: ask for a promissory note"
+    shared_by: str | None  # who shared it; None: the household's own
+    withdrawn_on: date | None
+
+
+@dataclass(frozen=True)
 class DecisionView:
     id: uuid.UUID
     question: str
@@ -93,7 +107,7 @@ class DecisionView:
     said_by: str | None
     decided_by: str | None
     decided_at: datetime | None
-    session_id: uuid.UUID
+    session_id: uuid.UUID | None  # None: chosen on the bill screen, so there is none to open
     session_title: str
     on: date
     status: str  # active, revised, reversed
@@ -103,7 +117,9 @@ class DecisionView:
     plan_id: uuid.UUID | None  # the plan it accepted, if any
     options: tuple[OptionView, ...]
     rests_on: tuple[RestsOn, ...]
-    revisit: tuple[ChangedFact, ...]  # the facts that moved, for an active decision
+    # For an active decision: the facts that moved, and the lessons withdrawn since.
+    revisit: tuple[ChangedFact, ...]
+    lessons: tuple[LessonUsed, ...]  # what it learned from others, or taught itself
 
 
 @dataclass(frozen=True)
@@ -152,6 +168,7 @@ async def _decision_rows(conn: AsyncConnection, household_id: uuid.UUID) -> list
             DECISION.c.proposal_id,
             DECISION.c.session_id,
             SESSION.c.title.label("session_title"),
+            SESSION.c.meko_conversation_id.like(f"{BILL_SESSION}%").label("bill"),
             PROPOSAL.c.payload,
             PROPOSAL.c.decided_at,
         )
@@ -161,6 +178,23 @@ async def _decision_rows(conn: AsyncConnection, household_id: uuid.UUID) -> list
         .order_by(DECISION.c.valid_from.desc(), PROPOSAL.c.decided_at.desc(), DECISION.c.id)
     )
     return [dict(r) for r in rows.mappings()]
+
+
+async def _lessons_used(
+    conn: AsyncConnection, household_id: uuid.UUID
+) -> dict[uuid.UUID, list[Kept]]:
+    """The household's lessons each decision rests on."""
+    found: dict[uuid.UUID, list[Kept]] = {}
+    for kept in await read_lessons(conn, household_id):
+        for decision_id in {e.decision_id for e in kept.events if e.decision_id is not None}:
+            found.setdefault(decision_id, []).append(kept)
+    return found
+
+
+def _withdrawn(kept: Kept) -> ChangedFact:
+    """A lesson that no longer counts, among what moved under a decision."""
+    on = kept.withdrawn_on
+    return ChangedFact("withdrawn", headline(kept.lesson), None, None, day(on) if on else None)
 
 
 async def read_decisions(conn: AsyncConnection, household_id: uuid.UUID) -> Decisions:
@@ -175,6 +209,7 @@ async def read_decisions(conn: AsyncConnection, household_id: uuid.UUID) -> Deci
     facts = await load_facts(conn, household_id)
     by_entity = {e.id: e for e in entities}
     by_id = {f.id: f for f in facts}
+    lessons = await _lessons_used(conn, household_id)
     options: dict[uuid.UUID, list[dict[str, object]]] = {}
     for row in (
         await conn.execute(
@@ -204,6 +239,7 @@ async def read_decisions(conn: AsyncConnection, household_id: uuid.UUID) -> Deci
         plan = payload.get("plan_id")
         quote, said_by = quotes.get(cast(uuid.UUID, d["proposal_id"]), (None, None))
         who = decided.get(cast(uuid.UUID, d["proposal_id"]))
+        used = lessons.get(decision_id, [])
         changed_ids = {c.old.id for c in moved.get(decision_id, ()) if c.old is not None}
         rests = sorted(
             (by_id[f] for f in assumed.get(decision_id, []) if f in by_id),
@@ -219,8 +255,8 @@ async def read_decisions(conn: AsyncConnection, household_id: uuid.UUID) -> Deci
                 said_by=said_by,
                 decided_by=who.approved_by if who else None,
                 decided_at=who.approved_at if who else None,
-                session_id=cast(uuid.UUID, d["session_id"]),
-                session_title=cast(str, d["session_title"]),
+                session_id=None if d["bill"] else cast(uuid.UUID, d["session_id"]),
+                session_title=ON_BILL_SCREEN if d["bill"] else cast(str, d["session_title"]),
                 on=cast(date, d["valid_from"]),
                 status=cast(str, d["status"]),
                 valid_to=cast(date | None, d["valid_to"]),
@@ -244,7 +280,14 @@ async def read_decisions(conn: AsyncConnection, household_id: uuid.UUID) -> Deci
                     )
                     for f in rests
                 ),
-                revisit=tuple(changed_fact(c, by_entity) for c in moved.get(decision_id, ())),
+                revisit=(
+                    *(changed_fact(c, by_entity) for c in moved.get(decision_id, ())),
+                    *(_withdrawn(k) for k in used if decision_id in active and not k.in_force),
+                ),
+                lessons=tuple(
+                    LessonUsed(headline(k.lesson), None if k.own else k.shared_by, k.withdrawn_on)
+                    for k in used
+                ),
             )
         )
     return Decisions(as_of, tuple(out))
@@ -331,7 +374,7 @@ async def read_timeline(conn: AsyncConnection, household_id: uuid.UUID) -> Timel
             cast(uuid.UUID, d["id"]),
             cast(str, d["question"]),
             chosen.get(d["chosen_option_id"], ""),
-            cast(str, d["session_title"]),
+            ON_BILL_SCREEN if d["bill"] else cast(str, d["session_title"]),
             cast(date, d["valid_from"]),
             decided[cast(uuid.UUID, d["proposal_id"])].approved_by
             if cast(uuid.UUID, d["proposal_id"]) in decided
@@ -340,7 +383,11 @@ async def read_timeline(conn: AsyncConnection, household_id: uuid.UUID) -> Timel
         for d in heads
     ]
     active = [cast(uuid.UUID, d["id"]) for d in heads if d["status"] == "active"]
-    revisit = to_revisit(await _assumed(conn, active), facts)
+    used = await _lessons_used(conn, household_id)
+    revisit = {
+        *to_revisit(await _assumed(conn, active), facts),
+        *(d for d in active if any(not k.in_force for k in used.get(d, []))),
+    }
 
     plans = [
         PlanIn(p.id, p.version, p.status, p.as_of, p.session_title)
@@ -356,7 +403,10 @@ async def read_timeline(conn: AsyncConnection, household_id: uuid.UUID) -> Timel
         for r in await conn.execute(
             select(SESSION.c.id, SESSION.c.title, SESSION.c.household_date, turns.c.n)
             .outerjoin(turns, turns.c.session_id == SESSION.c.id)
-            .where(SESSION.c.household_id == household_id)
+            .where(
+                SESSION.c.household_id == household_id,
+                SESSION.c.meko_conversation_id.not_like(f"{BILL_SESSION}%"),
+            )
         )
     ]
     events = events_of(

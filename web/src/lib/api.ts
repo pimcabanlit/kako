@@ -2,11 +2,18 @@
 // ApiError with a plain message the screen can show as it is.
 
 import type {
+  BillAsked,
+  BillKind,
+  BillScreen,
+  CheckedLessons,
   Comparison,
   DatapackMetrics,
   Decisions,
+  FoundLesson,
   GoalDate,
   Household,
+  Lesson,
+  Lessons,
   Metrics,
   Money,
   Plan,
@@ -15,7 +22,10 @@ import type {
   SessionSummary,
   SessionTurns,
   Timeline,
+  TriedLesson,
   TurnAnswer,
+  TypedTerms,
+  Relied,
 } from "./types.ts";
 
 export class ApiError extends Error {
@@ -124,6 +134,49 @@ export const api = {
   metrics: (signal?: AbortSignal) => call<Metrics>("/metrics", { signal }),
   money: (signal?: AbortSignal) => call<Money>("/money", { signal }),
   date: (signal?: AbortSignal) => call<{ goal: GoalDate | null }>("/date", { signal }),
+  /** Each way to pay a bill. A look: nothing is saved. */
+  bill: (asked: BillAsked, signal?: AbortSignal) =>
+    call<BillScreen>("/bill", { method: "POST", json: asked, signal }),
+  chooseWay: (asked: BillAsked, chosen: string, personId: string, words: string) =>
+    call<{ decision_id: string; already: boolean }>("/bill/choose", {
+      method: "POST",
+      json: { ...asked, chosen, person_id: personId, words },
+    }),
+  lessons: (signal?: AbortSignal) => call<Lessons>("/lessons", { signal }),
+  learn: (
+    lesson: { place: string; kind: BillKind; ask_for: string; terms: TypedTerms; words: string },
+    personId: string,
+  ) => call<Lesson>("/lessons", { method: "POST", json: { ...lesson, person_id: personId } }),
+  tryLesson: (lessonId: string, bill: string, paid: TypedTerms, on: string) =>
+    call<TriedLesson>(`/lessons/${encodeURIComponent(lessonId)}/test`, {
+      method: "POST",
+      json: { bill, paid, on },
+    }),
+  lessonWent: (
+    lessonId: string,
+    outcome: "held" | "failed",
+    words: string,
+    tellOthers: boolean,
+    personId: string,
+  ) =>
+    call<Lesson>(`/lessons/${encodeURIComponent(lessonId)}/went`, {
+      method: "POST",
+      json: { outcome, words, tell_others: tellOthers, person_id: personId },
+    }),
+  withdrawLesson: (lessonId: string, words: string, personId: string) =>
+    call<{ relied: Relied[] }>(`/lessons/${encodeURIComponent(lessonId)}/withdraw`, {
+      method: "POST",
+      json: { words, person_id: personId },
+    }),
+  /** What the family shared about a bill at a place: searches Meko, saves nothing. */
+  findLessons: (place: string, kind: BillKind) =>
+    call<FoundLesson[]>("/lessons/find", { method: "POST", json: { place, kind } }),
+  keepLesson: (lesson: Pick<FoundLesson, "ref" | "version">, place: string, kind: BillKind, personId: string) =>
+    call<Lesson>("/lessons/keep", {
+      method: "POST",
+      json: { ref: lesson.ref, version: lesson.version, place, kind, person_id: personId },
+    }),
+  checkLessons: () => call<CheckedLessons>("/lessons/check", { method: "POST", json: {} }),
   mekoMetrics: (signal?: AbortSignal) =>
     call<DatapackMetrics>("/metrics/meko", { signal }),
   /** The latest proposals, and every one that waits however old: the API lists 100 at a time. */

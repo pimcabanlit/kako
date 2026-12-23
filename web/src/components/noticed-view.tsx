@@ -97,7 +97,7 @@ export function NoticedView() {
 }
 
 /** Which adult is deciding, the same person as "Writing as" in a session. */
-function DecidingAs() {
+export function DecidingAs() {
   const { household, speakerId, setSpeakerId } = useShell();
   const adults =
     household.kind === "ready" ? household.value.people.filter((p) => p.role === "adult") : [];

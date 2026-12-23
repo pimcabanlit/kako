@@ -100,6 +100,12 @@ class RestsOnOut(_Out):
     moved: bool
 
 
+class LessonUsedOut(_Out):
+    title: str
+    shared_by: str | None
+    withdrawn_on: date | None
+
+
 class DecisionOut(_Out):
     id: uuid.UUID
     question: str
@@ -109,7 +115,7 @@ class DecisionOut(_Out):
     said_by: str | None
     decided_by: str | None
     decided_at: datetime | None
-    session_id: uuid.UUID
+    session_id: uuid.UUID | None  # null: chosen on the bill screen
     session_title: str
     on: date
     status: str
@@ -120,6 +126,7 @@ class DecisionOut(_Out):
     options: list[OptionOut]
     rests_on: list[RestsOnOut]
     revisit: list[ChangeOut]
+    lessons: list[LessonUsedOut]  # a withdrawn one is in `revisit` too
 
 
 class DecisionsOut(_Out):

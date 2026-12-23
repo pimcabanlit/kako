@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from kako.agents.present import GLOSSARY, Refs, day, fact_value, figure_value
+from kako.agents.quoting import QUOTE_CHARS, label
 from kako.engine.diff import Diff, FactChange, FigureChange
 from kako.engine.figures import Figure, Run
 from kako.facts.model import EntityRow, FactRow
@@ -68,6 +69,7 @@ class Replan:
     before: Run  # the run the household last decided on
     diff: Diff  # from `before` to the turn's run
     revisit: tuple[Revisit, ...]
+    typed: bool = False  # `since` names a way to pay a bill, in words people typed
 
     @property
     def moved(self) -> tuple[FigureChange, ...]:
@@ -144,7 +146,8 @@ def _named(fact: FactRow, entities: dict[uuid.UUID, EntityRow]) -> str:
 
 def brief_lines(replan: Replan, refs: Refs, decisions: dict[uuid.UUID, str]) -> list[str]:
     """The replan as the agents read it in the brief: refs they can cite, old and new values."""
-    lines = [f"Compared with {replan.since}. Figures before → now:"]
+    since = label(replan.since, QUOTE_CHARS, typed=replan.typed)
+    lines = [f"Compared with {since}. Figures before → now:"]
     for change in _headline(replan):
         figure = _figure_of(change)
         lines.append(f"- {refs.figure(figure)}: {_was(change)} → {_now(change)}")

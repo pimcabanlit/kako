@@ -28,6 +28,7 @@ from typing import Any, Final, cast
 from sqlalchemy import Table, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from kako.agents.shown import BILL_SESSION
 from kako.agents.turn import short
 from kako.db.fact_store import snapshot
 from kako.db.models import (
@@ -115,6 +116,7 @@ async def household_decisions(
                 DECISION.c.chosen_option_id,
                 SESSION.c.title,
                 SESSION.c.household_date,
+                SESSION.c.meko_conversation_id,
                 PROPOSAL.c.decided_by_person_id,
                 PROPOSAL.c.decided_at,
                 PERSON.c.display_name,
@@ -148,6 +150,7 @@ async def household_decisions(
                 tuple(label for label, _ in options.get(r.id, ())),
                 next((x for x, i in options.get(r.id, ()) if i == r.chosen_option_id), ""),
                 r.reasoning,
+                r.meko_conversation_id.startswith(BILL_SESSION),
             ),
             r.id,
             r.decided_by_person_id,

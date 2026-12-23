@@ -348,7 +348,7 @@ export type PlanTurn = {
 };
 
 export type ChangedFact = {
-  label: string; // replaced, corrected, the plan's amount, new, ended
+  label: string; // replaced, corrected, the plan's amount, new, ended, withdrawn (a lesson)
   title: string;
   before: string | null;
   after: string | null;
@@ -468,7 +468,7 @@ export type Decision = {
   said_by: string | null;
   decided_by: string | null;
   decided_at: string | null;
-  session_id: string;
+  session_id: string | null; // null: chosen on the bill screen
   session_title: string;
   on: string;
   status: "active" | "revised" | "reversed" | string;
@@ -479,7 +479,10 @@ export type Decision = {
   options: DecisionOption[]; // the chosen one first
   rests_on: RestsOn[];
   revisit: ChangedFact[]; // what moved under it since; empty when nothing did
+  lessons: LessonUsed[]; // the lessons it was made on; a withdrawn one is in `revisit` too
 };
+
+export type LessonUsed = { title: string; shared_by: string | null; withdrawn_on: string | null }; // null: the household's own
 
 export type Decisions = { as_of: string; decisions: Decision[] };
 
@@ -923,4 +926,108 @@ export type GoalDate = {
   takes: { amount: string | null; learned: boolean }[];
   moves: GoalMove[]; // oldest first
   road: { behind: RoadPoint[]; ahead: RoadPoint[]; first: RoadPoint[] };
+};
+
+// The bill screen (backend/src/kako/api/bill.py).
+
+/** Terms as a person types them, read by the backend. */
+export type TypedTerms = { down: string; months: string; monthly: string; kept: string };
+
+export type BillAsked = {
+  amount: string;
+  on: string | null; // null: the household's date
+  place: string;
+  kind: BillKind;
+  offers: (TypedTerms & { name: string })[];
+};
+
+export type BillKind = "hospital" | "school" | "utility" | "rent" | "other";
+
+export type LessonMark = { id: string; ask_for: string; state: string; went: string };
+
+export type BillWay = {
+  name: string;
+  terms: string; // in words
+  now: string;
+  payment: string | null; // a month; null: nothing after today
+  months: string | null;
+  cost: string; // over the bill itself
+  free: boolean;
+  when: When;
+  later: number | null; // months after the day with no bill
+  doable: boolean; // the savings don't run out on the way
+  cheapest: boolean;
+  soonest: boolean;
+  lesson: LessonMark | null; // the lesson that says to ask for it
+};
+
+export type BillScreen = {
+  on: string;
+  amount: string;
+  goal: string | null;
+  target: string | null;
+  without: When | null; // with no bill
+  ways: BillWay[];
+  apart: string | null;
+  first: string | null; // said when the goal is reached before the bill
+};
+
+// The lessons (backend/src/kako/api/lessons.py).
+
+export type Relied = {
+  kind: "plan" | "decision" | string;
+  id: string;
+  words: string;
+  on: string;
+  status: string;
+};
+
+export type Lesson = {
+  id: string;
+  ref: string;
+  title: string;
+  place: string;
+  kind: BillKind;
+  ask_for: string;
+  terms: string; // in words
+  learned_on: string;
+  own: boolean;
+  shared_by: string;
+  state: string;
+  went: string;
+  withdrawn_on: string | null;
+  tested: boolean | null; // better than the way a real bill was paid; null: not tried
+  offer: "pending" | "approved" | "rejected" | "expired" | string | null; // to share it
+  shared: boolean;
+  events: { kind: string; on: string; words: string }[];
+  relied: Relied[];
+};
+
+export type Lessons = { sharing: boolean; lessons: Lesson[] };
+
+export type FoundLesson = {
+  ref: string;
+  title: string;
+  ask_for: string;
+  terms: string;
+  shared_by: string;
+  standing: string;
+  kept: boolean;
+  version: string; // sent back to keep it: what the adult read, not what stands there since
+};
+
+export type TriedWay = { terms: string; cost: string; when: When };
+
+export type TriedLesson = {
+  words: string;
+  passed: boolean;
+  paid: TriedWay;
+  lesson: TriedWay;
+  offered: boolean; // an offer to share it waits on the Noticed screen
+};
+
+export type CheckedLessons = {
+  ended: { title: string; shared_by: string; relied: Relied[] }[];
+  waiting: number;
+  problems: string[];
 };

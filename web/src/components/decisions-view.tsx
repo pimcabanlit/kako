@@ -7,7 +7,9 @@ import {
   ClipboardList,
   CreditCard,
   GraduationCap,
+  Hospital,
   House,
+  Lightbulb,
   type LucideIcon,
   Plane,
   Plus,
@@ -31,6 +33,7 @@ import {
   bookHref,
   bookmarkLabels,
   bookmarkOf,
+  changedHeadline,
   changedParts,
   type CoverIcon,
   coverIcon,
@@ -60,6 +63,7 @@ const ICONS: Record<CoverIcon, LucideIcon> = {
   buffer: Umbrella,
   school: GraduationCap,
   home: House,
+  hospital: Hospital,
   book: BookMarked,
 };
 
@@ -382,13 +386,13 @@ function BookCover({
           by {d.decided_by ?? "the household"}
         </p>
         <p className="text-[13.5px] text-white/75">
-          Decided in{" "}
+          Decided {d.session_id ? "in" : "on"}{" "}
           <Link
-            href={`/sessions/${d.session_id}`}
+            href={d.session_id ? `/sessions/${d.session_id}` : "/bill"}
             className="underline decoration-white/40 underline-offset-4 hover:decoration-white"
             style={{ color: "var(--cover-icon)" }}
           >
-            {d.session_title}
+            {d.session_id ? d.session_title : "the bill screen"}
           </Link>
           {" · "}
           <span className="num">{formatDay(d.on)}</span>
@@ -474,10 +478,24 @@ function DecisionPage({ decision: d }: { decision: Decision }) {
               &ldquo;{d.quote}&rdquo;
             </blockquote>
             <figcaption className="mt-1 pl-4 text-[13px] text-muted">
-              {d.said_by ? `${d.said_by}, in ${d.session_title}` : d.session_title}
+              {[d.said_by, d.session_id ? `in ${d.session_title}` : "on the bill screen"].filter(Boolean).join(", ")}
             </figcaption>
           </figure>
         )}
+        {d.lessons.map((l) => (
+          <p key={l.title} className="flex items-start gap-2 text-[14px]">
+            <Lightbulb className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
+            <span>
+              Rests on a lesson {l.shared_by ? `from ${l.shared_by}` : "of your own"}:{" "}
+              <Link href="/bill?view=lessons" className="font-semibold text-teal hover:underline">
+                {l.title}
+              </Link>
+              {l.withdrawn_on && (
+                <span className="text-rose">, withdrawn on <span className="num">{formatDay(l.withdrawn_on)}</span></span>
+              )}
+            </span>
+          </p>
+        ))}
       </div>
 
       {turnedDown.length > 0 && (
@@ -539,9 +557,7 @@ function RevisitPage({ decision: d }: { decision: Decision }) {
       ) : (
         <div className="edge edge-gold relative space-y-5 rounded-2xl border bg-gold-soft px-5 py-5">
           <p className="text-[17px] font-bold">
-            {n === 1
-              ? "One fact this decision rests on has changed"
-              : `${n} facts this decision rests on have changed`}
+            {changedHeadline(d.revisit)}
           </p>
           <ul className="space-y-5">
             {d.revisit.map((c, i) => {
@@ -553,22 +569,34 @@ function RevisitPage({ decision: d }: { decision: Decision }) {
                     <span className="font-semibold">{parts.thing}</span>
                     {parts.words && <span className="text-muted">{parts.words}</span>}
                   </p>
-                  <p className="num flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
-                    {c.before && <span className="text-[19px] text-muted line-through">{c.before}</span>}
-                    <ArrowRight className="size-4 shrink-0 self-center text-orange" aria-hidden />
-                    <span className="sr-only">now</span>
-                    <span className="display text-[24px]">{c.after ?? "no longer held"}</span>
-                    {c.from_day && <span className="chip">from {c.from_day}</span>}
-                  </p>
+                  {c.label === "withdrawn" ? (
+                    <p className="text-[15px]">
+                      It stopped counting{c.from_day && <span className="num"> on {c.from_day}</span>}, so the reason for
+                      this choice may no longer hold.{" "}
+                      <Link href="/bill?view=lessons" className="font-semibold text-teal hover:underline">
+                        Open the lessons
+                      </Link>
+                    </p>
+                  ) : (
+                    <p className="num flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+                      {c.before && <span className="text-[19px] text-muted line-through">{c.before}</span>}
+                      <ArrowRight className="size-4 shrink-0 self-center text-orange" aria-hidden />
+                      <span className="sr-only">now</span>
+                      <span className="display text-[24px]">{c.after ?? "no longer held"}</span>
+                      {c.from_day && <span className="chip">from {c.from_day}</span>}
+                    </p>
+                  )}
                 </li>
               );
             })}
           </ul>
-          <p className="text-[14px] text-muted">
-            <Link href="/timeline" className="font-semibold text-teal hover:underline">
-              See it on the timeline
-            </Link>
-          </p>
+          {d.revisit.some((c) => c.label !== "withdrawn") && (
+            <p className="text-[14px] text-muted">
+              <Link href="/timeline" className="font-semibold text-teal hover:underline">
+                See it on the timeline
+              </Link>
+            </p>
+          )}
         </div>
       )}
     </div>

@@ -58,6 +58,7 @@ class PastChoice:
     options: tuple[str, ...]
     chosen: str  # one of the options
     words: str  # the household's own
+    typed: bool = False  # chosen on the bill screen, where people name the ways to pay
 
 
 @dataclass(frozen=True)

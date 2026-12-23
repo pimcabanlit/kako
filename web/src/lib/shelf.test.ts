@@ -6,6 +6,7 @@ import {
   bookHref,
   bookmarkLabels,
   bookmarkOf,
+  changedHeadline,
   changedParts,
   coverIcon,
   coverOf,
@@ -70,6 +71,7 @@ function decision(over: Partial<Decision> = {}): Decision {
     ],
     rests_on: RESTS,
     revisit: [RAISE],
+    lessons: [],
     ...over,
   };
 }
@@ -107,11 +109,11 @@ test("covers follow the session, oldest first, round the three covers", () => {
 test("a cover's picture comes from the reason first, then the choice, then the question", () => {
   assert.equal(coverIcon(decision()), "trip");
   const card = "How hard should we pay down the credit card?";
-  assert.equal(coverIcon({ question: card, chosen: "B: split", reasoning: "Lia starts school." }), "school");
-  assert.equal(coverIcon({ question: card, chosen: "B: split", reasoning: "The roof needs fixing." }), "home");
-  assert.equal(coverIcon({ question: card, chosen: "B: bigger buffer", reasoning: "It feels safer." }), "buffer");
-  assert.equal(coverIcon({ question: card, chosen: "B: split", reasoning: "It feels safer." }), "card");
-  assert.equal(coverIcon({ question: "What now?", chosen: "A: wait", reasoning: "" }), "book");
+  assert.equal(coverIcon({ session_id: "s1", question: card, chosen: "B: split", reasoning: "Lia starts school." }), "school");
+  assert.equal(coverIcon({ session_id: "s1", question: card, chosen: "B: split", reasoning: "The roof needs fixing." }), "home");
+  assert.equal(coverIcon({ session_id: "s1", question: card, chosen: "B: bigger buffer", reasoning: "It feels safer." }), "buffer");
+  assert.equal(coverIcon({ session_id: "s1", question: card, chosen: "B: split", reasoning: "It feels safer." }), "card");
+  assert.equal(coverIcon({ session_id: "s1", question: "What now?", chosen: "A: wait", reasoning: "" }), "book");
 });
 
 test("across the shelf: the lean every chosen option shares, and the one only turned down", () => {
@@ -218,4 +220,28 @@ test("one shared day for every fact, or none", () => {
 test("a change is split into its thing and words from the facts it rests on", () => {
   assert.deepEqual(changedParts(RAISE, RESTS), { thing: "Mara's salary", words: "take-home pay a month" });
   assert.deepEqual(changedParts({ title: "Something else" }, RESTS), { thing: "Something else", words: null });
+});
+
+test("a bill's choice, made in no session, has a cover of its own", () => {
+  const covers = coverOf([
+    decision({ id: "a", session_id: "s1", on: "2026-08-15" }),
+    decision({ id: "b", session_id: null, on: "2027-01-12" }),
+    decision({ id: "c", session_id: null, on: "2027-02-12" }),
+  ]);
+  assert.deepEqual([...covers.values()], [0, 1, 2]);
+  assert.equal(
+    coverIcon(decision({ session_id: null, reasoning: "Mara comes home sooner.", question: "How do we pay a hospital bill?" })),
+    "hospital",
+  );
+});
+
+test("what changed under a decision is said in one line, a withdrawn lesson first", () => {
+  const gone = { label: "withdrawn" };
+  assert.equal(changedHeadline([RAISE]), "One fact this decision rests on has changed");
+  assert.equal(changedHeadline([RAISE, RAISE]), "2 facts this decision rests on have changed");
+  assert.equal(changedHeadline([gone]), "The lesson this decision was made on was withdrawn");
+  assert.equal(
+    changedHeadline([gone, RAISE]),
+    "The lesson this decision was made on was withdrawn, and 1 fact it rests on has changed",
+  );
 });

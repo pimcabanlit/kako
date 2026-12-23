@@ -72,6 +72,17 @@ def state(kept: Kept) -> str:
     return "yours, not shared"
 
 
+def went(kept: Kept) -> str:
+    """How it went here, as a count: "held 1 of 2 times, last tried on Jan 12, 2027"."""
+    tries = [e for e in kept.events if e.kind in ("held", "failed")]
+    if not tries:
+        return "not asked for yet"
+    held, last = sum(e.kind == "held" for e in tries), tries[-1]
+    times = "1 time" if len(tries) == 1 else f"{len(tries)} times"
+    note = "" if last.kind == "held" else ", and it failed the last time"
+    return f"held {held} of {times}, last tried on {day(last.on)}{note}"
+
+
 def kept_lines(kept: Kept) -> list[str]:
     return [
         f"{str(kept.id)[:SHORT]}  {headline(kept.lesson)} ({state(kept)})",
@@ -114,4 +125,5 @@ __all__ = [
     "relied_lines",
     "state",
     "tried_words",
+    "went",
 ]
