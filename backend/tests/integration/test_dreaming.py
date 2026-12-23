@@ -501,8 +501,10 @@ async def test_a_worker_that_lost_its_hold_writes_nothing_more(
             if not second:
                 await _exec(
                     migrated,
-                    "SELECT pg_terminate_backend(pid) FROM pg_locks WHERE locktype = 'advisory' "
-                    "AND pid <> pg_backend_pid() AND CAST(:s AS uuid) IS NOT NULL",
+                    "SELECT pg_terminate_backend(pid, 5000) FROM pg_locks "
+                    "WHERE locktype = 'advisory' AND pid <> pg_backend_pid() "
+                    "AND CAST(:s AS uuid) IS NOT NULL AND database = "
+                    "(SELECT oid FROM pg_database WHERE datname = current_database())",
                     session.session_id,
                 )
                 second.append(await _dream(migrated, settings, run_id, ScriptedBackend(job_only)))
