@@ -115,6 +115,10 @@ export const ENGINE: DocPage = {
           when: "Dec 1, 2026",
           text: "Session 4's first option says nothing about ₱399,516.22 that comes in before it is done, 13th-month pay included. With the sentence added it is done Jan 1, 2028 instead of Oct 1, 2028, for ₱21,331.43 less interest, and 14 of the 100 plain plans still beat it instead of 84.",
         },
+        {
+          kind: "p",
+          text: "Asked in a session whether there is a better plan, the model doesn't think of one. It calls code (`try_every_plan`), which tries them all and hands back today's plan and the few worth speaking of, each a source the answer must cite. A day or an amount for a plan nobody tried fails the number check, so the answer is sent back.",
+        },
       ],
     },
     {

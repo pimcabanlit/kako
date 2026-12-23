@@ -8,27 +8,54 @@ import { Field, PickBox, TextBox } from "@/components/form-field";
 import { Failed, failure } from "@/components/plan-view";
 import { Section } from "@/components/section";
 import { api } from "@/lib/api";
-import { holdsFrom, nearestDot, sameWords, type SpotDot, spotChart, typedBill } from "@/lib/every-plan";
+import {
+  type Asked,
+  holdsFrom,
+  nearestDot,
+  sameWords,
+  type SpotDot,
+  spotChart,
+  stops,
+  triedIn,
+  typedBill,
+  USUAL,
+} from "@/lib/every-plan";
 import { fullMonth } from "@/lib/goal-date";
 import { formatDay } from "@/lib/text";
 import type { EveryPlan, PlanSpot, TriedPlan } from "@/lib/types";
 import { plural } from "@/lib/working";
 
-type Asked = { bill: string; without: number };
+/** A turn of a session whose answer tried every plan: where to read the bill and the pause. */
+export type FromSession = { session: string; turn: string | null; tried: string | null };
 type Found =
   | { kind: "loading" }
   | { kind: "ready"; value: EveryPlan }
   | { kind: "error"; message: string };
 
 /** Every plan code can try, beside today's: the few worth reading, each month that could go wrong
- * under each of them, and all of them on one chart. Every date, amount and count is the engine's. */
-export function EveryPlanView({ goal }: { goal: string }) {
-  const [asked, setAsked] = useState<Asked>({ bill: "", without: 3 });
+ * under each of them, and all of them on one chart. Every date, amount and count is the engine's.
+ * Opened from an answer in a session, it tries the bill and the pause that answer did. */
+export function EveryPlanView({ goal, from }: { goal: string; from: FromSession | null }) {
+  const [asked, setAsked] = useState<Asked | null>(from ? null : USUAL); // null: still reading the session
   const [attempt, setAttempt] = useState(0);
   const [found, setFound] = useState<Found>({ kind: "loading" });
   const [last, setLast] = useState<EveryPlan | null>(null); // stays while another bill is tried
 
+  const [session, turn, tried] = [from?.session, from?.turn ?? null, from?.tried ?? null];
   useEffect(() => {
+    if (!session) return;
+    const controller = new AbortController();
+    api.turns(session, controller.signal).then(
+      ({ turns }) => setAsked(triedIn(turns, turn, tried) ?? USUAL),
+      () => {
+        if (!controller.signal.aborted) setAsked(USUAL); // the screen still says what it tried
+      },
+    );
+    return () => controller.abort();
+  }, [session, turn, tried]);
+
+  useEffect(() => {
+    if (asked === null) return;
     const controller = new AbortController();
     api.everyPlan(asked.bill, asked.without, controller.signal).then(
       (value) => {
@@ -89,8 +116,6 @@ export function EveryPlanView({ goal }: { goal: string }) {
 
 // --- What to try ---------------------------------------------------------------------------------
 
-const STOPS = [0, 1, 2, 3, 4, 6, 9, 12];
-
 function Ask({
   found,
   busy,
@@ -125,7 +150,7 @@ function Ask({
         {found.pay && (
           <Field label={`${found.pay} stops for`} className="w-44">
             <PickBox value={without} onChange={(e) => setWithout(Number(e.target.value))}>
-              {STOPS.map((n) => (
+              {stops(found.without).map((n) => (
                 <option key={n} value={n}>
                   {n === 0 ? "It never stops" : plural(n, "month")}
                 </option>

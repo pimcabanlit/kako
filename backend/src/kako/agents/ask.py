@@ -46,6 +46,7 @@ from kako.agents.brief_store import gather_brief
 from kako.agents.chat import ModelError
 from kako.agents.checks import MemoryCheckLog, record
 from kako.agents.conversation import history
+from kako.agents.every_plan import row_words, summary
 from kako.agents.journal import Journal
 from kako.agents.lookups import documents_of
 from kako.agents.model_manager import ModelManager, TurnBudgetSpent
@@ -636,6 +637,8 @@ def trace_turn(
         )
     for bill in state.bills.values():
         steps.append(f"Compared {len(bill.ways)} ways to pay {bill.bill.words}")
+    for tries in state.tries.values():
+        steps.append(f"Tried {summary(tries)}")
     if proposed:
         steps.append(f"Proposed {len(proposed)} change(s) for the household's yes")
     if answer.options:
@@ -777,7 +780,11 @@ def render_answer(asked: Asked, settings: Settings | None = None) -> str:
     for bill in bills:
         lines.append(f"Ways to pay {bill.bill.words}:")
         lines += [f"  {w.name}: {way_words(w)}" for w in bill.screen.ways]
-    if not answer.options and not bills:
+    tries = asked.state.tries.values() if asked.state is not None else ()
+    for plan in tries:
+        lines.append(plan.words)
+        lines += [f"  {row.name}: {row_words(plan, row)}" for row in plan.rows]
+    if not answer.options and not bills and not tries:
         lines.append("No options.")
     if replan is not None and asked.state is not None:
         lines += ["", *changes_lines(replan, asked.state.entities), ""]

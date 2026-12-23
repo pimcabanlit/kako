@@ -43,6 +43,7 @@ from kako.upkeep.sentences import PHRASES
 if TYPE_CHECKING:  # these build on the tools
     from kako.agents.bills import Compared, Family
     from kako.agents.calculator import Calculation
+    from kako.agents.every_plan import EveryPlan
     from kako.agents.lookups import DatedRun, Document
     from kako.agents.proposing import HeldChange
     from kako.agents.scenarios import Change, NewItem
@@ -173,6 +174,9 @@ class TurnState:
     bills: dict[str, Compared] = field(default_factory=dict)
     bills_asked: int = 0
     family: Family | None = None
+    # Every plan tried this turn (`agents.every_plan`), by ref: E1.
+    tries: dict[str, EveryPlan] = field(default_factory=dict)
+    tries_asked: int = 0
 
     @property
     def refs(self) -> Refs:
@@ -421,6 +425,12 @@ class TurnState:
             way = cite_way(self, value)
             if way is not None:
                 return way
+        if kind == "tried" and self.tries:
+            from kako.agents.every_plan import cite_tried
+
+            plan = cite_tried(self, value)
+            if plan is not None:
+                return plan
         if kind == "lesson" and value in self.brief.lessons:
             shown = self.brief.excerpts.get(value, "")
             return Citation("lesson", ref.strip(), str(self.brief.lessons[value]), shown)
@@ -430,6 +440,7 @@ class TurnState:
             f"can't cite {ref!r}: use figure:<ref>, figure:<what-if>:<ref>, fact:<ref>, "
             "memory:<ref>, doc:<ref>, decision:<ref>, calc:<ref>, history:<ref>"
             + (", way:<ref>" if self.bills else "")
+            + (", tried:<ref>" if self.tries else "")
             + (", lesson:<ref>" if self.brief.lessons else "")
             + " or said"
         )

@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { countTicks, holdsFrom, nearestDot, sameWords, spotChart, typedBill } from "./every-plan.ts";
+import {
+  countTicks,
+  holdsFrom,
+  nearestDot,
+  sameWords,
+  spotChart,
+  stops,
+  triedHref,
+  triedIn,
+  typedBill,
+} from "./every-plan.ts";
 import { dateHref, dateViewOf } from "./goal-date.ts";
-import type { PlanSpot } from "./types.ts";
+import type { KeptTurn, PlanSpot } from "./types.ts";
 
 const spot = (interest: number, short: number, more: Partial<PlanSpot> = {}): PlanSpot => ({
   plans: 1,
@@ -30,6 +40,20 @@ test("a bill goes back in the box as a person types it", () => {
   assert.equal(typedBill("₱115,500.00"), "115,500");
   assert.equal(typedBill("₱70,000.50"), "70,000.50");
   assert.equal(typedBill("₱0.00"), "");
+});
+
+test("what a session tried opens the screen, read from the session and never from the address", () => {
+  const turns = [
+    { seed: "t2", answer: { tries: [{ ref: "E1", bill: "₱80,000.00", without: 5 }] } },
+    { seed: "t1", answer: {} },
+    { seed: "t0", answer: null },
+  ] as unknown as KeptTurn[];
+  assert.deepEqual(triedIn(turns, "t2", "E1"), { bill: "80,000", without: 5 });
+  for (const [seed, ref] of [["t2", "E2"], ["t1", "E1"], ["t0", "E1"], [null, null]] as const)
+    assert.equal(triedIn(turns, seed, ref), null);
+  assert.equal(triedHref("s 1", "t2", "E1"), "/date?view=plans&session=s+1&turn=t2&tried=E1");
+  assert.deepEqual(stops(5), [0, 1, 2, 3, 4, 5, 6, 9, 12]);
+  assert.deepEqual(stops(3), [0, 1, 2, 3, 4, 6, 9, 12]);
 });
 
 test("from when the savings hold", () => {

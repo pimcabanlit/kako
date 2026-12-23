@@ -101,8 +101,8 @@ def bills_apply(state: TurnState) -> bool:
 # --- Reading what the household said --------------------------------------------------------------
 
 
-class _Said:
-    """The household's words this session, as values a term may be."""
+class Said:
+    """The household's words this session, as values a tool's `said:` argument may be."""
 
     def __init__(self, words: Sequence[str]) -> None:
         self.words = [" ".join(w.split()).casefold() for w in words]
@@ -154,16 +154,19 @@ class _Said:
             return self.percent(raw, "now")
         return money(self.amount(raw, "now"))
 
-    def payments(self, raw: Any) -> str:
-        value = self.value(raw, "payments")
-        if value is None or not value.isdigit():
-            raise ToolInputError("payments is how many monthly payments, such as said:6")
+    def count(self, raw: Any, name: str, what: str = "months") -> int:
+        value = self.value(raw, name)
+        if value is None or not value.isdecimal():
+            raise ToolInputError(f"{name} is how many {what}, such as said:6")
         if Decimal(value) not in self.numbers:
-            raise self._refuse(value, "payments")
-        return str(int(value))
+            raise self._refuse(value, name)
+        return int(value)
+
+    def payments(self, raw: Any) -> str:
+        return str(self.count(raw, "payments", "monthly payments"))
 
 
-def _place(state: TurnState, said: _Said, raw: Any) -> str | None:
+def _place(state: TurnState, said: Said, raw: Any) -> str | None:
     if not isinstance(raw, str):
         raise ToolInputError('place must be a string: "" when the household named none')
     place = " ".join(raw.split())
@@ -180,7 +183,7 @@ def _place(state: TurnState, said: _Said, raw: Any) -> str | None:
     return place
 
 
-def _offers(said: _Said, raw: Any) -> tuple[TypedOffer, ...]:
+def _offers(said: Said, raw: Any) -> tuple[TypedOffer, ...]:
     if not isinstance(raw, list) or len(raw) > MAX_OFFERS:
         raise ToolInputError(f"offers must be a list of at most {MAX_OFFERS}")
     found = []
@@ -354,7 +357,7 @@ def bill_tool(state: TurnState) -> Tool:
     async def compare_ways_to_pay(arguments: dict[str, Any]) -> ToolResult:
         if state.bills_asked >= MAX_BILLS:
             raise ToolInputError(f"at most {MAX_BILLS} comparisons a turn")
-        said = _Said(state.said_words)
+        said = Said(state.said_words)
         amount = said.amount(arguments.get("amount"), "amount")
         kind = arguments.get("kind")
         if not isinstance(kind, str) or kind not in BILL_WORDS:
@@ -461,6 +464,7 @@ __all__ = [
     "Beside",
     "Compared",
     "Family",
+    "Said",
     "TypedOffer",
     "beside",
     "bill_tool",

@@ -11,6 +11,7 @@ import { ApprovalCard } from "@/components/approval-card";
 import { BillCard } from "@/components/bill-ways";
 import { BeforeAfter, ComparePanels, useCompare, useMonthsOpen } from "@/components/compare-view";
 import { OptionsTried, useOptionsTried } from "@/components/options-tried";
+import { PlansTriedCard } from "@/components/plans-tried";
 import { LiveWorking, Working } from "@/components/working";
 import { worthAsking } from "@/lib/options-tried";
 import { blocks, bolded, optionParts, parseChange, splitLabel } from "@/lib/text";
@@ -292,6 +293,9 @@ export function KakoAnswer({
         )}
         {(answer.bills ?? []).map((bill) => (
           <BillCard key={bill.ref} bill={bill} sessionId={answer.session_id} seed={answer.seed} />
+        ))}
+        {(answer.tries ?? []).map((t) => (
+          <PlansTriedCard key={t.ref} tried={t} sessionId={answer.session_id} seed={answer.seed} />
         ))}
         {answer.options.length > 0 && (
           <div className={`grid gap-3 ${answer.options.length > 1 ? "lg:grid-cols-2" : ""}`}>

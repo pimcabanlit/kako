@@ -18,6 +18,8 @@ any other number written in digits, and a spelled-out number with a unit ("nine 
   (`calculate`);
 - a bill compared this turn (`agents.bills`): its amount, what each way to pay it asks for and
   costs, the day each brings the goal that waits, and how far apart code found them;
+- every plan tried this turn (`agents.every_plan`): what was tried, the figures of each plan the
+  agent was given, and how far each stands from today's;
 - a number in a lesson the answer cites (`lesson:`), or in a document it cites (`doc:`): a
   statement or a reference document, read with `read_document` or found by Meko (the brief's `K1`,
   a search's). Only when cited, so the answer says where it comes from.
@@ -48,7 +50,9 @@ from typing import Final
 from kako.agents.answers import Citation
 from kako.agents.bills import beside
 from kako.agents.checks import Number, Subject, TextCheck
+from kako.agents.every_plan import EveryPlan
 from kako.agents.tools import MESSAGE_CHARS, TurnState, said_amounts
+from kako.engine.dates import add_months
 from kako.engine.figures import Figure
 from kako.facts.attributes import attribute
 from kako.facts.model import FactRow, FactValue
@@ -270,6 +274,44 @@ def _add_bill(pool: Pool, state: TurnState, ref: str) -> None:
         pool.months.setdefault(Decimal(b.later), f"way:{b.ref} beside way:{b.than}")
 
 
+def _add_every_plan(pool: Pool, plan: EveryPlan) -> None:
+    """Every plan tried this turn: how many, through which bad months, each plan the agent was
+    given with its figures, and how far it stands from today's plan."""
+    tried, name = plan.tried, f"tried:{plan.ref}"
+    today, start = tried.own[0], tried.snapshot.on
+    pool.refs.add(plan.ref)
+    for centavos in (tried.bill, tried.target, plan.more):
+        if centavos:  # "₱0" says nothing was found, and would let a wrong "₱0.00 more" through
+            pool.money.setdefault(Decimal(centavos) / 100, name)
+    for count in (len(tried.plain), len(tried.bad), len(tried.beaten_by(today))):
+        pool.counts.setdefault(Decimal(count), name)
+    pool.months.setdefault(Decimal(tried.without), name)
+    done = sorted(t.month for t in tried.plain if t.month is not None)
+    for month in (*done[:1], *done[-1:], *(b.month for b in tried.bad[-1:])):
+        pool.dates.setdefault(add_months(start, month), name)
+    if plan.target is not None:
+        pool.dates.setdefault(plan.target, name)
+    for n, row in enumerate(plan.rows):
+        ref, trial = f"tried:{plan.ref_of(n)}", row.trial
+        pool.refs |= {plan.ref_of(n), ref}
+        pool.money.setdefault(Decimal(trial.interest) / 100, ref)
+        pool.counts.setdefault(Decimal(len(trial.short)), ref)
+        for on in (row.view.on, row.view.latest):
+            if on is not None:
+                pool.dates.setdefault(on, ref)
+        if trial.rule is not None:
+            pool.money.setdefault(Decimal(trial.rule.keep) / 100, ref)
+            pool.percent.setdefault(Decimal(trial.rule.on_debts), ref)
+        else:
+            pool.counts.setdefault(Decimal(len(tried.beaten_by(trial))), ref)
+        if n == 0 or trial.month is None or today.month is None:
+            continue  # today's plan beside itself is ₱0 and 0 months apart, which says nothing
+        beside = f"{ref} beside today's plan"
+        pool.months.setdefault(Decimal(abs(trial.month - today.month)), beside)
+        pool.money.setdefault(Decimal(abs(trial.interest - today.interest)) / 100, beside)
+        pool.counts.setdefault(Decimal(abs(len(trial.short) - len(today.short))), beside)
+
+
 def pool_of(state: TurnState, cited: Sequence[Citation] = ()) -> Pool:
     """Everything a number in this turn may match: the turn's run first, then each what-if in the
     order it ran, the snapshot's facts, the what-ifs' allocations, the household's own words."""
@@ -318,6 +360,8 @@ def pool_of(state: TurnState, cited: Sequence[Citation] = ()) -> Pool:
         _add_calculation(pool, state, ref)
     for ref in state.bills:
         _add_bill(pool, state, ref)
+    for plan in state.tries.values():
+        _add_every_plan(pool, plan)
     for citation in cited:  # a document or a lesson the answer cites: its numbers, under its ref
         if citation.kind in ("knowledge", "lesson"):
             _add_quoted(pool, citation.shown, citation.ref)

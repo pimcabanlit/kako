@@ -681,6 +681,11 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    unticked, and the money screen then says when all of it is done (M-7). Trying 800 made-up households
    also found a mistake in the engine: a plan whose savings shrank a little every month was not counted as
    running out. Fixed, with a test (`test_tried.py`, `test_tried_options.py`).
+   In the conversation the same day: `try_every_plan` (`agents/every_plan.py`; docs/architecture.md, "Every
+   plan in a session"). The model chooses only the bill and the pause, in the household's words; code tries
+   the plans, and a day or an amount for a plan nobody tried is sent back by the number check. Tests:
+   `test_agents_every_plan.py`, and a session through the API that shows the date screen's own figures
+   (`test_every_plan_chat.py`), with a scripted model. Not run on a real model yet.
 8. **A way to try and break it (Jan 8).** Done when: one command kills workers and writes at the same time,
    then checks that nothing approved was lost.
 

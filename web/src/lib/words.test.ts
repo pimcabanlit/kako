@@ -53,6 +53,10 @@ test("what a source chip shows after its kind", () => {
   assert.equal(sourceDetail({ kind: "decision", ref: "decision:D1", shown: "D1" }), null);
   // A way's figures are in the table above, and a lesson's terms in the reply: only the name here.
   assert.equal(sourceDetail({ kind: "way", ref: "way:B1-2", shown: "Lending app: ₱0.00 now" }), "Lending app");
+  assert.equal(
+    sourceDetail({ kind: "tried", ref: "tried:E1-2", shown: "The soonest: Everything on the debts first: done on Feb 5, 2028" }),
+    "The soonest",
+  );
   assert.equal(sourceDetail({ kind: "lesson", ref: "lesson:L1", shown: "A bill at San Roque: ask for a note. 30% now" }),
     "A bill at San Roque: ask for a note");
 });

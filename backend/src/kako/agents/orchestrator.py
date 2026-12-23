@@ -47,10 +47,12 @@ from kako.agents.calculator import calculate_tool
 from kako.agents.chat import ToolSpec
 from kako.agents.checks import Subject, record
 from kako.agents.conversation import ASKS_CHARS, TOPIC_CHARS, new_message
+from kako.agents.every_plan import every_plan_tool, plans_apply
 from kako.agents.lookups import document_tool, figures_on_tool, history_tool
 from kako.agents.model_manager import ModelManager
 from kako.agents.numbers import check_texts, mismatch, names_of
 from kako.agents.present import day, money
+from kako.agents.prompt_registry import PromptName
 from kako.agents.proposing import proposal_tool
 from kako.agents.reconciling import RESOLUTION_SCHEMA, Reconciler
 from kako.agents.specialists import MAX_QUESTION, role_prompt, run_specialist
@@ -430,7 +432,8 @@ async def answer_turn(manager: ModelManager, turn: TurnContext, state: TurnState
     """The orchestrator's checked answer to the household's message."""
     asked = AskedSpecialists()
     reconciler = Reconciler(state, lambda: [p for p in asked.proposals if p is not None])
-    bills = bills_apply(state)
+    bills, plans = bills_apply(state), plans_apply(state)
+    also: tuple[tuple[PromptName, bool], ...] = (("bills", bills), ("every_plan", plans))
     tools = [
         *read_tools(state),
         decisions_tool(state),
@@ -441,6 +444,7 @@ async def answer_turn(manager: ModelManager, turn: TurnContext, state: TurnState
         calculate_tool(state, PATH),
         reconciler.split_tool(what_if_tool(state, PATH, changes=True)),
         *([bill_tool(state)] if bills else []),
+        *([every_plan_tool(state)] if plans else []),
         *(_ask_tool(manager, turn, state, s, asked) for s in SPECIALISTS),
         proposal_tool(state),
         answer_tool(state, asked, reconciler),
@@ -454,7 +458,7 @@ async def answer_turn(manager: ModelManager, turn: TurnContext, state: TurnState
         agent="orchestrator",
         path=PATH,
         tier="strong",
-        system=role_prompt("orchestrator", *(("bills",) if bills else ())),
+        system=role_prompt("orchestrator", *(name for name, applies in also if applies)),
         user=user,
         tools=tools,
         history=state.history.messages if state.history is not None else (),

@@ -157,6 +157,7 @@ export type TurnAnswer = {
   scenarios?: Scenario[];
   calculations?: Calculation[];
   bills?: ComparedBill[]; // since Dec 23
+  tries?: PlansTried[]; // since Dec 23
 };
 
 export type Step = {
@@ -1069,6 +1070,30 @@ export type BillScreen = {
 
 /** A bill an answer compared, and how it was asked, as the bill screen's form takes it. */
 export type ComparedBill = { ref: string; asked: BillAsked; screen: BillScreen };
+
+/** A plan an answer had to choose from: today's, a split it worked out, or a plain one. */
+export type PlanTried = {
+  title: string;
+  plan: string | null; // null: the household's own, or a split
+  how: string | null;
+  on: string | null;
+  why_not: string | null;
+  interest: string;
+  short: number;
+  beside: string | null; // against today's plan; null: it is today's
+};
+
+/** Every plan tried in a turn, and the few its answer was given. */
+export type PlansTried = {
+  ref: string;
+  goal: string | null;
+  words: string;
+  beaten: string;
+  bad: number;
+  bill: string;
+  without: number;
+  rows: PlanTried[];
+};
 
 // The lessons (backend/src/kako/api/lessons.py).
 
