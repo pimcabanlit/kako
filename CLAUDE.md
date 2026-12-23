@@ -210,6 +210,7 @@ uv run kako proposals approve <id>… --by Mara   # approve together and write w
 uv run kako figures --on 2026-09-15 --known-at 2026-09-15T18:00Z   # the engine's figures then (--household, --save)
 uv run kako path                          # the household month by month at its plan, to the month a goal that waits is reached (--on, --known-at, --household, --months N; --facts 14: every fact month 14 read)
 uv run kako bill 70000 --offer "Lending app" 0% 6 6% 15% --offer "Hospital note" 30% 6 0% 0%   # one bill paid in different ways: what each costs and the day a goal that waits is reached (an offer: share now, payments, flat rate a month, share the lender keeps; --at "San Roque Hospital" --bill-kind hospital: also the terms a kept lesson says the place takes; --on, --known-at, --household)
+uv run kako every-plan                    # every plan that fits in a sentence, each through every bad month, beside today's (--bill 70,000, --without 3: the months the largest pay stops, --on, --known-at, --household)
 uv run kako lessons                       # lessons people share (docs/data-model.md, "Lessons"): list, learn, test (beside a bill really paid), find --at --keep, went held|failed --tell-others, used, withdraw, sync; needs KAKO_MEKO_SHARED_DATAPACK_ID to cross to anyone else
 uv run kako months                        # what the household's real months say: each spend and pay beside what it told Kako, whether an average would have missed by less, and the date each way (--on, --known-at, --household; --propose: ask the household to use an average that earned it)
 uv run kako months --test                 # the same rule on 600 made-up families whose spends are known (--save: data/test-set/results/months.json)
@@ -312,7 +313,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   facts it read; `looks.py` that date on every day the household told Kako something, what moved it, each
   thing tried on its own, and what more a month it would take, D-1 to D-5 (docs/data-model.md, "What
   moved the date"); `ways.py` one bill paid in different ways, what each costs and the path with it, W-1 to
-  W-3; `months.py` a spend's or a pay's real months beside what the household told Kako, tested
+  W-3; `tried.py` every plan that fits in a sentence, walked as things stand and through every bad month
+  tried, beside today's, T-1 to T-5 (docs/data-model.md, "Every plan tried"); `months.py` a spend's or a pay's real months beside what the household told Kako, tested
   month by month on what it knew then, R-1 to R-5 (docs/data-model.md, "Real months against the plan");
   `figures.py` the figure and the run; `diff.py` F-DIFF-1, what changed between two runs and
   why, and the decisions to revisit; `money.py` the money screen's M-1 to M-6 from a snapshot and
@@ -341,8 +343,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   screen in words (the tiles, the split's shares, each version of the plan with what changed, each
   debt's facts and schedule rows with the rollover's source, the moments ahead); `planning/path.py` the path
   in words (`kako path`); `planning/goal_date.py` the date screen in words (the two dates, what it waits for,
-  each time it moved and why, the road there); `planning/months.py` the real months in words (`kako months`); `planning/ways.py`
-  the ways to pay a bill in words, and terms read as typed (`kako bill`); `planning/bill.py` the bill screen (each
+  each time it moved and why, the road there); `planning/months.py` the real months in words (`kako months`); `planning/tried.py`
+  every plan tried in words (`kako every-plan`); `planning/ways.py` the ways to pay a bill in words, and terms read as typed (`kako bill`); `planning/bill.py` the bill screen (each
   way beside the others, what the engine says against one not chosen); `planning/lessons.py` lessons in
   words (`kako lessons`); `planning/compare.py`
   a plan's options beside today's plan in words (`comparison`: the rows with each change, what each
@@ -578,6 +580,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   missing facts, a debt that never pays off, another household's facts never read, and seeded
   properties: each schedule adds up to F-DEBT-2) and `tests/integration/test_money_api.py` reads it
   through the API on the demo household loaded through Dec 1;
+  `test_tried.py` every plan tried: a plain plan and a bad month worked by hand, the search held to each plan
+  walked alone, the picks, and what the docs say of the two households;
   `test_looks.py` what moved the date, worked by hand (a look for each day told, a balance beside the plan's,
   each change left out on its own, a mistake taken back, what more a month it would take), `test_family.py`
   the same on the family abroad, and `tests/integration/test_goal_date_api.py` the date screen through the

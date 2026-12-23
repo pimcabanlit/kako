@@ -205,6 +205,32 @@ def main(argv: list[str] | None = None) -> int:
         help="as Kako knew it then, such as 2026-11-28T18:00+08:00 (default: everything)",
     )
 
+    every = commands.add_parser(
+        "every-plan",
+        help="every plan that fits in a sentence, tried month by month and through every bad "
+        "month, beside today's: when each is done, its interest, and how often it comes up short",
+    )
+    every.add_argument(
+        "--bill", help="the bill tried, in pesos (default: three months of essential spending)"
+    )
+    every.add_argument(
+        "--without",
+        type=int,
+        choices=range(13),
+        default=3,
+        metavar="MONTHS",
+        help="how long the largest pay stops (default: 3; 0: it never does)",
+    )
+    every.add_argument("--household", type=uuid.UUID, help="needed when there are several")
+    every.add_argument(
+        "--on", type=date.fromisoformat, help="the date (default: the household's as-of date)"
+    )
+    every.add_argument(
+        "--known-at",
+        type=datetime.fromisoformat,
+        help="as Kako knew it then, such as 2026-12-03T18:00+08:00 (default: everything)",
+    )
+
     ask = commands.add_parser(
         "ask",
         help="one planning turn: the orchestrator and specialists answer a message "
@@ -569,6 +595,12 @@ def main(argv: list[str] | None = None) -> int:
                 offers=args.offer,
                 place=args.at,
                 kind=args.kind,
+            )
+        )
+    if args.command == "every-plan":
+        return asyncio.run(
+            _every_plan(
+                args.household, args.on, args.known_at, amount=args.bill, without=args.without
             )
         )
     if args.command == "months" and args.test:
@@ -2408,6 +2440,66 @@ async def _bill(
                 print(f"    {headline(kept.lesson)} ({state(kept)})")
         if place and not lessons:
             print(f"No lesson kept here covers a {kind} bill at {place} (kako lessons find).")
+        return 0
+
+    return await _connected(work)
+
+
+async def _every_plan(
+    household_id: uuid.UUID | None,
+    on: date | None,
+    known_at: datetime | None,
+    *,
+    amount: str | None,
+    without: int,
+) -> int:
+    from sqlalchemy import select
+
+    from kako.db.fact_store import load_entities, snapshot
+    from kako.db.models import Household
+    from kako.engine import EngineInputError
+    from kako.engine.tried import NothingToTry, try_plans
+    from kako.planning import tried as words
+    from kako.planning.ways import read_bill
+
+    if known_at is not None and known_at.tzinfo is None:
+        print("--known-at needs its time zone, such as +08:00.", file=sys.stderr)
+        return 1
+    try:
+        bill = None if amount is None else read_bill(amount)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    async def work(conn: AsyncConnection) -> int:
+        chosen = await _household(conn, household_id)
+        if chosen is None:
+            return 1
+        household = Household.__table__
+        head = (
+            (await conn.execute(select(household).where(household.c.id == chosen))).mappings().one()
+        )
+        entities = await load_entities(conn, chosen)
+        snap = await snapshot(conn, chosen, on or head["as_of_date"], known_at)
+        try:
+            tried = try_plans(snap, entities, bill=bill, without=without)
+        except EngineInputError as exc:
+            print(f"The engine can't read these facts: {exc}", file=sys.stderr)
+            return 1
+        except NothingToTry as exc:
+            print(f"Nothing to try: {words.nothing(exc, entities)}.", file=sys.stderr)
+            return 1
+        asked, today = words.asked_of(tried, entities), tried.own[0]
+        print(f"{head['name']} on {snap.on}. {words.was_tried(tried, asked)}")
+        shown = words.picks(tried)
+        print("\n".join(words.table([words.trial_row(tried, t, title) for title, t in shown])))
+        for title, trial in shown:
+            if trial.rule is None:
+                print(f"  {title}: {words.beaten_words(tried, trial, asked)}")
+                continue
+            print(f"  {title}: {words.rule_words(trial.rule, asked)}")
+            print(f"    Beside today's plan: {words.against(trial, today)}")
+        print("  These are counts of the bad months tried, not how likely one is.")
         return 0
 
     return await _connected(work)

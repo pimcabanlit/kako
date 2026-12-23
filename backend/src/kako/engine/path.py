@@ -18,8 +18,9 @@ left each month goes to the next open thing).
 
 from __future__ import annotations
 
+import copy
 import uuid
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -27,7 +28,7 @@ from typing import Final, Literal
 
 from kako.engine.arith import interest
 from kako.engine.dates import HORIZON_MONTHS, add_months
-from kako.engine.debts import Debt, strategy_order
+from kako.engine.debts import Debt, Strategy, strategy_order
 from kako.engine.figures import Flag
 from kako.engine.inputs import EngineInputError, Inputs, Override
 from kako.engine.trace import Trace
@@ -106,11 +107,46 @@ class Path:
         return None if self.ready is None else add_months(self.on, self.ready)
 
 
-def _missing(entity: EntityRow | None, attribute: str) -> _Stop:
-    return _Stop("missing_input", Missing(entity.id if entity else None, attribute))
+@dataclass(frozen=True)
+class Rule:
+    """A plan said in one sentence, instead of an amount for each thing (docs/data-model.md, "Every
+    plan tried", T-1): keep so much in the emergency fund first, then put a share of what is left
+    each month on the debts, in one order, and the rest into the fund and the goals. What one side
+    has no use for goes to the other."""
+
+    keep: int  # what the reachable savings are filled to before anything else, and again when used
+    on_debts: int  # percent of what is left after that; 0 to 100
+    order: Strategy
+
+    def __post_init__(self) -> None:
+        if self.keep < 0 or not 0 <= self.on_debts <= 100:
+            raise ValueError("a rule keeps ₱0 or more, and puts 0 to 100% on the debts")
 
 
-class _Stop(Exception):
+@dataclass(frozen=True)
+class BadMonth:
+    """Something that goes wrong in one month (T-2): a bill nobody planned, or a pay that stops for
+    some months from then."""
+
+    month: int  # 1 is the first month after the as-of date
+    bill: int = 0
+    pay_id: uuid.UUID | None = None
+    without: int = 0  # months the pay doesn't come
+
+    def stops(self, number: int) -> bool:
+        return self.month <= number < self.month + self.without
+
+    @property
+    def last(self) -> int:
+        """The last month it touches."""
+        return self.month + max(self.without, 1) - 1
+
+
+def _missing(entity: EntityRow | None, attribute: str) -> Stopped:
+    return Stopped("missing_input", Missing(entity.id if entity else None, attribute))
+
+
+class Stopped(Exception):
     """The path can't go further, and why."""
 
     def __init__(self, flag: Flag, missing: Missing | None = None) -> None:
@@ -135,6 +171,7 @@ class _Flows:
     trace: Trace
     income: int
     thirteenth: int
+    pays: dict[uuid.UUID, tuple[int, int]]  # each pay's own part of the two
     expenses: int
     essential: int
     income_after: int
@@ -152,6 +189,22 @@ class _Flows:
     targets: dict[uuid.UUID, int]
 
 
+@dataclass(frozen=True)
+class Step:
+    """One month as it was walked."""
+
+    number: int
+    flows: _Flows
+    income: int
+    thirteenth: int
+    expenses: int
+    charged: dict[uuid.UUID, int]  # each open debt's interest
+    paid: dict[uuid.UUID, int]  # and its minimum payment, in payoff order
+    put: dict[uuid.UUID, int]  # what each thing got of what was left
+    from_savings: int
+    left: int  # what stays unplanned
+
+
 def waiting_goal(inputs: Inputs) -> EntityRow | None:
     """The open goal that waits for something (`goal.waits_for`): one at most (V-18)."""
     found = [g for g in inputs.open_entities("goal") if inputs.get(g.id, "goal.waits_for")]
@@ -160,16 +213,28 @@ def waiting_goal(inputs: Inputs) -> EntityRow | None:
     return found[0] if found else None
 
 
-class _Walk:
+class Walk:
+    """A household partway along its path. `walk` runs one from the first day to its end;
+    `engine/tried.py` runs many, each on its own `fork`."""
+
     def __init__(
         self,
         snapshot: Snapshot,
         entities: Iterable[EntityRow],
         overrides: Iterable[Override],
-        scheduled: frozenset[uuid.UUID],
+        scheduled: frozenset[uuid.UUID] = frozenset(),
+        rule: Rule | None = None,
+        read: dict[int, Inputs] | None = None,
+        past: date | None = None,
     ) -> None:
         self.snapshot = snapshot
         self.scheduled = scheduled
+        self.past = past  # the goal isn't reached on this day or before it
+        self.rule = rule
+        self.bad: BadMonth | None = None
+        # Each stretch's facts, which every walk of the same snapshot reads the same way: walks that
+        # are tried side by side share them.
+        self.read = {} if read is None else read
         self.entities = tuple(entities)
         self.overrides = tuple(overrides)
         edges = set(snapshot.changes_after())
@@ -194,6 +259,42 @@ class _Walk:
         self.saved: dict[uuid.UUID, int] = {}  # each goal
         self.paid_off: set[uuid.UUID] = set()  # debts paid on the way: what they got moves on
         self.pool = 0  # the savings the household can reach (F-SAV-1's liquid balance)
+        # Where the walk is, and how it ended.
+        self.number = 0  # months walked
+        self.still = 0  # months in a row in which nothing got nearer
+        self.last_unmet: dict[NeedKind, int] = {}
+        self.unmet_now: dict[NeedKind, bool] = {}
+        self.ready: int | None = None
+        self.all_done = False  # nothing is left to pay or to fill
+        self.flag: Flag | None = None
+        self.missing: Missing | None = None
+
+    @property
+    def done(self) -> int | None:
+        """The month the goal that waits is reached, or with none, everything is paid and filled."""
+        return self.ready if self.goal is not None else self.number if self.all_done else None
+
+    def runs_dry(self) -> bool:
+        """Whether the savings run out: on the way, or later, because the walk ended with nothing
+        getting nearer while a year of the same months uses some of them up."""
+        if self.flag == "runs_out" or self.still < STILL_MONTHS:
+            return self.flag == "runs_out"
+        year = self.fork()
+        try:
+            for number in range(self.number + 1, self.number + 13):
+                year.step(number)
+        except Stopped:
+            return True
+        return year.pool < self.pool
+
+    def fork(self) -> Walk:
+        """The same household at the same month, to walk on from here on its own."""
+        twin = copy.copy(self)
+        twin.flows_at, twin.had = dict(self.flows_at), set(self.had)
+        twin.opening, twin.owed = dict(self.opening), dict(self.owed)
+        twin.held, twin.saved = dict(self.held), dict(self.saved)
+        twin.paid_off, twin.last_unmet = set(self.paid_off), dict(self.last_unmet)
+        return twin
 
     # --- Reading a stretch of days -------------------------------------------------------------
 
@@ -201,7 +302,10 @@ class _Walk:
         stretch = sum(1 for d in self.edges if d <= on)
         if stretch not in self.flows_at:
             first = self.snapshot.on if stretch == 0 else self.edges[stretch - 1]
-            self.flows_at[stretch] = self._read(first)
+            if stretch not in self.read:
+                snapshot = self.snapshot if stretch == 0 else self.snapshot.at(first)
+                self.read[stretch] = Inputs(snapshot, self.entities, self.overrides)
+            self.flows_at[stretch] = self._read(self.read[stretch])
         return self.flows_at[stretch]
 
     def _amount(self, t: Trace, entity: EntityRow, attribute: str) -> int:
@@ -213,17 +317,18 @@ class _Walk:
             return 0
         raise _missing(entity, attribute)
 
-    def _read(self, on: date) -> _Flows:
-        snapshot = self.snapshot if on == self.snapshot.on else self.snapshot.at(on)
-        inputs = Inputs(snapshot, self.entities, self.overrides)
+    def _read(self, inputs: Inputs) -> _Flows:
         t = Trace(inputs)
         income = thirteenth = income_after = 0
+        pays: dict[uuid.UUID, tuple[int, int]] = {}
         for e in inputs.open_entities("income"):
             amount = self._amount(t, e, "income.monthly_net")
             after = t.money(e.id, "income.after_goal") if self.goal is not None else None
             income += amount
             income_after += after or 0  # a pay nobody said goes on isn't counted afterwards
-            thirteenth += t.money(e.id, "income.thirteenth_month") or 0
+            extra = t.money(e.id, "income.thirteenth_month") or 0
+            thirteenth += extra
+            pays[e.id] = (amount, extra)
         expenses = essential = expenses_after = essential_after = 0
         for e in inputs.open_entities("expense"):
             amount = self._amount(t, e, "expense.monthly_amount")
@@ -256,9 +361,9 @@ class _Walk:
                 rows.append(Debt(e.id, e.name, opening, rate, minimum, 0))
         order = [d.entity_id for d in rows]
         if len(rows) > 1:
-            strategy = t.text(None, "preference.debt_strategy")
+            strategy = self.rule.order if self.rule else t.text(None, "preference.debt_strategy")
             if strategy not in ("avalanche", "snowball"):
-                raise _Stop("strategy_missing")
+                raise Stopped("strategy_missing")
             order = [d.entity_id for d in strategy_order(rows, strategy)]  # type: ignore[arg-type]
 
         into: dict[uuid.UUID, int] = {}
@@ -293,6 +398,7 @@ class _Walk:
             trace=t,
             income=income,
             thirteenth=thirteenth,
+            pays=pays,
             expenses=expenses,
             essential=essential,
             income_after=income_after,
@@ -339,11 +445,17 @@ class _Walk:
         now = f.fund_months * f.essential
         return max(now, f.fund_months * f.essential_after) if "fund" in self.waits_for else now
 
-    def month(self, number: int) -> Month:
+    def step(self, number: int) -> Step:
+        """Walk one month: the household is left as it ends."""
         f = self.flows(add_months(self.snapshot.on, number - 1))
         self.admit(f)
         december = add_months(self.snapshot.on, number - 1).month == 12
-        thirteenth = f.thirteenth if december else 0
+        income, thirteenth, expenses = f.income, f.thirteenth if december else 0, f.expenses
+        if (bad := self.bad) is not None:
+            expenses += bad.bill if number == bad.month else 0
+            if bad.pay_id in f.pays and bad.stops(number):
+                income -= f.pays[bad.pay_id][0]
+                thirteenth -= f.pays[bad.pay_id][1] if december else 0
         open_debts = [d for d in f.order if self.owed.get(d, 0) > 0]
         charged: dict[uuid.UUID, int] = {}
         paid: dict[uuid.UUID, int] = {}
@@ -352,21 +464,61 @@ class _Walk:
             self.owed[d] += charged[d]
             paid[d] = min(f.debts[d].minimum, self.owed[d])
             self.owed[d] -= paid[d]
-        left = f.income + thirteenth - f.expenses - sum(paid.values())
+        left = income + thirteenth - expenses - sum(paid.values())
         from_savings = 0
         if left < 0:
             from_savings = min(-left, self.pool)
             self._draw(f, from_savings)
             left += from_savings
             if left < 0:
-                raise _Stop("runs_out")
+                raise Stopped("runs_out")
 
+        ahead = [d for d in open_debts if d not in self.scheduled]
+        put: dict[uuid.UUID, int] = {}
+        if self.rule is None:
+            left = self._by_plan(f, ahead, put, left)
+        else:
+            left = self._by_rule(f, self.rule, ahead, put, left)
+        self.paid_off |= {d for d in open_debts if self.owed[d] == 0}
+
+        return Step(number, f, income, thirteenth, expenses, charged, paid, put, from_savings, left)
+
+    def told(self, step: Step) -> Month:
+        """The month just walked, with every balance as it left it and every fact it read."""
+        f, put = step.flows, step.put
+        names = f.inputs.entities
+        moves = [
+            Move(d, "debt", names[d].name, paid + put.get(d, 0), step.charged[d], self.owed[d])
+            for d, paid in step.paid.items()
+        ]
+        moves += [
+            Move(a.id, "account", a.name, put.get(a.id, 0), 0, self.held[a.id]) for a in f.accounts
+        ]
+        moves += [
+            Move(g.id, "goal", g.name, put.get(g.id, 0), 0, self.saved[g.id]) for g in f.goals
+        ]
+        return Month(
+            number=step.number,
+            on=add_months(self.snapshot.on, step.number),
+            income=step.income,
+            thirteenth=step.thirteenth,
+            expenses=step.expenses,
+            moves=tuple(moves),
+            from_savings=step.from_savings,
+            unplanned=step.left,
+            fact_ids=tuple(sorted(f.trace.facts, key=str)),
+            override_ids=tuple(sorted(f.trace.overrides, key=str)),
+        )
+
+    def _by_plan(
+        self, f: _Flows, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int
+    ) -> int:
+        """What is left goes where the household's plan puts it (P-1 and P-3), and the rest of it
+        is unplanned."""
         # What a debt paid off on the way was getting, minimum and extra, moves to the next thing
         # still open: the first open debt, or once there is none, the fund and then the goals.
         done = [d for d in self.paid_off - self.scheduled if d in f.debts]
         moving = sum(f.debts[d].minimum + f.debts[d].extra for d in done)
-        put: dict[uuid.UUID, int] = {}
-        ahead = [d for d in open_debts if d not in self.scheduled]
         for d in ahead:
             want = f.debts[d].extra + (moving if d == ahead[0] else 0)
             put[d] = min(want, self.owed[d], left)
@@ -400,48 +552,47 @@ class _Walk:
             self.saved[g.id] += put[g.id]
             left -= put[g.id]
         if f.sweeps:
-            left = self._sweep(f, ahead, put, left)
-        self.paid_off |= {d for d in open_debts if self.owed[d] == 0}
+            left = self._more_on_debts(ahead, put, left)
+            left = self._more_saved(f, put, left)
+        return left
 
-        names = f.inputs.entities
-        moves = [
-            Move(d, "debt", names[d].name, paid[d] + put.get(d, 0), charged[d], self.owed[d])
-            for d in open_debts
-        ]
-        moves += [Move(a.id, "account", a.name, put[a.id], 0, self.held[a.id]) for a in f.accounts]
-        moves += [
-            Move(g.id, "goal", g.name, put.get(g.id, 0), 0, self.saved[g.id]) for g in f.goals
-        ]
-        return Month(
-            number=number,
-            on=add_months(self.snapshot.on, number),
-            income=f.income,
-            thirteenth=thirteenth,
-            expenses=f.expenses,
-            moves=tuple(moves),
-            from_savings=from_savings,
-            unplanned=left,
-            fact_ids=tuple(sorted(f.trace.facts, key=str)),
-            override_ids=tuple(sorted(f.trace.overrides, key=str)),
-        )
-
-    def _sweep(
-        self, f: _Flows, open_debts: list[uuid.UUID], put: dict[uuid.UUID, int], left: int
+    def _by_rule(
+        self, f: _Flows, rule: Rule, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int
     ) -> int:
-        """Put what is left into what is still open, one thing at a time: the debts, the emergency
-        fund up to its target, the goals. What nothing needs stays unplanned."""
-        for d in open_debts:
+        """What is left goes where the rule says (T-1), and nothing stays unplanned while something
+        is still open. A debt paid off passes nothing on by name: its payment is part of what is
+        left."""
+        left = self._more_in_fund(f, put, left, rule.keep)
+        on_debts = left * rule.on_debts // 100
+        over = self._more_on_debts(ahead, put, on_debts)
+        over = self._more_saved(f, put, left - on_debts + over)
+        return self._more_on_debts(ahead, put, over)
+
+    def _more_on_debts(self, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int) -> int:
+        """Put what is left on the open debts, one after the other; what they don't need is back."""
+        for d in ahead:
             more = min(left, self.owed[d])
             self.owed[d] -= more
-            put[d] += more
+            put[d] = put.get(d, 0) + more
             left -= more
+        return left
+
+    def _more_in_fund(
+        self, f: _Flows, put: dict[uuid.UUID, int], left: int, up_to: int | None = None
+    ) -> int:
+        """Fill the emergency fund to its target, or to `up_to` when that is less."""
         target = self.fund_target(f)
-        if f.fund is not None and f.fund.id in f.liquid and target is not None:
-            more = min(left, max(target - self.pool, 0))
-            self.held[f.fund.id] += more
-            self.pool += more
-            put[f.fund.id] += more
-            left -= more
+        if f.fund is None or f.fund.id not in f.liquid or target is None:
+            return left
+        more = min(left, max((target if up_to is None else min(up_to, target)) - self.pool, 0))
+        self.held[f.fund.id] += more
+        self.pool += more
+        put[f.fund.id] = put.get(f.fund.id, 0) + more
+        return left - more
+
+    def _more_saved(self, f: _Flows, put: dict[uuid.UUID, int], left: int) -> int:
+        """Put what is left into the emergency fund, then the goals. What nothing needs is back."""
+        left = self._more_in_fund(f, put, left)
         for g in f.goals:
             more = min(left, max(f.targets[g.id] - self.saved[g.id], 0))
             self.saved[g.id] += more
@@ -490,6 +641,57 @@ class _Walk:
         found["after"] = self.after < 0
         return found
 
+    # --- The months in a row ---------------------------------------------------------------------
+
+    def first_day(self) -> tuple[_Flows, int | None]:
+        """The household on the as-of date, and what its emergency fund is filled to."""
+        f = self.flows(self.snapshot.on)
+        if self.goal is not None:
+            self.waits_for = f.trace.text(self.goal.id, "goal.waits_for") or ""
+        self.admit(f)
+        return f, self.fund_target(f) if f.fund is not None else None
+
+    def go(self, limit: int, each: Callable[[Step], object]) -> None:
+        """Walk on from where this is, handing each month to `each`, until the goal is reached (or
+        with no goal that waits, everything is done), nothing gets nearer, or `limit` months."""
+        on = self.snapshot.on
+        try:
+            if not self.flows_at:
+                self.first_day()
+            while not self._over(limit, add_months(on, self.number)):
+                before = (dict(self.owed), self.pool, dict(self.saved))
+                settled = self._settled(add_months(on, self.number))
+                step = self.step(self.number + 1)
+                self.number += 1
+                each(step)
+                if self.bad is not None and self.number <= self.bad.last:
+                    settled = False  # a pay that stops for a year comes back after it
+                self.still = self.still + 1 if settled and _no_nearer(before, self) else 0
+        except Stopped as stop:
+            self.flag, self.missing = stop.flag, stop.missing
+
+    def _settled(self, on: date) -> bool:
+        """No fact, thing or what-if value is still to start or end."""
+        return not self.edges or on >= self.edges[-1]
+
+    def _over(self, limit: int, on: date) -> bool:
+        """Whether the walk ends on this day, and how."""
+        self.unmet_now = self.unmet(on)
+        for kind, lacking in self.unmet_now.items():
+            self.last_unmet[kind] = self.number + 1 if lacking else self.last_unmet.get(kind, 0)
+        met = self.goal is not None and not any(self.unmet_now.values())
+        if met and (self.past is None or on > self.past):
+            self.ready = self.number
+            return True
+        if self.still >= STILL_MONTHS or self.number >= HORIZON_MONTHS:
+            if self.goal is not None:
+                self.flag = _why_never(self.unmet_now)
+            return True
+        if self.number >= limit:
+            return True
+        self.all_done = self.goal is None and self._settled(on) and self.nothing_left(on)
+        return self.all_done
+
 
 def _known(value: int | None, entity: EntityRow, attribute: str) -> int:
     if value is None:
@@ -512,47 +714,18 @@ def walk(
     months: int | None = None,
     scheduled: frozenset[uuid.UUID] = frozenset(),
     past: date | None = None,
+    rule: Rule | None = None,
 ) -> Path:
     """The household month by month from the snapshot's date. With a goal that waits, to the month
     it is reached; without one, until every debt is paid and the fund and the goals are full.
     `months` stops it sooner. A debt in `scheduled` is paid by its lender's schedule and
     nothing else: it takes no extra, and once paid its payment moves on to nothing (W-3). The goal
-    isn't reached on `past` or before it: something due that day is still to be paid."""
-    w = _Walk(snapshot, entities, overrides, scheduled)
+    isn't reached on `past` or before it: something due that day is still to be paid.
+    A `rule` takes the place of the amounts the household has agreed (T-1)."""
+    w = Walk(snapshot, entities, overrides, scheduled, rule, past=past)
     limit = HORIZON_MONTHS if months is None else min(months, HORIZON_MONTHS)
     walked: list[Month] = []
-    last_unmet: dict[NeedKind, int] = {}
-    unmet: dict[NeedKind, bool] = {}
-    ready: int | None = None
-    flag: Flag | None = None
-    missing: Missing | None = None
-    try:
-        first = w.flows(snapshot.on)
-        if w.goal is not None:
-            w.waits_for = first.trace.text(w.goal.id, "goal.waits_for") or ""
-        w.admit(first)
-        still = 0
-        while True:
-            number = len(walked)
-            on = add_months(snapshot.on, number)
-            unmet = w.unmet(on)
-            for kind, lacking in unmet.items():
-                last_unmet[kind] = number + 1 if lacking else last_unmet.get(kind, 0)
-            if w.goal is not None and not any(unmet.values()) and (past is None or on > past):
-                ready = number
-                break
-            if still >= STILL_MONTHS or number >= HORIZON_MONTHS:
-                if w.goal is not None:
-                    flag = _why_never(unmet)
-                break
-            settled = not w.edges or on >= w.edges[-1]
-            if number >= limit or (w.goal is None and settled and w.nothing_left(on)):
-                break
-            before = (dict(w.owed), w.pool, dict(w.saved))
-            walked.append(w.month(number + 1))
-            still = still + 1 if settled and _no_nearer(before, w) else 0
-    except _Stop as stop:
-        flag, missing = stop.flag, stop.missing
+    w.go(limit, lambda step: walked.append(w.told(step)))
     facts = {i for f in w.flows_at.values() for i in f.trace.facts}
     values = {i for f in w.flows_at.values() for i in f.trace.overrides}
     return Path(
@@ -560,19 +733,19 @@ def walk(
         months=tuple(walked),
         goal_id=w.goal.id if w.goal is not None else None,
         needs=tuple(
-            Need(kind, None if unmet.get(kind, True) else since)
-            for kind, since in last_unmet.items()
+            Need(kind, None if w.unmet_now.get(kind, True) else since)
+            for kind, since in w.last_unmet.items()
         ),
-        ready=ready,
-        flag=flag,
-        missing=missing,
-        after=w.after if missing is None else None,
+        ready=w.ready,
+        flag=w.flag,
+        missing=w.missing,
+        after=w.after if w.missing is None else None,
         fact_ids=tuple(sorted(facts, key=str)),
         override_ids=tuple(sorted(values, key=str)),
     )
 
 
-def _no_nearer(before: tuple[dict[uuid.UUID, int], int, dict[uuid.UUID, int]], w: _Walk) -> bool:
+def _no_nearer(before: tuple[dict[uuid.UUID, int], int, dict[uuid.UUID, int]], w: Walk) -> bool:
     """Whether a month brought nothing nearer: no debt fell, no savings or goal grew."""
     owed, pool, saved = before
     fell = any(left < owed.get(d, 0) for d, left in w.owed.items())
@@ -580,4 +753,17 @@ def _no_nearer(before: tuple[dict[uuid.UUID, int], int, dict[uuid.UUID, int]], w
     return not fell and not grew and w.pool <= pool
 
 
-__all__ = ["Missing", "Month", "Move", "Need", "Path", "waiting_goal", "walk"]
+__all__ = [
+    "BadMonth",
+    "Missing",
+    "Month",
+    "Move",
+    "Need",
+    "Path",
+    "Rule",
+    "Step",
+    "Stopped",
+    "Walk",
+    "waiting_goal",
+    "walk",
+]
