@@ -26,7 +26,7 @@ def _call(
         "tool": kw.get("tool", "context_search"),
         "agent_id": "kako:orchestrator",
         "conversation_id": conversation,
-        "ms": 12,
+        "ms": kw.get("ms", 12),
         "ok": True,
         "error_code": "",
         "steps": kw.get("steps", []),
@@ -73,6 +73,27 @@ async def test_the_conversations_calls_oldest_first(make_settings: MakeSettings)
         "http://127.0.0.1:7777/api/v1/calls",
         "http://127.0.0.1:7777/api/v1/calls?before=7",
     ]
+
+
+async def test_somebody_elses_long_call_does_not_hide_the_first_ones(
+    make_settings: MakeSettings,
+) -> None:
+    """Meko logs a call when it ends, dated when it began: a search that ran for 7 seconds while
+    this session started stands after its first call with an earlier date."""
+    settings = make_settings(meko_mcp_url="http://127.0.0.1:7777/mcp")
+    pages = [
+        [
+            _call(9, "c1"),
+            _call(8, "other", at="2026-11-24T07:59:56Z", ms=7400),
+            _call(7, "c1", tool="conversation_create", at="2026-11-24T08:00:00.1Z"),
+            _call(6, "other", at="2026-11-24T07:59:57Z", ms=1000),  # over before it started
+            _call(5, "c1"),
+        ]
+    ]
+    async with httpx.AsyncClient(transport=_log(pages, [])) as http:
+        trace = await local_trace(http, settings, "c1", since=SINCE)
+    assert [s.call_id for s in trace.spans] == [7, 9]
+    assert not trace.truncated
 
 
 async def test_reading_is_bounded_and_local_only(make_settings: MakeSettings) -> None:

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Final
 from urllib.parse import urlsplit, urlunsplit
 
@@ -94,9 +94,12 @@ async def local_trace(
             calls, more = _page(body)
             for call in calls:
                 span = _span(call)
-                if span.at < since:
+                # Meko writes a call down when it ends, dated when it began. So a long one of
+                # somebody else's can stand among this session's calls with an earlier date: only
+                # one that also ended before the session says there is nothing further back.
+                if span.at + timedelta(milliseconds=span.ms + 1) < since:
                     return True
-                if call.get("conversation_id") == conversation_id:
+                if span.at >= since and call.get("conversation_id") == conversation_id:
                     found.append(span)
             if not more or not calls:
                 return True
