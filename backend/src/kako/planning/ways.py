@@ -1,5 +1,6 @@
 """Ways to pay a bill, in words (`engine/ways.py`; docs/data-model.md, "Ways to pay a bill"): one
-row a way, what sets them apart, and terms read from what a person typed. `kako bill` prints them.
+row a way, the plan with no bill beside them, what sets two ways apart, and terms read from what a
+person typed. `kako bill` prints the rows.
 
 Pure: the ways worked out and the household's rows in, plain text out.
 """
@@ -13,10 +14,11 @@ from decimal import Decimal
 from typing import Final
 
 from kako.agents.present import day, money
+from kako.engine.path import Path
 from kako.engine.ways import Terms, TermsError, Way
 from kako.facts.model import EntityRow
 from kako.facts.values import parse_money
-from kako.planning.path import why_not
+from kako.planning.path import reached, why_not
 
 HEADS: Final = ("way to pay", "now", "then a month", "for", "costs", "")
 BILL: Final = re.compile(r"^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$")
@@ -90,6 +92,14 @@ def _when(way: Way, entities: Mapping[uuid.UUID, EntityRow]) -> str:
     return f"can't be done: {why}" if way.path.flag == "runs_out" else f"no month: {why}"
 
 
+def without_it(path: Path, entities: Mapping[uuid.UUID, EntityRow]) -> str | None:
+    """The plan with no bill to pay, in one line: when the goal is reached, or what stops it anyway,
+    so a way to pay isn't blamed for it. None when there is nothing to say."""
+    if path.goal_id is None and path.flag is not None:
+        return f"With no bill the plan stops anyway: {why_not(path, entities)}."
+    return next((f"With no bill: {line}" for line in reached(path, entities)), None)
+
+
 def way_row(way: Way, entities: Mapping[uuid.UUID, EntityRow]) -> tuple[str, ...]:
     """One way's figures, in the order of `HEADS`."""
     n = way.terms.months
@@ -140,4 +150,5 @@ __all__ = [
     "table",
     "terms_words",
     "way_row",
+    "without_it",
 ]

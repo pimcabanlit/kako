@@ -2306,8 +2306,14 @@ async def _bill(
     from kako.engine import EngineInputError
     from kako.engine.path import walk
     from kako.engine.ways import Terms, ways
-    from kako.planning.path import reached
-    from kako.planning.ways import read_bill, read_terms, table, terms_words, way_row
+    from kako.planning.ways import (
+        read_bill,
+        read_terms,
+        table,
+        terms_words,
+        way_row,
+        without_it,
+    )
 
     if known_at is not None and known_at.tzinfo is None:
         print("--known-at needs its time zone, such as +08:00.", file=sys.stderr)
@@ -2337,8 +2343,8 @@ async def _bill(
             print(f"The engine can't read these facts: {exc}", file=sys.stderr)
             return 1
         print(f"{head['name']}, a bill of {money(bill)} on {snap.on}")
-        if without.goal_id is not None:
-            print(f"With no bill: {reached(without, names)[0]}")
+        if (line := without_it(without, names)) is not None:
+            print(line)
         print("\n".join(table([way_row(w, names) for w in found])))
         for way in found[1:]:
             print(f"  {way.name}: {terms_words(way.terms)}")

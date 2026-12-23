@@ -16,7 +16,15 @@ from kako.engine.dates import add_months
 from kako.engine.path import walk
 from kako.engine.ways import MAX_MONTHS, Terms, TermsError, Way, owes, pay, ways
 from kako.facts.snapshot import take_snapshot
-from kako.planning.ways import read_bill, read_terms, set_apart, table, terms_words, way_row
+from kako.planning.ways import (
+    read_bill,
+    read_terms,
+    set_apart,
+    table,
+    terms_words,
+    way_row,
+    without_it,
+)
 from tests.support.facts import HOUSEHOLD
 from tests.support.villanueva import build
 from tests.test_engine_path import ON, Family, _waiting
@@ -125,6 +133,32 @@ def test_what_a_lender_charges_is_paid_before_anyone_goes_home() -> None:
     assert (way.path.ready, way.cost) == (6, 30_000_00)
 
 
+def test_a_bill_isnt_blamed_for_savings_that_run_out_anyway() -> None:
+    """₱60,000 out and ₱50,000 in, with ₱100,000 saved and no goal that waits: the savings end with
+    or without the bill, and both are said."""
+    f = Family()
+    f.add("income", "Pay", {"income.monthly_net": 50_000_00})
+    f.add("expense", "Living", {"expense.monthly_amount": 60_000_00, "expense.essential": "yes"})
+    fund = {
+        "account.balance": 100_000_00, "account.liquid": "yes", "account.purpose": "emergency",
+        "plan.allocation": 0,
+    }  # fmt: skip
+    f.add("account", "Fund", fund)
+    f.says("household.emergency_months_target", 6)
+    names = {e.id: e for e in f.entities}
+    without = walk(take_snapshot(HOUSEHOLD, f.facts, ON), f.entities)
+    assert (without.goal_id, without.flag) == (None, "runs_out")
+    line = "With no bill the plan stops anyway: the savings run out on the way."
+    assert without_it(without, names) == line
+    assert way_row(_pay(f, 1_00), names)[-1] == "can't be done: the savings run out on the way"
+
+    waits = _family()
+    snapshot = take_snapshot(HOUSEHOLD, waits.facts, ON)
+    said = without_it(walk(snapshot, waits.entities), {e.id: e for e in waits.entities})
+    assert said == "With no bill: Home for good: Apr 1, 2027, in 3 months."
+    assert without_it(replace(without, flag=None), names) is None
+
+
 def test_the_ways_are_set_beside_each_other_in_the_order_given() -> None:
     f = _family()
     snapshot = take_snapshot(HOUSEHOLD, f.facts, ON)
@@ -185,7 +219,8 @@ def test_every_payment_is_made_and_adds_up(seed: int) -> None:
     if paid and paid[-1].left == 0:
         assert sum(m.amount for m in paid) == way.owed
         assert len(paid) == -(-way.owed // way.payment)  # the lender's schedule, no sooner
-    # A dearer way of paying the same share now never gets anyone home sooner.
+    # In these 60, a dearer way of paying the same share now never gets anyone home sooner. In
+    # 10,000 it happened once (docs/data-model.md).
     dearer = pay(
         snapshot, drawn.entities, bill, "The bill",
         replace(terms, monthly=terms.monthly + Decimal("0.05")),
