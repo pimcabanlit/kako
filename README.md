@@ -1,27 +1,158 @@
 # Kako
 
-The household financial planner that learns why. Kako remembers what your
-family decided and the reasons behind it, so it can tell you what to do now
-and why that differs from before.
+**The household planner that knows which of the things you told it are still true.**
 
-Built for ContextCon 2026, Challenge 05.
+![A plan in Kako: what changed since the last one, and the past decisions it reopens](docs/screenshots/readme-plan.jpg)
 
-**Status:** in development.
+Mara gets a new job. A memory that only adds things now holds two salaries for her, and can't say which
+one your plan was built on. Kako closes the old salary on the day it stops being true, works the plan
+out again, and says which of your past decisions rested on the old number.
 
-## Docs
+Kako's agents investigate, try what-ifs and propose. The engine checks every figure. The household
+decides.
 
-| Document | What it covers |
+Built by Pim Cabanlit for ContextCon 2026, Challenge 05: The Planner That Remembers. The family in it is
+made up, and so are their amounts. **Synthetic data, not financial advice.**
+
+## Run it
+
+No key, no account, no model calls. It needs [Docker](https://docs.docker.com/get-docker/) (or your own
+Postgres 15 or later), [uv](https://docs.astral.sh/uv/) and Node.js 24, on Linux or a Mac with Apple
+silicon, which are what local Meko runs on. On Windows, use WSL. Start each block in this repository's
+folder.
+
+```sh
+# 1. Local Meko, from its GitHub release
+curl -fsSL https://github.com/yugabyte/meko/releases/latest/download/install.sh | sh -s -- --no-service --non-interactive
+~/.local/bin/meko start
+```
+
+```sh
+# 2. A Postgres of its own, on port 5433
+docker run -d --name kako-postgres -e POSTGRES_PASSWORD=kako -p 127.0.0.1:5433:5432 postgres:16
+echo 'KAKO_DATABASE_URL=postgresql://postgres:kako@127.0.0.1:5433/postgres' >> .env
+```
+
+```sh
+# 3. The story: four sessions from August to November, played in under a minute
+cd backend
+uv sync
+uv run kako demo run --your-turn
+```
+
+```sh
+# 4. The API (leave it running)
+cd backend
+uv run kako api
+```
+
+```sh
+# 5. The web app, in another terminal (leave it running)
+cd web
+npm ci
+npm run dev
+```
+
+Open <http://localhost:3000>. CI runs these same blocks on a clean machine, so if they stop working, the
+build fails ([run_readme.py](.github/scripts/run_readme.py)). To start over:
+`docker rm -f kako-postgres` and `rm .env`.
+
+## Look around in a minute
+
+1. **Session 4.** Mara's new job comes up, and an adult has to say yes before it counts. The answer says
+   what changed, and lists the three decisions that rested on her old salary.
+2. **Plan.** Open any figure to see its formula, the facts it read, and who said each one and when.
+3. **Plan, again: "Accept this option".** The story stops here, and the last choice is yours. Pick an
+   option and say why. It becomes the family's decision, with your words on it, and the ones it replaces
+   are marked. This works with no model.
+4. **Timeline.** Every value the family ever told Kako, with the day it was true from, the day it
+   stopped, and what replaced it.
+5. **Noticed.** What Kako picked up after a session, with the family's own words behind it. One thing
+   waits for your yes. Below it is a habit nobody had labelled: Mara kept it, and Jun agreed to share it
+   with every agent.
+
+## What is real here, and what is recorded
+
+| | |
 | --- | --- |
-| [concept.md](docs/concept.md) | The problem, what Kako does, how it uses Meko, scope |
-| [contextcon-2026.md](docs/contextcon-2026.md) | Dates, Challenge 05 brief, judging, submission checklist |
-| [build-plan.md](docs/build-plan.md) | Decisions, phases with a test for each task, risks, video storyboard |
-| [architecture.md](docs/architecture.md) | Components, how a session and a life event flow, how Kako uses Meko |
-| [data-model.md](docs/data-model.md) | Tables, fact history (valid from, valid to, replaced by), calculations, worked example |
-| [requirements-map.md](docs/requirements-map.md) | ContextCon rules and judging criteria against what is built |
+| **Worked out on your machine** | Every peso, month and date, by the engine, from facts in your Postgres. The checks on every number in a reply. The searches in your local Meko, the memories and the shared documents in it |
+| **Recorded** | The model's replies in the four sessions, from real runs on Claude. When your Meko ranks a search differently from ours, a request differs from its recording; the demo says so and plays the recorded reply |
+| **Needs a key** | A question of your own. Set `KAKO_ANTHROPIC_API_KEY` in `.env` ([claude-setup.md](docs/claude-setup.md)); a day's spending is capped |
+| **Made up** | The family, their amounts and their statements |
+| **Not built** | Sign-in (it answers only to your own machine), bank connections, tax. One household, one shared Meko datapack |
 
-Pull requests are reviewed against [REVIEW.md](REVIEW.md): what counts as Important, and the risk
-tier of each kind of change.
+## How it works
+
+```mermaid
+flowchart LR
+  you([The household]) -->|asks, says yes| orch[Orchestrator]
+  orch <--> spec[Budget, debt, savings<br/>and goals agents]
+  spec -->|try a split| engine[Engine<br/>plain code, centavos]
+  facts[(Postgres<br/>facts with dates)] --> engine
+  engine -->|every figure| check{Number check}
+  orch --> check -->|answer| you
+  meko[(Meko)] <-->|searches, sessions,<br/>memories, documents| orch
+  meko --> dream[Dreaming<br/>after each session] -->|proposes| you
+  you -->|approved| facts
+```
+
+- **A number never comes from a model.** The engine works it out, and a check reads every number in a
+  reply and matches it to a figure, a fact or the family's own words. One it can't match is sent back
+  once, then flagged on screen.
+- **Nothing is overwritten.** A change closes the old fact and starts a new one. A mistake is retracted,
+  not deleted. Postgres itself refuses two values at once and any edit to an old one.
+- **Nothing counts without a yes.** Agents and dreaming only propose.
+
+| Meko | What Kako uses it for |
+| --- | --- |
+| Conversations | Each session, with the plan and the reasons on every turn |
+| Memory | One sentence per fact, rewritten in the past tense once it stops being true |
+| Knowledge base | Statements, planning rules and the decisions the family chose to share |
+| Shared knowledge | A habit one session taught, used by every agent in the next, after two people said yes |
+| Traces | Every Meko call behind an answer |
+
+More: [architecture.md](docs/architecture.md), or Documentation in the app's household menu.
+
+## What we measured
+
+Scored by code, on made-up households, from recorded runs you can replay
+([tuning-log.md](docs/tuning-log.md) has each run and what we predicted before it).
+
+| Question | Result | Run |
+| --- | --- | --- |
+| Do answers use the right figures and sources? 22 questions | 99 of 101 checks | Dec 22, 2026 |
+| Does it keep the thread over long sessions? 3 sessions, up to 60 turns | 55 of 56 checks | Dec 22, 2026 |
+| Does it find a habit nobody labelled, and refuse a false one? 5 habits and 5 traps it had never seen, three runs each | Every habit found, no trap accepted | Dec 22, 2026 |
+| Does the habit carry what matters about a family's past? 60 hidden next choices | 60 right with the habit alone, 60 with their whole history (twice the reading), 40 with neither | Dec 22, 2026 |
+
+And what they don't show:
+
+- **The habit didn't change what Kako recommends in Session 4.** It changed what the answer weighs; the
+  choice stays with the family either way.
+- **We can't claim four specialists beat one agent.** One agent alone passed 89 of the 101 checks, but
+  most of the gap is a line in the specialists' prompt that the single agent's doesn't have.
+- **The same author wrote the made-up households and the hidden choices.** No real family has tested it.
+
+Replay the first one yourself, in `backend/`, on a second database so it doesn't meet your choice:
+
+```sh
+docker exec kako-postgres createdb -U postgres test_set
+KAKO_DATABASE_URL=postgresql://postgres:kako@127.0.0.1:5433/test_set uv run kako demo run --test-set
+```
+
+## The repository
+
+| Where | What |
+| --- | --- |
+| [backend/](backend) | The engine, the fact store, the agents and the API (Python, FastAPI) |
+| [web/](web) | The app (Next.js) |
+| [data/](data) | The made-up household, the recordings and the test sets |
+| [docs/](docs) | [Concept](docs/concept.md), [architecture](docs/architecture.md), [data model](docs/data-model.md), [build plan](docs/build-plan.md), [every rule and judging point against what is built](docs/requirements-map.md) |
+| [REVIEW.md](REVIEW.md) | What every pull request is checked against |
+
+Tests: `uv run pytest` in `backend/` needs nothing running; [CLAUDE.md](CLAUDE.md) lists every command.
 
 ## License
 
-All rights reserved. See [LICENSE](LICENSE).
+All rights reserved. The code is here to be viewed and evaluated, including by the judges of ContextCon
+2026. See [LICENSE](LICENSE).

@@ -22,6 +22,9 @@ are the ones recorded on Foundry. It:
    the habit and a decision record are shared in Meko;
 5. with `--test-set`, replays the agent test set for each architecture that has its recording.
 
+With `--your-turn` it stops at the last session's plan: what the story writes after it, the choice
+on that plan included, stays unwritten, so whoever runs it makes that choice themselves.
+
 Each reply is found by its call's key (turn seed, agent, call number). A request can differ from the
 one recorded when this machine's Meko ranks the brief's search results differently (the scores of
 near-equal excerpts depend on the CPU), so by default the reply is replayed anyway and the calls
@@ -108,6 +111,17 @@ def check_target(settings: Settings) -> None:
 def written_by_sessions(sessions: Collection[DemoSession]) -> frozenset[int]:
     """The changes the sessions that will replay write themselves: loading leaves them out."""
     return frozenset(n for s in sessions if s.recording.exists() for n in s.writes)
+
+
+def after_the_sessions(demo: DemoHousehold, sessions: Collection[DemoSession]) -> frozenset[int]:
+    """The changes the story makes once its last session is over: the choice on its last plan."""
+    replayed = [s for s in sessions if s.recording.exists()]
+    if not replayed:
+        raise DemoModeError("no session has a recording, so there is no plan to choose from")
+    last = max(s.known_at for s in replayed)
+    return frozenset(c.seq for c in demo.changes if c.recorded_at > last) - written_by_sessions(
+        replayed
+    )
 
 
 class Story:

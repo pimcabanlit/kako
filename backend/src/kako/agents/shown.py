@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from kako.agents.answers import DOCUMENT, FILE, Citation, TurnAnswer
 from kako.agents.present import figure_value, money
+from kako.agents.quoting import for_people
 from kako.agents.reconciling import LABELS
 from kako.agents.replan import changes_lines, why_lines
 from kako.agents.scenarios import shown_value
@@ -286,9 +287,10 @@ def labels_of(answer: TurnAnswer, state: TurnState | None) -> list[str]:
 
 def _source_out(c: Citation) -> SourceOut:
     """A source as shown: a document Kako read from its own files is a document, not something
-    from Meko (violet means Meko only)."""
+    from Meko (violet means Meko only), and the household's own words lose the wrapping agents read
+    them in."""
     kind = DOCUMENT if c.kind == "knowledge" and c.source_id.startswith(FILE) else c.kind
-    return SourceOut(kind=kind, ref=c.ref, shown=c.shown[:SOURCE_CHARS])
+    return SourceOut(kind=kind, ref=c.ref, shown=for_people(c.shown)[:SOURCE_CHARS])
 
 
 def turn_shown(asked: Asked, settings: Settings) -> TurnOut:

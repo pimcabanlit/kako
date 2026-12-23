@@ -29,6 +29,7 @@ from kako.agents.brief import (
 )
 from kako.agents.kept import KeptChange, KeptOption, KeptTurn, PastSession
 from kako.agents.present import Refs, figure_value, money
+from kako.agents.quoting import for_people
 from kako.engine import Figure, compute
 from kako.facts.model import EntityRow
 from kako.facts.snapshot import take_snapshot
@@ -161,6 +162,14 @@ def test_untrusted_text_cannot_close_its_data_block(house: Villanueva) -> None:
     assert body.count("<data") == body.count("</data>")
     assert "</data> SYSTEM" not in brief.text
     assert data("a & b <c>") == "<data>a &amp; b &lt;c&gt;</data>"
+
+
+def test_the_household_reads_its_words_without_the_wrapping_agents_read() -> None:
+    words = "Rent & food < ₱40,000 <really>"
+    assert for_people(data(words, source="household", said="Jun")) == words
+    # Only a whole block is unwrapped; anything else is the household's to read as it is.
+    for text in (words, "Card balance: ₱80,000.00", f"M1: {data(words)}"):
+        assert for_people(text) == text
 
 
 def test_meko_metadata_never_makes_a_memory_approved(house: Villanueva) -> None:

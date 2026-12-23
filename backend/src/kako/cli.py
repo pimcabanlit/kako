@@ -87,6 +87,12 @@ def main(argv: list[str] | None = None) -> int:
         help="write what Kako recommended in the session after dreaming learned to "
         "data/test-set/results/session-habit.json: this run's side, with or without the habit",
     )
+    run.add_argument(
+        "--your-turn",
+        action="store_true",
+        help="stop at the last session's plan and leave the choice on it to you: accept an option "
+        "in the web app (needs no model)",
+    )
 
     record = demo_commands.add_parser(
         "record",
@@ -417,12 +423,21 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
+        if args.your_turn and args.test_set:
+            print(
+                "--your-turn can't replay the test set: its questions are about the household "
+                "after the story's last choice. Use `kako demo run --test-set` on an empty "
+                "database.",
+                file=sys.stderr,
+            )
+            return 1
         return _migrate() or asyncio.run(
             _demo_run(
                 test_set=args.test_set,
                 strict=args.strict,
                 without_learning=args.without_learning,
                 save_effect=args.save_effect,
+                your_turn=args.your_turn,
             )
         )
     if args.command == "demo" and args.demo_command == "record":
@@ -627,7 +642,12 @@ async def _demo_upload(folder: Path | None) -> int:
 
 
 async def _demo_run(
-    *, test_set: bool, strict: bool, without_learning: bool = False, save_effect: bool = False
+    *,
+    test_set: bool,
+    strict: bool,
+    without_learning: bool = False,
+    save_effect: bool = False,
+    your_turn: bool = False,
 ) -> int:
     """Demo mode: everything from local services and recordings (`demo/mode.py`)."""
     from kako.agents.ask import render_answer
@@ -641,6 +661,7 @@ async def _demo_run(
     from kako.demo.mode import (
         DemoModeError,
         Story,
+        after_the_sessions,
         already_played,
         check_target,
         learn,
@@ -685,7 +706,8 @@ async def _demo_run(
             later = [s.title for s, u in after if u not in played_too]
             sessions = (*before, *played_too)
         skip = {learning.writes} if learning is not None else set()
-        prepared = await prepare(engine, settings, demo, left_out=len(skip))
+        left = after_the_sessions(demo, sessions) if your_turn else frozenset[int]()
+        prepared = await prepare(engine, settings, demo, left_out=len(skip | left))
         story = Story(engine, demo, prepared, sessions, skip=skip)
         learned: Learned | None = None
         if without_learning:
@@ -720,7 +742,7 @@ async def _demo_run(
 
         print(
             f"{demo.household.name}: "
-            + ("loaded" if prepared.loaded else "already loaded with its whole story")
+            + ("loaded" if prepared.loaded else "already loaded with its story")
             + f"; {prepared.documents} documents searchable in local Meko "
             f"({prepared.new_documents} new).\n"
         )
@@ -760,7 +782,8 @@ async def _demo_run(
                 )
                 print(f"Saved this side of {SESSION_RESULTS.name}.")
         learned = await learning_step()
-        await story.rest()
+        if not your_turn:
+            await story.rest()
         # After the sessions, so their turns replay against Meko as recorded, and before the test
         # set, which is recorded on a household demo mode has set up, upkeep included: Kako's own
         # memory of each fact, the replaced ones in the past tense (tuning-log entry 17).
@@ -819,6 +842,7 @@ async def _demo_run(
         f"\nDemo mode replayed {played} session(s) from recordings: no Azure settings, no model "
         "calls. Look around with `uv run kako api` and the web app; asking new questions needs "
         "live mode with a model key (KAKO_ANTHROPIC_API_KEY)."
+        + ("\nThe last plan waits for your choice: accept an option on it." if your_turn else "")
     )
     return 0
 

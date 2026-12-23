@@ -595,6 +595,10 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    `test_hold.py` and `test_dreaming.py`, which kills a worker with SIGKILL before and after it proposes.
 2. **A README that runs (Dec 27).** Done when: a fresh clone plays the demo from the README alone, with
    no key, and it says what is recorded and what isn't built.
+   Built Dec 23: `README.md`; `.github/scripts/run_readme.py`, a CI job that runs its commands on a clean
+   machine and accepts an option through the web app; and `kako demo run --your-turn`, which stops at
+   Session 4's plan and leaves that choice to the reader. Trying the README on a fresh copy showed why it
+   was needed: after the whole story, plan v4 can't be accepted, because the story has already moved past it.
 3. **The engine month by month (Dec 27).** Done when: a dated goal's month comes out of the engine with
    every month before it, and each step says which facts it read.
 4. **Real months against the plan (Dec 30).** Done when: a month's statements are set beside what the plan

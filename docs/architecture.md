@@ -915,7 +915,10 @@ checker notice a habit in the three decisions of Sessions 1 to 3, and code count
 habit, Jun confirms the sharing of it and of Session 1's decision record, and both are shared in Meko.
 So session 4's brief carries the habit, marked promoted: Kako brings it up though nobody in the session
 mentions it, and says why it doesn't apply now. `--without-learning` plays the same story for a
-household that never learned it, and `--save-effect` keeps what each side recommended.
+household that never learned it, and `--save-effect` keeps what each side recommended. `--your-turn`
+stops at Session 4's plan, so the last choice is left to whoever runs it: accepting an option needs no
+model. The README runs this one, and CI runs the README's commands as written, then accepts an option
+through the web app (`.github/scripts/run_readme.py`).
 
 **Meko off** (`KAKO_MEKO_OFF=true`, Phase 5a, item 6). For a machine with no Meko to reach, such as
 the Windows laptop when Pim tries Kako with their own questions: the API opens no Meko at all. A new

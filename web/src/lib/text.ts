@@ -1,7 +1,7 @@
 // Small text helpers for the session screen. Pure, tested in text.test.ts.
 
 /** A reply in blocks: paragraphs, and lists where every line starts with "- " or "• ". The texts
- * are the number-checked ones, shown as written: no Markdown beyond that. */
+ * are the number-checked ones, shown as written: no Markdown beyond that and bold (`bolded`). */
 export type Block = { kind: "p"; text: string } | { kind: "ul"; items: string[] };
 
 const BULLET = /^\s*(?:[-•*])\s+/;
@@ -34,6 +34,14 @@ export function blocks(text: string): Block[] {
   flushPara();
   flushList();
   return out;
+}
+
+/** A line in parts, `**like this**` marked bold. Asterisks with no pair stay as written. */
+export function bolded(text: string): { text: string; bold: boolean }[] {
+  return text
+    .split(/\*\*(?=\S)(.+?)(?<=\S)\*\*/)
+    .map((part, i) => ({ text: part, bold: i % 2 === 1 }))
+    .filter((part) => part.text);
 }
 
 const MONTHS = [

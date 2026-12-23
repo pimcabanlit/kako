@@ -10,7 +10,7 @@ import { AnswerLabels, CalculationCard, ScenarioCard, SourceChips } from "@/comp
 import { ApprovalCard } from "@/components/approval-card";
 import { BeforeAfter, ComparePanels, useCompare, useMonthsOpen } from "@/components/compare-view";
 import { LiveWorking, Working } from "@/components/working";
-import { blocks, optionParts, parseChange, splitLabel } from "@/lib/text";
+import { blocks, bolded, optionParts, parseChange, splitLabel } from "@/lib/text";
 import type {
   KeptTurn,
   Option,
@@ -42,16 +42,23 @@ export function PersonMessage({ name, text }: { name: string | null; text: strin
   );
 }
 
+/** One line of a reply, with its `**bold**` as bold. */
+function Line({ text }: { text: string }) {
+  return bolded(text).map((part, i) =>
+    part.bold ? <strong key={i} className="font-semibold">{part.text}</strong> : part.text,
+  );
+}
+
 export function Text({ text, className = "" }: { text: string; className?: string }) {
   return (
     <div className={`space-y-3 ${className}`}>
       {blocks(text).map((b, i) =>
         b.kind === "p" ? (
-          <p key={i}>{b.text}</p>
+          <p key={i}><Line text={b.text} /></p>
         ) : (
           <ul key={i} className="list-disc space-y-1 pl-5 marker:text-muted">
             {b.items.map((item, j) => (
-              <li key={j}>{item}</li>
+              <li key={j}><Line text={item} /></li>
             ))}
           </ul>
         ),

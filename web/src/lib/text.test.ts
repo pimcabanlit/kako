@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { blocks, count, formatDay, splitLabel, titleFrom, usd } from "./text.ts";
+import { blocks, bolded, count, formatDay, splitLabel, titleFrom, usd } from "./text.ts";
 
 test("a reply in paragraphs and lists", () => {
   const reply =
@@ -19,6 +19,20 @@ test("a reply in paragraphs and lists", () => {
   assert.deepEqual(blocks(""), []);
   // A minus sign before a number is not a list.
   assert.deepEqual(blocks("-₱500 a month"), [{ kind: "p", text: "-₱500 a month" }]);
+});
+
+test("bold in a line, and nothing else", () => {
+  assert.deepEqual(bolded("**A: ₱10,000 on the card.** Paid off in 7 months."), [
+    { text: "A: ₱10,000 on the card.", bold: true },
+    { text: " Paid off in 7 months.", bold: false },
+  ]);
+  assert.deepEqual(bolded("The **fund** and the **card**").map((p) => p.bold), [
+    false, true, false, true,
+  ]);
+  for (const plain of ["2 ** 3", "** not bold **", "a **b", "₱500 * 2", "****"]) {
+    assert.deepEqual(bolded(plain), [{ text: plain, bold: false }]);
+  }
+  assert.deepEqual(bolded(""), []);
 });
 
 test("household dates, titles, money and counts", () => {

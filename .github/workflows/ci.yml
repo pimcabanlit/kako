@@ -1,5 +1,5 @@
-# Lint, type check and tests for the backend, and lint, type check, tests and build for the web app,
-# on every pull request and on pushes to main.
+# Lint, type check and tests for the backend, lint, type check, tests and build for the web app, and
+# the README's own commands, on every pull request and on pushes to main.
 #
 # The integration tests run against a Postgres service and against local Meko, installed from
 # Meko's GitHub release at the pinned version below. This workflow never touches Meko Cloud and
@@ -123,3 +123,23 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  readme:
+    name: README (its commands, run as written, with no key)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false  # it runs the README's commands: they need no token
+      # What the README asks a reader to have: uv, Node.js 24 and Docker (on the runner already).
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: python3 .github/scripts/run_readme.py
