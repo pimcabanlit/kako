@@ -18,6 +18,7 @@ All of it is on made-up households. The same author wrote the households, the qu
 | After a session, does it propose what the family said, and only that? | 15 of 15 found, 0 that shouldn't be there |  | none | Nov 27, 2026 |
 | Do a family's real months give a better date than what it told Kako? | 5.4 months off when a family spends more than it said, 0.9 when it said it right | The number it told Kako: 7.7 and 0.7<br>Always the average: 4.3 and 1.7<br>The last month: 8.8 and 5.0 |  | no model: the same every time |
 | Are the plans Kako proposes any good beside every plain plan code can try? | All ₱25,050.00 on the card: 50 beat it as said, none with the sentence<br>₱10,000.00 on the card, the rest saved: 84, then 14 | The plan the family had: 84 |  | no model: the same every time |
+| What if Kako is killed while it writes? | 7 of 7 promises kept | 159 processes killed and 69 connections cut during 342 approvals<br>299 tries to rewrite history refused by the database, none let through | none | Dec 23, 2026 |
 
 ## Where Kako is no better, or behind
 
@@ -59,3 +60,4 @@ All of it is on made-up households. The same author wrote the households, the qu
 - **After a session, does it propose what the family said, and only that?** 13 made-up sessions with the proposals each must lead to, and those it must not. (data/dreaming/results.json)
 - **Do a family's real months give a better date than what it told Kako?** 600 made-up families whose later months are known. 300 of them spend 3% to 15% more than they said. The score is how far off the date of a savings goal is. (data/test-set/results/months.json)
 - **Are the plans Kako proposes any good beside every plain plan code can try?** 100 plans that fit in a sentence, each walked month by month through 26 bad months, for the demo family's new plan in Session 4. One plan beats another when it is no later, costs no more and comes up short no more often, and is better on one of them. An option is tried as Kako said it, then with one more sentence: money left over goes on to the next thing. (worked out by the engine when this page is written)
+- **What if Kako is killed while it writes?** Workers change one household at the same time while they are killed and their database connections cut, then each promise is checked against what the workers were told. No model. (data/test-set/results/break.json)

@@ -23,6 +23,7 @@ from typing import Any, Final
 from zoneinfo import ZoneInfo
 
 from kako.agents.present import day, money
+from kako.breaking.commands import RESULTS as BREAK_RESULTS
 from kako.demo.files import DEMO_DIR, read_demo
 from kako.demo.memory import in_memory, same_ids
 from kako.engine import compute
@@ -544,6 +545,40 @@ def tried_on_the_demo() -> tuple[int, Tried, tuple[Offer, ...]]:
     return surplus, *try_options(snapshot, h.entities, options)
 
 
+def _break() -> Measure:
+    base = Measure(
+        "break",
+        "What if Kako is killed while it writes?",
+        "Workers change one household at the same time while they are killed and their database "
+        "connections cut, then each promise is checked against what the workers were told. No "
+        "model.",
+        NOT_RUN,
+        source="data/test-set/results/break.json",
+        readme=True,
+    )
+    raw = load_json(BREAK_RESULTS)
+    if raw is None:
+        return base
+    checks = raw["checks"]
+    kept = sum(c["tried"] > 0 and not c["broken"] for c in checks)
+    return _with(
+        base,
+        f"{kept} of {len(checks)} promises kept",
+        (
+            f"{raw['kills'] + raw['turn_kills']} processes killed and {raw['cuts']} connections "
+            f"cut during {raw['yeses']:,} approvals",
+            f"{raw['forgeries']:,} tries to rewrite history refused by the database, "
+            f"{raw['forged'] or 'none'} let through",
+        ),
+        tuple(
+            f"{c['promise']}: {b}"
+            for c in checks
+            for b in (c["broken"] or (() if c["tried"] else ("nothing to check",)))
+        ),
+        _when(when_of(raw, "run_at", "break.json")),
+    )
+
+
 def _plans() -> Measure:
     surplus, tried, (half, card) = tried_on_the_demo()
 
@@ -609,7 +644,7 @@ def _with(
 
 ROWS: Final[tuple[Callable[[], Measure], ...]] = (
     _figures, _sessions, _open, _numbers, _lessons, _habits, _next_choices, _habit_effect,
-    _habit_choice, _dreaming, _months, _plans,
+    _habit_choice, _dreaming, _months, _plans, _break,
 )  # fmt: skip
 
 

@@ -205,6 +205,27 @@ def test_the_plans_row_is_session_fours(rows: dict[str, table.Measure]) -> None:
     )
 
 
+def test_a_promise_that_broke_or_was_never_tried_isnt_kept(
+    tmp_path: Path, rows: dict[str, table.Measure], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert rows["break"].result == "7 of 7 promises kept"
+    raw = _saved("break.json")
+    broke, untried = raw["checks"][1], raw["checks"][6]
+    broke["broken"] = ["proposal 7 was approved and is gone"]
+    untried["tried"] = 0
+    raw["forged"] = 2
+    changed = tmp_path / "break.json"
+    changed.write_text(json.dumps(raw), encoding="utf-8")
+    monkeypatch.setattr(table, "BREAK_RESULTS", changed)
+    row = table._break()
+    assert row.result == "5 of 7 promises kept"
+    assert row.misses == (
+        f"{broke['promise']}: proposal 7 was approved and is gone",
+        f"{untried['promise']}: nothing to check",
+    )
+    assert row.beside[1].endswith("refused by the database, 2 let through")
+
+
 def test_the_readmes_marks_are_needed(rows: dict[str, table.Measure]) -> None:
     measured = tuple(rows.values())
     assert table.into_readme(f"a\n{table.START}\nold\n{table.END}\nb\n", measured) == (

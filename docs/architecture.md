@@ -408,6 +408,62 @@ its first try is counted. Dreaming has its own way of being finished (`dream_run
 dreaming works"), with no journal: a run that dies asks its models again. The agent test set's turns are
 written down too, but a stopped one is run again rather than finished.
 
+## Trying to break it
+
+`kako break` tries to make Kako lose something, then checks whether it did. It needs a Postgres server
+and nothing else: no model, no Meko, no key. It makes a database of its own there, makes sure that its
+address leads to that one, loads the demo household, and drops the database at the end. A run that breaks a
+promise leaves its database for a look and exits with 1. So does a run too short to say anything: a
+promise with nothing to check isn't called kept (Phase 5c, task 8).
+
+```
+uv run kako break                  # 30 seconds, 6 workers
+uv run kako break --seconds 300 --workers 12
+```
+
+**First, one answer that keeps dying.** Session 4 is answered from its recording by a process that is
+killed at a random moment, up to 8 times a question. Each time another process takes the answer up.
+
+**Then everybody at once.** Worker processes change the same household as fast as they can: they propose a
+new number, or a life event with the two numbers it moves, approve, refuse, take back a mistake, and work
+the figures out. They call the functions the app calls to propose, decide, read and store; the few lines
+that put those together are the command's own. Every fraction of a second one of them is killed
+outright or has its database connection cut, and another takes its place. They also try to rewrite history
+in SQL, as somebody who had the app's own database password could: a value changed, a fact deleted or
+dated earlier, an approval reworded, ten ways in all. A try that met a lock, or that had nothing to
+change, is counted apart: it shows nothing.
+
+Each worker writes down what it was told in a file of its own: "about to approve these", then, once
+Postgres has said yes, "approved". A killed process can't lose a line it has written, so at the end the
+command knows what was promised, and to whom. It reads the database again and checks:
+
+| Promise | How it is checked |
+| --- | --- |
+| Each answer was given once, and no finished model call was paid for twice | Session 4's answers and the model calls logged for them, against the calls its recording needs |
+| Nothing approved was lost | Every "approved" a worker heard is still approved, by the same person, and points to what it wrote. What it heard turned down still is |
+| Nothing is there that nobody approved, and nothing was written twice | Every fact after the seed is exactly what one approved proposal says |
+| No change was half made | A life event's proposal and those of the numbers it moved were all decided the same way, and the event is there only if they were approved |
+| History was never rewritten | Every fact seen along the way still says what it said, and no try in SQL got through |
+| Every rule of the fact history holds | `kako validate` |
+| Every old figure can be worked out again | Each set of figures in the database, worked out again from what Kako knew at that moment, to the centavo. For a what-if, that it read the facts it says it read |
+
+**What it found.** On its first run, 38 of the 99 sets of figures kept along the way couldn't be worked
+out again. Kako dated an answer's figures when the answer was finished, not when it had read the facts, so
+they claimed to know of a change approved in between. The harm was real: a plan could be accepted though a
+number it rests on had changed while Kako was thinking, with nothing said. Now a household is read at one
+moment, taken from Postgres's clock under the household's lock, and what is approved or proposed is dated
+the same way ([data-model.md](data-model.md), "One clock"). That first run's report wasn't kept, so the
+count is only written here. `tests/integration/test_moment.py` makes that change happen on purpose: the
+plan is refused as out of date.
+
+**What it doesn't show.** The kills are random, so a run that breaks nothing isn't proof that nothing
+can. Postgres itself isn't killed, and neither is the machine: that a committed write survives those is
+Postgres's own promise. Meko isn't part of it. Session 4 is answered at its time in the story, so the
+clock is tried by the workers and not by its turns. And the database's guards hold against somebody who
+writes to the tables, not against everything: whoever owns them can switch the guards off, and nothing in
+SQL stops a waiting proposal from being marked approved in a person's name. The app's own password can do
+both, so a yes is only as safe as that password.
+
 ## How a life event replans
 
 This is the centre of the live demo.

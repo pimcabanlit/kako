@@ -205,6 +205,8 @@ def test_only_the_command_line_loads_the_demo() -> None:
         used = set(re.findall(r"from (kako\.demo[.\w]*)", path.read_text(encoding="utf-8")))
         assert used <= {"kako.demo.files", "kako.demo.memory"}
     allowed.update(in_memory)
+    # `kako break` loads it into a database it has just made, and drops that at the end.
+    allowed.add(src / "breaking" / "run.py")
     importers = [
         str(path.relative_to(src))
         for path in src.rglob("*.py")

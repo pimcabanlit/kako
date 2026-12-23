@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from kako.agents import turn_commands
+from kako.breaking import commands as break_commands
 from kako.evals import commands as eval_commands
 from kako.evals.commands import settings_for_set
 from kako.facts.proposals import LESSON_BILLS
@@ -495,12 +496,15 @@ def main(argv: list[str] | None = None) -> int:
     lesson_commands.add_parser(commands)
     turn_commands.add_parser(commands)
     eval_commands.add_parser(commands)
+    break_commands.add_parser(commands)
 
     args = parser.parse_args(argv)
     if args.command == "lessons":
         return lesson_commands.run(args)
     if args.command == "turns":
         return turn_commands.run(args)
+    if args.command == "break":
+        return break_commands.run(args)
     if args.command in ("lesson-test", "results"):
         return eval_commands.run(args)
     if args.command == "proposals":
