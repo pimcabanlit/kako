@@ -285,7 +285,9 @@ def beside(compared: Compared) -> list[Beside]:
     return [b for b in found if b.more > 0 or b.later > 0]
 
 
-def _render(compared: Compared, unread: str | None) -> str:
+def _render(compared: Compared, unread: str | None, *, looked: bool) -> str:
+    """`looked`: the family's shared lessons were asked for one. With no such place to look, nothing
+    is said of it: the message itself may hold what somebody told them."""
     screen, bill = compared.screen, compared.bill
     where = f" at {data(bill.place, source='household')}" if bill.place else ""
     lines = [
@@ -325,7 +327,7 @@ def _render(compared: Compared, unread: str | None) -> str:
             "Somebody in the family shared a lesson this household doesn't keep yet. It is held "
             "for a person's yes with your answer: say so, and who shared it."
         )
-    elif bill.place and not any(o.lesson for o in compared.offers):
+    elif looked and bill.place and not any(o.lesson for o in compared.offers):
         lines.append("No lesson is known for this place and kind of bill.")
     if unread is not None:
         lines.append(f"The family's shared lessons couldn't be read just now: {unread}.")
@@ -386,7 +388,10 @@ def bill_tool(state: TurnState) -> Tool:
         news = tuple(o.found for o in offers if o.found is not None)
         compared = Compared(ref, bill, typed, screen, offers, ways, news)
         keep_in_order(state.bills, ref, compared)
-        return ToolResult(_render(compared, unread), short(f"{ref}: {_summary(compared)}"))
+        return ToolResult(
+            _render(compared, unread, looked=state.family is not None and unread is None),
+            short(f"{ref}: {_summary(compared)}"),
+        )
 
     offer = {
         "name": {"type": "string", "description": "What to call it: Lending app"},

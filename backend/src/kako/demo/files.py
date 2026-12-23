@@ -24,7 +24,7 @@ from __future__ import annotations
 import csv
 import tomllib
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime, time
 from pathlib import Path
 from typing import Any, Final, Literal
 
@@ -147,6 +147,11 @@ class DemoHousehold:
     documents: tuple[Path, ...]  # statements and knowledge-base documents, sorted
     decisions: tuple[DemoDecision, ...] = ()
     months: tuple[MonthFile, ...] = ()
+
+
+def seed_time(demo: DemoHousehold) -> datetime:
+    """When the seed is recorded: the start of the household's first day, in UTC."""
+    return datetime.combine(demo.household.as_of_date, time(), tzinfo=UTC)
 
 
 def _rows(path: Path, columns: list[str]) -> list[tuple[int, dict[str, str]]]:
@@ -468,4 +473,5 @@ __all__ = [
     "parse_money",
     "parse_value",
     "read_demo",
+    "seed_time",
 ]

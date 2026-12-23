@@ -686,6 +686,11 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    the plans, and a day or an amount for a plan nobody tried is sent back by the number check. Tests:
    `test_agents_every_plan.py`, and a session through the API that shows the date screen's own figures
    (`test_every_plan_chat.py`), with a scripted model. Not run on a real model yet.
+   The three-way test built Dec 23: `data/test-set/lessons.toml` (14 bills, 6 of them traps, each with one
+   right answer, the engine's), `evals/lesson_test.py` and `kako lesson-test`. On local Meko every family
+   finds exactly the lessons that still count at its place. Tests: `test_evals_lesson_test.py`, which also
+   records and replays a whole run on a scripted model, and `tests/integration/test_lesson_test.py`. Its
+   recording on Claude comes next, with the prediction written first (tuning-log.md, entry 26).
 8. **A way to try and break it (Jan 8).** Done when: one command kills workers and writes at the same time,
    then checks that nothing approved was lost.
 

@@ -5,6 +5,7 @@ Phase 2, task 5: the demo household's seed and its later changes, as files the l
 
 from __future__ import annotations
 
+import re
 import shutil
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -12,8 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from kako.demo.files import DEMO_DIR, DemoDataError, parse_money, parse_value, read_demo
-from kako.demo.load import seed_time
+from kako.demo.files import (
+    DEMO_DIR,
+    DemoDataError,
+    parse_money,
+    parse_value,
+    read_demo,
+    seed_time,
+)
 
 
 def test_the_demo_files_fit_the_data_model() -> None:
@@ -187,7 +194,13 @@ def test_only_the_command_line_loads_the_demo() -> None:
     creates its own household. So nothing but the `kako` command may import it: not the API, the
     agents or a job (V-08)."""
     src = Path(__file__).resolve().parents[1] / "src" / "kako"
-    allowed = {src / "cli.py", *(src / "demo").rglob("*.py")}
+    allowed = {src / "cli.py", src / "evals" / "commands.py", *(src / "demo").rglob("*.py")}
+    # The three-way test builds its family in memory from the files: no loader, no database.
+    in_memory = [src / "evals" / "lesson_test.py", src / "demo" / "memory.py"]
+    for path in in_memory:
+        used = set(re.findall(r"from (kako\.demo[.\w]*)", path.read_text(encoding="utf-8")))
+        assert used <= {"kako.demo.files", "kako.demo.memory"}
+    allowed.update(in_memory)
     importers = [
         str(path.relative_to(src))
         for path in src.rglob("*.py")
