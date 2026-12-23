@@ -49,6 +49,7 @@ from kako.db.models import (
     ProposalEvidence,
     Session,
 )
+from kako.db.moment import clock
 from kako.decisions.tags import DECISION_TAGS
 from kako.engine.months import ACTUAL, AMOUNT, YEAR, average, worked_from
 from kako.facts.evidence import unquoted
@@ -790,18 +791,21 @@ async def approve(
     proposal_ids: Sequence[uuid.UUID],
     *,
     person_id: uuid.UUID,
-    decided_at: datetime,
+    decided_at: datetime | None = None,
     confirm_promotion: bool = False,
 ) -> list[Decided]:
     """Approve the proposals and write what each names, all in one transaction: if any write is
     refused, none is made. A proposal that is already approved is left as it is. A promotion can't
     be undone (a shared lesson can be withdrawn, but not unread), so it needs its second
-    confirmation (`confirm_promotion`); it writes nothing here, and Meko upkeep shares it."""
-    if decided_at.tzinfo is None:
+    confirmation (`confirm_promotion`); it writes nothing here, and Meko upkeep shares it.
+    `decided_at` is for a story told later; without it, the time is taken once it is this
+    approval's turn to write (`kako.db.moment`)."""
+    if decided_at is not None and decided_at.tzinfo is None:
         raise ProposalError("decided_at must carry its time zone (UTC)")
     results: list[Decided] = []
     async with _atomic(conn):
         household_id, rows = await _locked(conn, proposal_ids)
+        decided_at = decided_at or await clock(conn)
         await _adult(conn, household_id, person_id)
         for row in sorted(rows, key=lambda r: (PHASE[r["kind"]], str(r["id"]))):
             if row["status"] == "approved":
@@ -867,15 +871,16 @@ async def reject(
     proposal_ids: Sequence[uuid.UUID],
     *,
     person_id: uuid.UUID,
-    decided_at: datetime,
+    decided_at: datetime | None = None,
 ) -> list[Decided]:
     """Reject pending proposals: nothing is written. Rejecting one already rejected changes
     nothing; an approved one stays approved (a mistake is then retracted, never undone)."""
-    if decided_at.tzinfo is None:
+    if decided_at is not None and decided_at.tzinfo is None:
         raise ProposalError("decided_at must carry its time zone (UTC)")
     results: list[Decided] = []
     async with _atomic(conn):
         household_id, rows = await _locked(conn, proposal_ids)
+        decided_at = decided_at or await clock(conn)
         await _adult(conn, household_id, person_id)
         for row in rows:
             if row["status"] == "rejected":

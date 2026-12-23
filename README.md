@@ -131,6 +131,7 @@ as well or better. What we predicted before each run is in [tuning-log.md](docs/
 | Does a habit carry what matters about a family's past? | 60 of 60 with only the habit | With their whole history: 60 of 60<br>Knowing nothing: 40 of 60 |
 | Do a family's real months give a better date than what it told Kako? | 5.4 months off when a family spends more than it said, 0.9 when it said it right | The number it told Kako: 7.7 and 0.7<br>Always the average: 4.3 and 1.7<br>The last month: 8.8 and 5.0 |
 | Are the plans Kako proposes any good beside every plain plan code can try? | All ₱25,050.00 on the card: 50 beat it as said, none with the sentence<br>₱10,000.00 on the card, the rest saved: 84, then 14 | The plan the family had: 84 |
+| What if Kako is killed while it writes? | 7 of 7 promises kept | 159 processes killed and 69 connections cut during 342 approvals<br>299 tries to rewrite history refused by the database, none let through |
 
 <!-- end of results -->
 

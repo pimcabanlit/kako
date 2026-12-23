@@ -233,6 +233,7 @@ uv run kako test-set --without-preference    # the habit's four questions on the
 uv run kako conversations                 # the conversation test set: multi-turn sessions scored in code, replayed from data/recorded/conversations-<architecture>.json (--architecture, --only c01, --save; KAKO_MODEL_MODE=record spends)
 uv run kako conversations --set open      # the open-question set (data/test-set/open-questions.toml): 30 everyday questions, each answer's kind, sources and labels scored in code, from data/recorded/open-questions-<architecture>.json
 uv run kako lesson-test                   # the three-way test: 14 bills asked with no lesson, with the family's lessons found through Meko and with one pasted in, scored in code; replayed from data/recorded/lesson-test.json with no Meko, no model and no database (--only l1,t4, --max-usd, --save; KAKO_MODEL_MODE=record spends, and needs KAKO_MEKO_SHARED_DATAPACK_ID)
+uv run kako break                         # try to break Kako: workers killed and cut off while they change one household, then every promise checked, in a database of its own that it drops; no model or Meko; exit 1 if a promise broke or had nothing to check (--seconds 30, --workers 6, --seed, --keep, --save: data/test-set/results/break.json)
 uv run kako results                       # everything Kako measured in one table, misses included, from the saved results: no database, Meko or model; exit 1 when docs/results.md or the README's table says something else (--write: write both again)
 uv run kako dream end <session>           # end a session (once) and queue its dreaming run (--at; the API: POST /api/v1/sessions/{id}/end)
 uv run kako dream run                     # run the queued or failed dreaming runs: read the session, one extraction, checks in code, pending proposals (--session, --at)
@@ -328,7 +329,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   month by month beside today's plan); `decisions/`, pure too (`tags.py` the fixed option tags, V-15;
   `assumptions.py` the facts a decision rests on: not balances, savings or allocations; `revisit.py`
   what has moved under a decision since, by everything Kako knows now; `sides.py` each option's tags, from
-  what it puts on debts and keeps each month). `db/calc_store.py` stores a run with the facts it read and its
+  what it puts on debts and keeps each month). `db/moment.py` when Kako knew something, by one clock: `read_moment`
+  (read a household at it, as `known_at`) and `write_moment` (date a write with it), both under the household's
+  lock. `db/calc_store.py` stores a run with the facts it read and its
   figures, and reads it back; `db/accept_store.py` accepts one option of a plan (`accept_option`: its `plan.allocation` facts and the
   decision in the household's words, one transaction, refused once the facts have changed);
   `db/plan_store.py` keeps a turn's what-ifs (a scenario, its overrides,
@@ -538,6 +541,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   and the decisions (`read_decisions`: every option, the household's words, the facts each rests
   on, what to revisit), only the household's; `api/history.py` is `/api/v1/timeline` and
   `/api/v1/decisions`.
+  `breaking/` is `kako break` (docs/architecture.md, "Trying to break it"): `work.py` one worker (what it
+  tries, the SQL forgeries, and what it was told, a line at a time), `run.py` the kills, the cut
+  connections and the database of its own, `audit.py` the promises checked, `commands.py` the command.
 - `backend/tests/`: unit tests need nothing running; `tests/integration/` runs only when
   `KAKO_TEST_DATABASE_URL` or `KAKO_TEST_MEKO_URL` is set, and refuses a Meko URL that isn't local.
   `tests/support/data_model.py` reads the tables out of `docs/data-model.md`: `test_schema_doc.py`
@@ -657,6 +663,10 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   options A and B with the worked example's figures, cited, what each agent was sent, and the
   parallel turn recorded and replayed strictly; `tests/integration/test_agents_turn.py` runs the same
   turn on the demo household in Postgres and local Meko (the brief's search and a specialist's), and
+  `test_breaking.py` breaks each promise on purpose in memory and sees `kako break`'s check find it, and
+  `tests/integration/test_breaking.py` does it in Postgres behind the guards, tries every forgery and runs
+  the command for a few seconds; `tests/integration/test_moment.py` a change approved while Kako thinks (its
+  plan is refused as out of date) and readers and writers waiting for each other;
   `test_journal.py` tests the journal in memory (the same request answered from it, a changed one asked,
   what a lost call costs, the turn's token budget across attempts), and `tests/integration/test_crash.py`
   a turn killed at each commit it makes and picked up, a worker process killed with SIGKILL and its turn

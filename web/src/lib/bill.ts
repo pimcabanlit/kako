@@ -123,9 +123,12 @@ export function missing(form: BillForm): string | null {
 export const sameBill = (a: BillAsked, b: BillAsked): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /** One line of months for every way's day, the day with no bill and the day the household set. */
-export function trackOfBill(screen: Pick<BillScreen, "ways" | "without" | "target">): Track | null {
+export function trackOfBill(
+  screen: Pick<BillScreen, "ways" | "without" | "target">,
+  most = 4, // month names along it: fewer where the line is short, so that no two touch
+): Track | null {
   const days = [screen.without?.on, screen.target, ...screen.ways.map((w) => w.when.on)];
-  return trackAcross(days.filter((d): d is string => d !== null && d !== undefined));
+  return trackAcross(days.filter((d): d is string => d !== null && d !== undefined), most);
 }
 
 /** How a way's day stands beside the day with no bill: "2 months later than with no bill". */

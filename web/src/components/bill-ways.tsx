@@ -43,7 +43,7 @@ export function WaysTable({
   choose?: (way: BillWay) => ReactNode;
   below?: (way: BillWay) => ReactNode;
 }) {
-  const track = trackOfBill(screen);
+  const track = trackOfBill(screen, choose ? 4 : 3);
   const row = `${ROW} ${choose ? COLUMNS.choose : COLUMNS.look}`;
   return (
     <div className={`panel p-0 ${className}`}>

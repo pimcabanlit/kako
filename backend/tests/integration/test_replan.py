@@ -443,6 +443,10 @@ async def test_session_4_through_the_api(
                 )
             ).json()
             turns = f"/api/v1/sessions/{session['id']}/turns"
+            ahead = {"message": NEWS, "seed": T1, "known_at": "2999-01-01T00:00:00Z"}
+            unread = await api.post(turns, json=ahead)
+            assert unread.status_code == 422
+            assert "hasn't come yet" in unread.json()["detail"]
             stranger = await api.post(
                 turns, json={"message": NEWS, "seed": T1, "person_id": str(uuid.uuid4())}
             )

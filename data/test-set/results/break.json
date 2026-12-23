@@ -1,0 +1,61 @@
+{
+ "run_at": "2026-12-23T04:03:49.498417+00:00",
+ "seconds": 60,
+ "workers": 6,
+ "seed": 986694,
+ "turn_kills": 13,
+ "kills": 146,
+ "cuts": 69,
+ "yeses": 342,
+ "unanswered": 26,
+ "refused": 441,
+ "lost_connection": 66,
+ "deadlocks": 0,
+ "forgeries": 299,
+ "forged": 0,
+ "unproven": 0,
+ "checks": [
+  {
+   "id": "paid_once",
+   "promise": "Each answer was given once, and no finished model call was paid for twice",
+   "tried": 13,
+   "broken": []
+  },
+  {
+   "id": "nothing_lost",
+   "promise": "Nothing approved was lost",
+   "tried": 474,
+   "broken": []
+  },
+  {
+   "id": "nothing_unapproved",
+   "promise": "Nothing is there that nobody approved, and nothing was written twice",
+   "tried": 302,
+   "broken": []
+  },
+  {
+   "id": "nothing_half_done",
+   "promise": "No change was half made",
+   "tried": 236,
+   "broken": []
+  },
+  {
+   "id": "history_unchanged",
+   "promise": "History was never rewritten",
+   "tried": 622,
+   "broken": []
+  },
+  {
+   "id": "rules_hold",
+   "promise": "Every rule of the fact history holds",
+   "tried": 327,
+   "broken": []
+  },
+  {
+   "id": "answers_again",
+   "promise": "Every old figure can be worked out again",
+   "tried": 279,
+   "broken": []
+  }
+ ]
+}

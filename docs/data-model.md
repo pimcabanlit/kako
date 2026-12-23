@@ -1,4 +1,4 @@
-# Kako data model v0.36
+# Kako data model v0.37
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -107,7 +107,8 @@ month and through every bad month tried, beside today's plan. No schema change, 
 (Dec 23) sets a plan's options beside them (T-6): each as Kako proposed it, then with one sentence
 added, that what a month leaves over goes on. An adult who accepts an option can say that sentence too,
 which writes `plan.leftover`, and the money screen then says when all of it is done (M-7). No schema
-change.
+change. v0.37 (Dec 23) dates every reading and every write by one clock ("One clock"), after `kako break`
+found figures dated later than the facts they were worked out from. No schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -344,6 +345,15 @@ The engine never reads `fact` directly. It reads a **snapshot**: the household a
 
 A snapshot has a stable hash (the sorted fact ids), stored on every calculation run.
 
+**One clock.** Looking back at *t* gives what Kako read at *t* only if nothing is ever dated before a
+reading that didn't see it. So a reader takes *t* from Postgres's clock while it holds the household's row
+lock, and a write is dated from the same clock once it holds that lock, which it keeps until it has
+committed (`db/moment.py`). Every answer reads the whole household at one such moment. A change approved
+while Kako is still thinking is dated after it, so the plan is out of date and accepting it is refused.
+Proposals are dated the same way, whoever makes them: a turn, dreaming, the real months, a lesson kept, or
+Kako offering something to share. When the time is given instead, as in the demo's story, it is the
+story's; a turn asked to read at a moment that hasn't come yet is refused.
+
 ## Sessions
 
 ### `session`
@@ -397,7 +407,7 @@ Only the attempt that started last may write the turn's answer or its end: each 
 | `meko_turn_seed` | TEXT | The turn's seed in the session |
 | `said_by` | UUID FK, null | The person who wrote the message |
 | `message` | TEXT | The household's words |
-| `known_at` | TIMESTAMPTZ, null | What Kako is to answer from: as known then; null for everything it knows |
+| `known_at` | TIMESTAMPTZ, null | What Kako is to answer from: as known then; null for what it knows when an attempt starts |
 | `architecture` | TEXT | `specialists` (the orchestrator and its four), or `single` (the test set's baseline, never picked up) |
 | `recorded_replay` | BOOLEAN | The turn was begun on recorded replies. Only a Kako that replays them finishes it, and only one that asks live models finishes the others, until the answer is sealed |
 | `status` | TEXT | `running`, `stopped`, `failed`, `kept` |
@@ -502,7 +512,7 @@ Unique on (`session_id`, `meko_turn_seed`).
 | `id` | UUID PK | |
 | `household_id` | UUID FK | |
 | `as_of_date` | DATE | The snapshot date |
-| `known_at` | TIMESTAMPTZ | The record time of the snapshot; a run computed without one used everything Kako knew at `created_at`, and is stored with that |
+| `known_at` | TIMESTAMPTZ | The record time of the snapshot; a run is never stored without one ("One clock") |
 | `snapshot_hash` | TEXT | |
 | `scenario_id` | UUID FK, null | Set for a what-if. A run whose figures read a what-if's hypothetical values is stored only with its scenario |
 | `engine_version` | TEXT | Equals the backend package version |

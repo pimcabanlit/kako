@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from kako.agents import turn_commands
+from kako.breaking import commands as break_commands
 from kako.evals import commands as eval_commands
 from kako.evals.commands import settings_for_set
 from kako.facts.proposals import LESSON_BILLS
@@ -495,12 +496,15 @@ def main(argv: list[str] | None = None) -> int:
     lesson_commands.add_parser(commands)
     turn_commands.add_parser(commands)
     eval_commands.add_parser(commands)
+    break_commands.add_parser(commands)
 
     args = parser.parse_args(argv)
     if args.command == "lessons":
         return lesson_commands.run(args)
     if args.command == "turns":
         return turn_commands.run(args)
+    if args.command == "break":
+        return break_commands.run(args)
     if args.command in ("lesson-test", "results"):
         return eval_commands.run(args)
     if args.command == "proposals":
@@ -1100,6 +1104,7 @@ async def _decide(
     confirm_promotion: bool = False,
 ) -> int:
     from kako.api.proposals import people
+    from kako.db.moment import write_moment
     from kako.db.proposal_store import ProposalError, approve, list_proposals, reject
     from kako.dreaming.promotion import propose_promotions
     from kako.facts.proposals import PayloadError
@@ -1116,14 +1121,13 @@ async def _decide(
         if len(mine) != len(set(ids)):
             print("Not every id is a proposal of this household.", file=sys.stderr)
             return 1
-        now = datetime.now(UTC)
         try:
             if action == "approve":
                 decided = await approve(
-                    conn, ids, person_id=person, decided_at=now, confirm_promotion=confirm_promotion
+                    conn, ids, person_id=person, confirm_promotion=confirm_promotion
                 )
             else:
-                decided = await reject(conn, ids, person_id=person, decided_at=now)
+                decided = await reject(conn, ids, person_id=person)
             await conn.commit()
         except ProposalError as exc:
             await conn.rollback()
@@ -1137,6 +1141,7 @@ async def _decide(
             # What now holds may be ready to share: offered at once, not at the next dreaming run.
             # The approval is committed already; a refusal here only skips the offer.
             try:
+                now = await write_moment(conn, chosen)
                 offered = await propose_promotions(conn, chosen, now=now)
                 await conn.commit()
             except (ProposalError, PayloadError) as exc:
@@ -1393,6 +1398,7 @@ async def _figures(
     from kako.db.calc_store import save_run
     from kako.db.fact_store import load_entities, snapshot
     from kako.db.models import Household
+    from kako.db.moment import NotYet, past_moment, read_moment
     from kako.engine import EngineInputError, compute
 
     if known_at is not None and known_at.tzinfo is None:
@@ -1407,8 +1413,19 @@ async def _figures(
         head = (await conn.execute(select(table).where(table.c.id == chosen))).mappings().one()
         day = on or head["as_of_date"]
         entities = await load_entities(conn, chosen)
+        read_at = known_at
         try:
-            run = compute(await snapshot(conn, chosen, day, known_at), entities)
+            if save:  # a run that is kept says what was known when it was worked out
+                read_at = (
+                    await past_moment(conn, chosen, known_at)
+                    if known_at is not None
+                    else await read_moment(conn, chosen)
+                )
+        except NotYet as exc:
+            print(f"--known-at: {exc}.", file=sys.stderr)
+            return 1
+        try:
+            run = compute(await snapshot(conn, chosen, day, read_at), entities)
         except EngineInputError as exc:
             print(f"The engine can't read these facts: {exc}", file=sys.stderr)
             return 1
@@ -1450,6 +1467,7 @@ async def _ask(
     from kako.db.engine import make_engine
     from kako.db.meko_log import DbCallLog
     from kako.db.models import Household
+    from kako.db.moment import NotYet, past_moment
     from kako.lessons.share import LessonsOff, family_lessons, shared_settings
     from kako.meko.client import MekoError
     from kako.meko.mcp import open_meko
@@ -1476,6 +1494,12 @@ async def _ask(
                 speaker = (await people(conn, chosen)).get(by.strip().lower())
                 if speaker is None:
                     print(f"No one called {by} in the household.", file=sys.stderr)
+                    return 1
+            if known_at is not None:
+                try:
+                    await past_moment(conn, chosen, known_at)
+                except NotYet as exc:
+                    print(f"--known-at: {exc}.", file=sys.stderr)
                     return 1
         family = None
         if use_meko:
@@ -1950,9 +1974,10 @@ async def _dream_run(session_id: uuid.UUID | None, at: datetime | None) -> int:
             calls = DbCallLog(engine)
             try:
                 async with open_meko(settings, calls, max_calls=MEKO_CALLS) as meko:
-                    now = at or datetime.now(UTC)
-                    report = await run_dream(engine, meko, settings, backend, run_id, now=now)
-                    settled = await settle_memories(engine, meko, now=now, run_id=run_id)
+                    report = await run_dream(engine, meko, settings, backend, run_id, now=at)
+                    settled = await settle_memories(
+                        engine, meko, now=at or datetime.now(UTC), run_id=run_id
+                    )
             except (DreamError, MekoError, ModelError) as exc:
                 print(f"Dreaming run {run_id} failed: {safe_error(exc)}", file=sys.stderr)
                 failed += 1
@@ -2508,6 +2533,7 @@ async def _months(
 
     from kako.db.fact_store import load_entities
     from kako.db.models import Household
+    from kako.db.moment import read_moment, write_moment
     from kako.dreaming.months import look_at_months, propose_from_months
     from kako.engine import EngineInputError
     from kako.planning.months import date_rows, dates, line_rows
@@ -2524,7 +2550,8 @@ async def _months(
         head = (
             (await conn.execute(select(household).where(household.c.id == chosen))).mappings().one()
         )
-        day_, now = on or head["as_of_date"], known_at or datetime.now(UTC)
+        day_ = on or head["as_of_date"]
+        now = known_at or await (write_moment if propose else read_moment)(conn, chosen)
         entities = await load_entities(conn, chosen)
         snap, found = await look_at_months(conn, chosen, day_, now)
         if not found:

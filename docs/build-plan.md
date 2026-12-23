@@ -699,6 +699,13 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    changes, and so does something as good as Kako that no note speaks of.
 8. **A way to try and break it (Jan 8).** Done when: one command kills workers and writes at the same time,
    then checks that nothing approved was lost.
+   Built Dec 23: `kako break` (`breaking/`; [architecture.md](architecture.md#trying-to-break-it)) kills
+   the process answering a session, then workers changing one household at the same time, cuts their
+   connections, tries to rewrite history in SQL, and checks seven promises against what each worker was
+   told. Each check is tested by breaking its promise on purpose. Its first run found a defect: figures
+   dated later than the facts they were worked out from, which let a plan be accepted after a number it
+   rests on had changed. Fixed with one clock for reading and writing (`db/moment.py`). Its last saved run
+   is in the results table.
 
 If time runs short, tasks 7's table of splits, 8 and 6 go first, in that order.
 

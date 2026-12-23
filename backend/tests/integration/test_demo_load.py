@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -210,11 +209,10 @@ async def test_a_run_is_stored_and_read_back_as_it_was(migrated: AsyncEngine) ->
         )
         assert set(inputs.scalars()) == cited
 
-        # Without known_at, the run used everything Kako knew when it was stored.
-        now = datetime(2026, 12, 2, tzinfo=UTC)
+        # One that doesn't say when its facts were read can't be worked out again: refused.
         latest = await _run(conn, household_id, DEC_1)
-        stored = await load_run(conn, await save_run(conn, latest, created_at=now))
-        assert stored == replace(latest, known_at=now)
+        with pytest.raises(CalcStoreError, match="moment its facts were read"):
+            await save_run(conn, latest, created_at=datetime(2026, 12, 2, tzinfo=UTC))
 
 
 async def test_what_the_run_store_refuses(migrated: AsyncEngine) -> None:
@@ -222,7 +220,7 @@ async def test_what_the_run_store_refuses(migrated: AsyncEngine) -> None:
         household_id = await _loaded(conn)
         entities = await load_entities(conn, household_id)
         card = next(e.id for e in entities if e.name == "Credit card")
-        facts = await snapshot(conn, household_id, DEC_1)
+        facts = await snapshot(conn, household_id, DEC_1, DEC_1_NOON)
         what_if = compute(
             facts, entities, [Override(uuid.uuid4(), card, "plan.allocation", 2_505_000, DEC_1)]
         )

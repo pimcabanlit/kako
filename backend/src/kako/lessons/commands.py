@@ -138,6 +138,7 @@ async def _run(conn: AsyncConnection, args: argparse.Namespace) -> int:
     from kako.cli import _household
     from kako.db import lesson_store as store
     from kako.db.models import Household
+    from kako.db.moment import write_moment
     from kako.planning.lessons import kept_lines, relied_lines
 
     chosen = await _household(conn, args.household)
@@ -157,7 +158,7 @@ async def _run(conn: AsyncConnection, args: argparse.Namespace) -> int:
             print("\n".join(kept_lines(k)))
         print(f"{len(kept)} lesson(s)." if kept else "No lessons yet.")
         return 0
-    on, now = args.on or as_of, datetime.now(UTC)
+    on, now = args.on or as_of, await write_moment(conn, chosen)
     if args.lesson_command == "learn":
         return await _learn(conn, chosen, args, on, now)
     lesson = await _named(conn, chosen, args.lesson)
@@ -272,6 +273,7 @@ async def _test(
 
 async def _find(conn: AsyncConnection, household_id: uuid.UUID, args: argparse.Namespace) -> int:
     from kako.db.lesson_store import LessonError, propose_received, read_lessons
+    from kako.db.moment import write_moment
     from kako.lessons.model import BILL_WORDS
     from kako.lessons.share import FIND_CALLS, find_lessons, open_shared
     from kako.planning.lessons import found_lines, pick
@@ -283,7 +285,8 @@ async def _find(conn: AsyncConnection, household_id: uuid.UUID, args: argparse.N
         one = pick([(str(f.lesson.ref), f) for f in found], args.keep)
         if one is None:
             raise LessonError(f"No single lesson found starts with {args.keep}.")
-        made = await propose_received(conn, household_id, one, now=datetime.now(UTC))
+        now = await write_moment(conn, household_id)
+        made = await propose_received(conn, household_id, one, now=now)
         await conn.commit()
         print(f"Waiting for a yes: kako proposals approve {made.proposal_id} --by NAME")
         return 0

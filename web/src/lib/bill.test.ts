@@ -110,6 +110,14 @@ test("every day of a bill fits on one line of months", () => {
   assert.equal(trackOfBill({ without: null, target: null, ways: [way({ when: when(null) })] }), null);
 });
 
+test("a short line of months has fewer names on it, far enough apart to read", () => {
+  const bill = { without: when("2028-01-12"), target: "2027-12-25", ways: [way({ when: when("2028-03-12") }), way({ when: when("2028-05-12") })] };
+  assert.deepEqual(trackOfBill(bill)!.ticks.map((t) => t.label), ["Jan 2028", "Mar 2028", "May 2028"]);
+  const ticks = trackOfBill(bill, 3)!.ticks;
+  assert.deepEqual(ticks.map((t) => t.label), ["Jan 2028", "Apr 2028"]);
+  assert.ok(ticks[1]!.at - ticks[0]!.at > 1 / 3);
+});
+
 test("a way in words", () => {
   assert.equal(paysWords(way({})), "₱21,000.00 now, then ₱8,166.67 a month for 6 months");
   assert.equal(paysWords(way({ now: "₱70,000.00", payment: null, months: null })), "₱70,000.00 now");

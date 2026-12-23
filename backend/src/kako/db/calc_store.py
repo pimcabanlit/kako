@@ -35,10 +35,13 @@ async def save_run(
     created_at: datetime,
     scenario_id: uuid.UUID | None = None,
 ) -> uuid.UUID:
-    """Store a run and its figures in one transaction. `known_at` defaults to `created_at`: a
-    snapshot taken without one used everything Kako knew when it was computed."""
+    """Store a run and its figures in one transaction. The run says when its facts were read
+    (`known_at`), so it can be worked out again: one read "now" doesn't, and by the time it is
+    stored Kako may know more. `kako.db.moment.read_moment` is the time to read at."""
     if created_at.tzinfo is None:
         raise CalcStoreError("created_at must carry its time zone (UTC)")
+    if run.known_at is None:
+        raise CalcStoreError("a run is stored with the moment its facts were read (known_at)")
     if scenario_id is None and any(f.input_override_ids for f in run.figures):
         raise CalcStoreError("a what-if's run is stored with its scenario")
     run_id = uuid.uuid4()
@@ -50,7 +53,7 @@ async def save_run(
                 id=run_id,
                 household_id=run.household_id,
                 as_of_date=run.as_of,
-                known_at=run.known_at or created_at,
+                known_at=run.known_at,
                 snapshot_hash=run.snapshot_hash,
                 scenario_id=scenario_id,
                 engine_version=run.engine_version,
