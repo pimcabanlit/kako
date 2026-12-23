@@ -89,10 +89,13 @@ class Tried:
     steadiest: Trial | None
     between: Trial | None  # steadier than the soonest and near it, when that isn't the steadiest
 
-    @property
-    def different(self) -> int:
-        """How many of the plain plans come out differently: two may ask for the same thing."""
-        return len({(t.marks, t.latest) for t in self.plain})
+    def outcomes(self) -> tuple[tuple[Trial, ...], ...]:
+        """The plain plans by how they come out, the soonest first: several may come out the same.
+        In each group the first is the one with the least to remember."""
+        groups: dict[tuple[object, ...], list[Trial]] = {}
+        for t in sorted(self.plain, key=_soonest):
+            groups.setdefault((t.marks, t.flag), []).append(t)
+        return tuple(tuple(g) for g in groups.values())
 
     def beaten_by(self, trial: Trial) -> tuple[Trial, ...]:
         """The plain plans that beat it, the soonest first."""
@@ -252,6 +255,7 @@ def try_plans(
 
 __all__ = [
     "BAD_MONTHS",
+    "WITHOUT",
     "NothingToTry",
     "Trial",
     "Tried",

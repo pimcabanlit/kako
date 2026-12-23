@@ -671,7 +671,9 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    ₱100,000 first brings Mara home in the same month as today's plan and comes up short in 6 of 26 bad
    months instead of 14, for ₱7,138.39 more interest. For the demo household, 44 of 100 plain plans beat
    Kako's own agreed plan on every count, and it says so. Tests: plans and bad months worked by hand, and
-   the search held to each plan walked alone on 40 made-up households (`test_tried.py`).
+   the search held to each plan walked alone on 40 made-up households (`test_tried.py`). On screen the same
+   day: the date screen's second view, `api/tried.py` and `every-plan-view.tsx` (docs/architecture.md, "The
+   date screen").
 8. **A way to try and break it (Jan 8).** Done when: one command kills workers and writes at the same time,
    then checks that nothing approved was lost.
 

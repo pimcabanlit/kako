@@ -945,6 +945,52 @@ export type GoalDate = {
   road: { behind: RoadPoint[]; ahead: RoadPoint[]; first: RoadPoint[] };
 };
 
+// --- Every plan tried (GET /api/v1/every-plan; backend/src/kako/api/tried.py) --------------------
+
+/** One way a month can go wrong, tried in every month: whether the savings run out in each. */
+export type PlanStrip = { title: string; short: boolean[] };
+
+export type TriedPlan = {
+  title: string; // "Your plan today", "The steadiest"
+  plan: string | null; // null: the household's own
+  how: string | null;
+  on: string | null;
+  why_not: string | null;
+  interest: string;
+  short: number;
+  latest: string | null;
+  beside: string | null; // against today's plan
+  strips: PlanStrip[];
+};
+
+/** The plans that come out the same: one place on the chart. */
+export type PlanSpot = {
+  plans: number;
+  plan: string; // the one with the least to remember
+  on: string;
+  interest: number; // centavos, for the chart
+  interest_text: string;
+  short: number;
+  today: boolean;
+  picked: string | null;
+};
+
+export type EveryPlan = {
+  as_of: string;
+  plans: number;
+  bad: number; // bad months tried
+  bill: string;
+  pay: string | null;
+  without: number;
+  words: string;
+  days: string;
+  beaten: string;
+  beaten_by: number;
+  months: string[]; // the day each month tried starts
+  shown: TriedPlan[];
+  spots: PlanSpot[];
+};
+
 // The bill screen (backend/src/kako/api/bill.py).
 
 /** Terms as a person types them, read by the backend. */

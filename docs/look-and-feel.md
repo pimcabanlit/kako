@@ -99,6 +99,11 @@ legend, a crosshair that names every value of its month, and the same months as 
 moved is a dot on a line of months: neutral for an earlier answer, emerald for today's, gold for the one
 that waits for a yes, with the family's own day as a dashed line through every row.
 
+Every plan tried is a dot by what it costs and how often it comes up short: emerald for today's plan,
+the text colour for the few the screen names, `chart-unplanned` for the rest, larger where more plans come
+out the same. A month that could go wrong is a square: rose with a cross where the savings run out, emerald
+and empty where they hold, so the cross says it without the colour.
+
 ## Type
 
 | Role | Family | Weights | Where |

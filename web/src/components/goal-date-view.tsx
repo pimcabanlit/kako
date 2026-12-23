@@ -2,17 +2,25 @@
 
 import { Check, CircleDashed, Moon } from "lucide-react";
 import Link from "next/link";
-import { type PointerEvent, type ReactNode, useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { type PointerEvent, useEffect, useState } from "react";
 
 import type { Loaded } from "@/components/app-shell";
+import { useWidth } from "@/components/chart-width";
 import { Disclaimer } from "@/components/composer";
+import { EveryPlanView } from "@/components/every-plan-view";
 import { Dot, Ticks } from "@/components/month-line";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader, ViewChips } from "@/components/page-header";
 import { Failed, failure } from "@/components/plan-view";
+import { Section } from "@/components/section";
 import { TopBar } from "@/components/top-bar";
 import { api } from "@/lib/api";
 import {
   apart,
+  DATE_VIEWS,
+  type DateView,
+  dateHref,
+  dateViewOf,
   fullMonth,
   movedWords,
   nearest,
@@ -28,8 +36,11 @@ import { listOf, plural } from "@/lib/working";
 
 /** When the goal that waits is reached, and why that day: the day beside the one the household set,
  * what its real months say, what it would take to be on time, every time the day moved with what
- * moved it, and the road there. Every date and amount is the engine's; this only lays them out. */
+ * moved it, and the road there. Beside it, every plan code can try. The view is in the address
+ * (?view=plans). Every date and amount is the engine's; this only lays them out. */
 export function GoalDateView() {
+  const view = dateViewOf(useSearchParams().get("view"));
+  const router = useRouter();
   const [found, setFound] = useState<Loaded<{ goal: GoalDate | null }>>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -50,6 +61,7 @@ export function GoalDateView() {
     return <Failed message={found.message} onRetry={() => setAttempt((n) => n + 1)} />;
 
   const goal = found.value.goal;
+  const choose = (v: DateView) => router.replace(dateHref(v), { scroll: false });
   return (
     <>
       <TopBar phoneOnly />
@@ -65,30 +77,33 @@ export function GoalDateView() {
               <PageHeader
                 title={goal.name}
                 note={`Worked out month by month on ${formatDay(goal.as_of)} by Kako's engine, from the facts it holds.`}
-              />
-              <Hero goal={goal} />
-              <Needs goal={goal} />
-              <Moves goal={goal} />
-              {goal.learned && <Learned learned={goal.learned} />}
-              <Road goal={goal} />
+              >
+                <ViewChips label="Date views" views={DATE_VIEWS} chosen={view} onChoose={choose} />
+              </PageHeader>
+              <section
+                role="tabpanel"
+                id={`panel-${view}`}
+                aria-labelledby={`tab-${view}`}
+                className="space-y-8"
+              >
+                {view === "plans" ? (
+                  <EveryPlanView goal={goal.name} />
+                ) : (
+                  <>
+                    <Hero goal={goal} />
+                    <Needs goal={goal} />
+                    <Moves goal={goal} />
+                    {goal.learned && <Learned learned={goal.learned} />}
+                    <Road goal={goal} />
+                  </>
+                )}
+              </section>
             </>
           )}
           <Disclaimer />
         </div>
       </main>
     </>
-  );
-}
-
-function Section({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="space-y-3">
-      <div className="space-y-1">
-        <h2 className="text-[17px] font-semibold">{title}</h2>
-        {note && <p className="max-w-3xl text-[13.5px] text-muted">{note}</p>}
-      </div>
-      {children}
-    </section>
   );
 }
 
@@ -365,21 +380,6 @@ const COLOURS = { owed: "var(--chart-debt)", saved: "var(--chart-savings)" };
 const HEIGHT = 280;
 const PAD = { left: 52, right: 18, top: 34, bottom: 28 };
 
-/** The width of the chart's box, in pixels, as it changes. */
-function useWidth(): [(node: HTMLElement | null) => void, number] {
-  const [width, setWidth] = useState(0);
-  const [watching, setWatching] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    if (!watching) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setWidth(Math.floor(entry.contentRect.width));
-    });
-    observer.observe(watching);
-    return () => observer.disconnect();
-  }, [watching]);
-  return [useCallback((node: HTMLElement | null) => setWatching(node), []), width];
-}
-
 function Road({ goal }: { goal: GoalDate }) {
   const [box, width] = useWidth();
   const [over, setOver] = useState<number | null>(null);
@@ -540,7 +540,7 @@ function Mark({ at, label, width, dashed = false }: { at: number; label: string;
 
 // --- Loading -------------------------------------------------------------------------------------
 
-function GoalDateSkeleton() {
+export function GoalDateSkeleton() {
   return (
     <>
       <TopBar phoneOnly />
