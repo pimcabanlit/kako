@@ -10,7 +10,7 @@ All of it is on made-up households. The same author wrote the households, the qu
 | Does it keep the thread from one turn to the next? | 55 of 56 checks |  | 1 | Dec 22, 2026 |
 | Can it answer everyday questions that aren't about a plan? | 309 of 309 checks |  | none | Dec 22, 2026 |
 | Does a number nobody worked out reach the family? | 58 of 59 answers with every number matched |  | 1 | Dec 22, 2026 |
-| Does a lesson somebody else learned help with the next bill? | Not run yet |  |  |  |
+| Does a lesson somebody else learned help with the next bill? | Found through Meko: 8 of 8 where a lesson applies, 6 of 6 traps; 10 say to ask the place | Pasted into the message: 8 of 8 where a lesson applies, 3 of 6 traps; 10 say to ask the place<br>No lesson: 0 of 8 where a lesson applies, 5 of 6 traps; 6 say to ask the place | none | Dec 23, 2026 |
 | Does it find a habit nobody labelled, and refuse one that isn't there? | 15 of 15 found, 0 of 15 traps accepted |  | none | Dec 22, 2026 |
 | Does a habit carry what matters about a family's past? | 60 of 60 with only the habit | With their whole history: 60 of 60<br>Knowing nothing: 40 of 60 | none | Dec 22, 2026 |
 | Does the demo family's habit make its answers better? | No difference in what the answers do | With it 100%, without it 100% |  | Dec 22, 2026 |
@@ -23,6 +23,7 @@ All of it is on made-up households. The same author wrote the households, the qu
 
 - **Do answers use the right figures and sources?** Most of the gap to one agent alone is a line in the specialists' prompt that the single agent's doesn't have, so this doesn't show that four specialists beat one agent. Both misses ask for the family's habit to be cited where nothing is coming up. Kako said that the habit doesn't apply. The check stays as it was written.
 - **Does it keep the thread from one turn to the next?** The miss was a false alarm: the date was right, and the check didn't know a day written without its year. Fixed after the run. The score stays as first measured.
+- **Does a lesson somebody else learned help with the next bill?** On the 8 bills where the lesson applies, pasting it in does as well as Meko. The difference is the 6 traps. The pasted lesson was followed once at a hospital with nearly the same name (the answer did say to check the name), once after it had been withdrawn and once after its terms had changed. Nobody can know that a pasted copy is out of date. That is what this measures: what it costs when what a family knows is copied around instead of kept in one place.
 - **Does a habit carry what matters about a family's past?** Reading the family's whole history does just as well, with twice the text. At a full score the test can't tell the two apart.
 - **Does the demo family's habit make its answers better?** With the habit Kako's replies speak of it, twice to say that it doesn't apply, and every other check passes with it and without it. So these questions don't show that a habit makes an answer better.
 - **Does the habit change what Kako recommends for that family's biggest choice?** The habit changes what the answer weighs, not what it recommends: it lays out two options and leaves the choice to the family both times.

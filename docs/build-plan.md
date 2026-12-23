@@ -689,8 +689,9 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    The three-way test built Dec 23: `data/test-set/lessons.toml` (14 bills, 6 of them traps, each with one
    right answer, the engine's), `evals/lesson_test.py` and `kako lesson-test`. On local Meko every family
    finds exactly the lessons that still count at its place. Tests: `test_evals_lesson_test.py`, which also
-   records and replays a whole run on a scripted model, and `tests/integration/test_lesson_test.py`. Its
-   recording on Claude comes next, with the prediction written first (tuning-log.md, entry 26).
+   records and replays a whole run on a scripted model, and `tests/integration/test_lesson_test.py`. Recorded
+   on Claude the same day, first run kept (tuning-log.md, entry 26): with the lesson found through Meko the
+   best way comes first on all 14 bills, with one pasted in on 11, with none on 5.
    One table built the same day: `kako results` reads every saved result, and the engine's own count of the
    plans, into [results.md](results.md) and the README. It lists each check Kako missed and each row where
    something simpler beside it did as well or better. A test fails when either page differs from the

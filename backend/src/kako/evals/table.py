@@ -114,6 +114,17 @@ NOTES: Final[dict[str, tuple[str, tuple[str, ...]]]] = {
             "score the test can't tell the two apart.",
         ),
     ),
+    "lessons": (
+        "c9225efa",
+        (
+            "On the 8 bills where the lesson applies, pasting it in does as well as Meko. The "
+            "difference is the 6 traps. The pasted lesson was followed once at a hospital with "
+            "nearly the same name (the answer did say to check the name), once after it had been "
+            "withdrawn and once after its terms had changed.",
+            "Nobody can know that a pasted copy is out of date. That is what this measures: what "
+            "it costs when what a family knows is copied around instead of kept in one place.",
+        ),
+    ),
     "months": (
         "acbaa748",
         (

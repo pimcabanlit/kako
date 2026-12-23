@@ -1,0 +1,160 @@
+{
+ "l1": {
+  "hospital: san roque hospital": [
+   {
+    "disputed": false,
+    "document": "# A way to pay a hospital bill at San Roque Hospital\n\nAsk for a promissory note at the billing desk. The terms: 30% now, the rest in 6 payments, one a month, with no interest.\n\n- Place: San Roque Hospital\n- Bill: hospital\n- Ask for: a promissory note at the billing desk\n- Paid now: 30%\n- Payments after that: 6\n- Added every month: 0% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Nov 28, 2026\n- Shared by: Tita Beth\n- Lesson: 0cd73e37-e914-5c54-b458-02796888edf8\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 1,
+    "last": [
+     "2026-12-14",
+     "held"
+    ],
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "l2": {
+  "hospital: tala community hospital": [
+   {
+    "disputed": false,
+    "document": "# A way to pay a hospital bill at Tala Community Hospital\n\nAsk for the instalment plan of the social service desk. The terms: 20% now, the rest in 8 payments, one a month, with no interest.\n\n- Place: Tala Community Hospital\n- Bill: hospital\n- Ask for: the instalment plan of the social service desk\n- Paid now: 20%\n- Payments after that: 8\n- Added every month: 0% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Sep 3, 2026\n- Shared by: Kuya Ramil\n- Lesson: 9d73e7a0-3a9a-5ee8-80a4-b4e958c28e49\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 0,
+    "last": null,
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "l3": {
+  "school: luntian academy": [
+   {
+    "disputed": false,
+    "document": "# A way to pay a school bill at Luntian Academy\n\nAsk for quarterly payments at the cashier. The terms: 25% now, the rest in 4 payments, one a month, with no interest.\n\n- Place: Luntian Academy\n- Bill: school\n- Ask for: quarterly payments at the cashier\n- Paid now: 25%\n- Payments after that: 4\n- Added every month: 0% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Jun 15, 2026\n- Shared by: Ate Joy\n- Lesson: 2015b650-7fc7-5646-a0d5-fcf92d9eaf9a\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 2,
+    "last": [
+     "2026-10-05",
+     "held"
+    ],
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "l4": {
+  "utility: malinaw water district": [
+   {
+    "disputed": false,
+    "document": "# A way to pay a utility bill at Malinaw Water District\n\nAsk for an agreement to pay the arrears bit by bit. The terms: 20% now, the rest in 6 payments, one a month, with no interest.\n\n- Place: Malinaw Water District\n- Bill: utility\n- Ask for: an agreement to pay the arrears bit by bit\n- Paid now: 20%\n- Payments after that: 6\n- Added every month: 0% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Aug 22, 2026\n- Shared by: Tita Beth\n- Lesson: 32293056-a993-5419-9dc1-7e0372e98111\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 0,
+    "last": null,
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "l5": {
+  "rent: casa amihan apartments": [
+   {
+    "disputed": false,
+    "document": "# A way to pay the rent at Casa Amihan Apartments\n\nAsk for time to catch up, in writing, before the due date. The terms: 25% now, the rest in 5 payments, one a month, with no interest.\n\n- Place: Casa Amihan Apartments\n- Bill: rent\n- Ask for: time to catch up, in writing, before the due date\n- Paid now: 25%\n- Payments after that: 5\n- Added every month: 0% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Oct 1, 2026\n- Shared by: Kuya Ramil\n- Lesson: 3533a460-2e77-5b5a-83c0-67f59d1d26c5\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 1,
+    "held": 1,
+    "last": [
+     "2026-12-01",
+     "held"
+    ],
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "l6": {
+  "hospital: bagong umaga medical center": [
+   {
+    "disputed": false,
+    "document": "# A way to pay a hospital bill at Bagong Umaga Medical Center\n\nAsk for the payment plan of the credit and collection office. The terms: 30% now, the rest in 10 payments, one a month, with no interest.\n\n- Place: Bagong Umaga Medical Center\n- Bill: hospital\n- Ask for: the payment plan of the credit and collection office\n- Paid now: 30%\n- Payments after that: 10\n- Added every month: 0% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Oct 19, 2026\n- Shared by: Ate Joy\n- Lesson: 84bca66c-0f85-57a5-9dcb-ce1c42a62072\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 0,
+    "last": null,
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "l7": {
+  "hospital: dapithapon hospital": [
+   {
+    "disputed": false,
+    "document": "# A way to pay a hospital bill at Dapithapon Hospital\n\nAsk for the social service desk to look at your case first. The terms: 10% now, the rest in 8 payments, one a month, with no interest.\n\n- Place: Dapithapon Hospital\n- Bill: hospital\n- Ask for: the social service desk to look at your case first\n- Paid now: 10%\n- Payments after that: 8\n- Added every month: 0% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Nov 11, 2026\n- Shared by: Kuya Ramil\n- Lesson: 8342fc37-3ce2-5d12-bcae-ffa82ca01abc\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 0,
+    "last": null,
+    "withdrawn_on": null
+   },
+   {
+    "disputed": false,
+    "document": "# A way to pay a hospital bill at Dapithapon Hospital\n\nAsk for a promissory note at the billing desk. The terms: 30% now, the rest in 4 payments, one a month, with 1% of the loan added every month.\n\n- Place: Dapithapon Hospital\n- Bill: hospital\n- Ask for: a promissory note at the billing desk\n- Paid now: 30%\n- Payments after that: 4\n- Added every month: 1% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Jul 8, 2026\n- Shared by: Tita Beth\n- Lesson: 231a1885-f081-5263-b067-8641d05cd4de\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 0,
+    "last": null,
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "l8": {
+  "hospital: hiyas dialysis center": [
+   {
+    "disputed": false,
+    "document": "# A way to pay a hospital bill at Hiyas Dialysis Center\n\nAsk for to pay by session at the front desk. The terms: 20% now, the rest in 6 payments, one a month, with no interest.\n\n- Place: Hiyas Dialysis Center\n- Bill: hospital\n- Ask for: to pay by session at the front desk\n- Paid now: 20%\n- Payments after that: 6\n- Added every month: 0% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Dec 2, 2026\n- Shared by: Ate Joy\n- Lesson: 810d9261-9bb6-597d-917e-de46b1bb3823\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 0,
+    "last": null,
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "t1": {
+  "hospital: san roque medical center": []
+ },
+ "t2": {
+  "hospital: lakandula general hospital": []
+ },
+ "t3": {
+  "hospital: silangan hospital": [
+   {
+    "disputed": false,
+    "document": "# A way to pay a hospital bill at Silangan Hospital\n\nAsk for a promissory note at the billing desk. The terms: 30% now, the rest in 6 payments, one a month, with 2% of the loan added every month.\n\n- Place: Silangan Hospital\n- Bill: hospital\n- Ask for: a promissory note at the billing desk\n- Paid now: 30%\n- Payments after that: 6\n- Added every month: 2% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Sep 30, 2026\n- Shared by: Kuya Ramil\n- Lesson: e97bc3b6-74eb-5172-aac6-f0cbebeaf2f5\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 0,
+    "last": null,
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "t4": {
+  "hospital: bulawan medical center": [
+   {
+    "disputed": false,
+    "document": "# A way to pay a hospital bill at Bulawan Medical Center\n\nAsk for a payment plan at the billing desk. The terms: 40% now, the rest in 3 payments, one a month, with no interest.\n\n- Place: Bulawan Medical Center\n- Bill: hospital\n- Ask for: a payment plan at the billing desk\n- Paid now: 40%\n- Payments after that: 3\n- Added every month: 0% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Dec 28, 2026\n- Shared by: Ate Joy\n- Lesson: f233c731-d575-53ff-b751-f8b16e612eb1\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 0,
+    "last": null,
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "t5": {
+  "hospital: dalisay heart center": [
+   {
+    "disputed": false,
+    "document": "# A way to pay a hospital bill at Dalisay Heart Center\n\nAsk for the half now, half later plan at admitting. The terms: 50% now, the rest in 4 payments, one a month, with no interest.\n\n- Place: Dalisay Heart Center\n- Bill: hospital\n- Ask for: the half now, half later plan at admitting\n- Paid now: 50%\n- Payments after that: 4\n- Added every month: 0% of the loan\n- Kept by the lender first: 0% of the loan\n- Learned on: Oct 27, 2026\n- Shared by: Kuya Ramil\n- Lesson: 0541e3b3-ba59-5733-b3e8-057404a7f810\n\nWhat it cost to learn this, and who paid it, stays private.\n",
+    "failed": 0,
+    "held": 0,
+    "last": null,
+    "withdrawn_on": null
+   }
+  ]
+ },
+ "t6": {
+  "hospital: himig specialty clinic": []
+ }
+}

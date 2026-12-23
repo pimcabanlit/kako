@@ -105,5 +105,6 @@ agent's call, so a model or account that refuses them fails here first. Exit 1 o
   advice; Session 4 as if nothing had been learned; the next-choice test (US$1.29); and the test set
   with specialists, with the single agent, and without the habit. Then Session 4 again, the
   conversation set (97.6%) and the open-question set (100%), so every set is now recorded on what Kako
-  sends today. The AI-found habits plan has spent US$11.15 of its US$15. Details:
-  [tuning-log.md](tuning-log.md) entries 22 to 25.
+  sends today. Details: [tuning-log.md](tuning-log.md) entries 22 to 25.
+- Dec 23: the three-way lesson test, for US$1.80 (entry 26). In all, US$12.95 of the approved US$15 is
+  spent.
