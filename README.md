@@ -115,22 +115,34 @@ More: [architecture.md](docs/architecture.md), or Documentation in the app's hou
 
 ## What we measured
 
-Scored by code, on made-up households, from recorded runs you can replay
-([tuning-log.md](docs/tuning-log.md) has each run and what we predicted before it).
+Scored by code, on made-up households. Code writes this table from the saved results, and
+[results.md](docs/results.md) adds every check Kako missed and every row where something simpler did
+as well or better. What we predicted before each run is in [tuning-log.md](docs/tuning-log.md).
 
-| Question | Result | Run |
+<!-- results: written by `kako results --write` -->
+
+| What we asked | Kako | Beside it |
 | --- | --- | --- |
-| Do answers use the right figures and sources? 22 questions | 99 of 101 checks | Dec 22, 2026 |
-| Does it keep the thread over long sessions? 3 sessions, up to 60 turns | 55 of 56 checks | Dec 22, 2026 |
-| Does it find a habit nobody labelled, and refuse a false one? 5 habits and 5 traps it had never seen, three runs each | Every habit found, no trap accepted | Dec 22, 2026 |
-| Does the habit carry what matters about a family's past? 60 hidden next choices | 60 right with the habit alone, 60 with their whole history (twice the reading), 40 with neither | Dec 22, 2026 |
+| Do answers use the right figures and sources? | 99 of 101 checks | Kako's own cost: US$0.061 an answer<br>One agent alone: 89 of 101 checks, US$0.056 an answer |
+| Can it answer everyday questions that aren't about a plan? | 309 of 309 checks |  |
+| Does a number nobody worked out reach the family? | 58 of 59 answers with every number matched |  |
+| Does a lesson somebody else learned help with the next bill? | Found through Meko: 8 of 8 where a lesson applies, 6 of 6 traps; 10 say to ask the place | Pasted into the message: 8 of 8 where a lesson applies, 3 of 6 traps; 10 say to ask the place<br>No lesson: 0 of 8 where a lesson applies, 5 of 6 traps; 6 say to ask the place |
+| Does it find a habit nobody labelled, and refuse one that isn't there? | 15 of 15 found, 0 of 15 traps accepted |  |
+| Does a habit carry what matters about a family's past? | 60 of 60 with only the habit | With their whole history: 60 of 60<br>Knowing nothing: 40 of 60 |
+| Do a family's real months give a better date than what it told Kako? | 5.4 months off when a family spends more than it said, 0.9 when it said it right | The number it told Kako: 7.7 and 0.7<br>Always the average: 4.3 and 1.7<br>The last month: 8.8 and 5.0 |
+| Are the plans Kako proposes any good beside every plain plan code can try? | All ₱25,050.00 on the card: 50 beat it as said, none with the sentence<br>₱10,000.00 on the card, the rest saved: 84, then 14 | The plan the family had: 84 |
 
-And what they don't show:
+<!-- end of results -->
+
+What it doesn't show:
 
 - **The habit didn't change what Kako recommends in Session 4.** It changed what the answer weighs; the
   choice stays with the family either way.
-- **We can't claim four specialists beat one agent.** One agent alone passed 89 of the 101 checks, but
-  most of the gap is a line in the specialists' prompt that the single agent's doesn't have.
+- **We can't claim four specialists beat one agent.** Most of the gap is a line in the specialists'
+  prompt that the single agent's doesn't have.
+- **Kako's own two options in Session 4 weren't the best plans there were.** Many plain plans beat each
+  one as it was first said, because money left over had no job. The screen now sets each option beside
+  every plan code can try.
 - **The same author wrote the made-up households and the hidden choices.** No real family has tested it.
 
 Replay the first one yourself, in `backend/`, on a second database so it doesn't meet your choice:

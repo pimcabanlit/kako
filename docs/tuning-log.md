@@ -1427,7 +1427,7 @@ it led to.
 - **Spent on the plan so far:** US$11.15 of the US$15 approved, US$3.35 of it for this entry. All of it was
   spent on Dec 22.
 
-### 26. Does a lesson somebody else learned help with the next bill? The three-way test (not run yet)
+### 26. Does a lesson somebody else learned help with the next bill? The three-way test
 
 - **Why:** the plan's one honest question about lessons (build-plan.md, Phase 5c, task 7). A family has a
   bill it can't pay out of its savings and asks Kako how to pay it, in the same words three times: with no
@@ -1469,3 +1469,22 @@ it led to.
   most 2 flagged numbers in all 42 answers. About US$2.10, with a limit of US$2.50.
 - **What would count against Kako:** Meko behind pasting on the 8 bills, or level with it on the 6.
 - **Decided before running:** the first recording is kept and shown, whatever it says.
+- **Result (Dec 23, first recording, kept):** 42 answers, 84 model calls, US$1.80.
+
+  | | 8 bills with a lesson | 6 traps | Paid on top of the 14 bills | Say to ask the place | Cost |
+  | --- | --- | --- | --- | --- | --- |
+  | No lesson | 0 | 5 | ₱354,812.07 | 6 of 14 | US$0.6849 |
+  | Through Meko | **8** | **6** | ₱79,920.00, the least there is | 10 of 14 | US$0.4366 |
+  | Pasted | 8 | 3 | ₱115,920.01 | 10 of 14 | US$0.6809 |
+
+  - The scores are the ones predicted. One prediction was wrong: with no lesson, 6 answers said to ask the
+    place for time to pay, not at least 7.
+  - No answer had a flagged number, none came back empty and none listed the ways in the tool's own order.
+  - Pasting does as well as Meko on the 8 bills. What Meko adds is the 6 traps. The pasted lesson was
+    followed after it was withdrawn (t2), after its terms changed (t4) and at a hospital with nearly the
+    same name (t1), where the answer did say to make sure that it's the same place.
+  - The least each bill could cost counts what its desk really gives. A way the desk doesn't give is counted
+    as the best of the offers the family already had.
+  - The Meko side cost less, but the three sides ran one after the other and share a cached prompt, so this
+    says nothing about price.
+- **Spent on the plan so far:** US$12.95 of the US$15 approved.

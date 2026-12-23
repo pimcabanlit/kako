@@ -1,5 +1,6 @@
-"""The commands of the test sets that need no household in Postgres: `kako lesson-test`. Each
-replays its recording, and calls the models only when asked to record."""
+"""The commands of the test sets that need no household in Postgres: `kako lesson-test`, which
+replays its recording and calls the models only when asked to record, and `kako results`, the one
+table of everything measured."""
 
 from __future__ import annotations
 
@@ -69,9 +70,43 @@ def add_parser(commands: Any) -> None:
         help="write the report to data/test-set/results/lessons.json (every bill only)",
     )
 
+    results = commands.add_parser(
+        "results",
+        help="everything Kako measured in one table, misses included, read from the saved results "
+        "with no database, no Meko and no model; exit 1 if docs/results.md or the README differs",
+    )
+    results.add_argument(
+        "--write", action="store_true", help="write docs/results.md and the README's table again"
+    )
+
 
 def run(args: argparse.Namespace) -> int:
+    if args.command == "results":
+        return _results(write=args.write)
     return asyncio.run(_lesson_test(args.only, max_usd=args.max_usd, save=args.save))
+
+
+def _results(*, write: bool) -> int:
+    from kako.evals import table
+    from kako.evals.results import ResultsError
+
+    try:
+        rows = table.measures()
+        if write:
+            table.write(rows)
+        stale = table.out_of_date(rows)
+    except ResultsError as exc:
+        print(f"The results can't be put in one table: {exc}", file=sys.stderr)
+        return 1
+    for m in rows:
+        print(f"{m.question}\n  {m.result}{f' ({m.when})' if m.when else ''}")
+        for line in m.beside:
+            print(f"  Beside it: {line}")
+        for miss in m.misses:
+            print(f"  Missed: {miss}")
+    for path in stale:
+        print(f"{path.name} says something else: kako results --write", file=sys.stderr)
+    return 1 if stale else 0
 
 
 @contextlib.asynccontextmanager

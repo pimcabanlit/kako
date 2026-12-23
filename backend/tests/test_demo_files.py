@@ -195,8 +195,12 @@ def test_only_the_command_line_loads_the_demo() -> None:
     agents or a job (V-08)."""
     src = Path(__file__).resolve().parents[1] / "src" / "kako"
     allowed = {src / "cli.py", src / "evals" / "commands.py", *(src / "demo").rglob("*.py")}
-    # The three-way test builds its family in memory from the files: no loader, no database.
-    in_memory = [src / "evals" / "lesson_test.py", src / "demo" / "memory.py"]
+    # These build a family in memory from its files: no loader, no database.
+    in_memory = [
+        src / "evals" / "lesson_test.py",
+        src / "evals" / "table.py",
+        src / "demo" / "memory.py",
+    ]
     for path in in_memory:
         used = set(re.findall(r"from (kako\.demo[.\w]*)", path.read_text(encoding="utf-8")))
         assert used <= {"kako.demo.files", "kako.demo.memory"}
