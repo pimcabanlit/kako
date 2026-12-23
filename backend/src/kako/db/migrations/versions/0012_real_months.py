@@ -7,7 +7,7 @@ names each month and what code worked out from them (`worked_out`), and the fact
 says it came from the months (`months`).
 
 What a proposal rests on now decides how it is checked when it is approved, so its evidence is never
-changed or deleted, as a proposal itself isn't (migration 0005).
+changed, deleted or truncated, as a proposal itself isn't (migration 0005).
 
 The way back is `alembic downgrade 0011`. It refuses while a stored fact or piece of evidence has
 one of the two values.
@@ -49,9 +49,14 @@ def upgrade() -> None:
         "CREATE TRIGGER proposal_evidence_no_delete BEFORE DELETE ON proposal_evidence "
         "FOR EACH ROW EXECUTE FUNCTION kako_refuse_delete()"
     )
+    op.execute(
+        "CREATE TRIGGER proposal_evidence_no_truncate BEFORE TRUNCATE ON proposal_evidence "
+        "FOR EACH STATEMENT EXECUTE FUNCTION kako_refuse_delete()"
+    )
 
 
 def downgrade() -> None:
+    op.execute("DROP TRIGGER proposal_evidence_no_truncate ON proposal_evidence")
     op.execute("DROP TRIGGER proposal_evidence_no_delete ON proposal_evidence")
     op.execute("DROP TRIGGER proposal_evidence_no_update ON proposal_evidence")
     _allow(SOURCES, EVIDENCE)

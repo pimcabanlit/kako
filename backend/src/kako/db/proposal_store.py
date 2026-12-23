@@ -488,13 +488,13 @@ async def _adult(conn: AsyncConnection, household_id: uuid.UUID, person_id: uuid
 
 
 async def _locked(
-    conn: AsyncConnection, proposal_ids: Sequence[uuid.UUID]
+    conn: AsyncConnection, proposal_ids: Sequence[uuid.UUID], *, most: int | None = MAX_BATCH
 ) -> tuple[uuid.UUID, list[Any]]:
     """The proposals, locked, after their household's row: the same order the fact store locks
     in, so two approvals can't deadlock."""
     ids = list(dict.fromkeys(proposal_ids))
-    if not ids or len(ids) > MAX_BATCH:
-        raise ProposalError(f"decide on 1 to {MAX_BATCH} proposals at a time")
+    if not ids or (most is not None and len(ids) > most):
+        raise ProposalError(f"decide on 1 to {most} proposals at a time")
     households = set(
         (
             await conn.execute(select(PROPOSAL.c.household_id).where(PROPOSAL.c.id.in_(ids)))
@@ -798,7 +798,7 @@ async def expire(conn: AsyncConnection, proposal_ids: Sequence[uuid.UUID], *, at
     if at.tzinfo is None:
         raise ProposalError("at must carry its time zone (UTC)")
     async with _atomic(conn):
-        _, rows = await _locked(conn, proposal_ids)
+        _, rows = await _locked(conn, proposal_ids, most=None)
         await conn.execute(
             update(PROPOSAL)
             .where(PROPOSAL.c.id.in_([r["id"] for r in rows]), PROPOSAL.c.status == "pending")

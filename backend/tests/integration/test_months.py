@@ -24,7 +24,15 @@ from kako.db.fact_store import (
     retract_fact,
     validate_household,
 )
-from kako.db.proposal_store import WORKED_OUT, Evidence, ProposalError, approve, propose, reject
+from kako.db.proposal_store import (
+    MAX_BATCH,
+    WORKED_OUT,
+    Evidence,
+    ProposalError,
+    approve,
+    propose,
+    reject,
+)
 from kako.db.provenance import provenance
 from kako.dreaming.months import propose_from_months
 from kako.engine.dates import add_months
@@ -223,6 +231,62 @@ async def test_a_question_keeps_up_with_the_months_and_the_number(migrated: Asyn
         assert await _status(conn, second) == "expired"
 
 
+async def test_a_look_at_an_earlier_day_leaves_a_newer_question_alone(
+    migrated: AsyncEngine,
+) -> None:
+    async with migrated.connect() as conn:
+        m = await Months.build(conn, 23_000_00, 24_000_00, 22_600_00, 23_600_00)
+        [(outcome, asked)] = await m.look(date(2026, 9, 1))
+        assert outcome == "proposed"
+        # A session from August, dreamed over late: it sees three months, and August isn't one.
+        assert await m.look(AUG_1) == [("waiting", None)]
+        assert await _status(conn, asked) == "pending"
+        assert await m.look(date(2026, 9, 1)) == [("waiting", None)]
+
+
+async def test_every_stale_question_closes_however_many(migrated: AsyncEngine) -> None:
+    async with migrated.connect() as conn:
+        m = await Months.build(conn, 23_000_00, 24_000_00, 22_600_00)
+        [(_, first)] = await m.look(AUG_1)
+        held = next(
+            f for f in await load_facts(conn, m.house.id) if f.attribute == "expense.monthly_amount"
+        )
+        waiting = [first]
+        for n in range(MAX_BATCH):
+            made = await propose(
+                conn,
+                household_id=m.house.id,
+                kind="replace_fact",
+                payload=fact_payload(
+                    entity_id=m.food, attribute_key="expense.monthly_amount",
+                    value=23_200_00, valid_from=AUG_1, replaces=held.id,
+                ),
+                explanation="test",
+                idempotency_key=f"test:{n}",
+                evidence=[
+                    *[Evidence("fact", str(r), "a month") for r in m.real],
+                    Evidence(
+                        WORKED_OUT, worked_from(MAY, date(2026, 7, 1)),
+                        "₱23,200.00 a month from Aug 1, 2026",
+                    ),
+                ],
+                today=AUG_1,
+                created_at=at("2026-08-01"),
+            )  # fmt: skip
+            waiting.append(made.proposal_id)
+        await m.add(23_600_00)
+        [(outcome, _)] = await m.look(date(2026, 9, 1))
+        assert outcome == "proposed"
+        assert {await _status(conn, p) for p in waiting} == {"expired"}
+        with pytest.raises(ProposalError, match="decide on 1 to 20"):
+            await reject(
+                conn,
+                [p for p in waiting if p],
+                person_id=m.house.ana,
+                decided_at=at("2026-09-02"),
+            )
+
+
 async def test_an_average_taken_back_is_a_no(migrated: AsyncEngine) -> None:
     async with migrated.connect() as conn:
         m = await Months.build(conn, 23_000_00, 24_000_00, 22_600_00)
@@ -249,6 +313,7 @@ async def test_what_a_proposal_rests_on_never_changes(migrated: AsyncEngine) -> 
         for change in (
             "UPDATE proposal_evidence SET kind = 'turn'",
             "DELETE FROM proposal_evidence",
+            "TRUNCATE proposal_evidence",
         ):
             with pytest.raises(DBAPIError, match="kako_never_"):
                 await conn.execute(text(change))

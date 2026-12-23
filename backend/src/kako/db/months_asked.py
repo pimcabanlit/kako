@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Final, Literal, cast
 
@@ -69,11 +69,7 @@ async def asked_about_months(conn: AsyncConnection, household_id: uuid.UUID) -> 
                 frozenset(),
                 named[1],
             )
-    return [
-        Asked(a.proposal_id, a.entity_id, a.attribute, a.standing, a.replaces,
-              frozenset(months[a.proposal_id]), a.last)
-        for a in found.values()
-    ]  # fmt: skip
+    return [replace(a, months=frozenset(months[a.proposal_id])) for a in found.values()]
 
 
 __all__ = ["NO", "Asked", "Standing", "asked_about_months"]

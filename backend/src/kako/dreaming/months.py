@@ -120,7 +120,13 @@ async def propose_from_months(
     _, found = await look_at_months(conn, household_id, on, now)
     starts = month_after(on)
     asked = await asked_about_months(conn, household_id)
-    stale = [a.proposal_id for a in asked if a.standing == "pending" and not _still_asks(a, found)]
+    # A look at an earlier day (an older session dreamed over late) can't judge a question that
+    # rests on a month it doesn't see.
+    stale = [
+        a.proposal_id
+        for a in asked
+        if a.standing == "pending" and add_months(a.last, 1) <= on and not _still_asks(a, found)
+    ]
     if stale:
         await expire(conn, stale, at=now)
     made: list[Looked] = []
