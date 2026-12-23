@@ -9,6 +9,8 @@
 - **A decision** goes to the **knowledge base** as a decision record (`records.py`, Markdown),
   linked as a `document` by its upload key. Meko takes the same content once.
 
+A **lesson** goes to the family's shared datapack instead, which isn't this one: `lessons/share.py`.
+
 What is shared is read from rows that never change once written, so it is what was approved. A
 preference replaced, or a decision revised, before upkeep gets to it is no longer shared: it isn't
 owed. Each share is its Meko calls, then its link in its own transaction.
@@ -89,6 +91,8 @@ async def shares_owed(conn: AsyncConnection, household_id: uuid.UUID) -> list[Sh
     owed: list[Share] = []
     for proposal_id, payload in rows:
         target, row_id = parse_promote(payload)
+        if target == "lesson":  # the family's shared datapack is lessons/share.py's
+            continue
         if await _shared(conn, target, row_id) or not await _holds(
             conn, household_id, target, row_id
         ):

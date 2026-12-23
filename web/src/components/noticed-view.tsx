@@ -12,10 +12,12 @@ import { TopBar } from "@/components/top-bar";
 import { api, ApiError } from "@/lib/api";
 import {
   decidedDay,
+  isLessonShare,
   kindLabel,
   monthsBehind,
   noticed,
   noticedKind,
+  pageShared,
   said,
   statement,
   whatYesDoes,
@@ -180,6 +182,7 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
   const doubt = noticedKind(p) === "doubt";
   const words = said(p);
   const months = monthsBehind(p);
+  const page = pageShared(p);
 
   const decide = async (action: "approve" | "reject") => {
     if (!speakerId || busy) return;
@@ -244,6 +247,15 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
         </div>
       )}
 
+      {page && (
+        <div className="space-y-2">
+          <p className="text-[13px] font-semibold text-muted">What would be shared, word for word</p>
+          <pre className="num max-h-[30rem] overflow-auto rounded-xl border border-line bg-raised px-4 py-3 font-sans text-[13.5px] leading-6 whitespace-pre-wrap">
+            {page}
+          </pre>
+        </div>
+      )}
+
       <p className="text-[13px] text-muted">{whatYesDoes(p)}</p>
       {error && (
         <p role="alert" className="text-sm text-rose">
@@ -268,7 +280,7 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
             ) : (
               <Check className="size-4" aria-hidden />
             )}
-            {share ? "Yes, share it for good" : doubt ? "Yes, it's over" : months ? "Yes, use it" : "Yes, keep it"}
+            {page ? "Yes, share this page" : share ? "Yes, share it for good" : doubt ? "Yes, it's over" : months ? "Yes, use it" : "Yes, keep it"}
           </button>
         )}
         <button type="button" className="btn" disabled={!isAdult || busy !== null} onClick={() => decide("reject")}>
@@ -297,7 +309,7 @@ function DecidedRow({ proposal: p, all }: { proposal: Proposal; all: Proposal[] 
       <div className="min-w-0">
         <p className={`text-[14px] ${yes ? "" : "text-muted"}`}>{statement(p, all)}</p>
         <p className="num text-[13px] text-muted">
-          {[share ? "With every agent" : kindLabel(p), p.decided_by, p.decided_at && decidedDay(p.decided_at)].filter(Boolean).join(" · ")}
+          {[isLessonShare(p) ? "With the family" : share ? "With every agent" : kindLabel(p), p.decided_by, p.decided_at && decidedDay(p.decided_at)].filter(Boolean).join(" · ")}
         </p>
       </div>
       <span className={`chip chip-dot shrink-0 ${yes ? "chip-emerald" : p.status === "rejected" && !doubt ? "chip-rose" : ""}`}>

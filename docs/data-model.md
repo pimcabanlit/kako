@@ -1,4 +1,4 @@
-# Kako data model v0.30
+# Kako data model v0.31
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -89,7 +89,10 @@ and a number worked out from them has `fact.source_kind` `months` and `proposal_
 `worked_out` (migration 0012). v0.29 (Dec 23) is the family with a mother abroad: a second made-up
 household whose months are files that code adds up (`months.csv`, `months/`); no schema change. v0.30
 (Dec 23) is "Ways to pay a bill" (W-1 to W-3; Phase 5c, task 5): one bill's terms, what each way costs and
-the path with it. No schema change.
+the path with it. No schema change. v0.31 (Dec 23) is "Lessons" (L-1 to L-5, V-20, V-21; Phase 5c, task 5):
+what one person learned about paying a bill at a place, tried, shared word for word with another person's
+Kako, counted and withdrawn: `lesson` and `lesson_event`, and `lesson` as a kind of proposal and of
+evidence (migration 0013).
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -135,6 +138,7 @@ How the tables are used at run time is in [architecture.md](architecture.md); th
 | Decisions | `decision`, `decision_option`, `decision_assumption` | Approved proposals |
 | Dreaming | `dream_run`, `proposal`, `proposal_evidence` | The dreaming job; the household's approvals |
 | Self-learning | `context_gap` | The Meko adapter (from Meko's self-learning tools); the household's answers |
+| Lessons | `lesson`, `lesson_event` | Approved proposals; then the engine's test and what people say happened (`db/lesson_store.py`) |
 | Meko links | `meko_link` | The Meko adapter |
 | System | `llm_call`, `meko_call`, `number_check` | The model manager, the Meko adapter and the number check |
 
@@ -641,7 +645,7 @@ Everything dreaming or an agent wants to add to household knowledge waits here f
 | `id` | UUID PK | |
 | `household_id` | UUID FK | |
 | `dream_run_id` | UUID FK, null | |
-| `kind` | TEXT | `new_fact`, `replace_fact`, `retract_fact`, `life_event`, `decision`, `preference_pattern`, `promote` |
+| `kind` | TEXT | `new_fact`, `replace_fact`, `retract_fact`, `life_event`, `decision`, `preference_pattern`, `promote`, `lesson` |
 | `payload` | JSONB | The fact, event, decision or memory ids, in the shape of the target table |
 | `explanation` | TEXT | Why, in plain words |
 | `status` | TEXT | `pending`, `approved`, `rejected`, `expired` |
@@ -671,7 +675,8 @@ second write with the same proposal.
 | `retract_fact` | `fact_id`, `reason` |
 | `life_event` | `id` (chosen when proposed, so its facts can name it), `kind`, `description` (in the household's words), `occurs_on`, `source_ref` (the turn that reported it) |
 | `decision` | `id`, `session_id`, `question`, `reasoning`, `valid_from`, `chosen` (the chosen option's label), `options` (each `id`, `label`, `calc_run_id` or null, `rejected_reason`, null only for the chosen one, and `tags` from the fixed list), `assumptions` (fact ids), `plan_id` (the plan it accepts, or null), `revises` (the active decisions it revises, a list; one id or null in an older payload) |
-| `promote` | `fact_id` (an active, open `preference.*` fact) or `decision_id` (an active decision): what it shares, by id only, so nothing in it is a number. The words shared are written by code from rows that never change (`upkeep/sentences.py`, `upkeep/records.py`). Approving one needs its second confirmation (`confirm_promotion` in the API, `--confirm-promotion` on the command line), because it can't be undone, and checks again that what it shares still holds. It writes no row: Meko upkeep shares it |
+| `promote` | `fact_id` (an active, open `preference.*` fact) `decision_id` (an active decision) or `lesson_id` (one's own lesson, L-3): what it shares, by id only, so nothing in it is a number. The words shared are written by code from rows that never change (`upkeep/sentences.py`, `upkeep/records.py`). Approving one needs its second confirmation (`confirm_promotion` in the API, `--confirm-promotion` on the command line), because it can't be undone, and checks again that what it shares still holds. It writes no row: Meko upkeep shares it |
+| `lesson` | `ref`, `origin`, `place`, `bill`, `ask_for`, `down`, `months`, `monthly`, `kept`, `learned_on`, `shared_by`: a `lesson` row's own columns, the four shares as decimal strings |
 
 Values are JSON: money and whole numbers as integers (money in centavos), a rate as a decimal string
 such as `"0.035"` (never a float), a date as `"YYYY-MM-DD"`, ids as UUID strings. Every row a payload
@@ -685,8 +690,8 @@ recorded at the approval's time.
 | --- | --- | --- |
 | `id` | UUID PK | |
 | `proposal_id` | UUID FK | |
-| `kind` | TEXT | `turn`, `memory`, `extracted_memory` (one Meko extracted on its own, shown with what dreaming proposed; its words never hold a number for V-09), `learning` (one of Meko's Learnings; never a quote for V-09 either), `fact` (such as the fact a correction takes the place of, from its start date, or one real month), `decision`, `worked_out` (what code worked out from the real months named beside it, R-4) |
-| `ref` | TEXT | Turn seed, memory id, or Kako id |
+| `kind` | TEXT | `turn`, `memory`, `extracted_memory` (one Meko extracted on its own, shown with what dreaming proposed; its words never hold a number for V-09), `learning` (one of Meko's Learnings; never a quote for V-09 either), `fact` (such as the fact a correction takes the place of, from its start date, or one real month), `decision`, `worked_out` (what code worked out from the real months named beside it, R-4), `lesson` (a lesson's document, word for word: as it was read from the shared datapack, or as it would be shared) |
+| `ref` | TEXT | Turn seed, memory id, or Kako id; `told:<lesson ref>` for a lesson a person told outside a session |
 | `person_id` | UUID FK, null | Who said it, for a turn |
 | `quote` | TEXT | The words the proposal rests on |
 
@@ -702,7 +707,8 @@ when they are the same amount (₱68,000, 68,000 pesos, 68000, and in the househ
 thousand), the same rate (3.5% or 0.035), the same whole number (or months for years), or the same day
 in any form; a day with no year (Dec 1) counts within a year of the household's date, a month with its
 year (December 2026) counts for its first day, and a start date may be the household's date itself
-(a statement of how things are now). A decision's options come from a stored plan whose texts passed
+(a statement of how things are now). A lesson's numbers are its shares, its payments and the day it was
+learned; a share of zero is one nobody has to say. A decision's options come from a stored plan whose texts passed
 the number check (V-10); its reasoning is checked here.
 
 One kind of number is nobody's words: an amount a month worked out from real months (R-4). Its
@@ -752,6 +758,84 @@ How a gap moves (`kako gaps`, `/api/v1/gaps`):
   leaves it `answered` with that outcome (`kako gaps verify --gap` replays it again).
 - **Dismissed** by an adult of the household, at any point before it is verified.
 
+## Lessons
+
+A **lesson** is something one person found out that another could use: at this place, for this kind of
+bill, ask for this, and you can pay on these terms. It is a rule the engine can run, not advice in words,
+so the next person's Kako doesn't have to believe it. It works out what the terms would do to that
+person's own plan, beside every other way to pay ([Ways to pay a bill](#ways-to-pay-a-bill)).
+
+Each person's Kako is separate: its own database and its own Meko datapack. The only thing two of them
+have in common is a second datapack that holds lesson documents and nothing else
+(`KAKO_MEKO_SHARED_DATAPACK_ID`). The code is `kako/lessons/`; the command is `kako lessons`.
+
+### `lesson`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID PK | |
+| `household_id` | UUID FK | |
+| `ref` | UUID | The lesson's own id, the same for everyone who keeps it. Unique in a household |
+| `origin` | TEXT | `own` (someone here learned it) or `received` (someone else shared it) |
+| `place` | TEXT | Where: "San Roque Hospital". One line of words, at most 60 characters, no digits |
+| `bill` | TEXT | `hospital`, `school`, `utility`, `rent`, `other` |
+| `ask_for` | TEXT | What to ask for: "a promissory note at the billing desk". One line of words, at most 80 characters, no digits |
+| `down` | NUMERIC(9,6) | The share of the bill paid now |
+| `months` | INT | The payments after that, one a month: 1 to 60 |
+| `monthly` | NUMERIC(9,6) | The flat rate a month on the amount lent |
+| `kept` | NUMERIC(9,6) | The share of the loan the lender keeps first |
+| `learned_on` | DATE | |
+| `shared_by` | TEXT, null | Who shared it, for a lesson received; null for one's own |
+| `proposal_id` | UUID FK | The approved `lesson` proposal. Unique |
+
+A lesson never changes and is never deleted (migration 0013): what happens to it is a `lesson_event`.
+
+### `lesson_event`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID PK | |
+| `lesson_id` | UUID FK | |
+| `kind` | TEXT | `tested` (the engine set it beside a bill that was really paid), `used` (a plan or decision rests on it), `held`, `failed`, `withdrawn` |
+| `on_date` | DATE | The day it happened |
+| `person_id` | UUID FK, null | Who said so; null for what code recorded |
+| `words` | TEXT, null | The person's own words, or the bill code compared it with. Never shared |
+| `tell_others` | BOOLEAN | The person agreed that others learn it held or failed; or their own lesson was withdrawn. Only on `held`, `failed` and `withdrawn` |
+| `plan_id` | UUID FK, null | For `used`: the plan, or |
+| `decision_id` | UUID FK, null | the decision |
+| `cost_less` | BIGINT, null | For `tested`: centavos the lesson's way would have cost less than the way paid (below 0: more) |
+| `months_sooner` | INT, null | For `tested`: how many months sooner it would have brought the goal that waits; null when either way has no month |
+| `passed` | BOOLEAN, null | For `tested`: L-2 |
+| `recorded_at` | TIMESTAMPTZ | |
+
+Append only. The database refuses an event that names another household's plan, decision or person, any
+event after `withdrawn`, and withdrawing somebody else's lesson for others (migration 0013).
+
+### The rules
+
+| Rule | What it is |
+| --- | --- |
+| `L-1` | **Learning one.** A person tells it in their own words, and every number in it must be in those words (V-09). Like everything Kako keeps, it is written once an adult approves it. The same lesson told twice is one lesson |
+| `L-2` | **Trying it.** The engine sets the lesson's terms beside the way a real bill was paid, on the facts as they were known before that bill, and walks the path with each (W-3). It **passes** when it is better in one of two things and worse in neither: what it costs, and the month the goal is reached. A way the savings can't carry never passes; one that can, beside one that can't, does |
+| `L-3` | **Sharing it.** Only one's own, only while its last test passed (checked again when it leaves), only in words that give no name of the household's away (V-21), and only after an adult has read the document exactly as it would leave and said yes twice. It is uploaded as a knowledge-base document. It is never a promoted memory, because Kako can't take one of those back |
+| `L-4` | **Finding one.** A search returns what reads alike and never says that nothing fits, so what counts is decided by code from the document's own fields: this place, this kind of bill, not withdrawn, and one version only (two documents that differ in anything under one id both stop counting). A document is read only if it is, word for word, what Kako would write for those fields. It is kept once an adult approves it, and carries a count of what people said happened: "held 1 of 2 times". The count is never turned into a chance |
+| `L-5` | **Withdrawing it.** The person who learned it takes it back for everyone: a note is uploaded first, then the document is deleted. Each other Kako that kept it finds the note (`kako lessons sync`), stops counting on it, and names every plan and decision that used it. Someone who only received it can stop counting on it in their own household. A withdrawal ends a lesson; what is true again is a new one |
+
+What is shared about a result is that it held or failed, where, and when. The three free fields (the
+place, what to ask for, who shared it) are a person's words, quoted as data wherever an agent sees them.
+
+**What this doesn't do.** Meko decides who can write to the shared datapack, and Kako doesn't sign its
+documents. Someone with access could write a lesson of their own, withdraw another's or add a result. The
+first still needs a yes and the engine's work; the second makes a lesson stop counting, which is the safe
+way to fail; the third is why the count says who to ask, not what will happen. And what someone has read
+can't be unread.
+
+On the family with a mother abroad: Jun paid a ₱60,000 hospital bill on November 28, 2026 with a lending
+app, and learned on December 5 that the hospital takes an instalment note. Beside what Jun paid, the note
+would have cost ₱36,000.01 less and brought Mara home a month sooner (March 28, 2028, not April 28), so it
+passes. Carlo's ₱70,000 bill of January 12, 2027 at the same hospital is the table under
+[Ways to pay a bill](#ways-to-pay-a-bill), with the note now in it because Jun shared it.
+
 ## Meko links
 
 ### `meko_link`
@@ -760,7 +844,7 @@ Ties a Kako row to what Meko holds about it.
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| `kako_table` | TEXT PK | `fact`, `decision`, `plan`, `life_event`, `proposal`, `context_gap`, `session` |
+| `kako_table` | TEXT PK | `fact`, `decision`, `plan`, `life_event`, `proposal`, `context_gap`, `session`, `lesson`, `lesson_event` (the last two: documents in the shared datapack) |
 | `kako_id` | UUID PK | The row in `kako_table` (checked by the validation suite, as it can point at several tables) |
 | `meko_kind` | TEXT PK | `memory`, `promoted_memory`, `document`, `artifact`, `conversation` |
 | `meko_id` | TEXT PK | Memory id (a promoted memory keeps its id), a document's upload key, artifact content hash, or conversation id |
@@ -864,6 +948,7 @@ Meko is where agents find context. Postgres stays the record. The mapping:
 | A retracted fact | Every memory linked to it is **deleted**, and its links with it | `memory_delete_by_id` | The fact row keeps the history; a wrong memory must not be found again. What one month came to (`income.actual`, `expense.actual`) has no memory either: it is a statement's row, and what the months taught is a fact of its own. Deleting a memory removes every link to it, so V-13 holds |
 | A household preference the household approves for sharing | A **promoted memory** (collective memory): the preference's sentence while in force, written by `kako:upkeep` ("In the Villanueva household, from Oct 18, 2026, the household's preference between paying debt off faster (speed) and keeping cash on hand (flexibility) is flexibility."), linked as `promoted_memory` with the words shared | Meko upkeep, after an approval with its second confirmation: `memory_add`, then `memory_promote`. Before adding, it reads `memory_get_all` with `promoted` (Meko lists the newest 20): a memory `kako:upkeep` already promoted with the same words (a run stopped before its link) is linked, never promoted twice. A memory Meko didn't promote is deleted again | One-way: a promoted memory can't be edited or deleted through MCP, memory search no longer finds it, and promotion drops its metadata (`meko_link` keeps what it is). So Kako promotes only preferences, and a later change is shared as a new promoted memory with its own date. A preference replaced before upkeep gets to it isn't shared. Agents find it through `context_search` and `knowledgebase_search`; the brief marks the preference promoted once its sharing was approved by the brief's `known_at` |
 | A decision the household approves for sharing | A **decision record** in the knowledge base (`decision-<date>-<question>.md`), linked as `document` by its upload key | Meko upkeep, after an approval with its second confirmation: `knowledgebase_upload_document` (`upkeep/records.py` writes the Markdown) | The question, who approved it and when, the option chosen with the household's reasoning, the options turned down with their reasons, the facts it rests on (as they were), and the decision it revises. The same decision always gives the same record, name included (no database id: Meko's search shows a document's name to the agents), and Meko takes the same content once. A decision revised before upkeep gets to it isn't shared |
+| A lesson approved for sharing, how it went, and its withdrawal | **Knowledge-base** documents in the family's **shared datapack**, never the household's own: `lesson-<place>-<id>.md`, `lesson-result-…`, `lesson-withdrawn-…`, linked as `document` by upload key | `kako/lessons/share.py` as `kako:lessons`: `knowledgebase_upload_document` after the approval, `knowledgebase_search` to find, `knowledgebase_delete_document` to take back | Written by code from typed fields and read back only when word for word the same ([Lessons](#lessons)). Kept under Meko's piece size, so a search returns each whole |
 | An ended session | A **memory**: Kako's recap of the session, written by code from its kept turns (`agents.conversation.recap`: what it was about, the household's words, the options offered, the changes filed with where they stood, what it decided, Kako's last question), by `kako:upkeep` with metadata `{kako_source: "session_recap", kako_session_id}`, linked in `meko_link` as `session` with the text written | `memory_add` by Meko upkeep, once the session has ended: once ever, a recap is the session as it ended ("In the Villanueva household, Session 2 (Sep 15, 2026): …") | So a later session's `context_search` finds a session older than the three the brief recaps. Kako's record of what was said, never household knowledge: the brief marks it "Kako's recap of an earlier session", dreaming leaves it alone (it carries Kako's `kako_` metadata), and no number in it is a figure. The agent test set's sessions are never recapped. V-13 reports an ended session whose recap is owed |
 | Statements, budgets, planning rules, local reference | **Knowledge-base** documents | `knowledgebase_upload_document`, then a POST of the file to the one-time link it returns (`kako demo upload`); the same on local Meko and Meko Cloud, and a file Meko already holds isn't sent again | Synthetic statements as CSV; rules and reference as Markdown. Reference documents explain 13th-month pay, SSS and Pag-IBIG in plain words and are never used to calculate |
 | A plan report | An **artifact** | `artifact_put` | Markdown; its content hash is stored on `plan` |
@@ -871,7 +956,7 @@ Meko is where agents find context. Postgres stays the record. The mapping:
 | Meko's Learnings | Memories waiting to be kept or promoted (`datapack_describe` counts them; local Meko 1.20261116.0 lists no other view) | Read by dreaming, session by session, as the extracted memories above | Candidates: linked once kept as an approved fact, or deleted. Promotion candidates are Kako's own: a preference approved from a pattern, or a decision two sessions have held (dreaming steps 4 and 5) |
 
 Agent ids: `kako:orchestrator`, `kako:budget`, `kako:debt`, `kako:savings`, `kako:goals`,
-`kako:dreaming`, and `kako:seed` for the demo's documents. They attribute writes and traces; Meko does not filter reads by agent id, so every agent
+`kako:dreaming`, `kako:seed` for the demo's documents, and `kako:lessons` in the shared datapack. They attribute writes and traces; Meko does not filter reads by agent id, so every agent
 sees the whole household context.
 
 ## Calculations
@@ -993,8 +1078,9 @@ has looked at its real months. With no bill Mara is home on February 12, 2028:
 | Lending app: 6 payments, 6% a month flat, 15% kept first | ₱0.00 | ₱18,666.67 | ₱42,000.00 | Jun 12, 2028 |
 | Instalment note at the hospital: 30% now, 6 payments, no interest | ₱21,000.00 | ₱8,166.67 | ₱0.00 | Apr 12, 2028 |
 
-The terms are made up, like everything about this family. They are typed in each time: Kako holds no list
-of lenders or hospitals. In 10,000 made-up households (seeds 0 to 9,999 of `test_engine_ways.py`, which runs
+The terms are made up, like everything about this family. They are typed in each time, or come from a
+lesson the household keeps about that place (`kako bill … --at`): Kako holds no list of lenders or
+hospitals. In 10,000 made-up households (seeds 0 to 9,999 of `test_engine_ways.py`, which runs
 the first 60), a loan dearer by 5 points a month brought the goal sooner once, because a little less in
 savings had changed the order the household's own plan paid things in.
 
@@ -1072,6 +1158,8 @@ Checked by code before a write, and as a suite over the whole database in CI.
 | V-17 | An amount in an option's label is one its what-if puts somewhere: what a thing gets a month (named, or kept as now), or how much more or less than now. Checked when the answer is handed in: "all ₱25,050.00 on the card" is sent back when the card gets ₱20,000.00 and the fund keeps its ₱5,050.00 |
 | V-18 | At most one active `goal.waits_for` fact per household on any date |
 | V-19 | An `income.actual` or `expense.actual` fact holds for exactly one calendar month: `valid_from` is its first day and `valid_to` the next month's |
+| V-20 | A lesson's terms are ones that could be offered (W-1) with something left to pay later, and its words are one line each with no digits and nothing that can't be seen, so every number in it is one of its terms or its day |
+| V-21 | No lesson of the household's own names one of its people, or, in what to ask for, one of its things (a pay, a debt, an account, a goal): checked when it is proposed, offered and shared |
 
 ## Worked example: a new job
 

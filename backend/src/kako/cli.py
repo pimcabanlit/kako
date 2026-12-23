@@ -11,6 +11,8 @@ from decimal import Decimal
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from kako.facts.proposals import LESSON_BILLS
+from kako.lessons import commands as lesson_commands
 from kako.settings import Settings, get_settings
 
 if TYPE_CHECKING:
@@ -179,6 +181,18 @@ def main(argv: list[str] | None = None) -> int:
         help="a way to pay besides all of it now: its name, the share paid now, how many monthly "
         "payments after that, the flat rate a month on the loan and the share the lender keeps, "
         'such as --offer "Lending app" 0%% 6 6%% 15%%',
+    )
+    bill.add_argument(
+        "--at",
+        help='where the bill is, such as "San Roque Hospital": adds the ways the household\'s '
+        "lessons say this place accepts (kako lessons)",
+    )
+    bill.add_argument(
+        "--bill-kind",
+        dest="kind",
+        choices=LESSON_BILLS,
+        default="hospital",
+        help="with --at: what kind of bill it is (default: hospital)",
     )
     bill.add_argument("--household", type=uuid.UUID, help="needed when there are several")
     bill.add_argument(
@@ -449,7 +463,11 @@ def main(argv: list[str] | None = None) -> int:
     for sub in (gaps_sync, gaps_list, gaps_answer, gaps_dismiss, gaps_verify):
         sub.add_argument("--household", type=uuid.UUID, help="needed when there are several")
 
+    lesson_commands.add_parser(commands)
+
     args = parser.parse_args(argv)
+    if args.command == "lessons":
+        return lesson_commands.run(args)
     if args.command == "proposals":
         if args.proposal_command == "list":
             return asyncio.run(_proposals(args.status, args.household))
@@ -539,7 +557,15 @@ def main(argv: list[str] | None = None) -> int:
         )
     if args.command == "bill":
         return asyncio.run(
-            _bill(args.household, args.on, args.known_at, amount=args.amount, offers=args.offer)
+            _bill(
+                args.household,
+                args.on,
+                args.known_at,
+                amount=args.amount,
+                offers=args.offer,
+                place=args.at,
+                kind=args.kind,
+            )
         )
     if args.command == "months" and args.test:
         return _months_test(save=args.save)
@@ -1083,6 +1109,7 @@ async def _decide(
                 )
         if use_meko and any(not d.already for d in decided):
             await _upkeep(chosen, datetime.now(UTC))
+            await lesson_commands.after_approval(conn, chosen)
         return 0
 
     return await _connected(work)
@@ -2297,15 +2324,20 @@ async def _bill(
     *,
     amount: str,
     offers: list[list[str]],
+    place: str | None,
+    kind: str,
 ) -> int:
     from sqlalchemy import select
 
     from kako.agents.present import money
     from kako.db.fact_store import load_entities, snapshot
+    from kako.db.lesson_store import read_lessons
     from kako.db.models import Household
     from kako.engine import EngineInputError
     from kako.engine.path import walk
     from kako.engine.ways import Terms, ways
+    from kako.lessons.kept import for_place
+    from kako.planning.lessons import headline, state
     from kako.planning.ways import (
         read_bill,
         read_terms,
@@ -2337,8 +2369,11 @@ async def _bill(
         entities = await load_entities(conn, chosen)
         names = {e.id: e for e in entities}
         snap = await snapshot(conn, chosen, on or head["as_of_date"], known_at)
+        lessons = for_place(await read_lessons(conn, chosen), place, kind) if place else ()
+        named = {f"Lesson {n}" if n > 1 else "Lesson": k for n, k in enumerate(lessons, start=1)}
+        offered = [*asked, *((name, k.lesson.terms) for name, k in named.items())]
         try:
-            without, found = walk(snap, entities), ways(snap, entities, bill, asked)
+            without, found = walk(snap, entities), ways(snap, entities, bill, offered)
         except EngineInputError as exc:
             print(f"The engine can't read these facts: {exc}", file=sys.stderr)
             return 1
@@ -2348,6 +2383,11 @@ async def _bill(
         print("\n".join(table([way_row(w, names) for w in found])))
         for way in found[1:]:
             print(f"  {way.name}: {terms_words(way.terms)}")
+            if way.name in named:
+                kept = named[way.name]
+                print(f"    {headline(kept.lesson)} ({state(kept)})")
+        if place and not lessons:
+            print(f"No lesson kept here covers a {kind} bill at {place} (kako lessons find).")
         return 0
 
     return await _connected(work)

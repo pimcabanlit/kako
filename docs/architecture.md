@@ -513,6 +513,46 @@ found, missed and wrongly proposed, and for any number not in its quote. It pass
 none unquoted. A careful extraction scores every case exactly (`tests/test_evals_dreaming.py`), so a
 real run's misses are the model's.
 
+## A lesson that crosses
+
+Two people's Kakos share one thing: a second Meko datapack that holds lesson documents and nothing else
+(`KAKO_MEKO_SHARED_DATAPACK_ID`; the rules are in [data-model.md](data-model.md#lessons)). Neither can
+read the other's database, plans, conversations or memories.
+
+```mermaid
+sequenceDiagram
+  participant J as Jun's Kako
+  participant S as Shared datapack
+  participant C as Carlo's Kako
+  J->>J: Jun tells it, approves it (V-09)
+  J->>J: The engine tries it on the bill Jun really paid
+  J->>S: Jun reads the document, says yes twice, code uploads it
+  C->>S: Search the place's name before a bill
+  S-->>C: The document, read back only if it is what Kako would write
+  C->>C: Carlo approves it, the engine works it out on Carlo's own plan
+  C->>S: It held (only if Carlo agrees to tell)
+  J->>S: Jun withdraws it: a note first, then the document goes
+  S-->>C: The note, at the next sync: the lesson stops counting
+  C->>C: Every plan and decision that used it is named
+```
+
+- **A lesson is terms, not advice.** The share paid now, the payments, the rate and what the lender keeps
+  are fields the engine runs. A document that arrives never tells an agent what to do: code reads its
+  fields, and it is a way to pay beside the others, with its cost worked out on the reader's own facts.
+- **What leaves is written by code** (`lessons/document.py`) from those fields and three short ones a person
+  typed: the place, what to ask for, who shared it. A lesson that names a person or a thing of the household
+  can't be offered (V-21). What the person said when they learned it, the bill it was tried on, and what it
+  saved stay at home.
+- **What arrives is read strictly.** Kako writes the document again from the fields it read and refuses it if
+  the words differ. Search finds what reads alike and never says nothing fits, so code decides by place,
+  kind of bill, withdrawn or not, and one version only.
+- **Taking it back is safe to interrupt.** `sync_lessons` uploads the withdrawal before it deletes the
+  document, one worker per household at a time, and each step is owed until its link says it is done.
+- **What it doesn't protect against** is anyone who may write to the shared datapack: Meko decides who that
+  is, and Kako doesn't sign documents. They could add a lesson, a result or a withdrawal. A lesson still
+  needs a yes and is worked out by the engine, a result is a count of what people said, and a withdrawal
+  only makes a lesson stop counting.
+
 ## How Kako uses each part of Meko
 
 | Meko part | Kako's use | Where it shows |
@@ -521,7 +561,7 @@ real run's misses are the model's.
 | Decision traces | The conversation id is the trace id; every Meko call in the session is a span under it | "Open the trace on Meko Cloud" for each turn, on the plan screen and in "Show the working" (Meko Cloud's Observe for the demo) |
 | Memory | One sentence per approved fact, decision and preference, with Kako's ids in its metadata; replaced facts rewritten in the past tense. Sentences name people and things in full ("Mara Villanueva's take-home pay…"), because Meko's search boosts named entities. Meko's own extracted memories are candidates for dreaming | Specialists' context; the timeline |
 | Learning (promotion) | Dreaming reads Meko's Learnings and extracted memories, proposes, the household approves; a preference is promoted to collective memory, a decision record to shared knowledge | "Learned by dreaming from Session 3, approved by Mara on Oct 20, 2026" and "Shared with every agent in Meko" on the fact in the plan screen's why |
-| Knowledge base | Synthetic statements (CSV), planning rules and Philippine reference documents (Markdown) | Cited excerpts in the why panel |
+| Knowledge base | Synthetic statements (CSV), planning rules and Philippine reference documents (Markdown); in a datapack of its own, the lessons two people's Kakos share ("A lesson that crosses") | Cited excerpts in the why panel |
 | Artifacts | Each plan report | Download on the plan screen |
 | Postgres in the datapack (AMP) | The household's structured data, if the Phase 1 test passes; a scenario kept as an AMP branch (Should) | Architecture slide; what-if screen |
 | Self-learning (Context Gaps) | Built (Phase 4, task 6), on Meko Cloud only (local Meko has no self-learning tools). `selflearning_query_log` lists `context_search` queries that came back Mid or Low (best score under 0.75); Kako keeps each shortfall of coverage as a `context_gap` with a question written by code; an adult ties the proposal that answers it (one that writes a fact); once that is approved and upkeep has written its memory, `selflearning_verify` replays the search, and the outcome and the score after are kept. Kako's brief uses `context_search`, which is the only search the log counts. Each replay counts as one search, so it goes through the call counter, at most 5 a run | "Kako would like to know" card (Phase 5); before and after scores on the metrics page |
@@ -710,6 +750,9 @@ follows from it; the changes a turn proposed stay in their conversation, on the 
   as "Writing as" in a session. A yes writes exactly what the proposal names; a no writes nothing.
 - **Sharing** with every agent asks twice, because it can't be undone: "Share it", then "Yes, share it
   for good" (`confirm_promotion`). It is offered as soon as a habit or a preference is approved.
+- **A lesson for the family** ([A lesson that crosses](#a-lesson-that-crosses)) shows the page that would
+  leave, word for word, before the second yes. It goes to the family's shared datapack and can be taken
+  back, so the card says that and not "every agent".
 - **A habit that may be over** shows the habit with the later choices that went against it: "Yes, it's
   over" or "No, keep it".
 - **Already decided**: what was kept, ended, turned down or shared, by whom and when.
@@ -825,6 +868,7 @@ No API of its own.
 | Agents | `backend/src/kako/agents/` | `model_manager.py` (the only module that imports a model SDK: the Anthropic SDK for Claude, with Kako's own key, or the OpenAI SDK against Azure AI Foundry, signed in with Entra ID), the tool loop with its bounds and the step log, recorded responses, orchestrator, the four specialists, brief builder, tools, number check, prompts |
 | Dreaming | `backend/src/kako/dreaming/` | The job (`job.py`), extraction (`extract.py`), the claims and the checks and classification in code (`claims.py`, `classify.py`, pure), proposals; habits (`habits.py`, `seek.py`, `habit_store.py`) and promotion (`promotion.py`) |
 | Meko upkeep | `backend/src/kako/upkeep/` | Kako's own memory of each fact: the sentence (`sentences.py`) and the steps owed (`plan.py`), both pure; carrying them out as `kako:upkeep` (`sync.py`: after every approval, at the end of demo mode, `kako meko sync`); sharing what was approved for it, a promoted preference or a decision record (`promote.py`, `records.py`); V-13 (`check.py`, `kako meko check`) |
+| Lessons | `backend/src/kako/lessons/` and `backend/src/kako/db/lesson_store.py` (the writes) | A rule one person found and another can use: the lesson and V-21 (`model.py`), the documents that cross (`document.py`) and what happened to a lesson since (`kept.py`), all pure; finding, sharing, telling a result and withdrawing through the shared datapack (`share.py`, as `kako:lessons`); `kako lessons` (`commands.py`) |
 | Context Gaps | `backend/src/kako/gaps/` | Which weak searches to ask about and the question (`questions.py`, pure); collecting them from Meko's search log, tying an answer, dismissing, and replaying the search once the answer is in Meko (`store.py`); `kako gaps`, `/api/v1/gaps` |
 | Meko adapter | `backend/src/kako/meko/` | One interface for every Meko call, an MCP client implementation, an in-memory fake for unit tests, the call counter and quota guard |
 | Database | `backend/src/kako/db/` | SQLAlchemy 2 async models, repositories, Alembic migrations |

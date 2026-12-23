@@ -627,6 +627,14 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    The engine's part built Dec 23: `engine/ways.py` and `kako bill` (docs/data-model.md, "Ways to pay a
    bill", W-1 to W-3): one bill paid in different ways, what each costs, and the day each brings a goal.
    Tests: each way worked out by hand and the family's hospital bill (`test_engine_ways.py`).
+   The lesson's part built Dec 23: `lessons/`, `db/lesson_store.py`, migration 0013 and `kako lessons`
+   (docs/data-model.md, "Lessons", L-1 to L-5). Jun learns that the hospital takes an instalment note; the
+   engine sets it beside the bill Jun really paid; Jun reads the document exactly as it would leave and says
+   yes twice; Carlo's own Kako, with its own database and datapack, finds it by the place's name, and
+   `kako bill --at` puts it beside Carlo's other ways to pay. Carlo says it held, Jun sees it held 1 of 1,
+   and when Jun withdraws it Carlo's Kako stops counting on it and names the plans that used it. Tests: the
+   rules and the documents (`test_lessons.py`), and the whole story between two databases, on the fake and
+   on local Meko (`tests/integration/test_lessons.py`).
 6. **Turns that survive a crash (Jan 5).** Done when: a turn killed between model calls finishes without
    paying for the finished calls again.
 7. **Every plan tried, and one honest table (Jan 5 to 8).** Done when: the options Kako shows are set

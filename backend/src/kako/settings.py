@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     meko_datapack_id: str | None = Field(
         default=None, description="The datapack every Meko call names; unset uses the default one"
     )
+    # The datapack a family's separate Kakos have in common, for lessons only (docs/data-model.md,
+    # "Lessons"). Unset: lessons stay in the household.
+    meko_shared_datapack_id: str | None = None
     # Off: the API runs without Meko, as on a laptop with no Meko to reach (Windows has no local
     # Meko). A session is then kept in Kako only, a turn has no Meko search, an approval no Meko
     # upkeep, and Meko's own screens say Meko is off. Nothing else changes; the CLI has --no-meko.
@@ -165,6 +168,7 @@ class Settings(BaseSettings):
     @field_validator(
         "anthropic_api_key",
         "meko_datapack_id",
+        "meko_shared_datapack_id",
         "meko_langfuse_project_id",
         "recorded_responses",
         "documents_dir",

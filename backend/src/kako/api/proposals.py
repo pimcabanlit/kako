@@ -11,8 +11,9 @@
   An approval then offers what is now ready to share as pending promotions
   (`dreaming.promotion`). After the answer, Meko upkeep brings Meko in line with what was
   written and shares what was approved for sharing (`kako.upkeep`): a failure there never undoes
-  the approval. Once upkeep has written them, the searches of the Context Gaps answered by what was
-  approved are replayed (`kako.gaps`, Meko Cloud only).
+  the approval. A lesson approved for sharing goes to the family's shared datapack
+  (`kako.lessons`). Once upkeep has written them, the searches of the Context Gaps answered by
+  what was approved are replayed (`kako.gaps`, Meko Cloud only).
 - `POST /api/v1/proposals/reject` rejects pending proposals; nothing is written.
 
 Kako has no sign-in yet, so the person deciding is named in the request, and must be an adult of
@@ -55,9 +56,14 @@ from kako.facts.proposals import (
     PayloadError,
     decode_value,
     parse_fact,
+    parse_lesson,
     parse_promote,
 )
 from kako.health import safe_error
+from kako.lessons.document import LessonDoc, read
+from kako.lessons.model import lesson_of
+from kako.planning.lessons import headline
+from kako.planning.ways import terms_words
 
 DECISION = cast(Table, Decision.__table__)
 PERSON = cast(Table, Person.__table__)
@@ -183,8 +189,20 @@ def describe(view: ProposalView, entities: Sequence[EntityRow], facts: Sequence[
             return f"Life event ({payload['kind']}) on {day(occurs_on)}: {payload['description']}"
         if view.kind == "decision":
             return f"Decision: {payload['question']} Chosen: {payload['chosen']}"
+        if view.kind == "lesson":
+            told = parse_lesson(payload)
+            lesson = lesson_of(told)
+            whose = f"{told.shared_by}'s lesson" if told.shared_by else "the lesson"
+            return f"Keep {whose}: {headline(lesson)} ({terms_words(lesson.terms)})"
         if view.kind == "promote":
             target, row_id = parse_promote(payload)
+            if target == "lesson":
+                shared = read(view.evidence[0].quote) if view.evidence else None
+                about = shared.lesson.about if isinstance(shared, LessonDoc) else "a bill"
+                return (
+                    f"Share the lesson about {about} with the family (it can be withdrawn, but not "
+                    "unread)"
+                )
             if target == "fact":
                 fact = by_id.get(row_id)
                 what = f"{fact.attribute} = {fact_value(fact)}" if fact else "a preference"
@@ -357,6 +375,30 @@ async def _upkeep(services: Services, household_id: uuid.UUID) -> None:
         await _verify_gaps(services, household_id)
 
 
+async def _share_lessons(services: Services, household_id: uuid.UUID) -> None:
+    """After an approval: a lesson approved for sharing goes to the family's shared datapack
+    (`kako.lessons`). What can't be done now, `kako lessons sync` does later."""
+    from kako.db.meko_log import DbCallLog
+    from kako.lessons.share import MAX_CALLS, LessonsOff, lessons_owed, sync_lessons
+    from kako.meko.client import MekoError
+
+    if services.open_shared is None:
+        return
+    async with services.engine.connect() as conn:
+        if not any(o.kind != "check" for o in await lessons_owed(conn, household_id)):
+            return
+    try:
+        async with services.open_shared(DbCallLog(services.engine), MAX_CALLS) as meko:
+            if meko is None:
+                return
+            report = await sync_lessons(services.engine, meko, household_id, now=datetime.now(UTC))
+    except (MekoError, LessonsOff) as exc:
+        log.warning("Lessons weren't shared after an approval: %s", safe_error(exc))
+        return
+    for problem in report.problems:
+        log.warning("Lessons after an approval: %s", problem)
+
+
 async def _verify_gaps(services: Services, household_id: uuid.UUID) -> None:
     """After upkeep: replay the searches of the Context Gaps answered and now in Meko
     (`kako.gaps`). Only Meko Cloud serves the replay; elsewhere nothing changes."""
@@ -423,6 +465,7 @@ async def _decide(
         await _offer_promotions(services, household, now)
     if tasks is not None and any(not d.already for d in decided):
         tasks.add_task(_upkeep, services, household)
+        tasks.add_task(_share_lessons, services, household)
     return [
         DecidedOut(
             id=d.proposal_id, kind=d.kind, status=d.status, already=d.already, written=_written(d)

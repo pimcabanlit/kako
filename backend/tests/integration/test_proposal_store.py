@@ -298,10 +298,10 @@ async def test_promotion_waits_for_its_second_confirmation(house: House) -> None
     with pytest.raises(ProposalError, match="isn't this household's"):
         await h.propose("promote", promote_payload("fact", uuid.uuid4()), "promote/other")
     await h.conn.rollback()
-    with pytest.raises(ProposalError, match="names one fact_id or one decision_id"):
+    with pytest.raises(ProposalError, match="names one fact_id, one decision_id or one lesson_id"):
         await h.propose("promote", {"fact_id": str(h.old_salary), "x": 1}, "promote/two")
     await h.conn.rollback()
-    with pytest.raises(ProposalError, match="names one fact_id or one decision_id"):
+    with pytest.raises(ProposalError, match="names one fact_id, one decision_id or one lesson_id"):
         await h.propose("promote", {"plan_id": str(uuid.uuid4())}, "promote/plan")
     await h.conn.rollback()
 

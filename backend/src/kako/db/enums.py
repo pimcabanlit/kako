@@ -73,6 +73,7 @@ ENUMS: Final[dict[tuple[str, str], tuple[str, ...]]] = {
         "decision",
         "preference_pattern",
         "promote",
+        "lesson",
     ),
     ("proposal", "status"): ("pending", "approved", "rejected", "expired"),
     ("proposal_evidence", "kind"): (
@@ -83,7 +84,11 @@ ENUMS: Final[dict[tuple[str, str], tuple[str, ...]]] = {
         "fact",
         "decision",
         "worked_out",
+        "lesson",
     ),
+    ("lesson", "origin"): ("own", "received"),
+    ("lesson", "bill"): ("hospital", "school", "utility", "rent", "other"),
+    ("lesson_event", "kind"): ("tested", "used", "held", "failed", "withdrawn"),
     ("context_gap", "band_before"): ("mid", "low"),
     ("context_gap", "verify_outcome"): ("improved", "no_change", "worse", "no_baseline"),
     ("context_gap", "status"): ("open", "asked", "answered", "verified", "dismissed"),
@@ -95,6 +100,8 @@ ENUMS: Final[dict[tuple[str, str], tuple[str, ...]]] = {
         "proposal",
         "context_gap",
         "session",
+        "lesson",
+        "lesson_event",
     ),
     ("meko_link", "meko_kind"): (
         "memory",
