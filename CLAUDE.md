@@ -288,7 +288,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   goes when the worker dies (`hold`, `held`);
   `db/proposal_store.py` proposals and approvals: `propose` (pending, with evidence, V-09, once per
   idempotency key), `approve` (one or several in one transaction, each exactly its payload, once; again
-  changes nothing), `reject` and `list_proposals`;
+  changes nothing), `reject`, `expire` (code closes one that no longer holds) and `list_proposals`;
   `db/fact_store.py` records, replaces and retracts facts and reads snapshots, one transaction per
   write, each exactly what its proposal's payload names (only the seed loader calls
   `record_seed_fact`); `facts/` the pure fact rules (`attributes.py` the attribute catalog, `values.py`
@@ -438,7 +438,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `forgotten` marks one upkeep deleted); `habit_store.py` (habits against Postgres: the choices to read, only when
   one is new, each habit that held as a proposal, once, and an approved habit the later choices went against as a retraction, asked once); `months.py` (at the end of each run, a proposal
   to use the average of the real months where it would have missed by less, worked out in code with no
-  model, each month its evidence; the approval works it out again); and `promotion.py` (step 5 at the end of
+  model, each month its evidence; the approval works it out again; a question the months no longer ask
+  expires, `db/months_asked.py` reads them all); and `promotion.py` (step 5 at the end of
   each run and after each approval: `promote` proposals for an approved habit or a decision two
   sessions have held, once ever). `upkeep/` is Meko upkeep: `sentences.py` (a fact as one
   sentence, the past tense once replaced) and `plan.py` (the steps owed: add, rewrite, delete), both
@@ -531,7 +532,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `test_engine_months.py` the real months worked by hand (what was told by each month's first day, a number
   tried only on months after it, a change already agreed, the dates each way), `test_evals_months.py` the saved result is what the rule
   gives, and `tests/integration/test_months.py` a run proposing the average, its approval, a refusal kept, a
-  forged average refused and `kako months`;
+  question that keeps up with its months, a forged average refused and `kako months`;
   `test_money.py` the money screen on the demo household (the plan's lines on Dec 1, the split, each
   debt's schedule to the centavo with the rollover, standing, milestones, the plan before Dec 1,
   missing facts, a debt that never pays off, another household's facts never read, and seeded

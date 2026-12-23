@@ -4,8 +4,10 @@
 No model is asked. Code sets each real month beside what Kako held for it, and where the average of
 the months would have predicted unseen months better than the number held now, that average becomes
 a pending proposal: each month it rests on as evidence, and the words saying what was worked out.
-A person says yes or no like to any other proposal. One question at a time: nothing is proposed for
-a line while an earlier one waits, and after a no only once two more months are in.
+A person says yes or no like to any other proposal. One question about a line at a time, kept in
+step with its months: when a month is added or taken back, or the number held now changes, the one
+that waits expires and what the months say now is asked instead. After a no, or a yes that was taken
+back, the line is asked about again only once two more months are in.
 
 It runs at the end of each dreaming run, and with `kako months --propose`.
 """
@@ -24,16 +26,15 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.present import day, money
 from kako.db.fact_store import load_entities, load_facts
-from kako.db.models import Household, Proposal, ProposalEvidence
-from kako.db.proposal_store import WORKED_OUT, Evidence, propose
+from kako.db.models import Household
+from kako.db.months_asked import NO, Asked, asked_about_months
+from kako.db.proposal_store import WORKED_OUT, Evidence, expire, propose
 from kako.engine.dates import add_months
-from kako.engine.months import AMOUNT, Line, lines, month_after, months_named, worked_from
+from kako.engine.months import AMOUNT, Line, lines, month_after, worked_from
 from kako.facts.proposals import fact_payload, fact_target, idempotency_key
 from kako.facts.snapshot import Snapshot, take_snapshot
 
 HOUSEHOLD = cast(Table, Household.__table__)
-PROPOSAL = cast(Table, Proposal.__table__)
-EVIDENCE = cast(Table, ProposalEvidence.__table__)
 AFTER_A_NO: Final = 2  # more real months before the same line is asked about again
 
 
@@ -78,23 +79,16 @@ def _evidence(line: Line, starts: date) -> list[Evidence]:
     return [*each, Evidence(WORKED_OUT, worked_from(months[0].month, months[-1].month), said)]
 
 
-async def _asked(
-    conn: AsyncConnection, household_id: uuid.UUID, line: Line
-) -> tuple[str, date] | None:
-    """The last time the household was asked about this line's months: the proposal's status, and
-    the last month it rested on."""
-    rows = await conn.execute(
-        select(PROPOSAL.c.status, EVIDENCE.c.ref)
-        .join(EVIDENCE, EVIDENCE.c.proposal_id == PROPOSAL.c.id)
-        .where(
-            PROPOSAL.c.household_id == household_id,
-            PROPOSAL.c.payload["entity_id"].astext == str(line.entity_id),
-            PROPOSAL.c.payload["attribute"].astext == AMOUNT[line.kind],
-            EVIDENCE.c.kind == WORKED_OUT,
-        )
+def _still_asks(asked: Asked, found: Sequence[Line]) -> bool:
+    """Whether a question that waits is still the one the months ask: the same months, against the
+    number held now."""
+    return any(
+        line.why_not is None
+        and (line.entity_id, AMOUNT[line.kind]) == (asked.entity_id, asked.attribute)
+        and line.held.id == asked.replaces
+        and {m.actual_id for m in line.stands_for} == asked.months
+        for line in found
     )
-    found = [(status, named[1]) for status, ref in rows if (named := months_named(ref))]
-    return max(found, key=lambda f: f[1], default=None)
 
 
 async def look_at_months(
@@ -117,22 +111,31 @@ async def propose_from_months(
     dream_run_id: uuid.UUID | None = None,
 ) -> list[Looked]:
     """A pending proposal for each line whose months are the better guide, from the first month that
-    starts on or after `on`. The same months are never asked about twice."""
+    starts on or after `on`. A question that waits and no longer says what the months say expires
+    first."""
+    # One look at a time, and no approval between reading the questions and asking a new one.
+    await conn.execute(
+        select(HOUSEHOLD.c.id).where(HOUSEHOLD.c.id == household_id).with_for_update()
+    )
     _, found = await look_at_months(conn, household_id, on, now)
     starts = month_after(on)
+    asked = await asked_about_months(conn, household_id)
+    stale = [a.proposal_id for a in asked if a.standing == "pending" and not _still_asks(a, found)]
+    if stale:
+        await expire(conn, stale, at=now)
     made: list[Looked] = []
     for line in found:
         if line.why_not is not None or line.average is None:
             continue
-        last = line.stands_for[-1].month
-        asked = await _asked(conn, household_id, line)
-        if asked is not None and asked[0] == "pending":
+        attribute = AMOUNT[line.kind]
+        before = [a for a in asked if (a.entity_id, a.attribute) == (line.entity_id, attribute)]
+        if any(a.standing == "pending" and a.proposal_id not in stale for a in before):
             made.append(Looked(line, "waiting"))
             continue
-        if asked is not None and asked[0] != "approved" and last < add_months(asked[1], AFTER_A_NO):
+        noes = [a.last for a in before if a.standing in NO]
+        if noes and line.stands_for[-1].month < add_months(max(noes), AFTER_A_NO):
             made.append(Looked(line, "refused_lately"))
             continue
-        attribute = AMOUNT[line.kind]
         proposed = await propose(
             conn,
             household_id=household_id,
@@ -145,8 +148,9 @@ async def propose_from_months(
                 replaces=line.held.id,
             ),
             explanation=explanation(line),
+            # Its place in the line's own count of questions: each is asked once.
             idempotency_key=idempotency_key(
-                f"months:{household_id}:{last:%Y-%m}",
+                f"months:{household_id}:{len(before) + 1}",
                 "replace_fact",
                 fact_target(line.entity_id, attribute, starts),
             ),

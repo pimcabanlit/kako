@@ -10,6 +10,7 @@ from datetime import date, timedelta
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from kako.agents.ask import LOCAL_PREFIX
@@ -19,6 +20,7 @@ from kako.db.fact_store import (
     load_facts,
     record_fact,
     record_seed_fact,
+    replace_fact,
     retract_fact,
     validate_household,
 )
@@ -166,24 +168,91 @@ async def test_after_a_no_the_same_line_is_asked_about_only_two_months_later(
         assert all(f.source_kind != "months" for f in facts)
 
 
+async def _status(conn: AsyncConnection, proposal_id: uuid.UUID | None) -> str:
+    row = await _one(conn, "SELECT status FROM proposal WHERE id = :p", p=proposal_id)
+    return row.status  # type: ignore[attr-defined, no-any-return]
+
+
+async def _take_back(m: Months, fact_id: uuid.UUID, on: str) -> None:
+    why = "That statement was another card's"
+    approved = await m.house.approve_retract(fact_id, why)
+    await retract_fact(m.conn, fact_id, reason=why, proposal_id=approved, retracted_at=at(on))
+
+
 async def test_a_month_taken_back_takes_its_average_with_it(migrated: AsyncEngine) -> None:
     async with migrated.connect() as conn:
+        m = await Months.build(conn, 23_000_00, 24_000_00, 22_600_00, 23_400_00)
+        [(_, first)] = await m.look(date(2026, 9, 1))
+        assert first is not None
+        await _take_back(m, m.real[1], "2026-09-02")
+        with pytest.raises(ProposalError, match="no longer held as true; Kako works it out again"):
+            await approve(conn, [first], person_id=m.house.ana, decided_at=at("2026-09-03"))
+        assert await _status(conn, first) == "pending"
+        # Nobody said no: the next look closes it and asks what the three months left say.
+        [(outcome, second)] = await m.look(date(2026, 9, 4))
+        assert (outcome, await _status(conn, first)) == ("proposed", "expired")
+        assert second is not None
+        await approve(conn, [second], person_id=m.house.ana, decided_at=at("2026-09-05"))
+        [learned] = [f for f in await load_facts(conn, m.house.id) if f.source_kind == "months"]
+        assert learned.value_money == 23_000_00
+
+
+async def test_a_question_keeps_up_with_the_months_and_the_number(migrated: AsyncEngine) -> None:
+    async with migrated.connect() as conn:
         m = await Months.build(conn, 23_000_00, 24_000_00, 22_600_00)
-        [(_, proposal_id)] = await m.look(AUG_1)
-        assert proposal_id is not None
-        await retract_fact(
-            conn,
-            m.real[1],
-            reason="June's statement was another card's",
-            proposal_id=await m.house.approve_retract(
-                m.real[1], "June's statement was another card's"
-            ),
-            retracted_at=at("2026-08-02"),
+        [(_, first)] = await m.look(AUG_1)
+        await m.add(23_600_00)  # another month is in, so the average is another one
+        [(outcome, second)] = await m.look(date(2026, 9, 1))
+        assert outcome == "proposed"
+        assert (await _status(conn, first), await _status(conn, second)) == ("expired", "pending")
+        assert await m.look(date(2026, 9, 1)) == [("waiting", None)]
+
+        # The household says its own new number: there is nothing left to ask.
+        held = next(
+            f for f in await load_facts(conn, m.house.id) if f.attribute == "expense.monthly_amount"
         )
-        with pytest.raises(ProposalError, match="no longer held as true: look at the months again"):
-            await approve(conn, [proposal_id], person_id=m.house.ana, decided_at=at("2026-08-03"))
-        row = await _one(conn, "SELECT status FROM proposal WHERE id = :p", p=proposal_id)
-        assert row.status == "pending"  # type: ignore[attr-defined]
+        new = m.house.new(
+            "expense.monthly_amount", 23_500_00, "2026-09-01", entity_id=m.food,
+            source_kind="session", source_ref="s:t1",
+        )  # fmt: skip
+        await replace_fact(
+            conn, held.id, new, proposal_id=await m.house.approve(new, held.id),
+            recorded_at=at("2026-09-02"),
+        )  # fmt: skip
+        assert await m.look(date(2026, 9, 3)) == []
+        assert await _status(conn, second) == "expired"
+
+
+async def test_an_average_taken_back_is_a_no(migrated: AsyncEngine) -> None:
+    async with migrated.connect() as conn:
+        m = await Months.build(conn, 23_000_00, 24_000_00, 22_600_00)
+        [(_, first)] = await m.look(AUG_1)
+        assert first is not None
+        await approve(conn, [first], person_id=m.house.ana, decided_at=at("2026-08-02"))
+        [learned] = [f for f in await load_facts(conn, m.house.id) if f.source_kind == "months"]
+        await _take_back(m, learned.id, "2026-08-03")
+        assert await m.look(date(2026, 8, 4)) == [("refused_lately", None)]
+        # Not even when one of its months is corrected and the average is another one.
+        await _take_back(m, m.real[0], "2026-08-05")
+        await m.add(23_600_00)
+        assert await m.look(date(2026, 9, 1)) == [("refused_lately", None)]
+        await m.add(23_300_00)
+        [(outcome, second)] = await m.look(date(2026, 10, 1))
+        assert (outcome, second != first) == ("proposed", True)
+
+
+async def test_what_a_proposal_rests_on_never_changes(migrated: AsyncEngine) -> None:
+    async with migrated.connect() as conn:
+        m = await Months.build(conn, 23_000_00, 24_000_00, 22_600_00)
+        await m.look(AUG_1)
+        await conn.commit()
+        for change in (
+            "UPDATE proposal_evidence SET kind = 'turn'",
+            "DELETE FROM proposal_evidence",
+        ):
+            with pytest.raises(DBAPIError, match="kako_never_"):
+                await conn.execute(text(change))
+            await conn.rollback()
 
 
 async def test_a_worked_out_number_is_worked_out_again_before_it_is_kept(

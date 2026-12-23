@@ -339,8 +339,8 @@ async def _check_worked_out(
     )
     if len(rows) != len(named):
         raise ProposalError(
-            "a real month this was worked out from is no longer held as true: look at the months "
-            "again"
+            "a real month this was worked out from is no longer held as true; Kako works it out "
+            "again when it next looks at the months"
         )
     days = [r.valid_from for r in rows]
     if shown[0].ref != worked_from(min(days), max(days)):
@@ -790,6 +790,20 @@ async def reject(
             )
             results.append(Decided(row["id"], row["kind"], "rejected", False))
     return results
+
+
+async def expire(conn: AsyncConnection, proposal_ids: Sequence[uuid.UUID], *, at: datetime) -> None:
+    """Pending proposals that no longer say what they were made from, closed by code: nothing is
+    written, and nobody said no. One decided in the meantime stays as it was decided."""
+    if at.tzinfo is None:
+        raise ProposalError("at must carry its time zone (UTC)")
+    async with _atomic(conn):
+        _, rows = await _locked(conn, proposal_ids)
+        await conn.execute(
+            update(PROPOSAL)
+            .where(PROPOSAL.c.id.in_([r["id"] for r in rows]), PROPOSAL.c.status == "pending")
+            .values(status="expired", decided_at=at)
+        )
 
 
 # --- Reading --------------------------------------------------------------------------------
