@@ -113,6 +113,11 @@ export const api = {
       method: "POST",
       json: personId ? { message, person_id: personId } : { message },
     }),
+  finishTurn: (sessionId: string, seed: string) =>
+    call<TurnAnswer>(
+      `/sessions/${encodeURIComponent(sessionId)}/turns/${encodeURIComponent(seed)}/finish`,
+      { method: "POST" },
+    ),
   endSession: (sessionId: string) =>
     call<{ dream_status: string }>(
       `/sessions/${encodeURIComponent(sessionId)}/end`,

@@ -19,8 +19,8 @@ import {
 import { Sidebar, SidebarRail } from "@/components/sidebar";
 import { SIDEBAR_ID } from "@/components/sidebar-toggle";
 import { api, ApiError } from "@/lib/api";
-import { landed, mayHaveLanded } from "@/lib/turns";
-import type { Household, Proposal, SessionSummary } from "@/lib/types";
+import { type Landed, mayHaveLanded, whatBecameOf } from "@/lib/turns";
+import type { Household, Proposal, SessionSummary, StoppedTurn, TurnAnswer } from "@/lib/types";
 
 export type Loaded<T> =
   | { kind: "loading" }
@@ -35,6 +35,8 @@ export type PendingTurn = {
   status: "running" | "done" | "failed";
   seed?: string;
   error?: string;
+  /** Running, but nobody answers for Kako: it stopped, or it can't be reached. */
+  away?: boolean;
 };
 
 type Shell = {
@@ -52,6 +54,8 @@ type Shell = {
   turnsVersion: number;
   sendTurn: (sessionId: string, message: string) => Promise<void>;
   retryTurn: () => void;
+  /** Finish a turn that stopped partway: what it had finished isn't asked again. */
+  finishTurn: (sessionId: string, stopped: StoppedTurn) => Promise<void>;
   dismissTurn: () => void;
   noteChange: () => void;
   openDrawer: () => void;
@@ -78,23 +82,6 @@ async function seedsOf(sessionId: string): Promise<string[] | null> {
   } catch {
     return null; // the turn's own request will say what is wrong
   }
-}
-
-/** The seed of the turn if the backend kept it after all, waiting while it still runs. */
-async function keptAnyway(turn: PendingTurn, before: string[]): Promise<string | null> {
-  for (let i = 0; i < LANDED_POLLS; i++) {
-    let now;
-    try {
-      now = await api.turns(turn.sessionId);
-    } catch {
-      return null;
-    }
-    const found = landed(before, now, turn.message);
-    if (found.kind === "kept") return found.seed;
-    if (found.kind === "lost") return null;
-    await new Promise((resolve) => setTimeout(resolve, LANDED_POLL_MS));
-  }
-  return null;
 }
 
 function errorMessage(error: unknown, fallback: string): string {
@@ -162,43 +149,64 @@ export function AppShell({ children }: { children: ReactNode }) {
     reloadProposals();
   }, [reloadSessions, reloadProposals]);
 
+  /** The one turn that can run at a time: `ask` sends it, and its end is found out whatever
+   * happens to the connection, or to Kako. */
   const run = useCallback(
-    async (turn: PendingTurn) => {
-      setPending({ ...turn, status: "running", error: undefined });
+    async (turn: PendingTurn, ask: () => Promise<TurnAnswer>) => {
+      const sent: PendingTurn = { ...turn, status: "running", error: undefined, away: false };
+      setPending(sent);
       const before = await seedsOf(turn.sessionId);
       try {
-        const answer = await api.takeTurn(turn.sessionId, turn.message, turn.saidBy);
+        const answer = await ask();
         // Held until the session's screen has read the kept turn, so the answer never blinks.
-        setPending({ ...turn, status: "done", seed: answer.seed });
+        setPending({ ...sent, status: "done", seed: answer.seed });
       } catch (error) {
-        // The connection may have ended before a long turn did: look before calling it failed.
-        const seed =
+        // The connection may have ended before a long turn did, and Kako may have stopped partway
+        // through it: look before calling it failed.
+        const became: Landed =
           before && error instanceof ApiError && mayHaveLanded(error.status)
-            ? await keptAnyway(turn, before)
-            : null;
-        setPending(
-          seed
-            ? { ...turn, status: "done", seed }
-            : {
-                ...turn,
-                status: "failed",
-                error: errorMessage(error, "The turn stopped before Kako could answer."),
-              },
-        );
+            ? await whatBecameOf(error.status, before, turn.message, {
+                read: () => api.turns(turn.sessionId),
+                wait: () => new Promise((resolve) => setTimeout(resolve, LANDED_POLL_MS)),
+                onAway: (away) => setPending({ ...sent, away }),
+                polls: LANDED_POLLS,
+              })
+            : { kind: "lost" };
+        if (became.kind === "kept") setPending({ ...sent, status: "done", seed: became.seed });
+        else if (became.kind === "stopped") setPending(null); // the session's screen offers it
+        else
+          setPending({
+            ...sent,
+            status: "failed",
+            error: errorMessage(error, "The turn stopped before Kako could answer."),
+          });
       }
       noteChange();
     },
     [noteChange],
   );
 
+  const send = useCallback(
+    (turn: PendingTurn) =>
+      run(turn, () => api.takeTurn(turn.sessionId, turn.message, turn.saidBy)),
+    [run],
+  );
   const sendTurn = useCallback(
     (sessionId: string, message: string) =>
-      run({ sessionId, message, saidBy: speakerId, status: "running" }),
-    [run, speakerId],
+      send({ sessionId, message, saidBy: speakerId, status: "running" }),
+    [send, speakerId],
   );
   const retryTurn = useCallback(() => {
-    if (pending && pending.status === "failed") void run(pending);
-  }, [pending, run]);
+    if (pending && pending.status === "failed") void send(pending);
+  }, [pending, send]);
+  const finishTurn = useCallback(
+    (sessionId: string, stopped: StoppedTurn) =>
+      run(
+        { sessionId, message: stopped.message, saidBy: stopped.said_by, status: "running" },
+        () => api.finishTurn(sessionId, stopped.seed),
+      ),
+    [run],
+  );
   const dismissTurn = useCallback(() => setPending(null), []);
 
   // The drawer closes on Escape, as a dialog does.
@@ -224,6 +232,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     turnsVersion,
     sendTurn,
     retryTurn,
+    finishTurn,
     dismissTurn,
     noteChange,
     openDrawer: () => setDrawer(true),

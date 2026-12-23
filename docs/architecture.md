@@ -90,8 +90,10 @@ flowchart LR
 
 ## How one planning turn flows
 
-1. **The household writes** in the session screen. The API appends the turn to the session's Meko
-   conversation when the answer is ready (step 8), with a stable seed so a retry stores it once.
+1. **The household writes** in the session screen. The turn is written down before anything is asked
+   (`turn_run`), so one whose process dies is finished later ("Turns that survive a crash"). The API
+   appends the turn to the session's Meko conversation when the answer is ready (step 8), with a stable
+   seed so a retry stores it once.
 2. **Snapshot and figures.** The fact store builds the snapshot for the household's date. If its hash
    differs from the last calculation run, the engine computes a new run; otherwise the last run is
    reused. The engine is pure: same snapshot in, same figures out.
@@ -103,8 +105,8 @@ flowchart LR
    as the new message. From the second turn on, the brief also carries **this session's state** and
    **recaps of the household's earlier sessions**, both kept by code from Postgres so they hold with
    Meko on or off (see "The conversation"). Kako's earlier replies are data like any other words, and
-   their figures are not cited: agents cite today's from the tools.
-   sees the decisions, proposals and life events as Kako knew them then. Specialists start from this brief instead of searching
+   their figures are not cited: agents cite today's from the tools. A turn as known at a time (demo
+   mode, the test set) sees the decisions, proposals and life events as Kako knew them then. Specialists start from this brief instead of searching
    on their own, which keeps the answer grounded and the Meko call count low. Agents see stable refs, never
    database ids (`debt:credit-card`, `figure:debt.payoff_months@debt:credit-card`, `M1` for a
    memory), so a recorded turn replays anywhere. Approved preferences come from the fact store, with
@@ -160,10 +162,11 @@ flowchart LR
    from the proposal's citations; the reply, the options and the reason may not. It runs inside the final tools (`submit_answer`, `submit_proposal`): a
    failure is sent back once with the mismatch named; if it fails again, the text is shown with the
    unmatched numbers flagged, never silently. Every check is a `number_check` row, against the turn's
-   run, which is stored before the agents start.
+   run, stored together with the answer.
 8. **Recorded.** The agents' tools write nothing: each what-if runs in memory, and is kept with the
    turn as a `scenario`, its `plan.allocation` overrides and its run, which the `agent_step` that ran
-   it then names (a turn that fails leaves no scenario). A turn that offers options or finds a conflict proposes a
+   it then names (a turn that fails leaves no scenario). The run, the what-ifs, the plan and the checks
+   are written in one transaction, so a crash leaves all of them or none. A turn that offers options or finds a conflict proposes a
    plan (`db/plan_store.py`, one transaction): the reply is its summary, each option's allocations are
    its recommendations with the option's sources (a figure of the run that showed it, and a fact,
    decision, memory, document or the household's words), and each conflict is a `reconciliation` row.
@@ -334,6 +337,73 @@ scored in code on what the orchestrator was sent (the writer, every earlier turn
 question, the options) and on the answer (files nothing or the right change, words it must and must
 not use, how many options). A 60-turn scripted case checks that turn 55 reaches turn 3 through
 `read_turns`.
+
+## Turns that survive a crash
+
+A turn takes a minute or more and several paid model calls, and the process it runs in can die at any
+moment: a laptop sleeps, the backend restarts, the machine runs out of memory. Kako writes down what a
+turn has done as it goes, so the turn is finished rather than lost, and what it had already paid for
+isn't bought again (Phase 5c, task 6).
+
+**The steps.** Each one can be taken again after a crash:
+
+1. **Written down.** Before anything is asked, the message is a `turn_run` row: who wrote it, the seed,
+   the date Kako answers from. The worker holds a Postgres lock named after the session (`db/hold.py`),
+   so two processes never answer in one session, and the lock goes when the process dies.
+2. **Answered.** The agents run as in "How one planning turn flows". Everything the turn hears from
+   outside Postgres goes into its journal (`turn_call`) as it comes: each model reply, the brief's Meko
+   search and a specialist's, and the family's lessons.
+3. **Sealed.** Once the answer is decided, everything it writes goes in together, in one transaction: the
+   calculation run, the what-ifs, the plan, the proposed changes, the number checks, and the answer as it
+   will be shown. The journal's rows for the turn are deleted. From here every attempt gives the
+   household this answer, and no model is asked again.
+4. **Told to Meko.** The turn goes to the session's Meko conversation under its seed, so telling it twice
+   keeps it once.
+5. **Kept.** `session_turn` is written and the `turn_run` row says `kept`, in one transaction.
+
+**The next attempt runs the same code from the top.** There is no saved position to restore. A request
+that is the same, by its call's key and its SHA-256, is answered from the journal; anything else goes
+out. So a reply is never given to a question it didn't answer: if somebody approved a new salary while
+the turn was down, the brief differs, and the models are asked afresh on today's facts.
+
+**No money goes unseen.** A model call is written to the journal before it is sent, with the most it
+could cost, and its reply is saved in the same transaction as its `llm_call` row. A call that was out
+when the process died may have been billed with nobody there to read the bill, so it is logged once at
+that worst case, and it counts toward the daily cap. It is asked again; the calls that had finished are
+not. An answer's cost line says how many calls its last attempt was given back. The token budget
+(`KAKO_TURN_TOKEN_BUDGET`) is per attempt: replies given back count toward it, a call lost with an
+earlier attempt doesn't. The daily cap counts them all.
+
+**A worker taken for dead can wake up.** Each write of an answer or of a turn's end, and each new model
+call, first checks that its attempt is still the turn's latest. A worker that lost its turn writes no
+answer and buys nothing more. A reply it was already waiting for is still logged with its cost.
+
+**Who finishes a turn** (`agents/pick_up.py`):
+
+- **Kako, when it starts.** It looks for turns whose process died and finishes those somebody is likely
+  still waiting for: asked in the last hour, fewer than 3 attempts, the session not ended.
+- **A person.** The session screen shows a turn that stopped, why, and what it has finished, with "Finish
+  this answer" (`POST /sessions/{id}/turns/{seed}/finish`). `kako turns list` and `kako turns finish` do
+  the same from the command line.
+- **Either one, only the way the turn was begun.** A turn begun from a recording is refused by a Kako
+  that asks live models, so it never starts spending. A turn begun on live models is refused by a Kako
+  that replays a recording, so the replies it paid for aren't thrown away over the one the recording
+  lacks. An answer that is already sealed asks no model, so either Kako keeps it.
+- **Nobody, when it can't be finished.** A turn that went over its token budget or broke a rule in code is
+  `failed` and says why. So is one the household moved on from by sending another message; if its answer
+  was already sealed, that answer is kept first.
+
+**What was tested** (`tests/integration/test_crash.py`, with a scripted model). One turn commits to
+Postgres 24 times. The test refuses each of those commits in turn, as if the process died there, and
+picks the turn up: every time the answer is the one an undisturbed turn gives, everything it writes is
+there once, and no finished call is asked again. Then the real thing: a worker process on Postgres and
+local Meko is killed with `kill -9` while a model thinks, and Kako, started again, finishes the turn by
+itself with one call to make and five it was given back.
+
+**What it doesn't cover.** A call that was out at the moment of the crash is made again, which is why
+its first try is counted. Dreaming has its own way of being finished (`dream_run.attempts`, "How
+dreaming works"), with no journal: a run that dies asks its models again. The agent test set's turns are
+written down too, but a stopped one is run again rather than finished.
 
 ## How a life event replans
 
@@ -652,6 +722,11 @@ new to learn about where things are:
   the screen reads the session again before it says the turn failed: a turn kept since it was
   sent, with the same words, is shown as answered, one still running is waited for, and only then
   is the error shown (`web/src/lib/turns.ts`). "Try again" never sends a turn that was kept.
+- **A turn Kako stopped on** ("Turns that survive a crash"). While the backend is away the working says
+  "Kako isn't answering right now, when it is back it goes on from where it was", keeps the steps it had,
+  and waits. A turn that can be finished shows on a gold card: why it stopped, how many finished model
+  calls won't be made again, and "Finish this answer". It is there after a reload and on another device,
+  and sending a new message leaves it. An answer that was finished this way says so in its cost line.
 - **The composer**: Enter sends, Shift+Enter starts a new line, "Writing as" picks Mara, Jun or Lia,
   and nothing under it (Pim, Nov 25): "Synthetic data. Not financial advice." sits at the foot of
   the money, plan, timeline, decisions and metrics screens and on the system check, and the
@@ -941,12 +1016,12 @@ No API of its own.
 | Component | Where | What it does |
 | --- | --- | --- |
 | Web app | `web/` | Next.js App Router, TypeScript strict, Tailwind and Lucide icons (shadcn/ui once its registry is reachable). Rewrites `/api/v1/*` to the backend. Never sees database rows, only response schemas. Until there is sign-in it listens on loopback only and refuses any Host but `localhost`, `127.0.0.1` or `[::1]` (`src/proxy.ts`): the rewrite reaches the backend with the backend's own Host, so without this a rebound name could reach the backend through the web app. Only the pictures in `public/` (the swirl art, the mark) are served on any Host, each by its exact path (a list in `src/lib/hosts.ts`, held to the folder by its test): Next.js's image optimizer reads it with a request of its own that carries no Host, and the files are the public repo's own. Laid out like the chat apps people already know (ChatGPT, Claude, Gemini): the sessions down the left (a drawer on a phone), the conversation in the middle, the composer at the bottom with who is writing in it. Built: the session screen (Phase 5, task 1), the plan screen (task 2), the timeline and decisions screens (task 3), the metrics screen (task 4), the money screen (Phase 5a, item 4), the documentation screen (item 7) and the date screen (Phase 5c, task 5), see their sections above |
-| API | `backend/src/kako/api/` | FastAPI routes under `/api/v1`: sessions and turns (built: `GET /sessions`, `POST /sessions`, `GET /sessions/{id}`, `GET /sessions/{id}/turns`, `POST /sessions/{id}/turns`, `GET /sessions/{id}/trace`; one turn at a time; until there is sign-in, `kako api` listens on loopback only and the app refuses any other Host header, which stops DNS rebinding), proposals and approvals (built: `GET /proposals`, `POST /proposals/approve`, `POST /proposals/reject`, JSON only, the deciding adult named in the request until there is sign-in), the household and its people (built: `GET /household`, adults first), Context Gaps (built: `GET /gaps`, `POST /gaps/sync`, `POST /gaps/{id}/answer`, `POST /gaps/{id}/dismiss`, JSON only), plans and their why (built: `GET /plans`, newest version first, and `GET /plans/{id}`: the options, each one's why down to the facts with where each came from, the number check's matches, the turn's Meko calls and trace link, and what changed against the last plan or decision, with the decisions to revisit; `GET /plans/{id}/compare`: each option beside today's plan, the turn's own snapshot taken again, with what each reaches, what it changes and its months one by one, 409 when that snapshot can't be taken again exactly; read-only, the household's rows only), the timeline and decisions (built: `GET /timeline`, what happened newest first with who approved or decided each and each thing's values over time with their windows and states, and `GET /decisions`, every decision with its options, the facts it rests on (each with what it is about: its thing, kind and words) and what to revisit; read-only, the household's rows only), metrics (built: `GET /metrics`, every figure worked out in code from stored rows and saved results, a saved result that can't be read reported on its own; `GET /metrics/meko`, Meko's `datapack_metrics` with the brief against it; read-only, the household's rows only), the money screen (built: `GET /money`, where the money stands on the household's date: M-1 to M-6 with the headline figures, 13th-month pay, changes ahead and the decisions in force; read-only, the household's rows only), the date screen (built: `GET /date`, the day a goal that waits is reached, D-1 to D-5; read-only, the household's rows only), the bill screen (built: `POST /bill`, one bill each way it can be paid, W-1 to W-3, saving nothing; `POST /bill/choose`, the way an adult chose as a decision, W-4; `GET /lessons` with what happened to each and what rests on it, `POST /lessons`, `/lessons/find`, `/lessons/keep`, `/lessons/check`, and for one lesson `/test`, `/went` and `/withdraw`; JSON only, the deciding adult named in the request), what-ifs |
+| API | `backend/src/kako/api/` | FastAPI routes under `/api/v1`: sessions and turns (built: `GET /sessions`, `POST /sessions`, `GET /sessions/{id}`, `GET /sessions/{id}/turns`, `POST /sessions/{id}/turns`, `POST /sessions/{id}/turns/{seed}/finish`, `GET /sessions/{id}/trace`; one turn at a time; until there is sign-in, `kako api` listens on loopback only and the app refuses any other Host header, which stops DNS rebinding), proposals and approvals (built: `GET /proposals`, `POST /proposals/approve`, `POST /proposals/reject`, JSON only, the deciding adult named in the request until there is sign-in), the household and its people (built: `GET /household`, adults first), Context Gaps (built: `GET /gaps`, `POST /gaps/sync`, `POST /gaps/{id}/answer`, `POST /gaps/{id}/dismiss`, JSON only), plans and their why (built: `GET /plans`, newest version first, and `GET /plans/{id}`: the options, each one's why down to the facts with where each came from, the number check's matches, the turn's Meko calls and trace link, and what changed against the last plan or decision, with the decisions to revisit; `GET /plans/{id}/compare`: each option beside today's plan, the turn's own snapshot taken again, with what each reaches, what it changes and its months one by one, 409 when that snapshot can't be taken again exactly; read-only, the household's rows only), the timeline and decisions (built: `GET /timeline`, what happened newest first with who approved or decided each and each thing's values over time with their windows and states, and `GET /decisions`, every decision with its options, the facts it rests on (each with what it is about: its thing, kind and words) and what to revisit; read-only, the household's rows only), metrics (built: `GET /metrics`, every figure worked out in code from stored rows and saved results, a saved result that can't be read reported on its own; `GET /metrics/meko`, Meko's `datapack_metrics` with the brief against it; read-only, the household's rows only), the money screen (built: `GET /money`, where the money stands on the household's date: M-1 to M-6 with the headline figures, 13th-month pay, changes ahead and the decisions in force; read-only, the household's rows only), the date screen (built: `GET /date`, the day a goal that waits is reached, D-1 to D-5; read-only, the household's rows only), the bill screen (built: `POST /bill`, one bill each way it can be paid, W-1 to W-3, saving nothing; `POST /bill/choose`, the way an adult chose as a decision, W-4; `GET /lessons` with what happened to each and what rests on it, `POST /lessons`, `/lessons/find`, `/lessons/keep`, `/lessons/check`, and for one lesson `/test`, `/went` and `/withdraw`; JSON only, the deciding adult named in the request), what-ifs |
 | Engine | `backend/src/kako/engine/` | Pure functions from a snapshot (and optional hypothetical allocations or overrides) to figures, each citing the facts and figures it read, the household month by month to the month a goal that waits is reached (`path.py`), what moved that month (`looks.py`), and the diff between two runs (F-DIFF-1, with the decisions to revisit). No database, network, clock or randomness; `tests/test_purity.py` enforces it |
 | Fact store | `backend/src/kako/facts/` (pure rules) and `backend/src/kako/db/fact_store.py` (the writes) | The attribute catalog, snapshots (`on`, `known_at`), the validation rules, replace and retract, what an event touches |
 | Planning | `backend/src/kako/planning/` | Plans, recommendations and sources, reconciliation rules (`reconcile.py`, pure like the engine), diff, what-ifs |
 | Decisions | `backend/src/kako/decisions/` (pure) and `backend/src/kako/db/proposal_store.py` (the writes) | The fixed list of option tags, the facts a decision rests on (`assumptions.py`), which side of a preference each option takes (`sides.py`), accepting an option of a plan (`db/accept_store.py`), and decision records written on approval with their options and assumptions; "to revisit" is F-DIFF-1 |
-| Agents | `backend/src/kako/agents/` | `model_manager.py` (the only module that imports a model SDK: the Anthropic SDK for Claude, with Kako's own key, or the OpenAI SDK against Azure AI Foundry, signed in with Entra ID), the tool loop with its bounds and the step log, recorded responses, orchestrator, the four specialists, brief builder, tools, number check, prompts |
+| Agents | `backend/src/kako/agents/` | `model_manager.py` (the only module that imports a model SDK: the Anthropic SDK for Claude, with Kako's own key, or the OpenAI SDK against Azure AI Foundry, signed in with Entra ID), the tool loop with its bounds and the step log, recorded responses, orchestrator, the four specialists, brief builder, tools, number check, prompts; what an unfinished turn has been told (`journal.py`, `remembered.py`, kept by `db/turn_journal.py`) and finishing it (`pick_up.py`, `kako turns`) |
 | Dreaming | `backend/src/kako/dreaming/` | The job (`job.py`), extraction (`extract.py`), the claims and the checks and classification in code (`claims.py`, `classify.py`, pure), proposals; habits (`habits.py`, `seek.py`, `habit_store.py`) and promotion (`promotion.py`) |
 | Meko upkeep | `backend/src/kako/upkeep/` | Kako's own memory of each fact: the sentence (`sentences.py`) and the steps owed (`plan.py`), both pure; carrying them out as `kako:upkeep` (`sync.py`: after every approval, at the end of demo mode, `kako meko sync`); sharing what was approved for it, a promoted preference or a decision record (`promote.py`, `records.py`); V-13 (`check.py`, `kako meko check`) |
 | Lessons | `backend/src/kako/lessons/` and `backend/src/kako/db/lesson_store.py` (the writes) | A rule one person found and another can use: the lesson and V-21 (`model.py`), the documents that cross (`document.py`) and what happened to a lesson since (`kept.py`), all pure; finding, sharing, telling a result and withdrawing through the shared datapack (`share.py`, as `kako:lessons`); `kako lessons` (`commands.py`) |
@@ -1114,7 +1189,7 @@ not queried. A kept scenario branch is a record, not a second database.
 | A person decides | Every fact, event, decision, preference and promotion starts as a proposal, with its evidence; every number in it must be in its quotes (V-09). Only an adult of the household approves; an approval writes exactly what was proposed, once, and approving again changes nothing (`db/proposal_store.py`). A database trigger keeps a decided proposal from changing and refuses a decision or life event without its approved proposal (migration 0005). Promotion asks twice because it can't be undone |
 | Traceable advice | Every recommendation has a figure source and a non-figure source (V-11), and its Meko turn, which names the prompt versions the turn ran with (`kako_prompts`; each call's are in `llm_call.prompts`) |
 | Prompt injection | Session text, memories and documents are passed as data; agents have read tools and `propose_*` tools only; nothing an agent says can write without approval |
-| Spend and quota | Token budget per turn (`KAKO_TURN_TOKEN_BUDGET`) and a daily cap (`KAKO_DAILY_SPEND_CAP_USD`), both checked in the model manager before each call, with at most `KAKO_MODEL_MAX_RETRIES` retries and every attempt in `llm_call`; an Azure budget with email alerts on Kako's own resource group; a Meko call counter with a ceiling per environment, so rehearsals can't use up the Free tier's lifetime allowances |
+| Spend and quota | Token budget per turn (`KAKO_TURN_TOKEN_BUDGET`) and a daily cap (`KAKO_DAILY_SPEND_CAP_USD`), both checked in the model manager before each call, with at most `KAKO_MODEL_MAX_RETRIES` retries and every attempt in `llm_call`; a call that was out when its process died is counted at the most it could have cost, and a finished one isn't bought twice for the same turn; an Azure budget with email alerts on Kako's own resource group; a Meko call counter with a ceiling per environment, so rehearsals can't use up the Free tier's lifetime allowances |
 | Meko's own extraction | Meko Cloud extracts memories from the household's words before anyone approves them. Dreaming treats them as candidates; each ends linked to an approved fact or deleted. A Phase 1 test checks whether extraction can be turned off on a Cloud datapack (local Meko allows it) |
 | Not financial advice | Synthetic household only; the app and README say so; no product picks, no tax calculations, no live prices; general information is labelled as such |
 | Secrets | Environment variables only; `.env` is gitignored and `.env.example` lists the names |

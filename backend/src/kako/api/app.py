@@ -29,7 +29,7 @@ from kako.api.metrics import router as metrics_router
 from kako.api.money import router as money_router
 from kako.api.plans import router as plans_router
 from kako.api.proposals import router as proposals_router
-from kako.api.sessions import Services, services_from
+from kako.api.sessions import Services, finish_after_a_crash, services_from
 from kako.api.sessions import router as sessions_router
 from kako.db.engine import make_engine, probe_postgres
 from kako.health import HealthReport, MekoStatus, ServiceStatus
@@ -92,9 +92,17 @@ def create_app(
             app.state.services = services or (
                 services_from(settings, engine, trace_http) if engine is not None else None
             )
+            picking_up = (
+                asyncio.create_task(finish_after_a_crash(app.state.services))
+                if app.state.services is not None
+                else None
+            )
             try:
                 yield
             finally:
+                if picking_up is not None:
+                    picking_up.cancel()
+                    await asyncio.gather(picking_up, return_exceptions=True)
                 if engine is not None:
                     await engine.dispose()
 

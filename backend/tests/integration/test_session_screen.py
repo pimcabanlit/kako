@@ -21,8 +21,10 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from kako.api.app import Probes, create_app
-from kako.api.sessions import Running, Services
+from kako.api.sessions import Services
+from kako.db.hold import hold
 from kako.db.meko_log import DbCallLog
+from kako.db.turn_journal import DIED, begin, turn_hold
 from kako.demo.files import read_demo
 from kako.demo.load import load_demo
 from kako.health import MekoStatus, ServiceStatus
@@ -91,16 +93,25 @@ async def test_a_turn_kept_and_read_back(
             listed = (await api.get("/api/v1/sessions")).json()
             read = (await api.get(f"/api/v1/sessions/{session_id}/turns")).json()
 
-            # A turn running now: its steps so far, and none once it is kept.
-            services.running = Running(
-                uuid.UUID(session_id), "t9", "And the house fund?", None, datetime.now(UTC)
-            )
-            live = (await api.get(f"/api/v1/sessions/{session_id}/turns")).json()["running"]
-            services.running = Running(
-                uuid.UUID(session_id), SEED, SESSION_2, None, datetime.now(UTC)
-            )
-            kept_now = (await api.get(f"/api/v1/sessions/{session_id}/turns")).json()["running"]
-            services.running = None
+            # A turn running now is read from its row, by whichever process holds the session.
+            turns = f"/api/v1/sessions/{session_id}/turns"
+            session = uuid.UUID(session_id)
+            async with hold(migrated, turn_hold(session)) as ours:
+                assert ours
+                await begin(
+                    migrated,
+                    session_id=session,
+                    seed="t9",
+                    said_by=None,
+                    message="And the house fund?",
+                    known_at=None,
+                    architecture="specialists",
+                    recorded_replay=False,
+                    now=datetime.now(UTC),
+                )
+                live = (await api.get(turns)).json()
+            # Nobody holds it any more, as when the process died: it stopped, and can be finished.
+            left = (await api.get(turns)).json()
 
             missing = await api.get(f"/api/v1/sessions/{uuid.uuid4()}/turns")
             other = await api.get("/api/v1/household", params={"household_id": str(uuid.uuid4())})
@@ -151,14 +162,22 @@ async def test_a_turn_kept_and_read_back(
     assert [(s["seq"], s["agent"], s["tool"], s["outcome"]) for s in kept["steps"]] == steps
     assert {s["agent"] for s in kept["steps"]} >= {"orchestrator", "debt", "savings"}
 
-    assert live == {
-        "seed": "t9",
-        "said_by": None,
-        "message": "And the house fund?",
-        "started_at": live["started_at"],
+    asked = {"seed": "t9", "said_by": None, "message": "And the house fund?"}
+    assert live["running"] == {
+        **asked,
+        "started_at": live["running"]["started_at"],
         "steps": [],
     }
-    assert kept_now is None  # the running seed is already kept: shown once, as a turn
+    assert live["stopped"] is None
+    assert left["running"] is None
+    assert left["stopped"] == {
+        **asked,
+        "started_at": live["running"]["started_at"],
+        "why": DIED,
+        "finished_calls": 0,
+        "can_finish": True,
+    }
+    assert (read["running"], read["stopped"]) == (None, None)  # the kept turn is only a turn
     assert missing.status_code == 404
 
     # Postgres: one row for the turn, written once, and Mara a participant of the session.

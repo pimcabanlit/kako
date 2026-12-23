@@ -8,34 +8,53 @@ check. Then the turn goes to Meko with the steps taken (`plan`), why (`reasoning
 what Kako stored (`metadata`), so Meko's trace and Kako's tables say the same thing. Every model
 call goes to `llm_call`, every tool call to `agent_step` and every Meko call to `meko_call`.
 
+A turn can lose its process at any moment, so it goes in steps that can each be taken again
+(docs/architecture.md, "Turns that survive a crash"): it is written down (`turn_run`), answered with
+every reply kept as it comes (`turn_call`), **sealed** (everything the answer writes in Postgres, in
+one transaction), told to Meko, and kept (`session_turn`). `agents.pick_up` finishes one that
+stopped.
+
 Which model answers is `KAKO_MODEL_MODE`'s choice: live Claude (or Foundry), recording a live run to
 `KAKO_RECORDED_RESPONSES`, or replaying that file with no network.
 """
 
 from __future__ import annotations
 
+import logging
 import uuid
-from collections.abc import Awaitable, Callable, Iterable, Sequence
-from dataclasses import dataclass, field, replace
+from collections.abc import (
+    AsyncIterator,
+    Awaitable,
+    Callable,
+    Iterable,
+    Mapping,
+    Sequence,
+)
+from contextlib import asynccontextmanager
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Any, Final, cast
+from typing import Any, Final, Literal, cast
 
 from sqlalchemy import Table, func, select
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.exc import InterfaceError, OperationalError
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from kako.agents.answers import TurnAnswer
 from kako.agents.bills import Family, way_words
 from kako.agents.brief_store import gather_brief
-from kako.agents.checks import record
+from kako.agents.chat import ModelError
+from kako.agents.checks import MemoryCheckLog, record
 from kako.agents.conversation import history
+from kako.agents.journal import Journal
 from kako.agents.lookups import documents_of
-from kako.agents.model_manager import ModelManager
+from kako.agents.model_manager import ModelManager, TurnBudgetSpent
 from kako.agents.orchestrator import answer_turn
 from kako.agents.present import money
 from kako.agents.prompt_registry import PromptVersion, versions_json
 from kako.agents.reconciling import LABELS, render_resolution
-from kako.agents.recorded import ChatBackend
+from kako.agents.recorded import ChatBackend, RecordingError
+from kako.agents.remembered import remembering, remembering_family
 from kako.agents.replan import Replan, changes_lines, why_lines
 from kako.agents.replan_store import session_changes
 from kako.agents.shown import LOCAL_PREFIX as LOCAL_PREFIX  # where other modules read it
@@ -44,20 +63,36 @@ from kako.agents.tools import TurnState
 from kako.agents.turn import TurnContext
 from kako.db.agent_steps import DbStepLog
 from kako.db.calc_store import save_run
+from kako.db.hold import hold
 from kako.db.lesson_store import LessonError, propose_received
 from kako.db.llm_log import DbLlmLog
 from kako.db.meko_log import DbCallLog
 from kako.db.models import LlmCall, Session
-from kako.db.number_checks import DbCheckLog
+from kako.db.number_checks import write_checks
 from kako.db.plan_store import SavedAnswer, save_answer
 from kako.db.proposal_store import Evidence, ProposalError, propose
-from kako.db.turn_store import KeptContext, TurnStoreError, keep_turn
+from kako.db.turn_journal import (
+    DbTurnJournal,
+    Run,
+    TurnLostError,
+    TurnRunError,
+    begin,
+    claim,
+    close,
+    seal,
+    stop,
+    turn_hold,
+    unfinished,
+)
+from kako.db.turn_store import KeptContext, keep_turn
 from kako.facts.proposals import PayloadError, idempotency_key
 from kako.health import safe_error
 from kako.meko.adapter import Meko, Turn
 from kako.meko.client import MekoError
 from kako.planning.lessons import headline
 from kako.settings import Settings
+
+logger = logging.getLogger(__name__)
 
 SESSION = cast(Table, Session.__table__)
 LLM_CALL = cast(Table, LlmCall.__table__)
@@ -117,6 +152,8 @@ class Asked:
     proposed: tuple[StoredProposal, ...] = ()  # waiting for a person's yes
     proposal_errors: tuple[str, ...] = ()  # changes the store refused, with why
     before_run_id: uuid.UUID | None = None  # in a replan: the run it was compared with, stored
+    attempt: int = 1  # over 1: picked up after it stopped
+    reused: int = 0  # finished model calls the last attempt didn't ask, or pay for, again
     shown: TurnOut | None = None  # the turn as the household is shown it, kept in `session_turn`
 
     @property
@@ -202,140 +239,283 @@ async def run_turn(
     Once a person has approved a change stated in this session, its turns are a replan: as of the
     date the change takes effect, compared with the plan the household last decided on
     (`agents.replan`)."""
+    check_meko(meko, session)
+    async with hold(engine, turn_hold(session.session_id)) as ours:
+        if not ours:
+            raise SessionError("Kako is still answering in this session")
+        try:
+            await _keep_what_is_sealed(engine, meko, session)
+            run = await begin(
+                engine,
+                session_id=session.session_id,
+                seed=seed,
+                said_by=speaker,
+                message=message,
+                known_at=known_at,
+                architecture="specialists" if answerer is answer_turn else "single",
+                recorded_replay=backend.replays,
+                now=datetime.now(UTC),
+            )
+        except TurnRunError as exc:
+            raise SessionError(str(exc)) from None
+        return await attempt_turn(
+            engine, meko, settings, backend, session, run, answerer=answerer, family=family
+        )
+
+
+async def _keep_what_is_sealed(engine: AsyncEngine, meko: Meko | None, session: Started) -> None:
+    """An earlier turn whose answer was sealed and not yet kept is kept before the next begins, so
+    the conversation has it. No model is asked."""
+    async with engine.connect() as conn:
+        left = await unfinished(conn, session.session_id)
+    if left is not None and left.run.sealed is not None:
+        run = await claim(
+            engine, session.session_id, left.run.seed, replays=left.run.recorded_replay
+        )
+        async with ending(engine, run):
+            await keep_sealed(engine, meko, session, run, run.sealed or {})
+
+
+def check_meko(meko: Meko | None, session: Started) -> None:
     if meko is not None and not session.in_meko:
         raise SessionError("this session has no Meko conversation")
+
+
+async def attempt_turn(
+    engine: AsyncEngine,
+    meko: Meko | None,
+    settings: Settings,
+    backend: ChatBackend,
+    session: Started,
+    run: Run,
+    *,
+    answerer: Answerer = answer_turn,
+    family: Family | None = None,
+) -> Asked:
+    """One attempt at a turn with no sealed answer yet, by the worker that holds its session."""
+    async with ending(engine, run):
+        journal = await DbTurnJournal.open(engine, run)
+        asked, sealed = await _answer(
+            engine, meko, settings, backend, session, run, journal, answerer, family
+        )
+        shown = await keep_sealed(engine, meko, session, run, sealed)
+    return replace(
+        asked,
+        shown=shown,
+        meko_message_id=shown.meko.message_id,
+        meko_error=shown.meko.error,
+    )
+
+
+@asynccontextmanager
+async def ending(engine: AsyncEngine, run: Run) -> AsyncIterator[None]:
+    """An attempt that fails inside writes down why, and whether the turn can be finished later."""
+    try:
+        yield
+    except TurnLostError as exc:  # another attempt has the turn, and will answer it
+        raise SessionError(str(exc)) from None
+    except Exception as exc:
+        status: Literal["stopped", "failed"] = "stopped" if _outside(exc) else "failed"
+        try:
+            await stop(engine, run, status, safe_error(exc), datetime.now(UTC))
+        except Exception as unwritten:  # noqa: BLE001 - the turn's own error is the one to raise
+            # Its row still says running, with nobody on it: `take_stock` reads that as stopped.
+            logger.warning("Couldn't write that a turn stopped: %s", safe_error(unwritten))
+        raise
+
+
+def _outside(exc: Exception) -> bool:
+    """Whether what failed is outside Kako, so the same turn may well pass later: the model's API,
+    Meko or the database. A turn over its own budget, or with no recording to replay, won't."""
+    if isinstance(exc, (TurnBudgetSpent, RecordingError)):
+        return False
+    return isinstance(exc, (ModelError, MekoError, OperationalError, InterfaceError, OSError))
+
+
+async def _answer(
+    engine: AsyncEngine,
+    meko: Meko | None,
+    settings: Settings,
+    backend: ChatBackend,
+    session: Started,
+    run: Run,
+    journal: DbTurnJournal,
+    answerer: Answerer,
+    family: Family | None,
+) -> tuple[Asked, dict[str, Any]]:
+    """Read the household, ask the agents, and seal what they answered. Until the seal the turn
+    writes only its working notes (`turn_call`, `llm_call`, `agent_step`): nothing the household
+    would see as an answer."""
+    kept: Journal = journal
     conversation = session.conversation_id if meko is not None else None
+    searched = remembering(meko, kept)
     async with engine.connect() as conn:
         changes = await session_changes(
-            conn, session.household_id, session.session_id, session.on, known_at
+            conn, session.household_id, session.session_id, session.on, run.known_at
         )
         brief, inputs = await gather_brief(
             conn,
-            meko,
+            searched,
             household_id=session.household_id,
             on=changes.on if changes is not None else session.on,
-            known_at=known_at,
-            message=message,
+            known_at=run.known_at,
+            message=run.message,
             conversation_id=conversation,
             budget=settings.brief_token_budget,
             search_limit=settings.brief_search_limit,
             changes=changes,
             session_on=session.on,
             session_id=session.session_id,
-            speaker=speaker,
+            speaker=run.said_by,
         )
-    before_run_id = None
-    async with engine.connect() as conn:
-        # The turn's run, stored with its figures: what the number check holds the texts to.
-        calc_run_id = await save_run(conn, inputs.run, created_at=datetime.now(UTC))
-        if inputs.replan is not None:  # and the run it is compared with, so each change traces
-            before_run_id = await save_run(conn, inputs.replan.before, created_at=datetime.now(UTC))
-    checks = DbCheckLog(engine, session_id=session.session_id, calc_run_id=calc_run_id)
+    checks = MemoryCheckLog()  # written with the answer they are about
     state = TurnState(
         brief,
         inputs,
-        seed,
-        meko,
+        run.seed,
+        searched,
         conversation,
         checks=checks,
         said_on=session.on,
         history=history(inputs.earlier, settings.history_token_budget),
         documents=documents_of(settings),
-        family=family,
+        family=remembering_family(family, kept),
     )
-    manager = ModelManager(settings, backend, DbLlmLog(engine))
+    manager = ModelManager(settings, backend, DbLlmLog(engine), journal=kept)
     turn = manager.turn(
-        seed, session_id=session.session_id, steps=DbStepLog(engine, session.session_id)
+        run.seed,
+        session_id=session.session_id,
+        steps=DbStepLog(engine, session.session_id, run.attempt),
     )
     answer = await answerer(manager, turn, state)
-    saved = await save_answer(
-        engine,
-        state,
-        answer,
-        session_id=session.session_id,
-        calc_run_id=calc_run_id,
-        conversation_id=session.conversation_id,
-        what_if_steps=turn.what_if_steps,
-    )
-    for check in answer.checks:  # each text as shown: passed, or with its numbers flagged
-        await checks.write(record(check, check.result, saved.subject_id(check)))
-    # A turn as known at a time in the story proposes at that time (demo mode); else now.
-    at = known_at or datetime.now(UTC)
-    proposed, refused = await _keep_proposals(engine, state, session, seed, speaker, at)
-    lessons, unkept = await _hold_lessons(engine, state, session, at)
-    proposed, refused = proposed + lessons, refused + unkept
-    message_id = meko_error = None
-    if meko is not None and conversation is not None:
-        meko_turn = trace_turn(
-            message,
-            answer,
-            saved,
+    async with engine.begin() as conn:
+        now = datetime.now(UTC)
+        # The turn's run, stored with its figures: what the number check held the texts to.
+        calc_run_id = await save_run(conn, inputs.run, created_at=now)
+        before_run_id = None
+        if inputs.replan is not None:  # and the run it is compared with, so each change traces
+            before_run_id = await save_run(conn, inputs.replan.before, created_at=now)
+        saved = await save_answer(
+            conn,
             state,
-            calc_run_id,
-            session,
-            seed,
-            proposed,
-            before_run_id,
-            speaker,
-            turn.prompts.values(),
-        )
-        try:
-            message_id = await meko.add_turn(conversation, meko_turn, agent_id=AGENT)
-        except MekoError as exc:  # the answer is kept in Postgres; the caller is told
-            meko_error = safe_error(exc)
-    async with engine.connect() as conn:
-        totals = (
-            await conn.execute(
-                select(
-                    func.count(),
-                    func.coalesce(func.sum(LLM_CALL.c.input_tokens), 0),
-                    func.coalesce(func.sum(LLM_CALL.c.output_tokens), 0),
-                    func.coalesce(
-                        func.sum(LLM_CALL.c.cost_usd).filter(LLM_CALL.c.recorded_replay.is_(False)),
-                        0,
-                    ),
-                ).where(
-                    LLM_CALL.c.session_id == session.session_id,
-                    LLM_CALL.c.meko_turn_seed == seed,
-                )
-            )
-        ).one()
-    asked = Asked(
-        answer,
-        session.session_id,
-        seed,
-        totals[0],
-        totals[1],
-        totals[2],
-        Decimal(totals[3]),
-        saved,
-        calc_run_id,
-        session.conversation_id,
-        message_id,
-        meko_error,
-        dict(state.stored),
-        state,
-        proposed,
-        refused,
-        before_run_id,
-    )
-    # The turn as shown, kept for the session screen: what the household reads later is exactly
-    # what it read then.
-    shown = turn_shown(asked, settings)
-    try:
-        await keep_turn(
-            engine,
+            answer,
             session_id=session.session_id,
-            seed=seed,
-            said_by=speaker,
-            message=message,
-            shown=shown.model_dump(mode="json"),
-            created_at=datetime.now(UTC),
-            context=kept_context(state, answer),
+            calc_run_id=calc_run_id,
+            conversation_id=session.conversation_id,
+            what_if_steps=turn.what_if_steps,
         )
-    except TurnStoreError as exc:
-        raise SessionError(str(exc)) from None
-    return replace(asked, shown=shown)
+        # Each text sent back for its numbers, then each as shown: passed, or flagged.
+        final = [record(c, c.result, saved.subject_id(c)) for c in answer.checks]
+        await write_checks(
+            conn, [*checks.records, *final], session_id=session.session_id, calc_run_id=calc_run_id
+        )
+        # A turn as known at a time in the story proposes at that time (demo mode); else now.
+        at = run.known_at or now
+        proposed, refused = await _keep_proposals(conn, state, session, run.seed, run.said_by, at)
+        lessons, unkept = await _hold_lessons(conn, state, session, at)
+        proposed, refused = proposed + lessons, refused + unkept
+        calls, tokens_in, tokens_out, cost = await _totals(conn, session.session_id, run.seed)
+        asked = Asked(
+            answer,
+            session.session_id,
+            run.seed,
+            calls,
+            tokens_in,
+            tokens_out,
+            cost,
+            saved,
+            calc_run_id,
+            session.conversation_id,
+            what_if_runs=dict(state.stored),
+            state=state,
+            proposed=proposed,
+            proposal_errors=refused,
+            before_run_id=before_run_id,
+            attempt=run.attempt,
+            reused=journal.reused,
+        )
+        told = None
+        if conversation is not None:
+            told = trace_turn(
+                run.message,
+                answer,
+                saved,
+                state,
+                calc_run_id,
+                session,
+                run.seed,
+                proposed,
+                before_run_id,
+                run.said_by,
+                turn.prompts.values(),
+            )
+        sealed = {
+            # The turn as shown, kept for the session screen: what the household reads later is
+            # exactly what it read then.
+            "shown": turn_shown(asked, settings).model_dump(mode="json"),
+            "context": asdict(kept_context(state, answer)),
+            "meko": None if told is None else asdict(told),
+        }
+        await seal(conn, run, sealed, journal.reused)
+    return asked, sealed
+
+
+async def _totals(
+    conn: AsyncConnection, session_id: uuid.UUID, seed: str
+) -> tuple[int, int, int, Decimal]:
+    """The turn's model calls, tokens and real cost, over all its attempts."""
+    row = (
+        await conn.execute(
+            select(
+                func.count(),
+                func.coalesce(func.sum(LLM_CALL.c.input_tokens), 0),
+                func.coalesce(func.sum(LLM_CALL.c.output_tokens), 0),
+                func.coalesce(
+                    func.sum(LLM_CALL.c.cost_usd).filter(LLM_CALL.c.recorded_replay.is_(False)), 0
+                ),
+            ).where(LLM_CALL.c.session_id == session_id, LLM_CALL.c.meko_turn_seed == seed)
+        )
+    ).one()
+    return row[0], row[1], row[2], Decimal(row[3])
+
+
+async def keep_sealed(
+    engine: AsyncEngine,
+    meko: Meko | None,
+    session: Started,
+    run: Run,
+    sealed: Mapping[str, Any],
+) -> TurnOut:
+    """Tell Meko the sealed answer, then keep the turn as shown. Both may be done again: Meko keeps
+    a turn once by its seed, and the last write is one transaction."""
+    shown = TurnOut.model_validate(sealed["shown"])
+    told = sealed["meko"]
+    if meko is not None and told is not None:
+        turn = Turn(**{**told, "plan": tuple(told["plan"])})
+        try:
+            message_id = await meko.add_turn(session.conversation_id, turn, agent_id=AGENT)
+            shown = _told(shown, message_id=message_id)
+        except MekoError as exc:  # the answer is kept in Postgres; the caller is told
+            shown = _told(shown, error=safe_error(exc))
+    now = datetime.now(UTC)
+    async with engine.begin() as conn:
+        await close(conn, run, now)
+        await keep_turn(
+            conn,
+            session_id=run.session_id,
+            seed=run.seed,
+            said_by=run.said_by,
+            message=run.message,
+            shown=shown.model_dump(mode="json"),
+            created_at=now,
+            context=KeptContext(**sealed["context"]),
+        )
+    return shown
+
+
+def _told(shown: TurnOut, *, message_id: str | None = None, error: str | None = None) -> TurnOut:
+    meko = shown.meko.model_copy(update={"message_id": message_id, "error": error})
+    return shown.model_copy(update={"meko": meko})
 
 
 def kept_context(state: TurnState, answer: TurnAnswer) -> KeptContext:
@@ -355,7 +535,7 @@ def kept_context(state: TurnState, answer: TurnAnswer) -> KeptContext:
 
 
 async def _keep_proposals(
-    engine: AsyncEngine,
+    conn: AsyncConnection,
     state: TurnState,
     session: Started,
     seed: str,
@@ -363,13 +543,13 @@ async def _keep_proposals(
     at: datetime,
 ) -> tuple[tuple[StoredProposal, ...], tuple[str, ...]]:
     """Each change the household stated, as pending proposals with its words as evidence: a change
-    in one transaction (a life event with its facts), checked again by the store. A refused change
+    whole or not at all (a life event with its facts), checked again by the store. A refused change
     is reported, never dropped silently; the answer is kept either way."""
     kept: list[StoredProposal] = []
     refused: list[str] = []
     for change in state.proposed:
         try:
-            async with engine.begin() as conn:
+            async with conn.begin_nested():
                 mine = []
                 for held in change.proposals:
                     done = await propose(
@@ -397,7 +577,7 @@ async def _keep_proposals(
 
 
 async def _hold_lessons(
-    engine: AsyncEngine, state: TurnState, session: Started, at: datetime
+    conn: AsyncConnection, state: TurnState, session: Started, at: datetime
 ) -> tuple[tuple[StoredProposal, ...], tuple[str, ...]]:
     """Each lesson somebody shared that the turn found and the household doesn't keep yet, as a
     pending proposal whose evidence is the document as it was read (L-4). Found again in a later
@@ -408,7 +588,7 @@ async def _hold_lessons(
     for found in news.values():
         words = f"Keep the lesson {found.shared_by} shared: {headline(found.lesson)}"
         try:
-            async with engine.begin() as conn:
+            async with conn.begin_nested():
                 done = await propose_received(conn, session.household_id, found, now=at)
             kept.append(StoredProposal(done.proposal_id, "lesson", words))
         except (ProposalError, PayloadError, LessonError) as exc:

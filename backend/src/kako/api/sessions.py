@@ -5,6 +5,8 @@
   options with their figures and sources, any conflict and how it ended, the numbers the check
   flagged, the plan it stored and the turn Meko kept; the changes the household stated, pending
   for a yes (`person_id` names who wrote the message); and in a replan, what changed and why.
+- `POST /api/v1/sessions/{id}/turns/{seed}/finish` finishes a turn that stopped partway
+  (`agents.pick_up`). When Kako starts, it does so by itself for the turns its last process left.
 - `GET /api/v1/sessions/{id}/trace` is the session's Meko calls as spans: local Meko's call log,
   or Meko Cloud's trace page.
 
@@ -16,6 +18,7 @@ while the first runs, on top of the model manager's per-turn budget and daily ca
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 import uuid
 from collections.abc import AsyncIterator, Callable
@@ -27,7 +30,7 @@ from typing import Annotated, Final, Literal, cast
 import httpx
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
-from sqlalchemy import Table, func, select
+from sqlalchemy import Table, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from kako.agents.ask import (
@@ -39,14 +42,17 @@ from kako.agents.ask import (
     run_turn,
     start_session,
 )
+from kako.agents.bills import Family
 from kako.agents.brief_store import BriefStoreError
 from kako.agents.chat import ModelError
 from kako.agents.orchestrator import OrchestratorError
+from kako.agents.pick_up import after_a_crash, pick_up_turn
 from kako.agents.recorded import ChatBackend
 from kako.agents.shown import TurnOut, turn_shown
 from kako.agents.tools import MESSAGE_CHARS
 from kako.db.meko_log import DbCallLog
 from kako.db.models import Household, LlmCall, Person, Session
+from kako.db.turn_journal import DIED, TURN_RUN, Run, unfinished
 from kako.db.turn_store import StepRow, list_sessions, read_steps, read_turns
 from kako.dreaming.job import DREAM_RUN, DreamError, end_session
 from kako.health import safe_error
@@ -56,6 +62,8 @@ from kako.meko.client import MekoError
 from kako.meko.trace import local_trace
 from kako.settings import Settings
 
+logger = logging.getLogger(__name__)
+
 HOUSEHOLD = cast(Table, Household.__table__)
 PERSON = cast(Table, Person.__table__)
 SESSION = cast(Table, Session.__table__)
@@ -63,17 +71,6 @@ LLM_CALL = cast(Table, LlmCall.__table__)
 SEED: Final = re.compile(r"[a-z0-9][a-z0-9:_-]{0,39}")
 
 OpenMeko = Callable[[DbCallLog, int], AbstractAsyncContextManager[Meko | None]]
-
-
-@dataclass(frozen=True)
-class Running:
-    """The turn running now: its session and seed, so the screen can show its steps as they come."""
-
-    session_id: uuid.UUID
-    seed: str
-    message: str
-    said_by: uuid.UUID | None
-    started_at: datetime
 
 
 @dataclass
@@ -86,7 +83,6 @@ class Services:
     backend: Callable[[], ChatBackend]
     http: httpx.AsyncClient  # for local Meko's call log
     turn_lock: asyncio.Lock
-    running: Running | None = None  # set while a turn runs (one at a time)
     # The family's shared datapack, for lessons only; None: none is set (kako/lessons/share.py).
     open_shared: OpenMeko | None = None
     # Meko conversations the routes made for their own calls, by session key, so each is made
@@ -185,10 +181,23 @@ class RunningOut(BaseModel):
     steps: list[StepOut]
 
 
+class StoppedOut(BaseModel):
+    """The session's turn that stopped before it was answered, and what it has to go on from."""
+
+    seed: str
+    said_by: uuid.UUID | None
+    message: str
+    started_at: datetime
+    why: str
+    finished_calls: int  # model calls it won't ask, or pay for, again
+    can_finish: bool  # not once its session has ended
+
+
 class TurnsOut(BaseModel):
     session: SessionSummaryOut
     turns: list[KeptTurnOut]
     running: RunningOut | None
+    stopped: StoppedOut | None
 
 
 class PartOut(BaseModel):
@@ -296,10 +305,9 @@ def _step_out(step: StepRow) -> StepOut:
 
 @router.get("/{session_id}/turns", response_model=TurnsOut)
 async def read_session_turns(session_id: uuid.UUID, request: Request) -> TurnsOut:
-    """The session's turns as the household saw them, each with its agents' steps; and the turn
-    running now, if it is this session's, with the steps taken so far."""
+    """The session's turns as the household saw them, each with its agents' steps; the turn
+    running now, with the steps taken so far; and the one that stopped before it was answered."""
     services = _services(request)
-    running = services.running
     async with services.engine.connect() as conn:
         household = (
             await conn.execute(select(SESSION.c.household_id).where(SESSION.c.id == session_id))
@@ -311,15 +319,26 @@ async def read_session_turns(session_id: uuid.UUID, request: Request) -> TurnsOu
         if summary is None:  # a bill chosen on its screen: a row, and no conversation
             raise HTTPException(404, "no such session")
         turns = await read_turns(conn, session_id)
-        live = None
-        if running is not None and running.session_id == session_id:
-            steps = await read_steps(conn, session_id, [running.seed])
-            live = RunningOut(
-                seed=running.seed,
-                said_by=running.said_by,
-                message=running.message,
-                started_at=running.started_at,
-                steps=[_step_out(s) for s in steps.get(running.seed, ())],
+        running = stopped = None
+        left = await unfinished(conn, session_id)
+        if left is not None and left.working:
+            steps = await read_steps(conn, session_id, {left.run.seed: left.run.attempt})
+            running = RunningOut(
+                seed=left.run.seed,
+                said_by=left.run.said_by,
+                message=left.run.message,
+                started_at=left.run.started_at,
+                steps=[_step_out(s) for s in steps.get(left.run.seed, ())],
+            )
+        elif left is not None:
+            stopped = StoppedOut(
+                seed=left.run.seed,
+                said_by=left.run.said_by,
+                message=left.run.message,
+                started_at=left.run.started_at,
+                why=left.run.why or DIED,
+                finished_calls=left.finished_calls,
+                can_finish=summary.ended_at is None,
             )
     return TurnsOut(
         session=SessionSummaryOut(**summary.__dict__),
@@ -336,7 +355,8 @@ async def read_session_turns(session_id: uuid.UUID, request: Request) -> TurnsOu
             )
             for t in turns
         ],
-        running=None if live is None or any(t.seed == live.seed for t in turns) else live,
+        running=running,
+        stopped=stopped,
     )
 
 
@@ -351,47 +371,98 @@ async def take_turn(session_id: uuid.UUID, body: NewTurn, request: Request) -> T
     """Answer the household's message in the session. One turn runs at a time."""
     services = _services(request)
     session = await _started(services, session_id)
-    if services.turn_lock.locked():
-        raise HTTPException(429, "a turn is already running; try again when it ends")
-    async with services.turn_lock:
+    async with _one_turn(services):
         seed = await _seed(services.engine, session_id, body.seed)
         if body.person_id is not None:
             await _person(services.engine, session.household_id, body.person_id)
-        services.running = Running(
-            session_id, seed, body.message, body.person_id, datetime.now(UTC)
-        )
-        try:
-            async with services.open_meko(
-                DbCallLog(services.engine, session_id), MEKO_CALLS
-            ) as meko:
-                if meko is None and session.in_meko:
-                    raise HTTPException(
-                        409,
-                        "this session is kept in Meko, and Meko is off here: start a new session",
-                    )
-                asked = await run_turn(
-                    services.engine,
-                    meko,
-                    services.settings,
-                    services.backend(),
-                    session,
-                    message=body.message,
-                    known_at=body.known_at,
-                    seed=seed,
-                    speaker=body.person_id,
-                    family=family_lessons(
-                        services.engine, services.open_shared, session.household_id, session_id
-                    )
-                    if services.open_shared is not None
-                    else None,
-                )
-        except SessionError as exc:
-            raise HTTPException(409, str(exc)) from None
-        except (ModelError, MekoError, BriefStoreError, OrchestratorError) as exc:
-            raise HTTPException(502, f"the turn stopped: {safe_error(exc)}") from None
-        finally:
-            services.running = None
+        async with _for_a_turn(services, session) as (meko, family):
+            asked = await run_turn(
+                services.engine,
+                meko,
+                services.settings,
+                services.backend(),
+                session,
+                message=body.message,
+                known_at=body.known_at,
+                seed=seed,
+                speaker=body.person_id,
+                family=family,
+            )
     return asked.shown or turn_shown(asked, services.settings)
+
+
+@router.post("/{session_id}/turns/{seed}/finish", response_model=TurnOut)
+async def finish_turn(session_id: uuid.UUID, seed: str, request: Request) -> TurnOut:
+    """Finish a turn that stopped partway: the model calls it finished aren't asked again."""
+    services = _services(request)
+    async with _one_turn(services):
+        return await _finish(services, session_id, seed)
+
+
+async def _finish(services: Services, session_id: uuid.UUID, seed: str) -> TurnOut:
+    session = await _started(services, session_id)
+    async with _for_a_turn(services, session) as (meko, family):
+        return await pick_up_turn(
+            services.engine,
+            meko,
+            services.settings,
+            services.backend(),
+            session,
+            seed,
+            family=family,
+        )
+
+
+async def finish_after_a_crash(services: Services) -> None:
+    """When Kako starts: finish the turns its last process left unanswered (`agents.pick_up`)."""
+
+    async def finish(run: Run) -> None:
+        async with services.turn_lock:  # beside the household's own turns, one at a time
+            await _finish(services, run.session_id, run.seed)
+
+    try:
+        await after_a_crash(
+            services.engine,
+            finish,
+            now=datetime.now(UTC),
+            replays=services.settings.model_mode == "replay",
+        )
+    except Exception as exc:  # noqa: BLE001 - a database that is down must not stop Kako starting
+        logger.warning("Couldn't look for turns to finish: %s", safe_error(exc))
+
+
+@asynccontextmanager
+async def _one_turn(services: Services) -> AsyncIterator[None]:
+    if services.turn_lock.locked():
+        raise HTTPException(429, "a turn is already running; try again when it ends")
+    async with services.turn_lock:
+        yield
+
+
+@asynccontextmanager
+async def _for_a_turn(
+    services: Services, session: Started
+) -> AsyncIterator[tuple[Meko | None, Family | None]]:
+    """What a turn needs of Meko: the session's own, and the family's shared lessons if any. What
+    stops the turn becomes the answer to the request."""
+    engine = services.engine
+    try:
+        async with services.open_meko(DbCallLog(engine, session.session_id), MEKO_CALLS) as meko:
+            if meko is None and session.in_meko:
+                raise HTTPException(
+                    409,
+                    "this session is kept in Meko, and Meko is off here: start a new session",
+                )
+            family = None
+            if services.open_shared is not None:
+                family = family_lessons(
+                    engine, services.open_shared, session.household_id, session.session_id
+                )
+            yield meko, family
+    except SessionError as exc:
+        raise HTTPException(409, str(exc)) from None
+    except (ModelError, MekoError, BriefStoreError, OrchestratorError) as exc:
+        raise HTTPException(502, f"the turn stopped: {safe_error(exc)}") from None
 
 
 async def _person(engine: AsyncEngine, household_id: uuid.UUID, person_id: uuid.UUID) -> None:
@@ -410,15 +481,10 @@ async def _person(engine: AsyncEngine, household_id: uuid.UUID, person_id: uuid.
 async def _seed(engine: AsyncEngine, session_id: uuid.UUID, asked: str | None) -> str:
     """The turn's seed: as asked (a recorded demo replays by it), else t1, t2… in the session."""
     async with engine.connect() as conn:
-        used = set(
-            (
-                await conn.execute(
-                    select(func.distinct(LLM_CALL.c.meko_turn_seed)).where(
-                        LLM_CALL.c.session_id == session_id
-                    )
-                )
-            ).scalars()
-        )
+        used: set[str] = set()
+        for table in (TURN_RUN, LLM_CALL):  # a turn from before `turn_run` left only its calls
+            seeds = select(table.c.meko_turn_seed).where(table.c.session_id == session_id)
+            used |= {s for s in (await conn.execute(seeds.distinct())).scalars() if s}
     if asked is not None:
         if not SEED.fullmatch(asked):
             raise HTTPException(422, "seed: 1 to 40 of a-z, 0-9, ':', '_' or '-'")

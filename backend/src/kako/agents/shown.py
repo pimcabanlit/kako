@@ -128,6 +128,11 @@ class CostOut(BaseModel):
     # metrics page). None on a turn kept before they were.
     brief_tokens: int | None = None
     brief_budget: int | None = None
+    # A turn picked up after it stopped: how many attempts it took, and the finished model calls
+    # the last one didn't ask, or pay for, again (docs/architecture.md, "Turns that survive a
+    # crash").
+    attempts: int = 1
+    reused_calls: int = 0
 
 
 class FigureChangeOut(BaseModel):
@@ -500,6 +505,8 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
             usd=f"{asked.cost_usd:.6f}",
             brief_tokens=asked.state.brief.tokens if asked.state is not None else None,
             brief_budget=asked.state.brief.budget if asked.state is not None else None,
+            attempts=asked.attempt,
+            reused_calls=asked.reused,
         ),
         kind=answer.kind,
         labels=labels_of(answer, state),

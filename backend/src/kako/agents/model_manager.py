@@ -62,6 +62,7 @@ from kako.agents.chat import (
     ToolCall,
     ToolSpec,
 )
+from kako.agents.journal import AskedCall, CallJournal
 from kako.agents.prompt_registry import PromptVersion
 from kako.agents.recorded import ChatBackend, RecordingBackend, ReplayBackend
 from kako.agents.spend import LlmCallRecord, LlmLog, Outcome, cost_usd
@@ -84,6 +85,10 @@ CLAUDE_CACHE: Final[dict[str, Any]] = {"type": "ephemeral"}  # the 5-minute prom
 
 class SpendRefused(ModelError):
     """Refused before sending: the turn's token budget or the day's spend cap would be passed."""
+
+
+class TurnBudgetSpent(SpendRefused):
+    """The turn has used its tokens: asking again changes nothing."""
 
 
 @dataclass(frozen=True)
@@ -769,10 +774,12 @@ class ModelManager:
         backend: ChatBackend,
         log: LlmLog,
         *,
+        journal: CallJournal | None = None,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._settings = settings
+        self._journal = journal  # a turn's (`agents.journal`): what it was told is never re-bought
         self._backend = backend
         self._log = log
         self._sleep = sleep
@@ -823,10 +830,12 @@ class ModelManager:
         write_price: Decimal | None = None,
         charge: tuple[int, Decimal] | None = None,
         prompts: tuple[PromptVersion, ...] = (),
+        call: AskedCall | None = None,
     ) -> Decimal:
         """Log one attempt; a reply is priced at the tier's prices (a replay too, for the
         metrics; the daily cap counts real calls only). `charge` is the worst case (tokens,
-        US$) of a failed attempt that may have been billed, logged as output tokens."""
+        US$) of a failed attempt that may have been billed, logged as output tokens. `call`: the
+        call as the turn's journal holds it, which keeps the reply with this row."""
         cost = charge[1] if charge is not None else Decimal(0)
         if reply is not None and prices is not None:
             cost = cost_usd(
@@ -837,23 +846,25 @@ class ModelManager:
                 cache_write_tokens=reply.cache_write_tokens,
                 cache_write_price=write_price,
             )
-        await self._log.write(
-            LlmCallRecord(
-                session_id=turn.session_id,
-                meko_turn_seed=turn.meko_turn_seed,
-                agent=agent,
-                deployment=reply.deployment if reply is not None else deployment,
-                input_tokens=reply.input_tokens if reply else 0,
-                output_tokens=reply.output_tokens if reply else (charge[0] if charge else 0),
-                cached_tokens=reply.cached_tokens if reply else 0,
-                latency_ms=reply.latency_ms if reply else latency_ms,
-                cost_usd=cost,
-                outcome=outcome,
-                recorded_replay=self.replays,
-                prompts=prompts,
-                created_at=self._now(),
-            )
+        record = LlmCallRecord(
+            session_id=turn.session_id,
+            meko_turn_seed=turn.meko_turn_seed,
+            agent=agent,
+            deployment=reply.deployment if reply is not None else deployment,
+            input_tokens=reply.input_tokens if reply else 0,
+            output_tokens=reply.output_tokens if reply else (charge[0] if charge else 0),
+            cached_tokens=reply.cached_tokens if reply else 0,
+            latency_ms=reply.latency_ms if reply else latency_ms,
+            cost_usd=cost,
+            outcome=outcome,
+            recorded_replay=self.replays,
+            prompts=prompts,
+            created_at=self._now(),
         )
+        if self._journal is not None and call is not None:
+            await self._journal.settled(call, record, reply)
+        else:
+            await self._log.write(record)
         return cost
 
     def _worst_cost(self, request: ChatRequest) -> Decimal:
@@ -879,7 +890,7 @@ class ModelManager:
         worst_tokens = request.estimated_input_tokens() + request.max_output_tokens
         if worst_tokens > turn.tokens_left():
             await self._record(turn, agent, deployment, "budget_exceeded", prompts=request.prompts)
-            raise SpendRefused(
+            raise TurnBudgetSpent(
                 f"the turn's token budget ({turn.token_budget:,}) has {turn.tokens_left():,} "
                 f"tokens left; this call could use {worst_tokens:,} (KAKO_TURN_TOKEN_BUDGET)"
             )
@@ -914,14 +925,26 @@ class ModelManager:
         self, request: ChatRequest, *, turn: TurnContext, agent: CallAgent, key: str
     ) -> ChatReply:
         """One model call: checked against the budgets, retried when it may pass next time,
-        every attempt logged. Raises `SpendRefused` before sending, `ModelError` after the last
-        failed attempt."""
+        every attempt logged. A request the turn's journal holds the reply to isn't sent: its
+        tokens count toward the turn's budget, and it costs nothing. Raises `SpendRefused` before
+        sending, `ModelError` after the last failed attempt."""
+        sha = request.digest() if self._journal is not None else ""
+        if self._journal is not None and (told := self._journal.finished(key, sha)) is not None:
+            turn.tokens_used += told.total_tokens
+            return told
         deployment = self._deployment(request.tier)
         prices = self._settings.prices(request.tier)
         write_price = self._settings.cache_write_price(request.tier)
         attempts = 1 + self._settings.model_max_retries
         for attempt in range(1, attempts + 1):
             tokens, cost = await self._reserve(request, turn, agent, deployment)
+            call = AskedCall(key, sha, agent, deployment, tokens, cost, self._now())
+            try:
+                if self._journal is not None:
+                    await self._journal.asked(call)
+            except BaseException:
+                self._release(turn, tokens, cost)
+                raise
             started = time.perf_counter()
             try:
                 reply = await self._backend.chat(request, deployment=deployment, key=key)
@@ -938,6 +961,7 @@ class ModelManager:
                         latency_ms=round((time.perf_counter() - started) * 1000),
                         charge=(tokens, self._worst_cost(request)) if billed else None,
                         prompts=request.prompts,
+                        call=call,
                     )
                 finally:
                     self._release(turn, tokens, cost)
@@ -960,6 +984,7 @@ class ModelManager:
                     prices=prices,
                     write_price=write_price,
                     prompts=request.prompts,
+                    call=call,
                 )
             finally:
                 self._release(turn, tokens, cost)

@@ -64,6 +64,10 @@ ENUMS: Final[dict[tuple[str, str], tuple[str, ...]]] = {
     ("agent_step", "agent"): AGENTS,
     ("agent_step", "outcome"): ("ok", "rejected", "error"),
     ("decision", "status"): ("active", "revised", "reversed"),
+    ("turn_run", "architecture"): ("specialists", "single"),
+    ("turn_run", "status"): ("running", "stopped", "failed", "kept"),
+    ("turn_call", "kind"): ("model", "search"),
+    ("turn_call", "agent"): AGENTS,
     ("dream_run", "status"): ("queued", "running", "done", "failed"),
     ("proposal", "kind"): (
         "new_fact",

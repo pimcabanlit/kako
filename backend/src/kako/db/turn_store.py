@@ -1,23 +1,25 @@
 """A session's turns as the household saw them (`session_turn`), and what the session screen reads.
 
-`keep_turn` writes a turn once it is kept, with who wrote it as a participant of the session, in one
-transaction. The reads serve the session screen: the household's sessions, newest first, and one
-session's turns, each with the agents' steps the turn logged (`agent_step`).
+`keep_turn` writes a turn once it is kept, with who wrote it as a participant of the session, in the
+caller's one transaction. The reads serve the session screen: the household's sessions, newest
+first, and one session's turns, each with the agents' steps of the attempt that answered it
+(`agent_step`).
 """
 
 from __future__ import annotations
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any, cast
 
-from sqlalchemy import Table, func, select
+from sqlalchemy import Table, and_, func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.shown import BILL_SESSION
+from kako.db.agent_steps import step_seed
 from kako.db.models import (
     AgentStep,
     Person,
@@ -25,6 +27,7 @@ from kako.db.models import (
     SessionParticipant,
     SessionTurn,
     TurnContext,
+    TurnRun,
 )
 
 SESSION = cast(Table, Session.__table__)
@@ -33,10 +36,7 @@ PARTICIPANT = cast(Table, SessionParticipant.__table__)
 AGENT_STEP = cast(Table, AgentStep.__table__)
 PERSON = cast(Table, Person.__table__)
 TURN_CONTEXT = cast(Table, TurnContext.__table__)
-
-
-class TurnStoreError(Exception):
-    """A turn that can't be kept: its session already has a turn with that seed."""
+TURN_RUN = cast(Table, TurnRun.__table__)
 
 
 @dataclass(frozen=True)
@@ -85,7 +85,7 @@ class KeptContext:
 
 
 async def keep_turn(
-    engine: AsyncEngine,
+    conn: AsyncConnection,
     *,
     session_id: uuid.UUID,
     seed: str,
@@ -93,48 +93,42 @@ async def keep_turn(
     message: str,
     shown: dict[str, Any],
     created_at: datetime,
-    context: KeptContext | None = None,
+    context: KeptContext,
 ) -> uuid.UUID:
-    """Keep the turn as shown, once, with its context (`turn_context`) in the same transaction;
-    its writer joins the session's participants."""
+    """Keep the turn as shown, once, with its context (`turn_context`), in the caller's
+    transaction; its writer joins the session's participants."""
     turn_id = uuid.uuid4()
-    async with engine.begin() as conn:
-        done = await conn.execute(
-            insert(SESSION_TURN)
-            .values(
-                id=turn_id,
-                session_id=session_id,
-                meko_turn_seed=seed,
-                said_by=said_by,
-                message=message,
-                shown=shown,
-                created_at=created_at,
-            )
-            .on_conflict_do_nothing(index_elements=["session_id", "meko_turn_seed"])
+    await conn.execute(
+        insert(SESSION_TURN).values(
+            id=turn_id,
+            session_id=session_id,
+            meko_turn_seed=seed,
+            said_by=said_by,
+            message=message,
+            shown=shown,
+            created_at=created_at,
         )
-        if done.rowcount != 1:
-            raise TurnStoreError(f"session {session_id} already has a turn {seed!r}")
-        if context is not None:
-            await conn.execute(
-                insert(TURN_CONTEXT).values(
-                    id=uuid.uuid4(),
-                    session_id=session_id,
-                    meko_turn_seed=seed,
-                    brief=context.brief,
-                    brief_tokens=context.brief_tokens,
-                    history=context.history,
-                    search_query=context.search_query,
-                    topic=context.topic,
-                    asks=context.asks,
-                    created_at=created_at,
-                )
-            )
-        if said_by is not None:
-            await conn.execute(
-                insert(PARTICIPANT)
-                .values(session_id=session_id, person_id=said_by)
-                .on_conflict_do_nothing()
-            )
+    )
+    await conn.execute(
+        insert(TURN_CONTEXT).values(
+            id=uuid.uuid4(),
+            session_id=session_id,
+            meko_turn_seed=seed,
+            brief=context.brief,
+            brief_tokens=context.brief_tokens,
+            history=context.history,
+            search_query=context.search_query,
+            topic=context.topic,
+            asks=context.asks,
+            created_at=created_at,
+        )
+    )
+    if said_by is not None:
+        await conn.execute(
+            insert(PARTICIPANT)
+            .values(session_id=session_id, person_id=said_by)
+            .on_conflict_do_nothing()
+        )
     return turn_id
 
 
@@ -171,11 +165,13 @@ async def list_sessions(conn: AsyncConnection, household_id: uuid.UUID) -> list[
 
 
 async def read_steps(
-    conn: AsyncConnection, session_id: uuid.UUID, seeds: Sequence[str]
+    conn: AsyncConnection, session_id: uuid.UUID, attempts: Mapping[str, int]
 ) -> dict[str, tuple[StepRow, ...]]:
-    """The agents' steps of these turns, in the order each turn numbered them."""
-    if not seeds:
+    """The agents' steps of each turn (by its seed) in the attempt asked for, in the order the turn
+    numbered them. A turn picked up after it stopped takes its steps again from the first."""
+    if not attempts:
         return {}
+    logged = {step_seed(seed, attempt): seed for seed, attempt in attempts.items()}
     rows = await conn.execute(
         select(
             AGENT_STEP.c.meko_turn_seed,
@@ -187,12 +183,12 @@ async def read_steps(
             AGENT_STEP.c.outcome,
             AGENT_STEP.c.created_at,
         )
-        .where(AGENT_STEP.c.session_id == session_id, AGENT_STEP.c.meko_turn_seed.in_(seeds))
+        .where(AGENT_STEP.c.session_id == session_id, AGENT_STEP.c.meko_turn_seed.in_(logged))
         .order_by(AGENT_STEP.c.meko_turn_seed, AGENT_STEP.c.seq)
     )
     steps: dict[str, list[StepRow]] = {}
     for seed, *rest in rows:
-        steps.setdefault(seed, []).append(StepRow(*rest))
+        steps.setdefault(logged[seed], []).append(StepRow(*rest))
     return {seed: tuple(found) for seed, found in steps.items()}
 
 
@@ -207,11 +203,19 @@ async def read_turns(conn: AsyncConnection, session_id: uuid.UUID) -> list[TurnR
                 SESSION_TURN.c.message,
                 SESSION_TURN.c.shown,
                 SESSION_TURN.c.created_at,
+                func.coalesce(TURN_RUN.c.attempt, 1),  # none: kept before migration 0014
             )
             .outerjoin(PERSON, PERSON.c.id == SESSION_TURN.c.said_by)
+            .outerjoin(
+                TURN_RUN,
+                and_(
+                    TURN_RUN.c.session_id == SESSION_TURN.c.session_id,
+                    TURN_RUN.c.meko_turn_seed == SESSION_TURN.c.meko_turn_seed,
+                ),
+            )
             .where(SESSION_TURN.c.session_id == session_id)
             .order_by(SESSION_TURN.c.created_at, SESSION_TURN.c.meko_turn_seed)
         )
     ).all()
-    steps = await read_steps(conn, session_id, [row[0] for row in rows])
-    return [TurnRow(*row, steps=steps.get(row[0], ())) for row in rows]
+    steps = await read_steps(conn, session_id, {row[0]: row[-1] for row in rows})
+    return [TurnRow(*row[:-1], steps=steps.get(row[0], ())) for row in rows]

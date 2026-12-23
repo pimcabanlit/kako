@@ -654,6 +654,13 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    uses the tool is not measured yet: it is one of task 7's recordings.
 6. **Turns that survive a crash (Jan 5).** Done when: a turn killed between model calls finishes without
    paying for the finished calls again.
+   Built Dec 23: migration 0014 (`turn_run`, `turn_call`), `agents/journal.py`, `db/turn_journal.py`,
+   `agents/pick_up.py`, `kako turns` and the session screen's "Finish this answer"
+   (docs/architecture.md, "Turns that survive a crash"). Tests: one turn stopped at each of its 24
+   commits and picked up, with the same answer written once and no finished call asked again; a worker
+   process killed with `kill -9` and the turn finished by Kako when it starts; a worker taken for dead
+   that wakes up and writes nothing (`test_journal.py`, `tests/integration/test_crash.py`). Dreaming
+   keeps task 1's way of being finished: a run that dies asks its models again.
 7. **Every plan tried, and one honest table (Jan 5 to 8).** Done when: the options Kako shows are set
    beside every split code can try, the same questions are answered three ways (no memory, notes, Kako),
    and one table reports what was measured, misses included.

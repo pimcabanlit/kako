@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, LoaderCircle } from "lucide-react";
+import { ChevronRight, LoaderCircle, Unplug } from "lucide-react";
 
 import type { SpecialistProposal, Step, TurnAnswer } from "@/lib/types";
 import { count, usd } from "@/lib/text";
@@ -51,7 +51,15 @@ function StepRow({ step, live }: { step: Step; live?: boolean }) {
   );
 }
 
-function Group({ group, lastSeq }: { group: StepGroup; lastSeq: number | null }) {
+function Group({
+  group,
+  lastSeq,
+  away,
+}: {
+  group: StepGroup;
+  lastSeq: number | null;
+  away: boolean;
+}) {
   return (
     <li>
       {group.step ? (
@@ -60,8 +68,8 @@ function Group({ group, lastSeq }: { group: StepGroup; lastSeq: number | null })
         </ul>
       ) : (
         <p className="flex items-center gap-2 py-2 pl-[38px] text-[13.5px] font-semibold">
-          The {group.specialist} specialist is working
-          <span className="pulse-dot size-1.5 rounded-full bg-gold" aria-hidden />
+          The {group.specialist} specialist {away ? "was" : "is"} working
+          {!away && <span className="pulse-dot size-1.5 rounded-full bg-gold" aria-hidden />}
         </p>
       )}
       {group.children.length > 0 && (
@@ -78,13 +86,26 @@ function Group({ group, lastSeq }: { group: StepGroup; lastSeq: number | null })
   );
 }
 
-export function StepList({ steps, live = false }: { steps: Step[]; live?: boolean }) {
+export function StepList({
+  steps,
+  live = false,
+  away = false,
+}: {
+  steps: Step[];
+  live?: boolean;
+  away?: boolean;
+}) {
   const groups = groupSteps(steps);
   const lastSeq = live && steps.length ? Math.max(...steps.map((s) => s.seq)) : null;
   return (
     <ol className="divide-y divide-line">
       {groups.map((g, i) => (
-        <Group key={g.step?.seq ?? `working-${g.specialist}-${i}`} group={g} lastSeq={lastSeq} />
+        <Group
+          key={g.step?.seq ?? `working-${g.specialist}-${i}`}
+          group={g}
+          lastSeq={lastSeq}
+          away={away}
+        />
       ))}
     </ol>
   );
@@ -138,6 +159,12 @@ export function Working({ steps, answer }: { steps: Step[]; answer: TurnAnswer }
         <p className="num flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line pt-3 text-xs text-muted">
           {answerKindWords(answer.kind) && <span>Answered as: {answerKindWords(answer.kind)}</span>}
           <span>{answer.cost.model_calls} model calls</span>
+          {(answer.cost.attempts ?? 1) > 1 && (
+            <span>
+              stopped partway, then finished: {answer.cost.reused_calls ?? 0} of them weren&rsquo;t
+              made again
+            </span>
+          )}
           <span>
             {count(answer.cost.input_tokens)} tokens in, {count(answer.cost.output_tokens)} out
           </span>
@@ -160,19 +187,27 @@ export function Working({ steps, answer }: { steps: Step[]; answer: TurnAnswer }
 }
 
 /** While a turn runs: the steps so far, as they come, like a chat app's live "thinking". */
-export function LiveWorking({ steps }: { steps: Step[] }) {
+export function LiveWorking({ steps, away = false }: { steps: Step[]; away?: boolean }) {
   return (
     <div className="rounded-2xl border border-line bg-surface/70 px-3.5 py-3" aria-live="polite">
       <p className="flex items-center gap-2 text-sm font-semibold">
-        <LoaderCircle className="size-4 animate-spin text-teal motion-reduce:animate-none" aria-hidden />
-        Kako is working on it
+        {away ? (
+          <Unplug className="size-4 text-gold" aria-hidden />
+        ) : (
+          <LoaderCircle className="size-4 animate-spin text-teal motion-reduce:animate-none" aria-hidden />
+        )}
+        {away ? "Kako isn’t answering right now" : "Kako is working on it"}
         <span className="num font-normal text-muted">
-          {steps.length ? summaryLine(summarize(steps)) : "reading the household's figures"}
+          {away
+            ? "when it is back it goes on from where it was"
+            : steps.length
+              ? summaryLine(summarize(steps))
+              : "reading the household's figures"}
         </span>
       </p>
       {steps.length > 0 && (
         <div className="mt-2 border-t border-line">
-          <StepList steps={steps} live />
+          <StepList steps={steps} live={!away} away={away} />
         </div>
       )}
     </div>
