@@ -216,6 +216,7 @@ uv run kako months --test                 # the same rule on 600 made-up familie
 uv run kako demo upload                   # the demo's statements and reference documents into Meko's knowledge base (counted in meko_call)
 uv run kako ask "How hard should we pay down the card?" --on 2026-09-15 --seed s2:t1   # one planning turn (--title, --known-at, --household, --no-meko, --by Mara: who says it)
 KAKO_MODEL_MODE=replay KAKO_RECORDED_RESPONSES=../data/recorded/session-2.json uv run kako ask …   # the same turn from a recording, no model call
+uv run kako turns list                    # turns that stopped before they were answered; `finish` finishes them without asking, or paying for, a finished model call again (--session, --household; the API does it by itself when it starts)
 uv run kako demo run                      # demo mode: migrate, upload the documents, tell the story in time order: replay the scripted sessions, each choice accepted, with dreaming over Session 3 before session 4 (local Meko, no Azure)
 uv run kako demo run --test-set           # … and replay the agent test set for each recorded architecture (--strict: refuse a request that differs from its recording)
 uv run kako demo run --your-turn          # … and stop at Session 4's plan, its choice left to whoever runs it (the README's command; accepting needs no model)
@@ -288,7 +289,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   or life event without its approved proposal, and keep decisions, options and assumptions as recorded;
   `0010_no_overlap_and_attempts.py` the constraint that refuses two values at once, V-02, and a dreaming
   run's attempts; `0011_path_flags.py` the two flags of a goal that waits; `0013_lessons.py` the lessons, append-only, with the triggers that
-  keep a lesson's events in its own household); `db/hold.py` one worker at a time on a named piece of work, on a Postgres lock that
+  keep a lesson's events in its own household; `0014_turn_run.py` a turn while Kako works on it and its journal); `db/hold.py` one worker at a time on a named piece of work, on a Postgres lock that
   goes when the worker dies (`hold`, `held`);
   `db/proposal_store.py` proposals and approvals: `propose` (pending, with evidence, V-09, once per
   idempotency key), `approve` (one or several in one transaction, each exactly its payload, once; again
@@ -400,9 +401,14 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   every number in a text read out and matched to a figure, fact, what-if allocation or the
   household's words; used by `submit_answer` and `submit_proposal`, one regeneration, then
   flagged) with `checks.py` (what it finds and logs), `ask.py` (a session and its turns, for `kako ask`
-  and the API: the session's conversation, the brief, the turn's run stored, the answer, its plan
-  and checks stored, the changes the household stated kept as pending proposals, the turn kept in
+  and the API, in steps a crash can't undo (docs/architecture.md, "Turns that survive a crash"): the
+  turn written down, the session's conversation, the brief and the answer, then in one transaction its
+  run, plan, checks and the changes the household stated as pending proposals, then the turn told to
   Meko with its steps, reasons and ids, and what it cost, then kept as shown in `session_turn`),
+  `journal.py` (what an unfinished turn has been told, each reply found by its call key and its
+  request's SHA-256, and `MemoryJournal` for tests) and `remembered.py` (the turn's Meko searches and
+  the family's lessons through it), `pick_up.py` (`pick_up_turn`, the next attempt at a turn, and
+  `after_a_crash`, the ones Kako finishes when it starts) and `turn_commands.py` (`kako turns`),
   `shown.py` (the answer as the household sees it, `TurnOut`, with each allocation's name), `proposing.py` (`propose_change`: a life
   event and the facts it changes, from the household's words, checked in code and held for a yes),
   `replan.py` (pure: a replan's figures before and now, the facts behind them and the decisions to
@@ -493,8 +499,12 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   session 4, Session 3 dreamed over (`learning.json`; the finder and the checker, then a count in code), the habit
   (changes.csv row 6, left out of the load) approved, its sharing confirmed and shared in Meko, once
   (`kako demo record` records a session the same way, after replaying the sessions before it).
-  `db/llm_log.py`, `db/agent_steps.py` and `db/number_checks.py` write those three tables, each row
-  committed on its own. `db/turn_store.py` keeps each turn as shown (`session_turn`, once per seed, its
+  `db/llm_log.py` and `db/agent_steps.py` write those tables, each row committed on its own (a turn's
+  model calls through its journal), and `db/number_checks.py` a turn's checks with its answer.
+  `db/turn_journal.py` is a turn while Kako works on it: `begin`, `claim` (the next attempt, its lost
+  calls charged at the most they could cost), `seal`, `close` and `stop`, each refused to a worker whose
+  attempt isn't the latest, `take_stock` (the turns whose process died) and `DbTurnJournal`.
+  `db/turn_store.py` keeps each turn as shown (`session_turn`, once per seed, its
   writer joined to the session, and in the same transaction its `turn_context`: the brief as sent,
   which earlier turns went where, the search, the orchestrator's topic and question) and reads the
   sessions list and a session's turns with their steps.
@@ -626,7 +636,12 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   options A and B with the worked example's figures, cited, what each agent was sent, and the
   parallel turn recorded and replayed strictly; `tests/integration/test_agents_turn.py` runs the same
   turn on the demo household in Postgres and local Meko (the brief's search and a specialist's), and
-  `tests/integration/test_ask.py` records a turn through `ask` and replays it with `kako ask`, with
+  `test_journal.py` tests the journal in memory (the same request answered from it, a changed one asked,
+  what a lost call costs, the turn's token budget across attempts), and `tests/integration/test_crash.py`
+  a turn killed at each commit it makes and picked up, a worker process killed with SIGKILL and its turn
+  finished when Kako starts, a worker that wakes up after losing its turn, what may be finished and by
+  whom, and `kako turns` (`tests/support/crash.py` refuses the nth commit, `turn_worker.py` is the
+  worker). `tests/integration/test_ask.py` records a turn through `ask` and replays it with `kako ask`, with
   every text's `number_check` row against the stored run, and a planted wrong number regenerated and
   logged.
   `test_evals.py` holds every expected number in the test set to the engine and scores session 2's
@@ -706,8 +721,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   on <html>, kept as `kako-sidebar`, set before the first paint by `layout.tsx`), `brand.tsx` (the mark,
   `public/kako-mark.png`, and the wordmark), `top-bar.tsx`, `theme-toggle.tsx`, `composer.tsx` (Enter sends, "Writing as"; and `Disclaimer`, the
   "synthetic data, not financial advice" line at the foot of the screens with the household's figures), `new-session.tsx`,
-  `session-view.tsx` (the conversation, polled only while a turn runs), `turn.tsx` (a message and
-  Kako's answer: options, replan, resolution), `approval-card.tsx` (a turn's changes, approved or
+  `session-view.tsx` (the conversation, polled only while a turn runs, here or anywhere else), `turn.tsx`
+  (a message and Kako's answer: options, replan, resolution; and a turn that stopped, with "Finish this
+  answer"), `approval-card.tsx` (a turn's changes, approved or
   rejected inline by an adult), `accept-option.tsx` ("Accept this option" and its "Why this one?", on the session and plan screens),
   `working.tsx` ("Show the working": the agents' steps, live while a
   turn runs), `plan-view.tsx` (the plan screen: what changed, each option's why down to the facts,
@@ -744,7 +760,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   each book's cover and picture, the pattern across the shelf, the bookmarks, the facts by kind),
   `metrics.ts` (the metrics screen's words and formats), `money.ts` (the money screen's views, signed
   amounts, months and the donut's arcs), `goal-date.ts` (the date screen's words, its line of months and its
-  chart), `bill.ts` (the bill form as typed, a way in words, where a lesson stands), `compare.ts` (a change's chip, an option's card rows), `accept.ts` (whether an option can be accepted, or was), `turns.ts` (whether a turn whose request ended with no answer was kept after all),
+  chart), `bill.ts` (the bill form as typed, a way in words, where a lesson stands), `compare.ts` (a change's chip, an option's card rows), `accept.ts` (whether an option can be accepted, or was), `turns.ts` (whether a turn whose request ended with no answer was kept after all, or stopped, and what it goes on from),
   `noticed.ts` (what the Noticed screen shows, each in one plain line, and the words behind it),
   `text.ts` (a reply in paragraphs, lists and bold), `words.ts`, `sidebar.ts` (open or collapsed) and `hosts.ts` (the loopback Host check,
   and the pictures in `public/` it lets through, since Next.js's image optimizer asks for them with no Host),

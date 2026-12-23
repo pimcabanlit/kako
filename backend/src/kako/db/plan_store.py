@@ -11,7 +11,8 @@
   sources, and each conflict is a `reconciliation` row. The plan stays `proposed` until the
   household accepts one option (`kako.db.accept_store`).
 
-Every write here is one transaction: a plan is never left half written.
+Every write here is in the caller's one transaction (`agents.ask`): a plan is never left half
+written.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ from datetime import UTC, date, datetime
 from typing import Any, cast
 
 from sqlalchemy import Table, func, select
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.answers import Allocation, Citation, Option, TurnAnswer
 from kako.agents.checks import TextCheck
@@ -150,7 +151,7 @@ class SavedAnswer:
 
 
 async def save_answer(
-    engine: AsyncEngine,
+    conn: AsyncConnection,
     state: TurnState,
     answer: TurnAnswer,
     *,
@@ -160,108 +161,106 @@ async def save_answer(
     what_if_steps: Mapping[str, Sequence[uuid.UUID]],
 ) -> SavedAnswer:
     """Keep every what-if of the turn, name its run on the steps that ran it (`what_if_steps`, by
-    ref), then the plan the answer proposes, in one transaction."""
-    async with engine.begin() as conn:
-        for ref, what_if in state.what_ifs.items():
-            if ref not in state.stored:
-                state.stored[ref] = await save_what_if(conn, what_if, on=state.snapshot.on)
-        for ref, step_ids in what_if_steps.items():
-            if ref not in state.stored:
-                raise PlanStoreError(f"a step ran {ref}, which isn't a what-if of this turn")
-            await conn.execute(
-                AGENT_STEP.update()
-                .where(AGENT_STEP.c.id.in_(list(step_ids)), AGENT_STEP.c.session_id == session_id)
-                .values(calc_run_id=state.stored[ref])
-            )
-        if not answer.options and answer.resolution is None:
-            return SavedAnswer(None, None)
-        household_id = state.run.household_id
-        # One plan version at a time per household: the row lock queues a second writer.
+    ref), then the plan the answer proposes, in the caller's transaction."""
+    for ref, what_if in state.what_ifs.items():
+        if ref not in state.stored:
+            state.stored[ref] = await save_what_if(conn, what_if, on=state.snapshot.on)
+    for ref, step_ids in what_if_steps.items():
+        if ref not in state.stored:
+            raise PlanStoreError(f"a step ran {ref}, which isn't a what-if of this turn")
         await conn.execute(
-            select(HOUSEHOLD.c.id).where(HOUSEHOLD.c.id == household_id).with_for_update()
+            AGENT_STEP.update()
+            .where(AGENT_STEP.c.id.in_(list(step_ids)), AGENT_STEP.c.session_id == session_id)
+            .values(calc_run_id=state.stored[ref])
         )
-        version = (
-            await conn.execute(
-                select(func.coalesce(func.max(PLAN.c.version), 0) + 1).where(
-                    PLAN.c.household_id == household_id
-                )
-            )
-        ).scalar_one()
-        plan_id = uuid.uuid4()
+    if not answer.options and answer.resolution is None:
+        return SavedAnswer(None, None)
+    household_id = state.run.household_id
+    # One plan version at a time per household: the row lock queues a second writer.
+    await conn.execute(
+        select(HOUSEHOLD.c.id).where(HOUSEHOLD.c.id == household_id).with_for_update()
+    )
+    version = (
         await conn.execute(
-            PLAN.insert().values(
-                id=plan_id,
-                household_id=household_id,
-                version=version,
-                session_id=session_id,
-                calc_run_id=calc_run_id,
-                status="proposed",
-                summary=answer.reply,
-                recommended_option=answer.recommended,
-                created_at=datetime.now(UTC),
+            select(func.coalesce(func.max(PLAN.c.version), 0) + 1).where(
+                PLAN.c.household_id == household_id
             )
         )
-        figures = _Figures(conn, calc_run_id, state.stored)
-        recommendations: dict[str, tuple[uuid.UUID, ...]] = {}
-        kinds = state.kinds()
-        for option in answer.options:
-            sources = await _sources(figures, option, state, conversation_id)
-            ids = []
-            for a in option.allocations:
-                rec_id = uuid.uuid4()
-                area = OWNER.get(kinds[a.entity_id])
-                if area is None:
-                    raise PlanStoreError(f"{a.entity_ref} isn't a debt, an account or a goal")
-                # Whose move it is: the area's own specialist if the option draws on it, else
-                # the first specialist it draws on, else the area's.
-                drawn = option.specialists
-                specialist = area if area in drawn or not drawn else drawn[0]
-                await conn.execute(
-                    RECOMMENDATION.insert().values(
-                        id=rec_id,
-                        plan_id=plan_id,
-                        option=option.label,
-                        area=area,
-                        specialist=specialist,
-                        text=option.summary,
-                        entity_id=a.entity_id,
-                        allocation=a.centavos,
-                        meko_turn_seed=state.turn_seed,
-                    )
+    ).scalar_one()
+    plan_id = uuid.uuid4()
+    await conn.execute(
+        PLAN.insert().values(
+            id=plan_id,
+            household_id=household_id,
+            version=version,
+            session_id=session_id,
+            calc_run_id=calc_run_id,
+            status="proposed",
+            summary=answer.reply,
+            recommended_option=answer.recommended,
+            created_at=datetime.now(UTC),
+        )
+    )
+    figures = _Figures(conn, calc_run_id, state.stored)
+    recommendations: dict[str, tuple[uuid.UUID, ...]] = {}
+    kinds = state.kinds()
+    for option in answer.options:
+        sources = await _sources(figures, option, state, conversation_id)
+        ids = []
+        for a in option.allocations:
+            rec_id = uuid.uuid4()
+            area = OWNER.get(kinds[a.entity_id])
+            if area is None:
+                raise PlanStoreError(f"{a.entity_ref} isn't a debt, an account or a goal")
+            # Whose move it is: the area's own specialist if the option draws on it, else
+            # the first specialist it draws on, else the area's.
+            drawn = option.specialists
+            specialist = area if area in drawn or not drawn else drawn[0]
+            await conn.execute(
+                RECOMMENDATION.insert().values(
+                    id=rec_id,
+                    plan_id=plan_id,
+                    option=option.label,
+                    area=area,
+                    specialist=specialist,
+                    text=option.summary,
+                    entity_id=a.entity_id,
+                    allocation=a.centavos,
+                    meko_turn_seed=state.turn_seed,
                 )
-                await conn.execute(
-                    SOURCE.insert(), [{"recommendation_id": rec_id, **s} for s in sources]
+            )
+            await conn.execute(
+                SOURCE.insert(), [{"recommendation_id": rec_id, **s} for s in sources]
+            )
+            ids.append(rec_id)
+        recommendations[option.label] = tuple(ids)
+    reconciliations = []
+    resolution = answer.resolution
+    if resolution is not None:
+        if resolution.chosen:
+            text = f"Chose {resolution.chosen}. {resolution.reason}"
+            rejected = f"{resolution.rejected}: {allocations_text(resolution.rejected_allocations)}"
+        else:
+            text, rejected = f"Left to the household. {resolution.reason}", None
+        for conflict in resolution.conflicts:
+            ids_shown = [
+                await figures.id(shown.run, shown.figure.ref) for shown in conflict.figures
+            ]
+            row_id = uuid.uuid4()
+            await conn.execute(
+                RECONCILIATION.insert().values(
+                    id=row_id,
+                    plan_id=plan_id,
+                    kind=conflict.kind,
+                    specialists=list(conflict.specialists),
+                    figure_ids=ids_shown,
+                    resolution=text,
+                    rejected=rejected,
+                    attempts=resolution.attempts,
                 )
-                ids.append(rec_id)
-            recommendations[option.label] = tuple(ids)
-        reconciliations = []
-        resolution = answer.resolution
-        if resolution is not None:
-            if resolution.chosen:
-                text = f"Chose {resolution.chosen}. {resolution.reason}"
-                rejected = (
-                    f"{resolution.rejected}: {allocations_text(resolution.rejected_allocations)}"
-                )
-            else:
-                text, rejected = f"Left to the household. {resolution.reason}", None
-            for conflict in resolution.conflicts:
-                ids_shown = [
-                    await figures.id(shown.run, shown.figure.ref) for shown in conflict.figures
-                ]
-                row_id = uuid.uuid4()
-                await conn.execute(
-                    RECONCILIATION.insert().values(
-                        id=row_id,
-                        plan_id=plan_id,
-                        kind=conflict.kind,
-                        specialists=list(conflict.specialists),
-                        figure_ids=ids_shown,
-                        resolution=text,
-                        rejected=rejected,
-                        attempts=resolution.attempts,
-                    )
-                )
-                reconciliations.append(row_id)
+            )
+            reconciliations.append(row_id)
+
     return SavedAnswer(plan_id, version, recommendations, tuple(reconciliations))
 
 

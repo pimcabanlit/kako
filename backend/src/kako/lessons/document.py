@@ -20,7 +20,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Final, Literal
+from typing import Any, Final, Literal
 
 from kako.agents.present import day, slug
 from kako.engine.ways import Terms, TermsError
@@ -216,6 +216,34 @@ class Found:
     @property
     def in_force(self) -> bool:
         return self.withdrawn_on is None and not self.disputed
+
+
+def found_to_json(found: Found) -> dict[str, Any]:
+    """A found lesson as plain JSON, its lesson as the document it was read from."""
+    return {
+        "document": write(LessonDoc(found.lesson, found.shared_by)),
+        "held": found.held,
+        "failed": found.failed,
+        "last": None if found.last is None else [found.last[0].isoformat(), found.last[1]],
+        "withdrawn_on": None if found.withdrawn_on is None else found.withdrawn_on.isoformat(),
+        "disputed": found.disputed,
+    }
+
+
+def found_from_json(raw: Mapping[str, Any]) -> Found:
+    doc = read(raw["document"])
+    if not isinstance(doc, LessonDoc):
+        raise ValueError("the kept document isn't a lesson")
+    last, gone = raw["last"], raw["withdrawn_on"]
+    return Found(
+        lesson=doc.lesson,
+        shared_by=doc.shared_by,
+        held=raw["held"],
+        failed=raw["failed"],
+        last=None if last is None else (date.fromisoformat(last[0]), last[1]),
+        withdrawn_on=None if gone is None else date.fromisoformat(gone),
+        disputed=raw["disputed"],
+    )
 
 
 def gather(docs: Iterable[Doc]) -> tuple[Found, ...]:

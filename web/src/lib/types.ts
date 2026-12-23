@@ -147,6 +147,8 @@ export type TurnAnswer = {
     usd: string;
     brief_tokens?: number | null; // the brief's size, kept on turns since Nov 25
     brief_budget?: number | null;
+    attempts?: number; // over 1: picked up after it stopped (since Dec 23)
+    reused_calls?: number; // finished model calls the last attempt didn't ask again
   };
   // Kept on turns since answers had a kind (Nov 25); absent on older turns.
   kind?: string | null;
@@ -184,10 +186,22 @@ export type RunningTurn = {
   steps: Step[];
 };
 
+/** A turn that stopped before it was answered, and what it can go on from. */
+export type StoppedTurn = {
+  seed: string;
+  said_by: string | null;
+  message: string;
+  started_at: string;
+  why: string;
+  finished_calls: number;
+  can_finish: boolean; // not once its session has ended
+};
+
 export type SessionTurns = {
   session: SessionSummary;
   turns: KeptTurn[];
   running: RunningTurn | null;
+  stopped: StoppedTurn | null;
 };
 
 export type ProposalChange = {

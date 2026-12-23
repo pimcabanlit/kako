@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
-from typing import cast
+from typing import Any, cast
 
 from sqlalchemy import Table, func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -20,6 +20,25 @@ from kako.db.models import LlmCall
 LLM_CALL = cast(Table, LlmCall.__table__)
 
 
+def call_row(record: LlmCallRecord) -> dict[str, Any]:
+    return {
+        "id": record.id,
+        "session_id": record.session_id,
+        "meko_turn_seed": record.meko_turn_seed,
+        "agent": record.agent,
+        "deployment": record.deployment,
+        "input_tokens": record.input_tokens,
+        "output_tokens": record.output_tokens,
+        "cached_tokens": record.cached_tokens,
+        "latency_ms": record.latency_ms,
+        "cost_usd": record.cost_usd,
+        "outcome": record.outcome,
+        "recorded_replay": record.recorded_replay,
+        "prompts": versions_json(record.prompts),
+        "created_at": record.created_at,
+    }
+
+
 class DbLlmLog:
     """`LlmLog` on the `llm_call` table."""
 
@@ -28,24 +47,7 @@ class DbLlmLog:
 
     async def write(self, record: LlmCallRecord) -> None:
         async with self._engine.begin() as conn:
-            await conn.execute(
-                LLM_CALL.insert().values(
-                    id=record.id,
-                    session_id=record.session_id,
-                    meko_turn_seed=record.meko_turn_seed,
-                    agent=record.agent,
-                    deployment=record.deployment,
-                    input_tokens=record.input_tokens,
-                    output_tokens=record.output_tokens,
-                    cached_tokens=record.cached_tokens,
-                    latency_ms=record.latency_ms,
-                    cost_usd=record.cost_usd,
-                    outcome=record.outcome,
-                    recorded_replay=record.recorded_replay,
-                    prompts=versions_json(record.prompts),
-                    created_at=record.created_at,
-                )
-            )
+            await conn.execute(LLM_CALL.insert().values(call_row(record)))
 
     async def spent_since(self, since: datetime) -> Decimal:
         async with self._engine.connect() as conn:

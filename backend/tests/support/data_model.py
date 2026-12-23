@@ -95,7 +95,7 @@ def doc_tables() -> dict[str, dict[str, DocColumn]]:
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         name_cell, type_cell, notes = cells[0], cells[1], "|".join(cells[2:])
         name = name_cell.strip("`")
-        if not re.fullmatch(r"[a-z_]+", name):
+        if not re.fullmatch(r"[a-z0-9_]+", name):
             raise ValueError(f"{current}: can't read the column name {name_cell!r}")
         sql_type, nullable, pk, fk = _parse_type(type_cell)
         tables[current][name] = DocColumn(name, sql_type, nullable, pk, fk, notes)

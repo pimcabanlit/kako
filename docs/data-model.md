@@ -1,4 +1,4 @@
-# Kako data model v0.33
+# Kako data model v0.34
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -98,7 +98,10 @@ it. No schema change, nothing stored. v0.33 (Dec 23) is the bill on screen (Phas
 an adult chooses to pay a bill kept as a decision, in a `session` row that no list shows, and a decision
 made on a lesson that was withdrawn since marked to revisit (L-5). A bill ahead falls on its own day in the
 path that starts on the household's date (W-3), so the bill screen and the date screen agree on the day
-with no bill. No schema change.
+with no bill. No schema change. v0.34 (Dec 23) is
+turns that survive a crash (Phase 5c, task 6): `turn_run` holds a turn from the moment Kako starts on it
+and `turn_call` what it has been told so far, so one whose process died is finished without asking again
+for what it had (migration 0014). A turn's answer and everything it writes are now one transaction.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -138,7 +141,7 @@ How the tables are used at run time is in [architecture.md](architecture.md); th
 | --- | --- | --- |
 | Household | `household`, `person`, `entity` | Seed import; approved proposals |
 | Facts | `fact`, `life_event` | Seed import; approved proposals |
-| Sessions | `session`, `session_participant`, `session_turn`, `turn_context` | The API when a planning session starts and ends; a turn and its context once it is kept (`agents/ask.py`, `db/turn_store.py`) |
+| Sessions | `session`, `session_participant`, `turn_run`, `turn_call`, `session_turn`, `turn_context` | The API when a planning session starts and ends; a turn before anything is asked, and what it is told as it comes (`db/turn_journal.py`); the turn and its context once it is kept (`agents/ask.py`, `db/turn_store.py`) |
 | Engine | `calc_run`, `calc_input`, `figure` | The engine only |
 | Planning | `plan`, `recommendation`, `recommendation_source`, `reconciliation`, `scenario`, `scenario_override`, `agent_step` | The orchestrator, through the backend; `agent_step` by the agents' tool loop (`agents/tool_loop.py`) |
 | Decisions | `decision`, `decision_option`, `decision_assumption` | Approved proposals |
@@ -363,16 +366,89 @@ across the four sessions. A person joins when a turn they wrote is kept (`sessio
 | `session_id` | UUID PK, FK | |
 | `person_id` | UUID PK, FK | |
 
+### `turn_run`
+
+One turn while Kako works on it, from the household's message to the kept answer
+(docs/architecture.md, "Turns that survive a crash"). Written before anything is asked, so a turn whose
+process died is still there to finish. It moves one way through its attempts:
+
+- `running`: a worker is on it, and holds a Postgres lock named after the session
+  (`kako:turns:<session id>`, `db/hold.py`). Running with nobody holding the lock means its process
+  died; code reads it as stopped, and marks it so.
+- `stopped`: it can be finished. Its process died, or something outside Kako failed: the model's API,
+  Meko, or the database. The next attempt starts with everything `turn_call` holds.
+- `failed`: it can't be finished as it is, and `why` says so: it went over its token budget, it broke a
+  rule in code, or the household sent another message first.
+- `kept`: its answer is in `session_turn`.
+
+Only the attempt that started last may write the turn's answer or its end: each of those writes checks
+`attempt` and `running` in its own transaction, so a worker taken for dead that wakes up writes nothing.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID PK | |
+| `session_id` | UUID FK | |
+| `meko_turn_seed` | TEXT | The turn's seed in the session |
+| `said_by` | UUID FK, null | The person who wrote the message |
+| `message` | TEXT | The household's words |
+| `known_at` | TIMESTAMPTZ, null | What Kako is to answer from: as known then; null for everything it knows |
+| `architecture` | TEXT | `specialists` (the orchestrator and its four), or `single` (the test set's baseline, never picked up) |
+| `recorded_replay` | BOOLEAN | The turn was begun on recorded replies. Only a Kako that replays them finishes it, and only one that asks live models finishes the others, until the answer is sealed |
+| `status` | TEXT | `running`, `stopped`, `failed`, `kept` |
+| `attempt` | INT | 1, then one more each time it is picked up |
+| `reused` | INT | Finished model calls the attempt that answered was given back, not asked again |
+| `why` | TEXT, null | Why it stopped or failed, with no secret in it |
+| `sealed` | JSONB, null | Once the answer is decided and written: the turn as it will be shown, its context, and what Meko will be told. Emptied when the turn is kept |
+| `started_at` | TIMESTAMPTZ | |
+| `finished_at` | TIMESTAMPTZ, null | When the last attempt ended |
+
+Unique on (`session_id`, `meko_turn_seed`). `ix_turn_run_one_unfinished`: one turn of a session is
+`running` or `stopped` at a time. Checks: `attempt` is at least 1. A turn kept before migration 0014 has
+no row.
+
+### `turn_call`
+
+What an unfinished turn has asked outside Kako, and what it was told: each model call, each Meko search
+and the family's lessons. A model call is written before it is sent, with the most it could cost, and gets
+its reply in the same transaction as its `llm_call` row. So a row with no reply means the process died
+while the call was out: it may have been billed, and the next attempt logs it in `llm_call` at that worst
+case, once. A call that failed is deleted. A reply is given back only to the same call asking the same
+thing: the key and the request's SHA-256 must both match. If a fact was approved while the turn was
+down, the brief differs, so the models are asked afresh.
+
+These are a turn's working notes, not a record: they are deleted when its answer is sealed.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID PK | |
+| `turn_run_id` | UUID FK | |
+| `kind` | TEXT | `model`, or `search` (Meko's `context_search`, and the family's lessons for a bill) |
+| `call_key` | TEXT | A model call's key, as recordings use it (`t1/debt#1/2`); for a search, `meko/context` or `meko/lessons` |
+| `request_sha256` | TEXT | Of the request as sent, or of the search's arguments |
+| `agent` | TEXT, null | Who asked: `orchestrator`, `budget`, `debt`, `savings`, `goals`, `dreaming`. Null for a search |
+| `deployment` | TEXT, null | The model asked. Null for a search |
+| `worst_tokens` | INT | The most the call could use: its input, estimated high, and its output limit |
+| `worst_cost_usd` | NUMERIC(12,6) | That, priced. 0 for a replay or a search |
+| `asked_at` | TIMESTAMPTZ | |
+| `reply` | JSONB, null | The reply, whole, thinking blocks included |
+| `replied_at` | TIMESTAMPTZ, null | |
+
+Unique on (`turn_run_id`, `call_key`, `request_sha256`). Checks: a reply has its time, and the other way
+round; the worst case is not negative.
+
 ### `session_turn`
 
 One turn of a session as the household saw it: the session screen reads it to reopen a past session.
-`shown` is the session API's turn answer (`agents/shown.py`, `TurnOut`), built by code once the turn
-is kept: the reply and every text as number-checked, the options with their allocations and sources,
+`shown` is the session API's turn answer (`agents/shown.py`, `TurnOut`), built by code when the answer
+is sealed: the reply and every text as number-checked, the options with their allocations and sources,
 how a conflict ended, the numbers the check flagged, the changes waiting for a yes (their proposal
 ids; their status is read from `proposal`), a replan's other two parts, the plan's ids and what the
 turn cost, with the brief every agent was sent (`brief_tokens`, estimated high) and its budget then
-(`brief_budget`), both absent on a turn kept before Nov 25. Every figure in it came from the engine; the ids in it point to the rows behind it. A turn
-that fails leaves no row (its `agent_step` and `llm_call` rows stay). Written once, never updated.
+(`brief_budget`), both absent on a turn kept before Nov 25, and how many attempts it took (`attempts`)
+with the finished model calls the last one was given back (`reused_calls`), absent before Dec 23. Every
+figure in it came from the engine; the ids in it point to the rows behind it. A turn that fails leaves no
+row here (its `turn_run`, `agent_step` and `llm_call` rows stay). Written once, never updated, in the
+transaction that marks its `turn_run` `kept`.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -561,13 +637,13 @@ spans; this table is Kako's own copy, shaped for the screen and for the metrics.
 | --- | --- | --- |
 | `id` | UUID PK | |
 | `session_id` | UUID FK | |
-| `meko_turn_seed` | TEXT | The turn it belongs to. A dreaming run's second attempt keeps its steps beside the first one's, its seed ending in `#2`, and so on |
+| `meko_turn_seed` | TEXT | The turn it belongs to. A second attempt, at a turn or a dreaming run, keeps its steps beside the first one's, its seed ending in `#2`, and so on; the screen shows the attempt that answered |
 | `agent` | TEXT | `orchestrator`, `budget`, `debt`, `savings`, `goals`, `dreaming` |
 | `seq` | INT | Order within the turn |
 | `tool` | TEXT | Such as `get_figures`, `run_what_if`, `search_memory` |
 | `input_summary` | TEXT | Short, for display (never a full prompt) |
 | `result_summary` | TEXT | Short, for display; a what-if's result names its figures |
-| `calc_run_id` | UUID FK, null | The what-if run, when the tool ran the engine. Set when the turn is kept: the tools write nothing, so a turn that fails leaves the step with no run and no scenario |
+| `calc_run_id` | UUID FK, null | The what-if run, when the tool ran the engine. Set when the answer is sealed: the tools write nothing, so a turn that fails leaves the step with no run and no scenario |
 | `outcome` | TEXT | `ok`, `rejected` (a split the rules refused), `error` |
 | `created_at` | TIMESTAMPTZ | |
 
@@ -876,7 +952,9 @@ Every model call attempt, made or refused. For the metrics page (cost and second
 and worst case) and the spend cap. A retried call is one row per attempt; a failed attempt costs 0;
 a call refused before sending (the turn's token budget or the daily cap) is `budget_exceeded` with
 0 tokens. A replayed call keeps the cost its recorded tokens would have had, for the metrics, and the
-daily cap sums real calls only (`recorded_replay` false, `created_at` since midnight UTC).
+daily cap sums real calls only (`recorded_replay` false, `created_at` since midnight UTC). A turn's call
+that was out when its process died is an `error` at its worst case, on the day it was asked: it may have
+been billed (`turn_call`). A reply given back to a later attempt is not a call, and has no second row.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -927,7 +1005,7 @@ An index on (`target`, `tool`) serves the counter.
 Every text checked against the figures and facts (V-10). A text that fails is sent back to its agent
 once, with the unmatched numbers named: that check is a `regenerated` row. The text finally shown is a
 `pass` row, or a `fail` row when it failed again, and its unmatched numbers are flagged where it is
-shown. Each write commits on its own (`db/number_checks.py`).
+shown. All of a turn's checks are written with its answer, in one transaction (`db/number_checks.py`).
 
 | Column | Type | Notes |
 | --- | --- | --- |

@@ -81,6 +81,22 @@ export const GUARDRAILS: DocPage = {
       ],
     },
     {
+      id: "crash",
+      title: "An answer survives a crash",
+      blocks: [
+        {
+          kind: "p",
+          text: "Kako writes down each model reply as it comes. If its process dies partway through an answer, it finishes that answer when it starts again, or the session shows it with **Finish this answer**. The calls that had finished aren't made, or paid for, again. The one that was out when it died is counted at the most it could have cost, and asked again.",
+        },
+        {
+          kind: "note",
+          label: "Tested",
+          text: "One turn is stopped at each of the 24 moments it saves something, then picked up: the same answer every time, written once. And a real worker is killed while a model thinks.",
+        },
+        { kind: "see", links: [{ href: "/", label: "a session" }] },
+      ],
+    },
+    {
       id: "extraction",
       title: "Meko's own extraction",
       blocks: [

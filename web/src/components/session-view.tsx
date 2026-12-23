@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { type Loaded, useShell } from "@/components/app-shell";
 import { Composer } from "@/components/composer";
 import { TopBar } from "@/components/top-bar";
-import { KeptTurnView, PendingTurnView } from "@/components/turn";
+import { KeptTurnView, PendingTurnView, StoppedTurnView } from "@/components/turn";
 import { api, ApiError } from "@/lib/api";
 import { formatDay } from "@/lib/text";
 import type { PlanSummary, Proposal, SessionTurns } from "@/lib/types";
@@ -19,8 +19,16 @@ const LIVE_MS = 1500;
 
 /** One session as a conversation: its kept turns, the turn on its way, and the composer. */
 export function SessionView({ id }: { id: string }) {
-  const { pending, turnsVersion, sendTurn, retryTurn, dismissTurn, household, noteChange } =
-    useShell();
+  const {
+    pending,
+    turnsVersion,
+    sendTurn,
+    retryTurn,
+    finishTurn,
+    dismissTurn,
+    household,
+    noteChange,
+  } = useShell();
   const [view, setView] = useState<View>({ kind: "loading" });
   const [proposals, setProposals] = useState<Loaded<Proposal[]>>({ kind: "loading" });
   const [plans, setPlans] = useState<PlanSummary[]>([]);
@@ -29,6 +37,11 @@ export function SessionView({ id }: { id: string }) {
   const mine = pending?.sessionId === id ? pending : null;
   const live = mine?.status === "running";
   const answered = mine?.status === "done";
+  // A turn this screen didn't send: Kako picked it up after a stop, or it was sent elsewhere. One
+  // that stopped is watched too, since a Kako that has just started goes on with it by itself.
+  const unanswered =
+    view.kind === "ready" && (view.value.running !== null || view.value.stopped !== null);
+  const watching = live || unanswered;
 
   // The session's turns: at first, after each turn or decision, and every moment while one runs
   // (for its steps). A failed read keeps what is on screen if there is any.
@@ -50,12 +63,12 @@ export function SessionView({ id }: { id: string }) {
         },
       );
     void read();
-    const timer = live ? setInterval(read, LIVE_MS) : undefined;
+    const timer = watching ? setInterval(read, LIVE_MS) : undefined;
     return () => {
       controller.abort();
       if (timer) clearInterval(timer);
     };
-  }, [id, attempt, turnsVersion, live]);
+  }, [id, attempt, turnsVersion, watching]);
 
   // The household's proposals: what each approval card shows and whether it is decided.
   useEffect(() => {
@@ -88,9 +101,18 @@ export function SessionView({ id }: { id: string }) {
     if (kept) dismissTurn();
   }, [kept, dismissTurn]);
 
+  // An answer that came to a turn this screen didn't send: the rest of the app reads again too.
+  const turnCount = view.kind === "ready" ? view.value.turns.length : 0;
+  const counted = useRef<{ id: string; turns: number } | null>(null);
+  useEffect(() => {
+    if (view.kind !== "ready") return;
+    const before = counted.current;
+    counted.current = { id, turns: turnCount };
+    if (before?.id === id && turnCount > before.turns && !mine) noteChange();
+  }, [id, view.kind, turnCount, mine, noteChange]);
+
   // Keep the newest message in view, as chat apps do.
   const end = useRef<HTMLDivElement>(null);
-  const turnCount = view.kind === "ready" ? view.value.turns.length : 0;
   const stepCount = view.kind === "ready" ? (view.value.running?.steps.length ?? 0) : 0;
   useLayoutEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -121,7 +143,7 @@ export function SessionView({ id }: { id: string }) {
       </>
     );
 
-  const { session, turns, running } = view.value;
+  const { session, turns, running, stopped } = view.value;
   const ended = session.ended_at !== null;
   const someoneElse = pending?.status === "running" && pending.sessionId !== id;
   // The running turn's steps, from the server; shown only once (never beside its kept turn).
@@ -137,7 +159,7 @@ export function SessionView({ id }: { id: string }) {
           {!ended && (
             <EndSession
               sessionId={id}
-              disabled={live || turns.length === 0}
+              disabled={live || running !== null || turns.length === 0}
               onEnded={() => {
                 setAttempt((n) => n + 1);
                 noteChange();
@@ -148,7 +170,7 @@ export function SessionView({ id }: { id: string }) {
       </TopBar>
       <main className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl space-y-10 px-4 pt-8 pb-10">
-          {turns.length === 0 && !mine && (
+          {turns.length === 0 && !mine && !unanswered && (
             <div className="py-16 text-center">
               <p className="display text-[22px]">
                 {ended ? "No turns kept in this session" : "Ask the first question"}
@@ -174,9 +196,26 @@ export function SessionView({ id }: { id: string }) {
               name={nameOf(mine.saidBy)}
               message={mine.message}
               steps={runningSteps}
+              away={live && mine.away}
               error={mine.status === "failed" ? mine.error : undefined}
               onRetry={retryTurn}
               onDismiss={dismissTurn}
+            />
+          )}
+          {!mine && running && (
+            <PendingTurnView
+              name={nameOf(running.said_by)}
+              message={running.message}
+              steps={running.steps}
+              onRetry={retryTurn}
+              onDismiss={dismissTurn}
+            />
+          )}
+          {!live && !answered && stopped && (
+            <StoppedTurnView
+              name={nameOf(stopped.said_by)}
+              stopped={stopped}
+              onFinish={() => void finishTurn(id, stopped)}
             />
           )}
           <div ref={end} />
@@ -194,7 +233,7 @@ export function SessionView({ id }: { id: string }) {
         ) : (
           <Composer
             onSend={(message) => sendTurn(id, message)}
-            busy={live || answered}
+            busy={live || answered || running !== null}
             disabledReason={
               household.kind === "error"
                 ? household.message

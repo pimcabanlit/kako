@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CircleAlert, CircleX, RefreshCw } from "lucide-react";
+import { ArrowRight, CircleAlert, CirclePause, CircleX, Play, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -12,6 +12,7 @@ import { BillCard } from "@/components/bill-ways";
 import { BeforeAfter, ComparePanels, useCompare, useMonthsOpen } from "@/components/compare-view";
 import { LiveWorking, Working } from "@/components/working";
 import { blocks, bolded, optionParts, parseChange, splitLabel } from "@/lib/text";
+import { goesOnFrom, whyItStopped } from "@/lib/turns";
 import type {
   KeptTurn,
   Option,
@@ -20,6 +21,7 @@ import type {
   Replan,
   Resolution,
   Step,
+  StoppedTurn,
   TurnAnswer,
 } from "@/lib/types";
 import { listOf } from "@/lib/working";
@@ -367,11 +369,46 @@ export function KeptTurnView({
   );
 }
 
+/** A turn that stopped before it was answered: why, what it can go on from, and going on. */
+export function StoppedTurnView({
+  name,
+  stopped,
+  onFinish,
+}: {
+  name: string | null;
+  stopped: StoppedTurn;
+  onFinish: () => void;
+}) {
+  return (
+    <div className="space-y-6">
+      <PersonMessage name={name} text={stopped.message} />
+      <section className="panel edge edge-gold space-y-3 text-sm" aria-label="A turn that stopped">
+        <h3 className="display flex items-center gap-2 text-[16px]">
+          <CirclePause className="size-4 shrink-0 text-gold" aria-hidden />
+          Kako stopped before it could answer
+        </h3>
+        <p className="text-muted">{whyItStopped(stopped)}</p>
+        <p>{goesOnFrom(stopped)}</p>
+        {stopped.can_finish && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <button type="button" className="btn btn-primary px-3 py-1.5 text-sm" onClick={onFinish}>
+              <Play className="size-3.5" aria-hidden />
+              Finish this answer
+            </button>
+            <span className="text-xs text-muted">Or send another message, and Kako leaves this one.</span>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
 /** A turn on its way: the message, then the agents' steps as they come, or why it stopped. */
 export function PendingTurnView({
   name,
   message,
   steps,
+  away,
   error,
   onRetry,
   onDismiss,
@@ -379,6 +416,7 @@ export function PendingTurnView({
   name: string | null;
   message: string;
   steps: Step[];
+  away?: boolean;
   error?: string;
   onRetry: () => void;
   onDismiss: () => void;
@@ -406,7 +444,7 @@ export function PendingTurnView({
               </div>
             </div>
           ) : (
-            <LiveWorking steps={steps} />
+            <LiveWorking steps={steps} away={away} />
           )}
         </div>
       </div>

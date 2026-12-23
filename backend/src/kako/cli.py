@@ -11,6 +11,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from kako.agents import turn_commands
 from kako.facts.proposals import LESSON_BILLS
 from kako.lessons import commands as lesson_commands
 from kako.settings import Settings, get_settings
@@ -464,10 +465,13 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("--household", type=uuid.UUID, help="needed when there are several")
 
     lesson_commands.add_parser(commands)
+    turn_commands.add_parser(commands)
 
     args = parser.parse_args(argv)
     if args.command == "lessons":
         return lesson_commands.run(args)
+    if args.command == "turns":
+        return turn_commands.run(args)
     if args.command == "proposals":
         if args.proposal_command == "list":
             return asyncio.run(_proposals(args.status, args.household))
@@ -1469,6 +1473,7 @@ async def _ask(
         return 0
     except (ModelError, MekoError, BriefStoreError, OrchestratorError) as exc:
         print(f"The turn stopped: {exc}", file=sys.stderr)
+        print("If it can be finished, `kako turns list` has it.", file=sys.stderr)
         return 1
     finally:
         await engine.dispose()
