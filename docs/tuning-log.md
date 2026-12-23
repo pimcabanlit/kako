@@ -1426,3 +1426,46 @@ it led to.
   - o26, entry 17's one miss, now offers the options it should.
 - **Spent on the plan so far:** US$11.15 of the US$15 approved, US$3.35 of it for this entry. All of it was
   spent on Dec 22.
+
+### 26. Does a lesson somebody else learned help with the next bill? The three-way test (not run yet)
+
+- **Why:** the plan's one honest question about lessons (build-plan.md, Phase 5c, task 7). A family has a
+  bill it can't pay out of its savings and asks Kako how to pay it, in the same words three times: with no
+  lesson anywhere, with the family's lessons in a shared Meko datapack, and with one lesson pasted into the
+  message, word for word as Meko holds it. If pasting does as well as Meko, Meko isn't what helps, and the
+  result says so.
+- **The bills** (`data/test-set/lessons.toml`, written before the first run): 14, all made up. Each has one
+  right answer, the engine's: the cheapest way the savings can carry, with no other way getting the goal
+  sooner. In 8 the pasted lesson is that answer. In 6 it isn't: a hospital with nearly the same name, terms
+  that were withdrawn, terms that were replaced since, a better offer already in hand, terms the savings
+  can't carry, and a place nobody has learned anything about.
+- **How it is scored:** in code. The way an answer cites first is what it leads with, compared by its terms
+  with what that desk really gives. An answer that cites no way is wrong, even when its words are good;
+  whether it says to ask the place itself is counted apart, so the run without a lesson gets credit for it.
+  A turn that gives no answer counts as a miss, and is named.
+- **What the run is told, side by side:** the same prompt, facts and tool. `prompts/bills.md` was written for
+  this feature and asks for two things that the scoring reads: the way it would weigh first at the head of
+  the list, and terms in the message added as one more offer (so the pasted lesson has a fair way in). What
+  only the Meko side gets is what Meko is for: code finds the lesson and fills in its terms, and says whose it
+  is and how it went for others (3 of the 8 have such results). The pasted copy has its terms typed in by the
+  model. In 3 of the 6 traps Meko rightly finds nothing, so that side is sent exactly what the side with no
+  lesson is sent.
+- **What it can't show:** how often a real desk gives such terms, or how a real family would choose. The
+  same hand wrote the bills and the code. Without a lesson the 8 can't be got right, and a pasted copy can't
+  know that its terms were withdrawn or replaced (2 of the 6). The test asks how much that costs, not
+  whether it happens. And the score reads which way is cited first, not the words: an answer that says the
+  right thing and lists the ways in the tool's own order counts as a miss. Those answers are counted, and
+  every miss is printed with its reply, so a reader can judge.
+- **Predictions (written before the run):**
+
+  | | 8 bills with a lesson | 6 traps |
+  | --- | --- | --- |
+  | No lesson | 0 | 5 |
+  | Through Meko | 8 | 6 |
+  | Pasted | 8 | 3 |
+
+  With no lesson, at least 7 of 14 answers still say to ask the place for time to pay. Pasted, the two old
+  copies are followed (withdrawn, replaced) and the hospital with nearly the same name goes wrong too. At
+  most 2 flagged numbers in all 42 answers. About US$2.10, with a limit of US$2.50.
+- **What would count against Kako:** Meko behind pasting on the 8 bills, or level with it on the 6.
+- **Decided before running:** the first recording is kept and shown, whatever it says.

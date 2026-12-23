@@ -13,7 +13,7 @@ name: Record
 
 on:
   push:
-    branches: [claude/project-thread-5u9g2k]
+    branches: [claude/project-thread-vyw8c8]
     paths: [.github/record.txt]
 
 permissions:
@@ -78,7 +78,7 @@ jobs:
           for name in $(grep -v '^#' ../.github/record.txt); do
             # What must be there first (replayed, no model), what records it, and its limit in US
             # dollars: each has its own database, so the daily cap starts again with each.
-            first=; cap=0.60
+            first=; cap=0.60; beside=
             # A test set's name may end in the questions to record, such as test-set-single:q21.
             only=${name#"${name%%:*}"}; only=${only#:}; name=${name%%:*}
             case "$name" in
@@ -94,23 +94,30 @@ jobs:
               conversations-specialists) first="demo run"; cap=0.80; record=conversations ;;
               open-questions-specialists) first="demo run"; cap=2.10
                 record="conversations --set open" ;;
+              lesson-test) record=lesson-test; cap=2.50; beside=lesson-test-found ;;
               *) echo "Unknown name in record.txt: $name"; exit 1 ;;
             esac
             case "$only" in
               '') ;;
-              [coq][0-9]*) record="$record --only $only" ;;
+              [coqlt][0-9]*) record="$record --only $only" ;;
               *) echo "Unknown questions in record.txt: $only"; exit 1 ;;
             esac
             export KAKO_DAILY_SPEND_CAP_USD=$cap
             n=$((n + 1))
             echo "::group::$name"
             # The one committed before goes first, so an old recording is never taken for the new one.
-            rm -f "../data/recorded/$name.json"
+            for file in $name $beside; do rm -f "../data/recorded/$file.json"; done
             # A database and a datapack of its own, as on a judge's machine: nothing from the
             # recording before it.
             psql -q "$server/postgres" -c "create database record_$n"
             KAKO_MEKO_DATAPACK_ID=$(meko-cli create_datapack "record-$n" --json | jq -er .datapack_id)
             export KAKO_MEKO_DATAPACK_ID
+            # And one for what a family shares, where the lesson test puts its made-up lessons.
+            if [ "$name" = lesson-test ]; then
+              KAKO_MEKO_SHARED_DATAPACK_ID=$(meko-cli create_datapack "shared-$n" --json |
+                jq -er .datapack_id)
+              export KAKO_MEKO_SHARED_DATAPACK_ID
+            fi
             export KAKO_DATABASE_URL="$server/record_$n"
             uv run kako migrate
             # shellcheck disable=SC2086 # the words of a command written above
@@ -120,10 +127,12 @@ jobs:
             # Kept even when it stopped halfway: what was paid for is read, not lost.
             # Also printed, compressed: the sessions that commit it can read a run's log, but not
             # its artifacts. It holds the demo's made-up household and nothing else.
-            cp "../data/recorded/$name.json" "$RUNNER_TEMP/recorded/" || failed=1
-            echo "== recording $name =="
-            gzip -9c "../data/recorded/$name.json" | base64 -w 1000 || true
-            echo "== end $name =="
+            for file in $name $beside; do
+              cp "../data/recorded/$file.json" "$RUNNER_TEMP/recorded/" || failed=1
+              echo "== recording $file =="
+              gzip -9c "../data/recorded/$file.json" | base64 -w 1000 || true
+              echo "== end $file =="
+            done
             psql "$server/record_$n" -c "select agent, count(*) calls, sum(input_tokens) input,
               sum(output_tokens) output, sum(cost_usd) usd from llm_call where not recorded_replay
               group by rollup (agent) order by agent"

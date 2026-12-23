@@ -1479,6 +1479,11 @@ the last run in `data/dreaming/results.json`.
 `data/dreaming/habits.toml`, two later choices with their options, the one the household chose and
 whether its habit applies, none of which a model is shown. `kako dream next` scores it
 (`backend/src/kako/evals/next_choices.py`) from `data/recorded/next-choices.json`.
+`data/test-set/lessons.toml` is the three-way test: the lessons a family shared, with how each went, and 14
+bills with the one right way to pay each, 6 of them traps where the lesson at hand isn't it. `kako
+lesson-test` scores it (`backend/src/kako/evals/lesson_test.py`) from `data/recorded/lesson-test.json` and
+what Meko answered in it, `lesson-test-found.json`; `--save` keeps the last run in
+`data/test-set/results/lessons.json`.
 
 ### The family with a mother abroad
 

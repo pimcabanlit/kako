@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Collection, Mapping
-from datetime import UTC, datetime, time
+from datetime import datetime
 from typing import Any, cast
 
 from sqlalchemy import Table, select, update
@@ -33,7 +33,7 @@ from kako.db.fact_store import (
 from kako.db.models import Entity, Household, LifeEvent, Person, Proposal, Session
 from kako.db.proposal_store import Evidence, approve, propose
 from kako.decisions.assumptions import assumptions
-from kako.demo.files import Change, DemoDecision, DemoHousehold, MonthFile
+from kako.demo.files import Change, DemoDecision, DemoHousehold, MonthFile, seed_time
 from kako.engine.months import ACTUAL
 from kako.facts.proposals import (
     DecisionWrite,
@@ -54,11 +54,6 @@ SESSION = cast(Table, Session.__table__)
 
 class DemoLoadError(Exception):
     """The demo can't be loaded here, such as into a database that already holds it."""
-
-
-def seed_time(demo: DemoHousehold) -> datetime:
-    """When the seed is recorded: the start of the household's first day, in UTC."""
-    return datetime.combine(demo.household.as_of_date, time(), tzinfo=UTC)
 
 
 async def load_demo(

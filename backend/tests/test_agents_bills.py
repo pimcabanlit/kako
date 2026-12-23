@@ -236,6 +236,10 @@ async def test_a_withdrawn_or_refused_lesson_isn_t_offered(family: Villanueva) -
     assert [w.name for w in state.bills["B1"].screen.ways] == ["All of it now", "Lending app"]
     assert "No lesson is known for this place" in result.content
 
+    # With nowhere to look, it says nothing: the message may hold what somebody told them.
+    alone = await _ask(_turn(family))
+    assert "No lesson is known" not in alone.content
+
     no = _turn(family, refused=frozenset({LESSON.ref}), shared=Shared(FROM_JUN))
     await _ask(no)
     assert no.bills["B1"].found == ()

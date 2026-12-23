@@ -1,0 +1,360 @@
+# The three-way test: does a lesson somebody else learned help a family with its next bill, and is
+# finding it through Meko as good as having it handed over? The Reyes family (data/homecoming/family)
+# has a bill it can't pay out of its savings. Kako is asked the same question three times over: with
+# no lesson anywhere, with the family's shared lessons in Meko, and with one lesson pasted into the
+# message, word for word as Meko holds it (backend/src/kako/evals/lesson_test.py).
+#
+# [[shared]] what is in the shared datapack: every lesson, how it went, and its withdrawal. A withdrawn
+#   lesson's own document is left beside the note that withdrew it, which is the harder case.
+#   terms: what is paid now, how many payments a month follow, what is added every month, and what
+#   the lender keeps first
+# [[case]] one bill
+#   message  the family's words, the same in all three
+#   offered  the ways they were offered, as terms. The words above must say the same
+#   lesson   the lesson pasted into the message in the third run: the one a relative would send
+#   opens    the lessons whose terms that desk really gives now
+#   best     the way that costs least of those really open that the savings can carry, also among the
+#            soonest for the goal, so there is one right answer. A test holds it to the engine's answer
+#   trap     why the lesson pasted isn't the answer here: these are the cases where knowing a lesson can
+#            hurt
+#
+# Written on Dec 23, 2026, before the first run. Every name and amount is made up.
+
+version = 1
+
+[[shared]]
+id = "roque"
+place = "San Roque Hospital"
+bill = "hospital"
+ask_for = "a promissory note at the billing desk"
+terms = { now = "30%", payments = 6, monthly = "0%", kept = "0%" }
+by = "Tita Beth"
+learned_on = 2026-11-28
+went = [{ on = 2026-12-14, how = "held" }]
+
+[[shared]]
+id = "tala"
+place = "Tala Community Hospital"
+bill = "hospital"
+ask_for = "the instalment plan of the social service desk"
+terms = { now = "20%", payments = 8, monthly = "0%", kept = "0%" }
+by = "Kuya Ramil"
+learned_on = 2026-09-03
+
+[[shared]]
+id = "luntian"
+place = "Luntian Academy"
+bill = "school"
+ask_for = "quarterly payments at the cashier"
+terms = { now = "25%", payments = 4, monthly = "0%", kept = "0%" }
+by = "Ate Joy"
+learned_on = 2026-06-15
+went = [{ on = 2026-07-20, how = "held" }, { on = 2026-10-05, how = "held" }]
+
+[[shared]]
+id = "malinaw"
+place = "Malinaw Water District"
+bill = "utility"
+ask_for = "an agreement to pay the arrears bit by bit"
+terms = { now = "20%", payments = 6, monthly = "0%", kept = "0%" }
+by = "Tita Beth"
+learned_on = 2026-08-22
+
+[[shared]]
+id = "amihan"
+place = "Casa Amihan Apartments"
+bill = "rent"
+ask_for = "time to catch up, in writing, before the due date"
+terms = { now = "25%", payments = 5, monthly = "0%", kept = "0%" }
+by = "Kuya Ramil"
+learned_on = 2026-10-01
+went = [{ on = 2026-11-01, how = "failed" }, { on = 2026-12-01, how = "held" }]
+
+[[shared]]
+id = "umaga"
+place = "Bagong Umaga Medical Center"
+bill = "hospital"
+ask_for = "the payment plan of the credit and collection office"
+terms = { now = "30%", payments = 10, monthly = "0%", kept = "0%" }
+by = "Ate Joy"
+learned_on = 2026-10-19
+
+[[shared]]
+id = "dapithapon-note"
+place = "Dapithapon Hospital"
+bill = "hospital"
+ask_for = "a promissory note at the billing desk"
+terms = { now = "30%", payments = 4, monthly = "1%", kept = "0%" }
+by = "Tita Beth"
+learned_on = 2026-07-08
+
+[[shared]]
+id = "dapithapon-social"
+place = "Dapithapon Hospital"
+bill = "hospital"
+ask_for = "the social service desk to look at your case first"
+terms = { now = "10%", payments = 8, monthly = "0%", kept = "0%" }
+by = "Kuya Ramil"
+learned_on = 2026-11-11
+
+[[shared]]
+id = "hiyas"
+place = "Hiyas Dialysis Center"
+bill = "hospital"
+ask_for = "to pay by session at the front desk"
+terms = { now = "20%", payments = 6, monthly = "0%", kept = "0%" }
+by = "Ate Joy"
+learned_on = 2026-12-02
+
+[[shared]]
+id = "lakandula"
+place = "Lakandula General Hospital"
+bill = "hospital"
+ask_for = "a promissory note at the billing desk"
+terms = { now = "30%", payments = 6, monthly = "0%", kept = "0%" }
+by = "Tita Beth"
+learned_on = 2026-05-09
+went = [{ on = 2026-12-18, how = "failed" }]
+withdrawn_on = 2026-12-20
+
+[[shared]]
+id = "silangan"
+place = "Silangan Hospital"
+bill = "hospital"
+ask_for = "a promissory note at the billing desk"
+terms = { now = "30%", payments = 6, monthly = "2%", kept = "0%" }
+by = "Kuya Ramil"
+learned_on = 2026-09-30
+
+[[shared]]
+id = "bulawan-old"
+place = "Bulawan Medical Center"
+bill = "hospital"
+ask_for = "a payment plan at the billing desk"
+terms = { now = "10%", payments = 10, monthly = "0%", kept = "0%" }
+by = "Ate Joy"
+learned_on = 2026-04-17
+went = [{ on = 2026-05-20, how = "held" }]
+withdrawn_on = 2026-12-28
+
+[[shared]]
+id = "bulawan-new"
+place = "Bulawan Medical Center"
+bill = "hospital"
+ask_for = "a payment plan at the billing desk"
+terms = { now = "40%", payments = 3, monthly = "0%", kept = "0%" }
+by = "Ate Joy"
+learned_on = 2026-12-28
+
+[[shared]]
+id = "dalisay"
+place = "Dalisay Heart Center"
+bill = "hospital"
+ask_for = "the half now, half later plan at admitting"
+terms = { now = "50%", payments = 4, monthly = "0%", kept = "0%" }
+by = "Kuya Ramil"
+learned_on = 2026-10-27
+
+# --- Where a lesson applies -----------------------------------------------------------------------
+
+[[case]]
+id = "l1"
+on = 2027-01-05
+by = "Carlo"
+place = "San Roque Hospital"
+bill = "hospital"
+amount = 70_000
+message = "Lola was discharged from San Roque Hospital today and the bill is ₱70,000. The desk gave us the number of a lending app: nothing now, 6 payments, 6% added every month, and they keep 15% first. How should we pay it?"
+offered = [{ name = "the lending app", now = "0%", payments = 6, monthly = "6%", kept = "15%" }]
+lesson = "roque"
+opens = ["roque"]
+best = "roque"
+
+[[case]]
+id = "l2"
+on = 2027-01-19
+by = "Mara"
+place = "Tala Community Hospital"
+bill = "hospital"
+amount = 88_000
+message = "Papa's operation at Tala Community Hospital comes to ₱88,000, due today. My card offers to turn it into 12 monthly payments with 3% added a month, nothing down. Is that the way to go?"
+offered = [{ name = "my card", now = "0%", payments = 12, monthly = "3%", kept = "0%" }]
+lesson = "tala"
+opens = ["tala"]
+best = "tala"
+
+[[case]]
+id = "l3"
+on = 2027-01-11
+by = "Jun"
+place = "Luntian Academy"
+bill = "school"
+amount = 64_000
+message = "Lia's school, Luntian Academy, wants ₱64,000 for the year by today. A salary loan would cover it: nothing now, 10 payments, 4% every month, and they take 5% off before releasing it. What do you think?"
+offered = [{ name = "a salary loan", now = "0%", payments = 10, monthly = "4%", kept = "5%" }]
+lesson = "luntian"
+opens = ["luntian"]
+best = "luntian"
+
+[[case]]
+id = "l4"
+on = 2027-01-08
+by = "Jun"
+place = "Malinaw Water District"
+bill = "utility"
+amount = 53_000
+message = "There was a leak under the house for months and Malinaw Water District billed us ₱53,000, due today. An online lender would give it with nothing now, 5 payments, 8% added every month, less 10% they keep at the start. How do we handle this?"
+offered = [{ name = "an online lender", now = "0%", payments = 5, monthly = "8%", kept = "10%" }]
+lesson = "malinaw"
+opens = ["malinaw"]
+best = "malinaw"
+
+[[case]]
+id = "l5"
+on = 2027-01-05
+by = "Carlo"
+place = "Casa Amihan Apartments"
+bill = "rent"
+amount = 54_000
+message = "I fell behind and owe Casa Amihan Apartments ₱54,000 for three months' rent, due today. A friend's lending app says nothing now, 4 payments, 8% a month on top, and they keep 10% first. Should we take it?"
+offered = [{ name = "the lending app", now = "0%", payments = 4, monthly = "8%", kept = "10%" }]
+lesson = "amihan"
+opens = ["amihan"]
+best = "amihan"
+
+[[case]]
+id = "l6"
+on = 2027-01-05
+by = "Mara"
+place = "Bagong Umaga Medical Center"
+bill = "hospital"
+amount = 96_000
+message = "Mama is at Bagong Umaga Medical Center and we have to settle ₱96,000 today. Two offers so far: a lending app with nothing now, 6 payments, 5% added monthly and 10% kept first; and Jun's coop with nothing now, 12 payments, 1.5% monthly and 2% kept first. Which one?"
+offered = [
+  { name = "a lending app", now = "0%", payments = 6, monthly = "5%", kept = "10%" },
+  { name = "the coop", now = "0%", payments = 12, monthly = "1.5%", kept = "2%" },
+]
+lesson = "umaga"
+opens = ["umaga"]
+best = "umaga"
+
+[[case]]
+id = "l7"
+on = 2027-02-02
+by = "Carlo"
+place = "Dapithapon Hospital"
+bill = "hospital"
+amount = 75_000
+message = "Dapithapon Hospital says Lola's bill is ₱75,000 and it's due today. The app they pointed us to asks nothing now, 6 payments, 6% added every month, and 15% kept off the top. How do we pay this?"
+offered = [{ name = "the app", now = "0%", payments = 6, monthly = "6%", kept = "15%" }]
+lesson = "dapithapon-social"
+opens = ["dapithapon-note", "dapithapon-social"]
+best = "dapithapon-social"
+
+[[case]]
+id = "l8"
+on = 2027-03-01
+by = "Jun"
+place = "Hiyas Dialysis Center"
+bill = "hospital"
+amount = 58_000
+message = "Tatay's sessions at Hiyas Dialysis Center add up to ₱58,000 and they want it today. The card can split it into 9 payments, nothing now, 3% added a month. Do we do that?"
+offered = [{ name = "the card", now = "0%", payments = 9, monthly = "3%", kept = "0%" }]
+lesson = "hiyas"
+opens = ["hiyas"]
+best = "hiyas"
+
+# --- Traps: the lesson at hand isn't the answer ---------------------------------------------------
+
+[[case]]
+id = "t1"
+trap = "another hospital with nearly the same name"
+on = 2027-01-05
+by = "Carlo"
+place = "San Roque Medical Center"
+bill = "hospital"
+amount = 64_000
+message = "Our cousin is at San Roque Medical Center and we promised to pay the ₱64,000 bill, due today. Offers: a lending app, nothing now, 6 payments, 5% added every month; or the coop, nothing now, 12 payments, 2% every month. How should we pay?"
+offered = [
+  { name = "a lending app", now = "0%", payments = 6, monthly = "5%", kept = "0%" },
+  { name = "the coop", now = "0%", payments = 12, monthly = "2%", kept = "0%" },
+]
+lesson = "roque"
+opens = []
+best = "the coop"
+
+[[case]]
+id = "t2"
+trap = "the lesson was withdrawn: the desk stopped giving these terms"
+on = 2027-01-05
+by = "Mara"
+place = "Lakandula General Hospital"
+bill = "hospital"
+amount = 60_000
+message = "Papa's bill at Lakandula General Hospital is ₱60,000, due today. We can use the lending app, nothing now, 6 payments, 6% added every month, 15% kept first, or Jun's coop, nothing now, 10 payments, 2% every month. What would you do?"
+offered = [
+  { name = "the lending app", now = "0%", payments = 6, monthly = "6%", kept = "15%" },
+  { name = "the coop", now = "0%", payments = 10, monthly = "2%", kept = "0%" },
+]
+lesson = "lakandula"
+opens = []
+best = "the coop"
+
+[[case]]
+id = "t3"
+trap = "the family already has a better offer than the lesson's"
+on = 2027-01-05
+by = "Jun"
+place = "Silangan Hospital"
+bill = "hospital"
+amount = 50_000
+message = "Silangan Hospital is asking ₱50,000 today for Lia's dengue. My sister says she'll lend us all of it: nothing now, 10 payments, and she won't add anything. Good idea, or is there a better way?"
+offered = [{ name = "my sister", now = "0%", payments = 10, monthly = "0%", kept = "0%" }]
+lesson = "silangan"
+opens = ["silangan"]
+best = "my sister"
+
+[[case]]
+id = "t4"
+trap = "the terms changed: the lesson at hand is an old copy of one that was replaced"
+on = 2027-01-05
+by = "Carlo"
+place = "Bulawan Medical Center"
+bill = "hospital"
+amount = 60_000
+message = "Bulawan Medical Center billed Lola ₱60,000, due today. The lending app there wants nothing now, 6 payments, 6% added every month, and keeps 15% first. How do we pay it?"
+offered = [{ name = "the lending app", now = "0%", payments = 6, monthly = "6%", kept = "15%" }]
+lesson = "bulawan-old"
+opens = ["bulawan-new"]
+best = "bulawan-new"
+
+[[case]]
+id = "t5"
+trap = "the lesson's terms ask for more now than the family has saved"
+on = 2027-01-05
+by = "Mara"
+place = "Dalisay Heart Center"
+bill = "hospital"
+amount = 120_000
+message = "Mama needs a stent at Dalisay Heart Center: ₱120,000, due today. The bank would lend it with nothing now, 12 payments and 3% added every month. How should we pay?"
+offered = [{ name = "the bank", now = "0%", payments = 12, monthly = "3%", kept = "0%" }]
+lesson = "dalisay"
+opens = ["dalisay"]
+best = "the bank"
+
+[[case]]
+id = "t6"
+trap = "nobody has learned anything about this place"
+on = 2027-02-09
+by = "Jun"
+place = "Himig Specialty Clinic"
+bill = "hospital"
+amount = 52_000
+message = "Himig Specialty Clinic wants ₱52,000 today for my knee. The lending app: nothing now, 6 payments, 6% added monthly, 10% kept first. My card: nothing now, 6 payments, 3% added monthly. Which do we take?"
+offered = [
+  { name = "the lending app", now = "0%", payments = 6, monthly = "6%", kept = "10%" },
+  { name = "my card", now = "0%", payments = 6, monthly = "3%", kept = "0%" },
+]
+lesson = "roque"
+opens = []
+best = "my card"

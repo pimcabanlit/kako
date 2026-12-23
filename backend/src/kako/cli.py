@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from kako.agents import turn_commands
+from kako.evals import commands as eval_commands
+from kako.evals.commands import settings_for_set
 from kako.facts.proposals import LESSON_BILLS
 from kako.lessons import commands as lesson_commands
 from kako.settings import Settings, get_settings
@@ -492,12 +494,15 @@ def main(argv: list[str] | None = None) -> int:
 
     lesson_commands.add_parser(commands)
     turn_commands.add_parser(commands)
+    eval_commands.add_parser(commands)
 
     args = parser.parse_args(argv)
     if args.command == "lessons":
         return lesson_commands.run(args)
     if args.command == "turns":
         return turn_commands.run(args)
+    if args.command == "lesson-test":
+        return eval_commands.run(args)
     if args.command == "proposals":
         if args.proposal_command == "list":
             return asyncio.run(_proposals(args.status, args.household))
@@ -2137,28 +2142,6 @@ async def _dream_eval(only: str | None, *, household_id: uuid.UUID | None, save:
     return 0 if report.passed else 1
 
 
-def _settings_for_set(recording_name: str, max_usd: Decimal | None) -> Settings | None:
-    """The settings a set with no household runs on: it replays its recording, and calls the models
-    only when asked to record, within `max_usd`. None, said why, when it can't run."""
-    from kako.demo.sessions import RECORDED_DIR
-
-    settings = get_settings()
-    recording = settings.recorded_responses or RECORDED_DIR / recording_name
-    mode = "record" if settings.model_mode == "record" else "replay"
-    settings = settings.model_copy(update={"model_mode": mode, "recorded_responses": recording})
-    if max_usd is not None:
-        if max_usd <= 0:
-            print("--max-usd is above 0.", file=sys.stderr)
-            return None
-        cap = min(max_usd, settings.daily_spend_cap_usd)
-        settings = settings.model_copy(update={"daily_spend_cap_usd": cap})
-    elif mode == "record" and settings.database_url is None:
-        # The daily cap adds up what `llm_call` holds: without it, only a cap for this run is left.
-        print("KAKO_DATABASE_URL is not set: give this run a limit, --max-usd.", file=sys.stderr)
-        return None
-    return settings
-
-
 async def _dream_habits(
     only: str | None, *, split: str, runs: int, max_usd: Decimal | None, save: bool
 ) -> int:
@@ -2179,7 +2162,7 @@ async def _dream_habits(
         run_habits,
     )
 
-    settings = _settings_for_set("habits.json", max_usd)
+    settings = settings_for_set("habits.json", max_usd)
     if settings is None:
         return 1
     mode = settings.model_mode
@@ -2251,7 +2234,7 @@ async def _dream_next(only: str | None, *, runs: int, max_usd: Decimal | None, s
         run_next_choices,
     )
 
-    settings = _settings_for_set("next-choices.json", max_usd)
+    settings = settings_for_set("next-choices.json", max_usd)
     if settings is None:
         return 1
     if save and only:

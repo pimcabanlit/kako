@@ -230,6 +230,7 @@ KAKO_MODEL_MODE=record uv run kako test-set   # the only way it calls the models
 uv run kako test-set --without-preference    # the habit's four questions on the household without it, from test-set-specialists-without-preference.json (--save: data/test-set/results/preference.json)
 uv run kako conversations                 # the conversation test set: multi-turn sessions scored in code, replayed from data/recorded/conversations-<architecture>.json (--architecture, --only c01, --save; KAKO_MODEL_MODE=record spends)
 uv run kako conversations --set open      # the open-question set (data/test-set/open-questions.toml): 30 everyday questions, each answer's kind, sources and labels scored in code, from data/recorded/open-questions-<architecture>.json
+uv run kako lesson-test                   # the three-way test: 14 bills asked with no lesson, with the family's lessons found through Meko and with one pasted in, scored in code; replayed from data/recorded/lesson-test.json with no Meko, no model and no database (--only l1,t4, --max-usd, --save; KAKO_MODEL_MODE=record spends, and needs KAKO_MEKO_SHARED_DATAPACK_ID)
 uv run kako dream end <session>           # end a session (once) and queue its dreaming run (--at; the API: POST /api/v1/sessions/{id}/end)
 uv run kako dream run                     # run the queued or failed dreaming runs: read the session, one extraction, checks in code, pending proposals (--session, --at)
 uv run kako dream settle                  # carry out each memory Meko extracted from a dreamed session: linked to what a person approved, or deleted (--at)
@@ -268,7 +269,7 @@ written, then accepts an option through the web app. So a change to those blocks
 free of steps a clean machine can't do.
 
 `.github/workflows/record.yml` (Record) is the one workflow that calls Claude: it runs `kako demo record`,
-the next-choice test or a test set, for the names in `.github/record.txt` when that file changes on the development branch, with local Meko,
+the next-choice test, the three-way test or a test set, for the names in `.github/record.txt` when that file changes on the development branch, with local Meko,
 and keeps each recording as an artifact to read and commit (docs/claude-setup.md, "The key"). It spends.
 
 ## Code layout
@@ -331,7 +332,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   its run, and the `agent_step` rows that ran it then name it; the tools write nothing) and the plan
   it proposes (recommendations per option with their sources, reconciliation), in one transaction; `demo/` the demo household (`files.py` reads and checks
   `data/demo-household/` and the second family's `data/homecoming/family/`, its months added up from their rows, `load.py` loads it through the fact store, each change as an approved
-  proposal and then its write). `planning/reconcile.py` holds the reconciliation rules: the
+  proposal and then its write; `memory.py` the same rows in memory, for work that needs no database). `planning/reconcile.py` holds the reconciliation rules: the
   specialists' asks together through the engine, over-allocation, opposite moves and missed goal
   dates, and the same rules on one split; `planning/why.py` how the plan screen explains a plan in
   words: each formula of docs/data-model.md "Calculations" in plain words (held to the doc by
@@ -438,7 +439,10 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   (`data/dreaming/next-choices.toml`), `evals/session_habit.py` what Session 4 recommends with the habit
   and without it, `evals/habits.py` the habit set
   (`data/dreaming/habits.toml`), each accepted habit scored by the choices marked for it; `evals/months.py`
-  the real months' rule on 600 made-up families whose spends are known; `evals/results.py` reads the saved
+  the real months' rule on 600 made-up families whose spends are known; `evals/lesson_test.py` the three-way
+  test (`data/test-set/lessons.toml`): what the engine finds best among the ways really open, each answer read by
+  the way it cites first, and what Meko answered kept for the replay (`KeptFinds`), with its command in
+  `evals/commands.py`; `evals/results.py` reads the saved
   test-set and dreaming results for the metrics page, and `evals/preference.py` the learned
   habit's effect (the questions that should cite it, each side scored with every check and
   without the one that names it). `db/metrics_read.py` reads the metrics page's rows (each turn's
@@ -561,7 +565,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   (nothing to revisit).
   `test_facts_*.py` test the fact rules on rows in memory (`tests/support/facts.py` builds them);
   `test_engine_worked_example.py` checks every worked-example figure to the centavo
-  (`tests/support/villanueva.py` builds that household's history in memory from the demo files), `test_engine_rules.py` the flags,
+  (`tests/support/villanueva.py` builds that household's history in memory with `demo/memory.py`), `test_engine_rules.py` the flags,
   rollover, goals, what-ifs and what each figure cites, and `test_engine_properties.py` seeded
   property tests (payments equal balance plus interest, order independence, identities), and
   `test_engine_diff.py` the worked example's diff from plan v2 to v3 and each label;
@@ -702,6 +706,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `test_conversation.py` tests the conversation in memory (word for word, escaping, 60 turns
   compacted in blocks that only move forward, the last 8 kept, the digest, the search, `read_turns`,
   the orchestrator reading it and the specialists not, `said:` from an earlier turn);
+  `test_evals_lesson_test.py` the three-way test (one right answer a bill, the engine's; the words say what the
+  offers are; a whole run recorded and replayed) and `tests/integration/test_lesson_test.py` its lessons on local
+  Meko: every family finds the ones that still count at its place and no other;
   `test_evals_conversations.py` the conversation set's file and its checks on an answer, and
   `tests/integration/test_conversations.py` plays the set with a scripted model on Postgres (every
   check on what was sent passes; turn 55 of 60 reaches turn 3 through `read_turns`) and the
