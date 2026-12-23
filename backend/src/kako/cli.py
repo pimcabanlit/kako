@@ -501,7 +501,7 @@ def main(argv: list[str] | None = None) -> int:
         return lesson_commands.run(args)
     if args.command == "turns":
         return turn_commands.run(args)
-    if args.command == "lesson-test":
+    if args.command in ("lesson-test", "results"):
         return eval_commands.run(args)
     if args.command == "proposals":
         if args.proposal_command == "list":

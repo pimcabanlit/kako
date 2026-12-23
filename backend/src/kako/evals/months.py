@@ -44,6 +44,7 @@ START: Final = date(2026, 1, 1)
 SEEN: Final = 6  # real months before the question is asked
 FAMILIES: Final = 300  # of each half
 SEED: Final = 20261223
+SPENDS_MORE: Final = (0.03, 0.15)  # how much more than they said half of the families spend
 LONGEST: Final = 120  # months: a date further away counts as this one
 WAYS: Final = ("told", "learned", "average", "last month")
 NAMESPACE: Final = uuid.UUID("6f0f2c0a-5a0e-4c53-9d0c-0b8d0a2f7c11")
@@ -95,7 +96,7 @@ def off(found: Sequence[Outcome], way: str) -> float:
 def family(rng: random.Random, *, drifts: bool) -> Family:
     pay = round(rng.uniform(60_000, 160_000)) * 100
     told = round(pay * rng.uniform(0.55, 0.8))
-    really = told * (1 + (rng.uniform(0.03, 0.15) if drifts else 0.0))
+    really = told * (1 + (rng.uniform(*SPENDS_MORE) if drifts else 0.0))
     swing = rng.uniform(0.04, 0.12)
     months = tuple(max(0, round(really * (1 + rng.gauss(0, swing)))) for _ in range(SEEN + LONGEST))
     return Family(pay, told, months, round((pay - told) * rng.uniform(18, 48)))

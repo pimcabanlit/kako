@@ -32,6 +32,8 @@ disagree, raise it, and update the doc in the same change once agreed.
   `check-models`, and what has and hasn't been run on it. No secrets.
 - `docs/tuning-log.md`: each real model run that tunes a prompt or a tool, with its prediction
   written before the run.
+- `docs/results.md`: everything Kako measured in one table, misses included. Written by `kako results --write`,
+  never by hand.
 - `docs/look-and-feel.md`: the web app's colour tokens (one meaning per colour), type, shapes
   and style rules, dark and light. The theme in `web/src/app/globals.css` follows it.
 - `REVIEW.md`: what the AI reviewer reports as Important, and the risk tier of each
@@ -231,6 +233,7 @@ uv run kako test-set --without-preference    # the habit's four questions on the
 uv run kako conversations                 # the conversation test set: multi-turn sessions scored in code, replayed from data/recorded/conversations-<architecture>.json (--architecture, --only c01, --save; KAKO_MODEL_MODE=record spends)
 uv run kako conversations --set open      # the open-question set (data/test-set/open-questions.toml): 30 everyday questions, each answer's kind, sources and labels scored in code, from data/recorded/open-questions-<architecture>.json
 uv run kako lesson-test                   # the three-way test: 14 bills asked with no lesson, with the family's lessons found through Meko and with one pasted in, scored in code; replayed from data/recorded/lesson-test.json with no Meko, no model and no database (--only l1,t4, --max-usd, --save; KAKO_MODEL_MODE=record spends, and needs KAKO_MEKO_SHARED_DATAPACK_ID)
+uv run kako results                       # everything Kako measured in one table, misses included, from the saved results: no database, Meko or model; exit 1 when docs/results.md or the README's table says something else (--write: write both again)
 uv run kako dream end <session>           # end a session (once) and queue its dreaming run (--at; the API: POST /api/v1/sessions/{id}/end)
 uv run kako dream run                     # run the queued or failed dreaming runs: read the session, one extraction, checks in code, pending proposals (--session, --at)
 uv run kako dream settle                  # carry out each memory Meko extracted from a dreamed session: linked to what a person approved, or deleted (--at)
@@ -439,7 +442,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   (`data/dreaming/next-choices.toml`), `evals/session_habit.py` what Session 4 recommends with the habit
   and without it, `evals/habits.py` the habit set
   (`data/dreaming/habits.toml`), each accepted habit scored by the choices marked for it; `evals/months.py`
-  the real months' rule on 600 made-up families whose spends are known; `evals/lesson_test.py` the three-way
+  the real months' rule on 600 made-up families whose spends are known; `evals/table.py` the one table of
+  results (`kako results`: docs/results.md and the README's table, each note tied to the result it was written
+  about); `evals/lesson_test.py` the three-way
   test (`data/test-set/lessons.toml`): what the engine finds best among the ways really open, each answer read by
   the way it cites first, and what Meko answered kept for the replay (`KeptFinds`), with its command in
   `evals/commands.py`; `evals/results.py` reads the saved
@@ -706,6 +711,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `test_conversation.py` tests the conversation in memory (word for word, escaping, 60 turns
   compacted in blocks that only move forward, the last 8 kept, the digest, the search, `read_turns`,
   the orchestrator reading it and the specialists not, `said:` from an earlier turn);
+  `test_evals_table.py` the table of results (both pages say what the saved results do, every failed check is
+  listed, a worse run shows worse, a note is read again when its result, what is
+  beside it or a miss changes, something as good as Kako needs one, a turn with no answer is one miss);
   `test_evals_lesson_test.py` the three-way test (one right answer a bill, the engine's; the words say what the
   offers are; a whole run recorded and replayed) and `tests/integration/test_lesson_test.py` its lessons on local
   Meko: every family finds the ones that still count at its place and no other;

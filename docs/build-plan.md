@@ -691,6 +691,11 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    finds exactly the lessons that still count at its place. Tests: `test_evals_lesson_test.py`, which also
    records and replays a whole run on a scripted model, and `tests/integration/test_lesson_test.py`. Its
    recording on Claude comes next, with the prediction written first (tuning-log.md, entry 26).
+   One table built the same day: `kako results` reads every saved result, and the engine's own count of the
+   plans, into [results.md](results.md) and the README. It lists each check Kako missed and each row where
+   something simpler beside it did as well or better. A test fails when either page differs from the
+   results (`test_evals_table.py`). A note stops the page when its result, what stands beside it or a miss
+   changes, and so does something as good as Kako that no note speaks of.
 8. **A way to try and break it (Jan 8).** Done when: one command kills workers and writes at the same time,
    then checks that nothing approved was lost.
 
