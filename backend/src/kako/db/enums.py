@@ -39,6 +39,8 @@ ENUMS: Final[dict[tuple[str, str], tuple[str, ...]]] = {
         "no_income",
         "no_essential_expenses",
         "missing_input",
+        "runs_out",
+        "short_after",
     ),
     ("plan", "status"): ("proposed", "accepted", "replaced"),
     ("recommendation", "area"): AREAS,

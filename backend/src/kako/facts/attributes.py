@@ -73,7 +73,9 @@ CATALOG: Final[dict[str, Attribute]] = {
         _a("income.monthly_net", ("income",), "money"),
         _a("income.thirteenth_month", ("income",), "money"),
         _a("income.pay_day", ("income",), "int", minimum=1, maximum=31),
+        _a("income.after_goal", ("income",), "money"),
         _a("expense.monthly_amount", ("expense",), "money"),
+        _a("expense.after_goal", ("expense",), "money"),
         _a("expense.essential", ("expense",), "text", choices=YES_NO),
         _a("debt.balance", ("debt",), "money"),
         _a("debt.monthly_rate", ("debt",), "rate"),
@@ -86,7 +88,9 @@ CATALOG: Final[dict[str, Attribute]] = {
         _a("goal.target_date", ("goal",), "date"),
         _a("goal.saved_amount", ("goal",), "money"),
         _a("goal.priority", ("goal",), "int", minimum=1),
+        _a("goal.waits_for", ("goal",), "text", choices=("debts", "fund", "debts_and_fund")),
         _a("plan.allocation", ("debt", "account", "goal"), "money"),
+        _a("plan.leftover", (), "text", choices=("next", "keep")),
         _a("household.emergency_months_target", (), "int", minimum=1, maximum=24),
         _a(
             "preference.debt_vs_flexibility",
@@ -100,6 +104,13 @@ CATALOG: Final[dict[str, Attribute]] = {
         _a("preference.habit", (), "text", several=True),
     )
 }
+
+
+# What only the path reads. A household's own file writes them: no agent proposes one yet, so the
+# tools the agents are given (and the recordings made with them) stay as they are.
+FILE_ONLY: Final = frozenset(
+    {"goal.waits_for", "income.after_goal", "expense.after_goal", "plan.leftover"}
+)
 
 
 def attribute(key: str) -> Attribute:

@@ -13,15 +13,15 @@ other change (V-08), code proposes and approves in their name:
 No model is asked and no number is made up: the amounts are the option's own, as shown on its card
 (quoted as evidence, V-09), and which side of a preference each option takes is read from them
 (`decisions.sides`). An option is accepted only while the household's facts are still those the plan
-was worked out from (a learned preference aside: the engine reads none); after a change, Kako
-has to plan again.
+was worked out from (a learned preference aside: the engine reads only the order of the debts);
+after a change, Kako has to plan again.
 """
 
 from __future__ import annotations
 
 import re
 import uuid
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -80,6 +80,7 @@ DECISION = cast(Table, Decision.__table__)
 OPTION = cast(Table, DecisionOption.__table__)
 
 ALLOCATION: Final = "plan.allocation"
+DEBT_ORDER: Final = "preference.debt_strategy"  # the one preference a figure reads
 MAX_WORDS: Final = 500  # the household's reason
 
 
@@ -137,8 +138,20 @@ async def accepted_options(
     }
 
 
-def _without_preferences(snapshot: Snapshot) -> set[uuid.UUID]:
-    return {f.id for f in snapshot.facts if not f.attribute.startswith("preference.")}
+def _worked_out_from(snapshot: Snapshot) -> tuple[set[uuid.UUID], set[uuid.UUID]]:
+    """The facts a plan's figures rest on: every one true on its date but the preferences no figure
+    reads, and with a goal that waits, those already known for the months ahead. Apart, because one
+    that was ahead and has started since changes the month's figures, though it is no news."""
+    waits = any(f.attribute == "goal.waits_for" for f in snapshot.facts)
+
+    def read(facts: Iterable[FactRow]) -> set[uuid.UUID]:
+        return {
+            f.id
+            for f in facts
+            if not f.attribute.startswith("preference.") or f.attribute == DEBT_ORDER
+        }
+
+    return read(snapshot.facts), read(snapshot.ahead() if waits else ())
 
 
 def _monthly(
@@ -309,7 +322,7 @@ async def accept_option(
     facts = await load_facts(conn, household_id)
     snapshot = take_snapshot(household_id, facts, on, now)
     then = take_snapshot(household_id, facts, plan.as_of_date, plan.known_at)
-    if _without_preferences(snapshot) != _without_preferences(then):
+    if _worked_out_from(snapshot) != _worked_out_from(then):
         raise AcceptError(
             f"the household's facts have changed since plan v{plan.version} was worked out, so its "
             "figures are out of date: ask Kako to plan again"

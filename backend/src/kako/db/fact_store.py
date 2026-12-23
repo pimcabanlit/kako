@@ -35,7 +35,13 @@ from kako.facts.proposals import (
     fact_payload,
     retract_payload,
 )
-from kako.facts.rules import ApprovedRow, Violation, validate, windows_overlap
+from kako.facts.rules import (
+    ONE_AT_A_TIME,
+    ApprovedRow,
+    Violation,
+    validate,
+    windows_overlap,
+)
 from kako.facts.snapshot import Snapshot, take_snapshot
 from kako.facts.values import FactValueError, value_columns
 
@@ -239,19 +245,19 @@ async def _check_no_overlap(
             )
 
 
-async def _check_one_emergency_fund(conn: AsyncConnection, new: NewFact) -> None:
-    """V-16: at most one account is the emergency fund on any date."""
-    if new.attribute != "account.purpose" or new.value != "emergency":
-        return
-    for fact in await load_facts(conn, new.household_id):
-        if (
-            fact.attribute == "account.purpose"
-            and fact.value_text == "emergency"
-            and fact.status in ("active", "replaced")
-            and fact.entity_id != new.entity_id
-            and windows_overlap(fact.valid_from, fact.valid_to, new.valid_from, new.valid_to)
-        ):
-            raise FactStoreError("another account is already the emergency fund then (V-16)")
+async def _check_one_at_a_time(conn: AsyncConnection, new: NewFact) -> None:
+    """V-16 and V-18: at most one emergency fund, and one goal that waits, on any date."""
+    for rule, what in ONE_AT_A_TIME.items():
+        if not what.holds(new.attribute, new.value):
+            continue
+        for fact in await load_facts(conn, new.household_id):
+            if (
+                what.holds(fact.attribute, fact.value)
+                and fact.status in ("active", "replaced")
+                and fact.entity_id != new.entity_id
+                and windows_overlap(fact.valid_from, fact.valid_to, new.valid_from, new.valid_to)
+            ):
+                raise FactStoreError(f"there is already another {what.name} then ({rule})")
 
 
 def _row_values(
@@ -300,7 +306,7 @@ async def _record(
             )
             await _check_unused(conn, proposal_id)
         await _check_no_overlap(conn, new)
-        await _check_one_emergency_fund(conn, new)
+        await _check_one_at_a_time(conn, new)
         values = _row_values(
             new, columns, proposal_id=proposal_id, recorded_at=recorded_at, replaces=None
         )
@@ -378,7 +384,7 @@ async def replace_fact(
         await _check_unused(conn, proposal_id)
         if attribute(new.attribute).several:  # a habit can change into another's situation
             await _check_no_overlap(conn, new, old.id)
-        await _check_one_emergency_fund(conn, new)
+        await _check_one_at_a_time(conn, new)
         values = _row_values(
             new, columns, proposal_id=proposal_id, recorded_at=recorded_at, replaces=old.id
         )
@@ -440,7 +446,7 @@ async def retract_fact(
 
 
 async def validate_household(conn: AsyncConnection, household_id: uuid.UUID) -> list[Violation]:
-    """Rules V-01 to V-08 and V-16 over everything stored for one household."""
+    """Rules V-01 to V-08, V-16 and V-18 over everything stored for one household."""
     approved = await conn.execute(
         select(PROPOSAL.c.id).where(
             PROPOSAL.c.household_id == household_id, PROPOSAL.c.status == "approved"

@@ -271,7 +271,7 @@ def test_each_kind_of_change(before: Outcome, after: Outcome, expected: Change) 
 def test_only_the_same_outcome_is_compared() -> None:
     with pytest.raises(ValueError, match="same outcome"):
         change(_time(4), _money(4))
-    assert {"never_pays_off", "no_allocation"} == NEVER
+    assert {"never_pays_off", "no_allocation", "runs_out", "short_after"} == NEVER
     other = Outcome("debt_paid", uuid.uuid4(), "Card", 4, None, None, None)
     assert outcome_pairs([_time(10)], [other]) == ()
 

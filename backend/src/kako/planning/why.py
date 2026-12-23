@@ -52,6 +52,12 @@ FORMULAS: Final[dict[str, str]] = {
     "rounded up to whole months.",
     "F-GOAL-2": "What the goal still needs, divided by the months left until its date.",
     "F-GOAL-3": "On track when the goal is reached by its date at the planned amount.",
+    "F-PATH-1": "The household month by month: each month's pay, spending and payments as the "
+    "facts say for that month, the rest where the plan puts it, and what a finished debt or a "
+    "full fund was getting passed on. The goal is reached in the first month when everything it "
+    "waits for is true.",
+    "F-PATH-2": "What comes in once the goal is reached, less what goes out then, less the minimum "
+    "payments of any debt still owed by then.",
     "F-ALLOC-1": "What is left a month, less everything the plan puts on debts, savings and goals.",
 }
 # The figures "what changed" names first, in this order; any other figure that moved follows.

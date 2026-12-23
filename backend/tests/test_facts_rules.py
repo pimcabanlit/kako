@@ -122,6 +122,16 @@ def test_v16_one_emergency_fund_at_a_time() -> None:
     assert _rules([one, general]) == []
 
 
+def test_v18_one_goal_waits_at_a_time() -> None:
+    home, retire = entity("goal", "Come home"), entity("goal", "Retire")
+    one = fact(home.id, "goal.waits_for", "debts", "2026-03-01")
+    two = fact(retire.id, "goal.waits_for", "debts_and_fund", "2026-06-01")
+    found = validate([one, two], [home, retire], set())
+    assert [v.rule for v in found] == ["V-18"]
+    over = replace(one, valid_to=date(2026, 6, 1))
+    assert validate([over, two], [home, retire], set()) == []
+
+
 def test_windows_overlap_is_half_open() -> None:
     d = date.fromisoformat
     assert windows_overlap(d("2026-01-01"), None, d("2026-05-01"), None)

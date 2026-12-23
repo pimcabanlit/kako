@@ -47,7 +47,11 @@ GLOSSARY: Final[dict[str, str]] = {
     "goal.required_monthly": "a month needed to reach the goal by its date",
     "goal.on_track": "1 if the goal is on track for its date, else 0",
     "plan.unallocated": "surplus not yet allocated a month",
+    "goal.monthly_after": "what is left a month once the goal is reached",
 }
+# Kept out of the rules every agent shares: only a household with a goal that waits has it, and its
+# brief gives the meaning beside the figure.
+ONLY_IN_THE_BRIEF: Final = frozenset({"goal.monthly_after"})
 FLAGS: Final[dict[str, str]] = {
     "never_pays_off": "never paid off at this payment",
     "no_allocation": "nothing allocated to it",
@@ -58,6 +62,8 @@ FLAGS: Final[dict[str, str]] = {
     "no_income": "no income to divide by",
     "no_essential_expenses": "no essential spending to divide by",
     "missing_input": "a fact it needs is missing",
+    "runs_out": "the savings run out on the way",
+    "short_after": "what comes in afterwards doesn't cover what goes out",
 }
 
 

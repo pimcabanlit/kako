@@ -11,6 +11,9 @@ through the figures it read, that differ between the two runs. Each fact change 
 - `new`: a fact that started, or that Kako learned, after the old run.
 - `ended`: a fact the old run read whose window has closed with nothing in its place.
 
+A goal that waits is worked out from the months ahead, so its figures also read facts that start
+later: one both runs read is `replaced` only when the value true at the old run gave way to it.
+
 A fact the new run reads that was already true and known at the old run (13th-month pay, read only
 in December) is not a change, so it isn't listed.
 
@@ -126,6 +129,16 @@ def _retracted_by(fact: FactRow, known_at: datetime | None) -> bool:
     return known_at is None or fact.retracted_at <= known_at
 
 
+def _what_followed(
+    fact: FactRow, new_ids: frozenset[uuid.UUID], by_id: Mapping[uuid.UUID, FactRow]
+) -> FactRow | None:
+    """The fact the new run reads that took this one's place, however many came between."""
+    step = fact.replaced_by
+    while step is not None and step not in new_ids:
+        step = by_id[step].replaced_by if step in by_id else None
+    return None if step is None else by_id[step]
+
+
 def _fact_changes(
     old_ids: frozenset[uuid.UUID],
     new_ids: frozenset[uuid.UUID],
@@ -154,6 +167,11 @@ def _fact_changes(
             if back is not None:
                 added.discard(back)
             changes.append(FactChange("retracted", old, by_id[back] if back else None))
+        elif (after := _what_followed(old, new_ids, by_id)) is not None:
+            # Both runs read it: the old one as a change ahead (a goal that waits), the new one as
+            # what is true. Only the value true on the old run's date has a place to give up.
+            if old.valid_from <= old_run.as_of:
+                changes.append(FactChange("replaced", old, after))
         elif old.valid_to is not None and old.valid_to <= new_run.as_of:
             changes.append(FactChange("ended", old, None))
     for fact_id in sorted(added, key=str):

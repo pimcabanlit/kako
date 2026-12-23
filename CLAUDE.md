@@ -203,10 +203,11 @@ uv run kako migrate                       # Alembic upgrade to the latest schema
 uv run kako api                           # /api/v1 on 127.0.0.1:8000 (loopback only: no sign-in yet); /api/v1/health, /api/v1/sessions (turns, trace), /api/v1/plans (each with its why, /accept: an adult takes an option and says why, and /compare: its options beside today's plan), /api/v1/timeline, /api/v1/decisions, /api/v1/metrics (and /metrics/meko), /api/v1/money, docs at /api/v1/docs
 uv run kako check-models                  # the provider's settings, sign-in (Claude: KAKO_ANTHROPIC_API_KEY; Foundry: Entra ID), one tiny call per model; exit 1 on a FAIL
 uv run kako demo load --through 2026-12-01T12:00+08:00   # the demo household: its seed, then each approved change up to then
-uv run kako validate                      # V-01 to V-08 and V-16 over the household's facts; exit 1 on any (--household)
+uv run kako validate                      # V-01 to V-08, V-16 and V-18 over the household's facts; exit 1 on any (--household)
 uv run kako proposals list                # what waits for the household (--status pending|approved|rejected|expired|all, --household)
 uv run kako proposals approve <id>… --by Mara   # approve together and write what each names, offer what is now ready to share, then Meko upkeep (--no-meko; --confirm-promotion: a promotion's second yes); again changes nothing (reject: the same)
 uv run kako figures --on 2026-09-15 --known-at 2026-09-15T18:00Z   # the engine's figures then (--household, --save)
+uv run kako path                          # the household month by month at its plan, to the month a goal that waits is reached (--on, --known-at, --household, --months N; --facts 14: every fact month 14 read)
 uv run kako demo upload                   # the demo's statements and reference documents into Meko's knowledge base (counted in meko_call)
 uv run kako ask "How hard should we pay down the card?" --on 2026-09-15 --seed s2:t1   # one planning turn (--title, --known-at, --household, --no-meko, --by Mara: who says it)
 KAKO_MODEL_MODE=replay KAKO_RECORDED_RESPONSES=../data/recorded/session-2.json uv run kako ask …   # the same turn from a recording, no model call
@@ -281,7 +282,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `0005_approval_guard.py` the triggers that keep a decided proposal from changing, refuse a decision
   or life event without its approved proposal, and keep decisions, options and assumptions as recorded;
   `0010_no_overlap_and_attempts.py` the constraint that refuses two values at once, V-02, and a dreaming
-  run's attempts); `db/hold.py` one worker at a time on a named piece of work, on a Postgres lock that
+  run's attempts; `0011_path_flags.py` the two flags of a goal that waits); `db/hold.py` one worker at a time on a named piece of work, on a Postgres lock that
   goes when the worker dies (`hold`, `held`);
   `db/proposal_store.py` proposals and approvals: `propose` (pending, with evidence, V-09, once per
   idempotency key), `approve` (one or several in one transaction, each exactly its payload, once; again
@@ -292,12 +293,14 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   a value against its attribute, `proposals.py` proposal payloads of every kind, their
   idempotency keys and the check that a write is the one approved, `evidence.py` V-09 (every number a
   proposal writes is in its quotes), `reading.py` numbers read out of text, shared with the number check
-  and the test set's scoring, `snapshot.py` snapshots `on` a date and `known_at` a time, `rules.py` V-01 to V-08 and
-  V-16); `engine/` the deterministic engine, pure like `facts/` (`engine.py` `compute`: a snapshot,
+  and the test set's scoring, `snapshot.py` snapshots `on` a date and `known_at` a time, `rules.py` V-01 to V-08,
+  V-16 and V-18); `engine/` the deterministic engine, pure like `facts/` (`engine.py` `compute`: a snapshot,
   the entities and a what-if's overrides in, every figure of docs/data-model.md "Calculations" out,
   each citing what it read; `debts.py` the payoff with the rollover; `arith.py` centavos, half-up
   rounding and ratios; `dates.py` calendar months and the 100-year horizon; `inputs.py` what it
-  reads; `figures.py` the figure and the run; `diff.py` F-DIFF-1, what changed between two runs and
+  reads; `trace.py` the facts and figures a figure read; `path.py` `walk`: the household month by month
+  (docs/data-model.md, "The path"), to the month a goal that waits is reached, each month with the
+  facts it read; `figures.py` the figure and the run; `diff.py` F-DIFF-1, what changed between two runs and
   why, and the decisions to revisit; `money.py` the money screen's M-1 to M-6 from a snapshot and
   its run: the plan line by line, the split, each debt's schedule, owns and owes, the milestones, the
   plan before its last change; `compare.py` before and after an option, C-1 to C-3: what each run
@@ -322,7 +325,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   corrections, decisions, plans, sessions, those after the household's date ahead) and each thing's
   values over time with their state (current, coming, past, corrected); `planning/money.py` the money
   screen in words (the tiles, the split's shares, each version of the plan with what changed, each
-  debt's facts and schedule rows with the rollover's source, the moments ahead); `planning/compare.py`
+  debt's facts and schedule rows with the rollover's source, the moments ahead); `planning/path.py` the path
+  in words (`kako path`); `planning/compare.py`
   a plan's options beside today's plan in words (`comparison`: the rows with each change, what each
   option puts in each month, the closings of each debt's months and the fund's climb). `metrics/turns.py` works out each turn's figures (model time as the turn ran it, average and
   worst case) and how they are written. `facts/`, `engine/`, `planning/` and `metrics/` use no database,
@@ -512,6 +516,11 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   rollover, goals, what-ifs and what each figure cites, and `test_engine_properties.py` seeded
   property tests (payments equal balance plus interest, order independence, identities), and
   `test_engine_diff.py` the worked example's diff from plan v2 to v3 and each label;
+  `test_engine_path.py` the path worked by hand (what moves on, a pay already agreed, a bill, a loan that
+  starts later, each reason a goal never comes, its figures, the diff with a change ahead),
+  `test_engine_path_properties.py` the same on seeded households (each month adds up, reads only what is
+  true then, and meets F-DEBT-2 and F-GOAL-1) and `tests/integration/test_path.py` `kako path`, V-18 and
+  a stored run;
   `test_money.py` the money screen on the demo household (the plan's lines on Dec 1, the split, each
   debt's schedule to the centavo with the rollover, standing, milestones, the plan before Dec 1,
   missing facts, a debt that never pays off, another household's facts never read, and seeded

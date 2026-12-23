@@ -6,7 +6,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Final, Literal
 
 # The values of figure.unit and figure.flag (docs/data-model.md, `figure`; kako.db.enums).
 Unit = Literal["centavos", "months", "ratio", "date", "count"]
@@ -17,11 +17,18 @@ Flag = Literal[
     "strategy_missing",
     "past_due",
     "negative",
+    "runs_out",
+    "short_after",
     "no_income",
     "no_essential_expenses",
     "missing_input",
 ]
 FigureValue = int | Decimal | date
+# A payoff or a target with no months for one of these reasons is never reached at this plan. Any
+# other reason (a missing fact, no strategy) means it isn't known.
+NEVER: Final[frozenset[str]] = frozenset(
+    {"never_pays_off", "no_allocation", "runs_out", "short_after"}
+)
 
 
 @dataclass(frozen=True, order=True)

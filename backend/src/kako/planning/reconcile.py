@@ -127,7 +127,9 @@ def _on_track(run: Run, goal_id: uuid.UUID) -> int | None:
 
 def _goal_figures(run: Run, ref: str, goal_id: uuid.UUID) -> tuple[Shown, ...]:
     keys = ("goal.on_track", "goal.projected_date", "goal.required_monthly")
-    return tuple(Shown(ref, run.get(k, goal_id)) for k in keys)
+    found = {f.key: f for f in run.figures if f.entity_id == goal_id}
+    # A goal that waits has no amount a month of its own (F-PATH-1).
+    return tuple(Shown(ref, found[k]) for k in keys if k in found)
 
 
 def _missed_goals(

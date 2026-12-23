@@ -1,4 +1,5 @@
-"""The validation rules over facts (docs/data-model.md, "Validation rules"): V-01 to V-08 and V-16.
+"""The validation rules over facts (docs/data-model.md, "Validation rules"): V-01 to V-08, V-16
+and V-18.
 
 The store checks a write before it makes it; `validate` checks a whole household's rows, for the
 validation suite (`kako validate`, and CI). Pure: it reads rows it is given.
@@ -11,6 +12,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date
+from typing import Final
 
 from kako.facts.attributes import CATALOG, VALUE_COLUMN
 from kako.facts.model import EntityRow, FactRow
@@ -36,6 +38,24 @@ class ApprovedRow:
     table: str
     id: uuid.UUID
     proposal_id: uuid.UUID | None
+
+
+@dataclass(frozen=True)
+class OneAtATime:
+    """Something only one entity of a household can be on any date."""
+
+    name: str
+    attribute: str
+    value: str | None  # None: any value makes it one
+
+    def holds(self, attribute: str, value: object) -> bool:
+        return attribute == self.attribute and self.value in (None, value)
+
+
+ONE_AT_A_TIME: Final[dict[str, OneAtATime]] = {
+    "V-16": OneAtATime("emergency fund", "account.purpose", "emergency"),
+    "V-18": OneAtATime("goal that waits", "goal.waits_for", None),
+}
 
 
 def windows_overlap(a_from: date, a_to: date | None, b_from: date, b_to: date | None) -> bool:
@@ -72,7 +92,7 @@ def validate(
     approved_proposal_ids: set[uuid.UUID],
     approved_rows: Iterable[ApprovedRow] = (),
 ) -> list[Violation]:
-    """Every violation of V-01 to V-08 and V-16 in these rows (an empty list: all pass)."""
+    """Every violation of V-01 to V-08, V-16 and V-18 in these rows (an empty list: all pass)."""
     rows = list(facts)
     by_id = {f.id: f for f in rows}
     entity_by_id = {e.id: e for e in entities}
@@ -154,15 +174,14 @@ def validate(
         if row.proposal_id not in approved_proposal_ids:
             found.append(Violation("V-08", row.table, row.id, "has no approved proposal"))
 
-    # V-16: at most one emergency fund on any date.
-    emergency = [
-        f for f in live if f.attribute == "account.purpose" and f.value_text == "emergency"
-    ]
-    for i, a in enumerate(emergency):
-        for b in emergency[i + 1 :]:
-            same_household = a.household_id == b.household_id and a.entity_id != b.entity_id
-            if same_household and windows_overlap(
-                a.valid_from, a.valid_to, b.valid_from, b.valid_to
-            ):
-                add("V-16", b, f"a second emergency fund while {a.entity_id} is one")
+    # V-16 and V-18: at most one emergency fund, and one goal that waits, on any date.
+    for rule, what in ONE_AT_A_TIME.items():
+        only = [f for f in live if what.holds(f.attribute, f.value)]
+        for i, a in enumerate(only):
+            for b in only[i + 1 :]:
+                same_household = a.household_id == b.household_id and a.entity_id != b.entity_id
+                if same_household and windows_overlap(
+                    a.valid_from, a.valid_to, b.valid_from, b.valid_to
+                ):
+                    add(rule, b, f"a second {what.name} while {a.entity_id} is one")
     return found

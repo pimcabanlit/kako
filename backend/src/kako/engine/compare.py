@@ -26,7 +26,7 @@ from datetime import date
 from typing import Literal
 
 from kako.engine.dates import add_months
-from kako.engine.figures import Run
+from kako.engine.figures import NEVER, Run
 from kako.engine.inputs import Inputs
 from kako.engine.money import DebtSchedule, ScheduleRow, debt_schedules
 from kako.facts.model import EntityRow
@@ -39,10 +39,6 @@ ChangeKind = Literal["sooner", "later", "less", "more", "reached", "never", "sam
 
 # How many months of the emergency fund's growth are kept: ten years shows any fund that matters.
 CLIMB_ROWS = 120
-
-# A payoff or target with no months for one of these reasons is never reached at this plan; any
-# other reason (a missing fact, no strategy) means it isn't known, so there is nothing to compare.
-NEVER: frozenset[str] = frozenset({"never_pays_off", "no_allocation"})
 
 
 @dataclass(frozen=True)
