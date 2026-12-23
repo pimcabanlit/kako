@@ -45,6 +45,8 @@ export type Source = {
     | "conversation"
     | "calculation" // worked out by Kako's calculator
     | "history" // a value Kako held over time
+    | "way" // one way to pay a bill, worked out by the engine
+    | "lesson" // what somebody found out about paying at a place
     | "document" // one of Kako's own documents or the household's statements
     | string;
   ref: string;
@@ -152,6 +154,7 @@ export type TurnAnswer = {
   sources?: Source[];
   scenarios?: Scenario[];
   calculations?: Calculation[];
+  bills?: ComparedBill[]; // since Dec 23
 };
 
 export type Step = {
@@ -943,7 +946,8 @@ export type BillAsked = {
 
 export type BillKind = "hospital" | "school" | "utility" | "rent" | "other";
 
-export type LessonMark = { id: string; ask_for: string; state: string; went: string };
+/** `id` is null for a lesson somebody shared that this household doesn't keep yet. */
+export type LessonMark = { id: string | null; ask_for: string; state: string; went: string };
 
 export type BillWay = {
   name: string;
@@ -971,6 +975,9 @@ export type BillScreen = {
   apart: string | null;
   first: string | null; // said when the goal is reached before the bill
 };
+
+/** A bill an answer compared, and how it was asked, as the bill screen's form takes it. */
+export type ComparedBill = { ref: string; asked: BillAsked; screen: BillScreen };
 
 // The lessons (backend/src/kako/api/lessons.py).
 

@@ -33,8 +33,8 @@ Two kinds of text, kept apart:
 When the brief is over budget, code drops what agents can fetch again, in this order: Meko results
 (lowest ranked first), the rejected options of decisions, pending proposals past the first three,
 the earlier sessions' recaps (the oldest first), then the facts list (agents read facts with
-`get_facts`). The figures, preferences, decisions and the session's state are never dropped; if
-they alone are over budget, building the brief fails.
+`get_facts`). The figures, preferences, decisions, the lessons the household keeps and the session's
+state are never dropped; if they alone are over budget, building the brief fails.
 
 `render_brief` is pure; `gather_brief` (in `kako.agents.brief_store`) reads Postgres and Meko.
 """
@@ -47,7 +47,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from kako.agents.chat import estimate_text_tokens
-from kako.agents.conversation import QUERY_CHARS, TOPIC_CHARS, recap_line
+from kako.agents.conversation import QUERY_CHARS, TOPIC_CHARS, filed, recap_line
 from kako.agents.kept import KeptTurn, PastSession
 from kako.agents.present import GLOSSARY, Refs, day, fact_value, figure_value
 from kako.agents.quoting import NAME_CHARS as NAME_CHARS
@@ -60,7 +60,10 @@ from kako.engine.figures import Run
 from kako.facts.attributes import CATALOG, HABIT
 from kako.facts.model import EntityRow, FactRow
 from kako.facts.snapshot import Snapshot
+from kako.lessons.kept import Kept
 from kako.meko.adapter import Context
+from kako.planning.lessons import headline, state, went
+from kako.planning.ways import terms_words
 
 # Facts shown as the household's preferences and constraints, not in the facts list.
 PREFERENCE_PREFIXES = ("preference.", "constraint.")
@@ -83,6 +86,7 @@ HABIT_USE = (
     "then recommend the one the figures favour. If you can't tell, say what it depends on. Either "
     "way cite the habit. What they say now always comes first."
 )
+KEPT_LESSONS = 5  # the most lessons the brief lists, the last learned
 SESSION_CHANGES = 6  # the most of this session's filed changes the session state lists
 
 
@@ -165,6 +169,10 @@ class BriefInputs:
     # Every fact Kako held at the turn's known_at, in any window, each with the end it had then:
     # what get_history and get_figures_on read (`agents.lookups`). Empty: only the snapshot.
     known_facts: tuple[FactRow, ...] = ()
+    # What the household keeps about paying a bill at a place, as known then, and the shared
+    # lessons it said no to (`agents.bills`).
+    lessons: tuple[Kept, ...] = ()
+    lessons_refused: frozenset[uuid.UUID] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -181,6 +189,7 @@ class Brief:
     dropped: tuple[str, ...]  # what was left out to fit, in plain words
     # The words behind M1 and K1 as Meko gave them: what a cited memory or document is quoted as.
     excerpts: dict[str, str] = field(default_factory=dict)
+    lessons: dict[str, uuid.UUID] = field(default_factory=dict)  # L1 -> the lesson's id
 
 
 @dataclass(frozen=True)
@@ -273,7 +282,7 @@ def session_lines(inputs: BriefInputs) -> list[str]:
         for number, change in changes[-SESSION_CHANGES:]:
             status = inputs.statuses.get(change.proposal_id) if change.proposal_id else None
             lines.append(
-                f"- turn {number}: {plain(change.shown, 200)}" + (f" ({status})" if status else "")
+                f"- turn {number}: {filed(change, 200)}" + (f" ({status})" if status else "")
             )
     lines.append("")
     return lines
@@ -287,6 +296,34 @@ class _Rendered:
     decisions: dict[str, uuid.UUID]
     proposals: dict[str, uuid.UUID]
     excerpts: dict[str, str]
+    lessons: dict[str, uuid.UUID]
+
+
+def _lesson_lines(
+    inputs: BriefInputs, lessons: dict[str, uuid.UUID], excerpts: dict[str, str]
+) -> list[str]:
+    """The household's lessons, each with whose it is and how it went; nothing when it keeps none.
+    Their words may be somebody else's, so they are quoted as data."""
+    if not inputs.lessons:
+        return []
+    lines = ["", "## Lessons about paying a bill (cite as lesson:<ref>)"]
+    held = [k for k in inputs.lessons if k.in_force]
+    for n, kept in enumerate(held[:KEPT_LESSONS], start=1):
+        ref = f"L{n}"
+        words = f"{headline(kept.lesson)}. {terms_words(kept.lesson.terms)}"
+        lessons[ref] = kept.id
+        excerpts[ref] = f"{words} ({state(kept)}; {went(kept)})"
+        whose = data(state(kept), source="lesson")
+        lines.append(f"- {ref}: {data(words, source='lesson')} ({whose}; {went(kept)})")
+    if len(held) > KEPT_LESSONS:
+        lines.append(f"- and {len(held) - KEPT_LESSONS} more")
+    for kept in inputs.lessons:
+        if not kept.in_force:
+            lines.append(
+                f"- {state(kept)}, so don't count on it: "
+                + data(headline(kept.lesson), source="lesson")
+            )
+    return lines
 
 
 def _render(inputs: BriefInputs, refs: Refs, parts: _Parts) -> _Rendered:
@@ -390,6 +427,10 @@ def _render(inputs: BriefInputs, refs: Refs, parts: _Parts) -> _Rendered:
     if len(kept) < len(inputs.proposals):
         lines.append(f"- and {len(inputs.proposals) - len(kept)} more")
 
+    lessons: dict[str, uuid.UUID] = {}
+    excerpts: dict[str, str] = {}
+    lines += _lesson_lines(inputs, lessons, excerpts)
+
     past = inputs.past_sessions[: parts.past_sessions]
     if inputs.past_sessions:
         lines += [
@@ -404,7 +445,6 @@ def _render(inputs: BriefInputs, refs: Refs, parts: _Parts) -> _Rendered:
     context = inputs.context
     memories: dict[str, str] = {}
     knowledge: dict[str, str | None] = {}
-    excerpts: dict[str, str] = {}
     if context is None:
         lines.append("No search was made.")
     else:
@@ -434,7 +474,9 @@ def _render(inputs: BriefInputs, refs: Refs, parts: _Parts) -> _Rendered:
                 if found
                 else "Nothing found."
             )
-    return _Rendered("\n".join(lines) + "\n", memories, knowledge, decisions, proposals, excerpts)
+    return _Rendered(
+        "\n".join(lines) + "\n", memories, knowledge, decisions, proposals, excerpts, lessons
+    )
 
 
 def _ranked(count: int) -> tuple[int, ...]:
@@ -508,4 +550,5 @@ def render_brief(inputs: BriefInputs, budget: int) -> Brief:
         proposals=out.proposals,
         dropped=tuple(dropped),
         excerpts=out.excerpts,
+        lessons=out.lessons,
     )

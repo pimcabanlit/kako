@@ -20,6 +20,14 @@ StepOutcome = Literal["ok", "rejected", "error"]
 SUMMARY_CHARS = 240  # agent_step summaries are for display, never a full prompt
 
 
+def keep_in_order[T](kept: dict[str, T], ref: str, value: T) -> None:
+    """Keep a result under its ref, B1 before B2 whichever ended first, so everything read from them
+    later comes out the same every time."""
+    kept[ref] = value
+    for key in sorted(kept, key=lambda r: int(r[1:])):
+        kept[key] = kept.pop(key)
+
+
 def short(text: str, limit: int = SUMMARY_CHARS) -> str:
     """One line, at most `limit` characters."""
     line = " ".join(text.split())

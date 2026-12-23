@@ -388,7 +388,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   change besides allocations, a fact for the run or a new item, each value a spec resolved in code:
   `said:`, `assume:`, `+`/`-`; docs/architecture.md, "Answering any question"), `calculator.py`
   (`calculate`: a formula over named inputs, parsed against a whitelist with `ast`, worked out in
-  exact decimals, never `eval`'d) and `lookups.py` (`get_history`, `get_figures_on` and
+  exact decimals, never `eval`'d), `bills.py` (`compare_ways_to_pay`: a bill in the household's words, every way
+  through `planning/bill.py`, a shared lesson held for a yes; docs/architecture.md, "A bill in a session"; offered,
+  with `prompts/bills.md`, only where `bills_apply`) and `lookups.py` (`get_history`, `get_figures_on` and
   `read_document`, read-only, from what Kako knew at the turn; documents from `KAKO_DOCUMENTS_DIR` or
   the demo household's files),
   `specialists.py` (the four specialists and `submit_proposal`), `orchestrator.py` (`answer_turn`:
@@ -571,7 +573,10 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   the same on the family abroad, and `tests/integration/test_goal_date_api.py` the date screen through the
   API before a yes, after a no and after a yes;
   `test_bill.py` the bill screen on the family abroad (each way, the marks, what is said against a way, what can't
-  be compared), and `tests/integration/test_bill_api.py` the bill and lessons APIs between two databases and one
+  be compared), `test_agents_bills.py` a bill asked about in a session (each value the household's, each refusal,
+  the ways cited, nothing new for a household it doesn't apply to), `tests/integration/test_bill_chat.py` the same
+  through the API between two databases (Jun's lesson kept, refused, withdrawn), and
+  `tests/integration/test_bill_api.py` the bill and lessons APIs between two databases and one
   family datapack: a way chosen twice kept once, Jun's lesson deciding Carlo's bill, withdrawn, and every refusal;
   `test_compare.py` before and after an option on the worked example (session 2's options A and B
   beside the minimums only, to the centavo: each change and direction, the cards' rows, the months
@@ -720,6 +725,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   amortization table, big moments, net worth; the view in the address, `?view=`;
   docs/architecture.md, "The money screen"), `goal-date-view.tsx` (the day a goal that waits is reached and
   every time it moved, in the sidebar only when there is one; docs/architecture.md, "The date screen"),
+  `bill-ways.tsx` (the table of ways, on the bill screen and under an answer),
   `bill-view.tsx` (each way to pay a bill, the one chosen, what the family learned there) and `lessons-view.tsx`
   (each lesson and what can happen to it; docs/architecture.md, "The bill screen"), `month-line.tsx` (one line of
   months several answers share), `form-field.tsx` and `terms-fields.tsx` (labelled boxes, the four numbers of terms),

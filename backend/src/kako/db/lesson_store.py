@@ -65,15 +65,18 @@ class LessonError(Exception):
 # --- Reading -------------------------------------------------------------------------------------
 
 
-async def read_lessons(conn: AsyncConnection, household_id: uuid.UUID) -> tuple[Kept, ...]:
-    """The household's lessons, the last learned first."""
+async def read_lessons(
+    conn: AsyncConnection, household_id: uuid.UUID, known_at: datetime | None = None
+) -> tuple[Kept, ...]:
+    """The household's lessons, the last learned first; with `known_at`, as Kako knew them then."""
+    then = [] if known_at is None else [PROPOSAL.c.decided_at <= known_at]
     rows = list(
         (
             await conn.execute(
                 select(LESSON, PERSON.c.display_name.label("learned_by"))
                 .join(PROPOSAL, PROPOSAL.c.id == LESSON.c.proposal_id)
                 .join(PERSON, PERSON.c.id == PROPOSAL.c.decided_by_person_id)
-                .where(LESSON.c.household_id == household_id)
+                .where(LESSON.c.household_id == household_id, *then)
                 .order_by(LESSON.c.learned_on.desc(), LESSON.c.place, LESSON.c.id)
             )
         ).mappings()
@@ -85,7 +88,10 @@ async def read_lessons(conn: AsyncConnection, household_id: uuid.UUID) -> tuple[
     found = await conn.execute(
         select(EVENT, PERSON.c.display_name.label("person"))
         .outerjoin(PERSON, PERSON.c.id == EVENT.c.person_id)
-        .where(EVENT.c.lesson_id.in_(ids))
+        .where(
+            EVENT.c.lesson_id.in_(ids),
+            *([] if known_at is None else [EVENT.c.recorded_at <= known_at]),
+        )
         .order_by(EVENT.c.recorded_at, EVENT.c.id)
     )
     for e in found.mappings():
@@ -122,6 +128,23 @@ async def read_lessons(conn: AsyncConnection, household_id: uuid.UUID) -> tuple[
         )
         for r in rows
     )
+
+
+async def turned_down(
+    conn: AsyncConnection, household_id: uuid.UUID, known_at: datetime | None = None
+) -> frozenset[uuid.UUID]:
+    """The lessons the household said no to, by what everyone who holds one calls it: it isn't asked
+    again."""
+    then = [] if known_at is None else [PROPOSAL.c.decided_at <= known_at]
+    refs = await conn.execute(
+        select(PROPOSAL.c.payload["ref"].astext).where(
+            PROPOSAL.c.household_id == household_id,
+            PROPOSAL.c.kind == "lesson",
+            PROPOSAL.c.status == "rejected",
+            *then,
+        )
+    )
+    return frozenset(uuid.UUID(ref) for ref in refs.scalars())
 
 
 async def read_lesson(conn: AsyncConnection, household_id: uuid.UUID, lesson_id: uuid.UUID) -> Kept:
@@ -203,7 +226,7 @@ async def propose_received(
         payload=model.lesson_payload(lesson, shared_by=found.shared_by),
         explanation=(
             f"Keep the lesson {found.shared_by} shared about {lesson.about}: "
-            f"{terms_words(lesson.terms)}. It was {documents.standing(found)}."
+            f"{terms_words(lesson.terms)}. So far: {documents.standing(found)}."
         ),
         idempotency_key=idempotency_key(f"lesson:{household_id}", "lesson", str(lesson.ref)),
         evidence=[
@@ -445,6 +468,7 @@ __all__ = [
     "record_result",
     "relied_on",
     "try_lesson",
+    "turned_down",
     "withdraw",
     "withdrawn_by_owner",
 ]

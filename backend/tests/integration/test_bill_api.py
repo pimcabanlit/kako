@@ -18,6 +18,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from kako.agents.recorded import ChatBackend
 from kako.api.app import create_app
 from kako.api.sessions import Services
 from kako.dreaming.promotion import propose_promotions
@@ -46,9 +47,17 @@ LESSON = {
 
 @asynccontextmanager
 async def _kako(
-    home: Home, make_settings: MakeSettings, shared: Meko | None = None, *, down: bool = False
+    home: Home,
+    make_settings: MakeSettings,
+    shared: Meko | None = None,
+    *,
+    down: bool = False,
+    model: ChatBackend | None = None,
 ) -> AsyncIterator[httpx.AsyncClient]:
     """One person's Kako; `shared` is the family datapack, if they set one."""
+
+    def backend() -> ChatBackend:
+        return model or pytest.fail("no model")
 
     @asynccontextmanager
     async def family(_log: Any, _max: int) -> AsyncIterator[Meko | None]:
@@ -56,11 +65,11 @@ async def _kako(
             raise MekoError("the server hung up")
         yield shared
 
-    settings = make_settings()
+    settings = make_settings(model_strong="kako-strong", model_fast="kako-fast")
     async with httpx.AsyncClient() as http:
         app = create_app(settings)
         app.state.services = Services(
-            settings, home.engine, _no_meko, lambda: pytest.fail("no model"), http, asyncio.Lock(),
+            settings, home.engine, _no_meko, backend, http, asyncio.Lock(),
             open_shared=family if shared or down else None,
         )  # fmt: skip
         transport = httpx.ASGITransport(app=app)

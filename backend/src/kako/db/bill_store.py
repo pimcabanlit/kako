@@ -20,7 +20,6 @@ from typing import Final, cast
 from sqlalchemy import Table, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from kako.agents.present import money
 from kako.agents.shown import BILL_SESSION
 from kako.db.fact_store import load_entities, snapshot
 from kako.db.lesson_store import mark_used, read_lessons
@@ -28,13 +27,13 @@ from kako.db.models import Decision, Household, Proposal, Session
 from kako.db.proposal_store import Evidence, ProposalError, approve, propose
 from kako.decisions.assumptions import assumptions
 from kako.engine.dates import add_months
-from kako.engine.ways import Terms, TermsError, Way
+from kako.engine.ways import TermsError, Way
 from kako.facts.proposals import MAX_OPTIONS, DecisionWrite, OptionWrite, decision_payload
 from kako.facts.proposals import idempotency_key as key_of
 from kako.facts.snapshot import Snapshot
 from kako.lessons.kept import for_place
 from kako.lessons.model import BILL_WORDS
-from kako.planning.bill import BillScreen, Offer, bill_screen, offers_for, why_not_chosen
+from kako.planning.bill import Bill, BillScreen, Offer, bill_screen, offers_for, why_not_chosen
 
 HOUSEHOLD = cast(Table, Household.__table__)
 SESSION = cast(Table, Session.__table__)
@@ -42,21 +41,6 @@ PROPOSAL = cast(Table, Proposal.__table__)
 DECISION = cast(Table, Decision.__table__)
 MAX_WORDS: Final = 500
 AHEAD: Final = 24  # how many months ahead of the household's date a bill can be
-
-
-@dataclass(frozen=True)
-class Bill:
-    amount: int
-    on: date | None = None  # None: the household's date
-    place: str | None = None
-    kind: str = "hospital"
-    offers: tuple[tuple[str, Terms], ...] = ()
-
-    @property
-    def question(self) -> str:
-        """ "How do we pay a hospital bill of ₱70,000.00 at San Roque Hospital?"."""
-        where = f" at {self.place}" if self.place else ""
-        return f"How do we pay {BILL_WORDS[self.kind]} of {money(self.amount)}{where}?"
 
 
 @dataclass(frozen=True)
@@ -87,7 +71,7 @@ async def compare_ways(
         raise TermsError(
             f"a bill is on {today} or in the {AHEAD} months after it: the plan before that is past"
         )
-    kept = await read_lessons(conn, household_id) if bill.place else ()
+    kept = await read_lessons(conn, household_id, known_at) if bill.place else ()
     offers = offers_for(bill.offers, for_place(kept, bill.place or "", bill.kind))
     entities = await load_entities(conn, household_id)
     snap = await snapshot(conn, household_id, today, known_at)

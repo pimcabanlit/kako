@@ -1,10 +1,12 @@
 "use client";
 
 import { Check, LoaderCircle, X } from "lucide-react";
+import Link from "next/link";
 import { useId, useState } from "react";
 
 import { type Loaded, useShell } from "@/components/app-shell";
 import { api, ApiError } from "@/lib/api";
+import { billHref } from "@/lib/bill";
 import { formatDay } from "@/lib/text";
 import type { Change, Proposal } from "@/lib/types";
 import { lifeEvent, proposalTitle } from "@/lib/words";
@@ -57,12 +59,16 @@ function Row({ change, proposal }: { change: Change; proposal: Proposal | undefi
       </li>
     );
   }
+  if (proposal?.kind === "lesson") {
+    return <li className="text-[14px]">{proposal.explanation}</li>;
+  }
   return <li className="text-sm">{proposal?.shown ?? change.shown}</li>;
 }
 
 /** The changes a turn held for the household's yes, inline in the conversation. Gold, its edge
  * sweeping, while it waits; emerald and "Current" once approved; nothing is written before. The
- * changes of one turn are approved or rejected together: a life event goes with its facts. */
+ * changes of one turn are approved or rejected together: a life event goes with its facts. A lesson
+ * somebody in the family shared has a card of its own. */
 export function ApprovalCard({
   changes,
   proposals,
@@ -81,7 +87,9 @@ export function ApprovalCard({
   const byId = new Map(all.map((p) => [p.id, p]));
   const found = changes.map((c) => byId.get(c.proposal_id)).filter((p): p is Proposal => !!p);
   const state = proposals.kind === "ready" ? stateOf(found) : "unknown";
-  const evidence = found.flatMap((p) => p.evidence).find((e) => e.quote);
+  const lesson = changes.every((c) => c.kind === "lesson");
+  // A lesson's evidence is the page somebody shared, already said in the row.
+  const evidence = found.flatMap((p) => p.evidence).find((e) => e.quote && e.kind !== "lesson");
   const decidedBy = found.find((p) => p.decided_by)?.decided_by;
   const people = household.kind === "ready" ? household.value.people : [];
   const speaker = people.find((p) => p.id === speakerId);
@@ -121,9 +129,15 @@ export function ApprovalCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={titleId} className="display text-[17px]">
-          {changes.length === 1 ? "A change to approve" : "Changes to approve together"}
+          {lesson
+            ? "A lesson from your family"
+            : changes.length === 1
+              ? "A change to approve"
+              : "Changes to approve together"}
         </h3>
-        {state === "approved" && <span className="chip chip-emerald chip-dot">Current</span>}
+        {state === "approved" && (
+          <span className="chip chip-emerald chip-dot">{lesson ? "You keep it" : "Current"}</span>
+        )}
         {state === "rejected" && <span className="chip chip-rose chip-dot">Rejected</span>}
         {state === "expired" && <span className="chip chip-dot">Expired</span>}
         {(state === "pending" || state === "mixed") && (
@@ -154,13 +168,21 @@ export function ApprovalCard({
 
       {state === "approved" && (
         <p className="text-[13px] font-semibold text-emerald">
-          Approved{decidedBy ? ` by ${decidedBy}` : ""}. Kako replans from it in this session&rsquo;s
-          next turn.
+          Approved{decidedBy ? ` by ${decidedBy}` : ""}.{" "}
+          {lesson ? (
+            <>
+              It is in <Link href={billHref("lessons")} className="underline">your lessons</Link>, where you can
+              say how it went.
+            </>
+          ) : (
+            <>Kako replans from it in this session&rsquo;s next turn.</>
+          )}
         </p>
       )}
       {state === "rejected" && (
         <p className="text-[13px] text-muted">
           Rejected{decidedBy ? ` by ${decidedBy}` : ""}. Nothing was written.
+          {lesson && " Kako won't bring it up again in your sessions."}
         </p>
       )}
       {state === "expired" && (
@@ -179,7 +201,8 @@ export function ApprovalCard({
             ) : (
               <Check className="size-4" aria-hidden />
             )}
-            Approve{speaker ? ` as ${speaker.display_name}` : ""}
+            {lesson ? "Keep it" : "Approve"}
+            {speaker ? ` as ${speaker.display_name}` : ""}
           </button>
           <button
             type="button"
@@ -192,7 +215,7 @@ export function ApprovalCard({
             ) : (
               <X className="size-4" aria-hidden />
             )}
-            Reject
+            {lesson ? "Not for us" : "Reject"}
           </button>
           {speaker && !isAdult && (
             <span className="text-[13px] text-muted">

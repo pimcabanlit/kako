@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import Final
 
 from kako.agents.answers import TurnAnswer
+from kako.agents.bills import bill_tool, bills_apply
 from kako.agents.calculator import calculate_tool
 from kako.agents.lookups import document_tool, figures_on_tool, history_tool
 from kako.agents.model_manager import ModelManager
@@ -53,6 +54,7 @@ async def answer_alone(manager: ModelManager, turn: TurnContext, state: TurnStat
     """One agent's checked answer to the household's message."""
     asked = AskedSpecialists()  # never anyone: the options name no specialist
     reconciler = Reconciler(state, lambda: [])  # no proposals, so never a conflict
+    bills = bills_apply(state)
     tools = [
         *read_tools(state, PATH),
         decisions_tool(state),
@@ -63,6 +65,7 @@ async def answer_alone(manager: ModelManager, turn: TurnContext, state: TurnStat
         calculate_tool(state, PATH),
         search_tool(state, PATH, "kako:orchestrator"),
         what_if_tool(state, PATH, changes=True),
+        *([bill_tool(state)] if bills else []),
         proposal_tool(state),
         answer_tool(state, asked, reconciler),
     ]
@@ -73,7 +76,7 @@ async def answer_alone(manager: ModelManager, turn: TurnContext, state: TurnStat
         agent="orchestrator",
         path=PATH,
         tier="strong",
-        system=role_prompt("single"),
+        system=role_prompt("single", *(("bills",) if bills else ())),
         user=user,
         tools=tools,
         history=state.history.messages if state.history is not None else (),

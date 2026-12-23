@@ -1,15 +1,15 @@
 "use client";
 
-import { Check, Lightbulb, LoaderCircle, Plus, Trash2, Users } from "lucide-react";
+import { Check, LoaderCircle, Plus, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 
 import { type Loaded, useShell } from "@/components/app-shell";
+import { BillTitle, WaysTable } from "@/components/bill-ways";
 import { Disclaimer } from "@/components/composer";
 import { Field, PickBox, TextBox, WordsBox } from "@/components/form-field";
 import { LessonsView } from "@/components/lessons-view";
-import { Dot, Ticks } from "@/components/month-line";
 import { DecidingAs } from "@/components/noticed-view";
 import { PageHeader, ViewChips } from "@/components/page-header";
 import { failure } from "@/components/plan-view";
@@ -19,36 +19,33 @@ import { WORDS_MAX } from "@/lib/accept";
 import { api, ApiError } from "@/lib/api";
 import {
   asked,
+  askedIn,
   BILL_VIEWS,
   type BillForm,
   billHref,
   billViewOf,
   EMPTY,
   example,
+  formOf,
   foundWords,
   KINDS,
-  laterWords,
-  lessonWords,
   missing,
   NAME_MAX,
   NO_TERMS,
   type OfferRow,
   OFFERS_MAX,
-  paysWords,
   PLACE_MAX,
   sameBill,
-  trackOfBill,
 } from "@/lib/bill";
-import { fullMonth, type Track } from "@/lib/goal-date";
 import { bookHref } from "@/lib/shelf";
-import { formatDay } from "@/lib/text";
 import type { BillAsked, BillKind, BillScreen, BillWay, FoundLesson, Lessons } from "@/lib/types";
 
 /** A bill that can't wait: each way to pay it, set beside the others by what it costs and the day it
  * brings the goal that waits, and the lessons the household keeps about the places it pays. */
 export function BillView() {
   const router = useRouter();
-  const view = billViewOf(useSearchParams().get("view"));
+  const params = useSearchParams();
+  const view = billViewOf(params.get("view"));
   const [lessons, setLessons] = useState<Loaded<Lessons>>({ kind: "loading" });
   const [form, setForm] = useState<BillForm>(EMPTY);
   const [shown, setShown] = useState<Shown | null>(null);
@@ -64,6 +61,26 @@ export function BillView() {
     return () => controller.abort();
   }, []);
   useEffect(() => readLessons(), [readLessons]);
+
+  // Opened from an answer in a session: the bill as it was asked there, compared again now.
+  const [session, turn, bill] = [params.get("session"), params.get("turn"), params.get("bill")];
+  const [opening, setOpening] = useState<string | null>(null);
+  useEffect(() => {
+    if (!session) return;
+    const controller = new AbortController();
+    const open = async () => {
+      const { turns } = await api.turns(session, controller.signal);
+      const what = askedIn(turns, turn, bill);
+      if (!what) throw new ApiError(404, "That bill isn't in the session any more. Type it here instead.");
+      const typed = formOf(what);
+      setForm(typed);
+      setShown({ asked: asked(typed), screen: await api.bill(asked(typed)) });
+    };
+    open().catch((error: unknown) => {
+      if (!controller.signal.aborted) setOpening(failure(error, "the bill from your session"));
+    });
+    return () => controller.abort();
+  }, [session, turn, bill]);
 
   return (
     <>
@@ -89,6 +106,7 @@ export function BillView() {
               <Compare
                 form={form}
                 setForm={setForm}
+                opening={opening}
                 shown={shown}
                 setShown={setShown}
                 sharing={lessons.kind === "ready" && lessons.value.sharing}
@@ -113,6 +131,7 @@ type Shown = { asked: BillAsked; screen: BillScreen };
 function Compare({
   form,
   setForm,
+  opening,
   shown,
   setShown,
   sharing,
@@ -120,6 +139,7 @@ function Compare({
 }: {
   form: BillForm;
   setForm: (form: BillForm) => void;
+  opening: string | null; // why the bill from a session didn't open
   shown: Shown | null;
   setShown: (shown: Shown) => void;
   sharing: boolean;
@@ -231,9 +251,9 @@ function Compare({
           )}
         </fieldset>
 
-        {error && (
+        {(error ?? opening) && (
           <p role="alert" className="text-[13.5px] text-rose">
-            {error}
+            {error ?? opening}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-4">
@@ -270,8 +290,6 @@ function Compare({
 
 // --- The ways ------------------------------------------------------------------------------------
 
-const ROW = "grid gap-x-6 gap-y-2 px-5 py-4 md:grid-cols-[minmax(0,1.35fr)_8.5rem_minmax(0,1.2fr)_6.5rem] md:items-center";
-
 function Ways({
   shown,
   stale,
@@ -286,14 +304,11 @@ function Ways({
   const { screen } = shown;
   const [choosing, setChoosing] = useState<string | null>(null);
   const [decision, setDecision] = useState<{ way: string; id: string } | null>(null);
-  const track = trackOfBill(screen);
   return (
     <section className="space-y-4" aria-label="The ways to pay">
       <div className="space-y-1">
         <h2 className="text-[17px] font-semibold">
-          <span className="num">{screen.amount}</span>
-          {shown.asked.place && ` at ${shown.asked.place}`}
-          <span className="num font-normal text-muted">, {formatDay(screen.on)}</span>
+          <BillTitle screen={screen} place={shown.asked.place} />
         </h2>
         {screen.apart && <p className="text-[14px] text-muted">{screen.apart}.</p>}
         {screen.first && <p className="max-w-[70ch] text-[14px] text-muted">{screen.first}</p>}
@@ -302,48 +317,37 @@ function Ways({
         )}
       </div>
 
-      <div className={`panel p-0 ${stale ? "opacity-60" : ""}`}>
-        {track && (
-          <div className={`${ROW} hidden border-b border-line pt-4 pb-1 text-[12.5px] text-muted md:grid`} aria-hidden>
-            <span>Way to pay</span>
-            <span>Costs, over the bill</span>
-            <Ticks track={track} target={screen.target} />
-          </div>
-        )}
-        <ul className="divide-y divide-line">
-          {screen.without && track && (
-            <li className={ROW}>
-              <p className="text-[14px] text-muted">With no bill</p>
-              <span className="hidden md:block" />
-              <Day track={track} target={screen.target} when={screen.without} tone="var(--muted)" />
-            </li>
-          )}
-          {screen.ways.map((way) => (
-            <li key={way.name}>
-              <WayRow
-                way={way}
-                track={track}
-                target={screen.target}
-                chosen={decision?.way === way.name}
-                canChoose={decision === null && !stale}
-                open={choosing === way.name}
-                onOpen={() => setChoosing(choosing === way.name ? null : way.name)}
-              />
-              {choosing === way.name && decision === null && (
-                <ChooseForm
-                  asked={shown.asked}
-                  way={way}
-                  onDone={(id) => {
-                    setDecision({ way: way.name, id });
-                    setChoosing(null);
-                  }}
-                  onCancel={() => setChoosing(null)}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
+      <WaysTable
+        screen={screen}
+        className={stale ? "opacity-60" : ""}
+        chosen={decision?.way}
+        choose={(way) =>
+          way.doable && decision === null && !stale ? (
+            <button
+              type="button"
+              className="btn px-3 py-1.5 text-[13.5px]"
+              aria-expanded={choosing === way.name}
+              onClick={() => setChoosing(choosing === way.name ? null : way.name)}
+            >
+              Choose
+              <span className="sr-only"> {way.name}</span>
+            </button>
+          ) : null
+        }
+        below={(way) =>
+          choosing === way.name && decision === null ? (
+            <ChooseForm
+              asked={shown.asked}
+              way={way}
+              onDone={(id) => {
+                setDecision({ way: way.name, id });
+                setChoosing(null);
+              }}
+              onCancel={() => setChoosing(null)}
+            />
+          ) : null
+        }
+      />
       {decision && (
         <div className="space-y-1.5 text-[14px]" role="status">
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -360,97 +364,6 @@ function Ways({
       )}
       {sharing && shown.asked.place && <FromFamily place={shown.asked.place} kind={shown.asked.kind} onKept={onKept} />}
     </section>
-  );
-}
-
-function WayRow({
-  way,
-  track,
-  target,
-  chosen,
-  canChoose,
-  open,
-  onOpen,
-}: {
-  way: BillWay;
-  track: Track | null;
-  target: string | null;
-  chosen: boolean;
-  canChoose: boolean;
-  open: boolean;
-  onOpen: () => void;
-}) {
-  return (
-    <div className={ROW} data-way={way.name}>
-      <div className="min-w-0 space-y-1">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          <span className={`text-[15px] font-semibold ${way.doable ? "" : "text-muted"}`}>{way.name}</span>
-          {chosen && <span className="chip chip-emerald chip-dot">Your choice</span>}
-          {way.cheapest && <span className="chip">Costs least</span>}
-          {way.soonest && <span className="chip">Soonest</span>}
-        </p>
-        {way.doable && <p className="num text-[13.5px] text-muted">{paysWords(way)}</p>}
-        {way.lesson && (
-          <p className="flex items-start gap-1.5 text-[13px] text-muted">
-            <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-gold" aria-hidden />
-            <span>
-              <Link href={billHref("lessons")} className="font-semibold text-fg hover:underline">
-                {lessonWords(way.lesson)}
-              </Link>
-              , {way.lesson.went}
-            </span>
-          </p>
-        )}
-      </div>
-      {way.doable ? (
-        <p className={`num text-[16px] font-semibold ${way.free ? "text-muted" : ""}`}>
-          {way.free ? "Nothing" : way.cost}
-          <span className="ml-1.5 text-[13px] font-normal text-muted md:hidden">over the bill</span>
-        </p>
-      ) : (
-        <span className="hidden md:block" />
-      )}
-      {track && way.when.on ? (
-        <Day track={track} target={target} when={way.when} tone="var(--emerald)" note={laterWords(way)} />
-      ) : (
-        <p className={`text-[13.5px] ${way.doable ? "text-muted" : "text-rose"}`}>
-          {way.when.why_not ? `${way.doable ? "No month" : "Can't be done"}: ${way.when.why_not}` : ""}
-        </p>
-      )}
-      <div className="md:text-right">
-        {way.doable && canChoose && (
-          <button type="button" className="btn px-3 py-1.5 text-[13.5px]" aria-expanded={open} onClick={onOpen}>
-            Choose
-            <span className="sr-only"> {way.name}</span>
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Day({
-  track,
-  target,
-  when,
-  tone,
-  note = null,
-}: {
-  track: Track;
-  target: string | null;
-  when: BillWay["when"];
-  tone: string;
-  note?: string | null;
-}) {
-  if (!when.on) return null;
-  return (
-    <div className="space-y-1">
-      <Dot track={track} when={when} target={target} tone={tone} tight />
-      <p className="text-[13.5px]">
-        <span className="font-semibold">{fullMonth(when.on)}</span>
-        {note && <span className="text-muted">, {note}</span>}
-      </p>
-    </div>
   );
 }
 

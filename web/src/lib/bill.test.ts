@@ -3,12 +3,16 @@ import { test } from "node:test";
 
 import {
   asked,
+  askedHref,
+  askedIn,
   billHref,
   billViewOf,
   canTell,
   EMPTY,
   example,
+  formOf,
   foundWords,
+  isAmount,
   laterWords,
   lessonWords,
   missing,
@@ -21,7 +25,7 @@ import {
   sharingWords,
   trackOfBill,
 } from "./bill.ts";
-import type { BillWay, FoundLesson, Lesson } from "./types.ts";
+import type { BillWay, FoundLesson, KeptTurn, Lesson } from "./types.ts";
 
 const when = (on: string | null) => ({ on, within: null, why_not: on ? null : "the savings run out on the way" });
 
@@ -59,6 +63,33 @@ test("what is typed goes to the backend as terms it can read", () => {
 test("the example is a bill ahead, whatever the household's date", () => {
   assert.equal(EXAMPLE.on, "2027-01-12");
   assert.equal(example("2028-02-20").on, "2028-03-31");
+});
+
+test("what is paid now can be typed as an amount", () => {
+  assert.deepEqual(["30", "30%", "0", "", "100"].map(isAmount), [false, false, false, false, false]);
+  assert.deepEqual(["₱50", "21,000", "₱21,000.00"].map(isAmount), [true, true, true]);
+  const down = (typed: string) => asked({ ...EXAMPLE, offers: [{ ...EXAMPLE.offers[0]!, down: typed }] }).offers[0]!.down;
+  assert.deepEqual(["21,000", "₱21,000", "30"].map(down), ["₱21,000", "₱21,000", "30%"]);
+});
+
+test("a bill asked about in a session opens on the bill screen as it was asked", () => {
+  const told = {
+    amount: "₱70,000.00", on: "2027-01-12", place: "San Roque Hospital", kind: "hospital" as const,
+    offers: [
+      { name: "Lending app", down: "0%", months: "6", monthly: "6%", kept: "15%" },
+      { name: "The desk", down: "₱21,000.00", months: "3", monthly: "0%", kept: "0%" },
+    ],
+  };
+  const form = formOf(told);
+  assert.deepEqual([form.amount, form.offers[0]!.down, form.offers[1]!.down], ["70,000", "0", "₱21,000.00"]);
+  assert.deepEqual(asked(form), { ...told, amount: "70,000" });
+  assert.equal(formOf({ ...told, amount: "₱1,234.56", on: null }).amount, "1,234.56");
+  assert.equal(formOf({ ...told, on: null }).on, "");
+
+  const turns = [{ seed: "t2", answer: { bills: [{ ref: "B1", asked: told }] } }, { seed: "t1", answer: {} }] as unknown as KeptTurn[];
+  assert.equal(askedIn(turns, "t2", "B1"), told);
+  assert.deepEqual([askedIn(turns, "t2", "B2"), askedIn(turns, "t1", "B1"), askedIn(turns, null, null)], [null, null, null]);
+  assert.equal(askedHref("s 1", "t2", "B1"), "/bill?session=s+1&turn=t2&bill=B1");
 });
 
 test("what is still missing is said before anything is sent", () => {

@@ -48,6 +48,8 @@ const SOURCE_KINDS: Record<string, { label: string; tone: Tone }> = {
   conversation: { label: "Said in the session", tone: "plain" },
   calculation: { label: "Calculated", tone: "plain" },
   history: { label: "Kako's records", tone: "plain" },
+  way: { label: "Way to pay", tone: "plain" },
+  lesson: { label: "Lesson", tone: "plain" },
   document: { label: "Document", tone: "plain" },
 };
 
@@ -62,6 +64,8 @@ export function sourceDetail(source: Source): string | null {
   if (source.kind === "document") return source.ref.replace(/^doc:/, "").replace(/-/g, " ");
   const first = source.shown.split("\n")[0].trim();
   if (!first || /^[A-Z]+\d+$/.test(first)) return null;
+  if (source.kind === "way") return first.split(": ")[0]; // its figures are in the card above
+  if (source.kind === "lesson") return first.split(". ")[0];
   return first;
 }
 
@@ -92,6 +96,7 @@ export function proposalTitle(p: Proposal): string {
     return `Life event: ${kind}`;
   }
   if (p.kind === "decision") return "A decision";
+  if (p.kind === "lesson") return "A lesson about paying a bill";
   return p.kind.replace(/_/g, " ");
 }
 

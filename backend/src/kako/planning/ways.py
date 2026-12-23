@@ -22,6 +22,8 @@ from kako.planning.path import reached, why_not
 
 HEADS: Final = ("way to pay", "now", "then a month", "for", "costs", "")
 BILL: Final = re.compile(r"^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$")
+CENT: Final = Decimal("0.01")
+FINEST: Final = Decimal("0.0001")  # the most decimals a share is typed with
 SHARE: Final = re.compile(r"^(\d{1,3}(?:\.\d{1,4})?) ?%$")
 
 
@@ -44,13 +46,29 @@ def read_share(text: str, what: str) -> Decimal:
     return Decimal(found[1]) / 100
 
 
-def read_terms(down: str, months: str, monthly: str, kept: str) -> Terms:
-    """Terms as a person types them: the share paid now, the payments, the flat rate a month and
-    the share the lender keeps."""
+def read_down(text: str, bill: int | None) -> Decimal:
+    """What is paid now, as a share of the bill: typed as one (30%), or, when the bill is known, as
+    an amount with its peso sign (₱21,000). A bare 30 is neither, and is refused."""
+    if bill is None or not text.strip().startswith("₱"):
+        return read_share(text, "the share paid now")
+    typed = text.strip().removeprefix("₱").strip()
+    if BILL.match(typed) is None:
+        raise TermsError(f"what is paid now is an amount such as ₱21,000, not {text!r}")
+    now = parse_money(typed.replace(",", ""))
+    if now > bill:
+        raise TermsError("what is paid now is more than the bill")
+    return Decimal(now) / bill
+
+
+def read_terms(
+    down: str, months: str, monthly: str, kept: str, *, bill: int | None = None
+) -> Terms:
+    """Terms as a person types them: what is paid now (a share, or an amount of a `bill` that is
+    known), the payments, the flat rate a month and the share the lender keeps."""
     if not months.strip().isdigit():
         raise TermsError(f"the payments are a whole number of months, not {months!r}")
     return Terms(
-        down=read_share(down, "the share paid now"),
+        down=read_down(down, bill),
         months=int(months),
         monthly=read_share(monthly, "the rate a month"),
         kept=read_share(kept, "the share the lender keeps"),
@@ -58,8 +76,11 @@ def read_terms(down: str, months: str, monthly: str, kept: str) -> Terms:
 
 
 def share(value: Decimal) -> str:
-    """30%, 1.5%."""
-    return f"{(value * 100).normalize():f}%"
+    """30%, 1.5%. One worked out from an amount may not end (₱10,000 of ₱70,000): about 14.29%."""
+    percent = value * 100
+    if percent != percent.quantize(FINEST):
+        return f"about {percent.quantize(CENT)}%"
+    return f"{percent.normalize():f}%"
 
 
 def terms_words(terms: Terms) -> str:
@@ -156,6 +177,7 @@ __all__ = [
     "HEADS",
     "comes_first",
     "read_bill",
+    "read_down",
     "read_share",
     "read_terms",
     "set_apart",

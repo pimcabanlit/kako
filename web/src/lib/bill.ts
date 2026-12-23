@@ -2,7 +2,7 @@
 // bill.test.ts. Every date and amount comes from POST /api/v1/bill; nothing is worked out here.
 
 import { apart, type Track, trackAcross } from "./goal-date.ts";
-import type { BillAsked, BillKind, BillScreen, BillWay, FoundLesson, Lesson, TypedTerms } from "./types.ts";
+import type { BillAsked, BillKind, BillScreen, BillWay, FoundLesson, KeptTurn, Lesson, TypedTerms } from "./types.ts";
 import { listOf, plural } from "./working.ts";
 
 export type BillView = "pay" | "lessons";
@@ -17,6 +17,17 @@ export function billViewOf(value: string | null): BillView {
 }
 
 export const billHref = (view: BillView): string => (view === "pay" ? "/bill" : `/bill?view=${view}`);
+
+/** The bill screen, opened with a bill as an answer in a session compared it. The address holds
+ * where to read it, never the amounts. */
+export const askedHref = (sessionId: string, seed: string, ref: string): string =>
+  `/bill?${new URLSearchParams({ session: sessionId, turn: seed, bill: ref }).toString()}`;
+
+/** The bill an address points at, among a session's kept turns; null when it isn't there. */
+export function askedIn(turns: readonly KeptTurn[], seed: string | null, ref: string | null): BillAsked | null {
+  const answer = turns.find((t) => t.seed === seed)?.answer;
+  return answer?.bills?.find((b) => b.ref === ref)?.asked ?? null;
+}
 
 export const KINDS: readonly { id: BillKind; label: string }[] = [
   { id: "hospital", label: "Hospital" },
@@ -60,9 +71,16 @@ function percent(typed: string): string {
   return `${bare || "0"}%`;
 }
 
+/** Whether what is paid now was typed as an amount (₱21,000) rather than a share (30). */
+export function isAmount(typed: string): boolean {
+  const bare = typed.trim();
+  return !bare.endsWith("%") && (bare.startsWith("₱") || Number(bare.replaceAll(",", "")) > 100);
+}
+
 export function typedTerms(row: TypedTerms): TypedTerms {
+  const down = row.down.trim();
   return {
-    down: percent(row.down),
+    down: isAmount(down) ? (down.startsWith("₱") ? down : `₱${down}`) : percent(down),
     months: row.months.trim(),
     monthly: percent(row.monthly),
     kept: percent(row.kept),
@@ -77,6 +95,20 @@ export function asked(form: BillForm): BillAsked {
     place: form.place.trim(),
     kind: form.kind,
     offers: form.offers.map((o) => ({ name: o.name.trim(), ...typedTerms(o) })),
+  };
+}
+
+/** A bill as it was asked, back in the form. */
+export function formOf(bill: BillAsked): BillForm {
+  const bare = (share: string) => share.replace("%", "");
+  return {
+    amount: bill.amount.replace("₱", "").replace(/\.00$/, ""),
+    on: bill.on ?? "",
+    place: bill.place,
+    kind: bill.kind,
+    offers: bill.offers.map((o, i) => ({
+      key: i + 1, name: o.name, down: bare(o.down), months: o.months, monthly: bare(o.monthly), kept: bare(o.kept),
+    })),
   };
 }
 

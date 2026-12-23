@@ -50,6 +50,7 @@ from kako.db.models import Household, LlmCall, Person, Session
 from kako.db.turn_store import StepRow, list_sessions, read_steps, read_turns
 from kako.dreaming.job import DREAM_RUN, DreamError, end_session
 from kako.health import safe_error
+from kako.lessons.share import family_lessons
 from kako.meko.adapter import Meko
 from kako.meko.client import MekoError
 from kako.meko.trace import local_trace
@@ -378,6 +379,11 @@ async def take_turn(session_id: uuid.UUID, body: NewTurn, request: Request) -> T
                     known_at=body.known_at,
                     seed=seed,
                     speaker=body.person_id,
+                    family=family_lessons(
+                        services.engine, services.open_shared, session.household_id, session_id
+                    )
+                    if services.open_shared is not None
+                    else None,
                 )
         except SessionError as exc:
             raise HTTPException(409, str(exc)) from None

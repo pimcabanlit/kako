@@ -249,8 +249,9 @@ async def _test(
     from kako.planning.lessons import tried_words
     from kako.planning.ways import read_bill, read_terms, table, way_row
 
+    bill = read_bill(args.bill)
     result, was, would = await try_lesson(
-        conn, household_id, lesson.id, bill=read_bill(args.bill), paid=read_terms(*args.paid),
+        conn, household_id, lesson.id, bill=bill, paid=read_terms(*args.paid, bill=bill),
         on=on, known_at=args.known_at, now=now,
     )  # fmt: skip
     names = {e.id: e for e in await load_entities(conn, household_id)}

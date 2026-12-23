@@ -46,6 +46,7 @@ from kako.agents.present import day
 from kako.agents.replan_store import SessionChanges, gather_replan
 from kako.agents.shown import BILL_SESSION
 from kako.db.fact_store import load_entities, load_facts
+from kako.db.lesson_store import read_lessons, turned_down
 from kako.db.models import (
     Decision,
     DecisionOption,
@@ -690,5 +691,7 @@ async def gather_brief(
         approved_memories=approved,
         recap_memories=recaps,
         known_facts=known_facts(every, known_at),
+        lessons=await read_lessons(conn, household_id, known_at),
+        lessons_refused=await turned_down(conn, household_id, known_at),
     )
     return render_brief(inputs, budget), inputs

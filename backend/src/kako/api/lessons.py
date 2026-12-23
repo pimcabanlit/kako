@@ -36,7 +36,8 @@ from sqlalchemy import Table, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.present import money
-from kako.api.bill import Place, TermsIn, Typed, WhenOut, _In, _Out
+from kako.agents.shown import WhenOut
+from kako.api.bill import Place, TermsIn, Typed, _In, _Out
 from kako.api.proposals import _json_only, _share_lessons
 from kako.api.sessions import Services, _household, _services
 from kako.db import lesson_store as store
@@ -244,8 +245,8 @@ async def _family[T](services: Services, calls: int, work: Callable[[Meko], Awai
         raise HTTPException(502, f"Meko didn't answer: {safe_error(exc)}") from None
 
 
-def _terms(body: TermsIn) -> Terms:
-    return read_terms(body.down, body.months, body.monthly, body.kept)
+def _terms(body: TermsIn, bill: int | None = None) -> Terms:
+    return read_terms(body.down, body.months, body.monthly, body.kept, bill=bill)
 
 
 def _relied(rows: tuple[Relied, ...]) -> list[ReliedOut]:
@@ -449,8 +450,9 @@ async def test(lesson_id: uuid.UUID, body: TestIn, request: Request) -> TriedOut
         if body.on > today:
             raise TermsError("that day hasn't come yet: try the lesson on a bill already paid")
         evening_before = datetime.combine(body.on, time(), zone) - timedelta(microseconds=1)
+        bill = read_bill(body.bill)
         result, was, would = await store.try_lesson(
-            conn, household, lesson_id, bill=read_bill(body.bill), paid=_terms(body.paid),
+            conn, household, lesson_id, bill=bill, paid=_terms(body.paid, bill),
             on=body.on, known_at=evening_before, now=now,
         )  # fmt: skip
         names = {e.id: e for e in await load_entities(conn, household)}

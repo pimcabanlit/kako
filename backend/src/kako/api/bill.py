@@ -21,15 +21,16 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from kako.agents.shown import BillOut
 from kako.api.proposals import _json_only
 from kako.api.sessions import _household, _services
-from kako.db.bill_store import MAX_WORDS, Bill, choose_way, compare_ways
+from kako.db.bill_store import MAX_WORDS, choose_way, compare_ways
 from kako.db.lesson_store import LessonError
 from kako.db.proposal_store import ProposalError
 from kako.engine import EngineInputError
 from kako.engine.ways import TermsError
 from kako.facts.proposals import MAX_LABEL, MAX_PLACE
-from kako.planning.bill import MAX_NAME, MAX_OFFERS
+from kako.planning.bill import MAX_NAME, MAX_OFFERS, Bill
 from kako.planning.ways import read_bill, read_terms
 
 router = APIRouter(prefix="/api/v1/bill", tags=["bill"])
@@ -49,7 +50,7 @@ class _Out(BaseModel):
 class TermsIn(_In):
     """Terms as a person types them."""
 
-    down: Typed = "0%"  # the share paid now
+    down: Typed = "0%"  # the share paid now, or an amount of the bill
     months: Typed  # the payments after that, one a month
     monthly: Typed = "0%"  # the flat rate a month on the loan
     kept: Typed = "0%"  # the share of the loan the lender keeps
@@ -78,46 +79,6 @@ class ChooseIn(BillIn):
     person_id: uuid.UUID  # the adult who decides (no sign-in yet)
 
 
-class WhenOut(_Out):
-    on: date | None
-    within: str | None
-    why_not: str | None
-
-
-class LessonMarkOut(_Out):
-    id: uuid.UUID
-    ask_for: str
-    state: str
-    went: str
-
-
-class WayOut(_Out):
-    name: str
-    terms: str
-    now: str
-    payment: str | None
-    months: str | None
-    cost: str
-    free: bool
-    when: WhenOut
-    later: int | None
-    doable: bool
-    cheapest: bool
-    soonest: bool
-    lesson: LessonMarkOut | None
-
-
-class BillOut(_Out):
-    on: date
-    amount: str
-    goal: str | None
-    target: date | None
-    without: WhenOut | None
-    ways: list[WayOut]
-    apart: str | None
-    first: str | None
-
-
 class ChosenOut(_Out):
     decision_id: uuid.UUID
     already: bool
@@ -125,13 +86,15 @@ class ChosenOut(_Out):
 
 def read(body: BillIn) -> Bill:
     """What was typed, read by code; `TermsError` says what can't be."""
+    amount = read_bill(body.amount)
     return Bill(
-        amount=read_bill(body.amount),
+        amount=amount,
         on=body.on,
         place=" ".join(body.place.split()) or None,
         kind=body.kind,
         offers=tuple(
-            (o.name, read_terms(o.down, o.months, o.monthly, o.kept)) for o in body.offers
+            (o.name, read_terms(o.down, o.months, o.monthly, o.kept, bill=amount))
+            for o in body.offers
         ),
     )
 

@@ -25,6 +25,7 @@ from sqlalchemy import Table, func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from kako.agents.answers import TurnAnswer
+from kako.agents.bills import Family, way_words
 from kako.agents.brief_store import gather_brief
 from kako.agents.checks import record
 from kako.agents.conversation import history
@@ -43,6 +44,7 @@ from kako.agents.tools import TurnState
 from kako.agents.turn import TurnContext
 from kako.db.agent_steps import DbStepLog
 from kako.db.calc_store import save_run
+from kako.db.lesson_store import LessonError, propose_received
 from kako.db.llm_log import DbLlmLog
 from kako.db.meko_log import DbCallLog
 from kako.db.models import LlmCall, Session
@@ -54,6 +56,7 @@ from kako.facts.proposals import PayloadError, idempotency_key
 from kako.health import safe_error
 from kako.meko.adapter import Meko, Turn
 from kako.meko.client import MekoError
+from kako.planning.lessons import headline
 from kako.settings import Settings
 
 SESSION = cast(Table, Session.__table__)
@@ -188,11 +191,13 @@ async def run_turn(
     seed: str,
     answerer: Answerer = answer_turn,
     speaker: uuid.UUID | None = None,
+    family: Family | None = None,
 ) -> Asked:
     """Answer the household's `message` in `session`, as of the session's date (and as known at
     `known_at`), and keep it: the plan in Postgres, the turn in Meko. `answerer` is the
     orchestrator and its specialists; the agent test set also passes the single-agent baseline.
-    `speaker`: the person who wrote the message, named on what it proposes.
+    `speaker`: the person who wrote the message, named on what it proposes. `family`: looks up the
+    lessons others in the family shared (`agents.bills`); None: there is no shared datapack.
 
     Once a person has approved a change stated in this session, its turns are a replan: as of the
     date the change takes effect, compared with the plan the household last decided on
@@ -236,6 +241,7 @@ async def run_turn(
         said_on=session.on,
         history=history(inputs.earlier, settings.history_token_budget),
         documents=documents_of(settings),
+        family=family,
     )
     manager = ModelManager(settings, backend, DbLlmLog(engine))
     turn = manager.turn(
@@ -254,9 +260,10 @@ async def run_turn(
     for check in answer.checks:  # each text as shown: passed, or with its numbers flagged
         await checks.write(record(check, check.result, saved.subject_id(check)))
     # A turn as known at a time in the story proposes at that time (demo mode); else now.
-    proposed, refused = await _keep_proposals(
-        engine, state, session, seed, speaker, known_at or datetime.now(UTC)
-    )
+    at = known_at or datetime.now(UTC)
+    proposed, refused = await _keep_proposals(engine, state, session, seed, speaker, at)
+    lessons, unkept = await _hold_lessons(engine, state, session, at)
+    proposed, refused = proposed + lessons, refused + unkept
     message_id = meko_error = None
     if meko is not None and conversation is not None:
         meko_turn = trace_turn(
@@ -389,6 +396,26 @@ async def _keep_proposals(
     return tuple(kept), tuple(refused)
 
 
+async def _hold_lessons(
+    engine: AsyncEngine, state: TurnState, session: Started, at: datetime
+) -> tuple[tuple[StoredProposal, ...], tuple[str, ...]]:
+    """Each lesson somebody shared that the turn found and the household doesn't keep yet, as a
+    pending proposal whose evidence is the document as it was read (L-4). Found again in a later
+    turn, it is the same proposal."""
+    kept: list[StoredProposal] = []
+    refused: list[str] = []
+    news = {f.lesson.ref: f for b in state.bills.values() for f in b.found}
+    for found in news.values():
+        words = f"Keep the lesson {found.shared_by} shared: {headline(found.lesson)}"
+        try:
+            async with engine.begin() as conn:
+                done = await propose_received(conn, session.household_id, found, now=at)
+            kept.append(StoredProposal(done.proposal_id, "lesson", words))
+        except (ProposalError, PayloadError, LessonError) as exc:
+            refused.append(f"{words}: {exc}")
+    return tuple(kept), tuple(refused)
+
+
 def trace_turn(
     message: str,
     answer: TurnAnswer,
@@ -427,6 +454,8 @@ def trace_turn(
             f"Replanned as of {state.snapshot.on.isoformat()} against {replan.since}: "
             f"{len(replan.moved)} figures moved, {len(replan.revisit)} decisions to revisit",
         )
+    for bill in state.bills.values():
+        steps.append(f"Compared {len(bill.ways)} ways to pay {bill.bill.words}")
     if proposed:
         steps.append(f"Proposed {len(proposed)} change(s) for the household's yes")
     if answer.options:
@@ -527,6 +556,7 @@ async def ask(
     call_log: DbCallLog | None = None,
     answerer: Answerer = answer_turn,
     speaker: uuid.UUID | None = None,
+    family: Family | None = None,
 ) -> Asked:
     """`kako ask`: a new session for the household as of `on`, and one turn in it."""
     session = await start_session(
@@ -543,6 +573,7 @@ async def ask(
         seed=seed,
         answerer=answerer,
         speaker=speaker,
+        family=family,
     )
 
 
@@ -562,7 +593,11 @@ def render_answer(asked: Asked, settings: Settings | None = None) -> str:
             lines.append(f"  {a.entity_ref}: {money(a.centavos)} a month ({a.spec})")
         for c in option.citations:
             lines.append(f"  cites {c.ref}" + (f" = {c.shown}" if c.figure is not None else ""))
-    if not answer.options:
+    bills = asked.state.bills.values() if asked.state is not None else ()
+    for bill in bills:
+        lines.append(f"Ways to pay {bill.bill.words}:")
+        lines += [f"  {w.name}: {way_words(w)}" for w in bill.screen.ways]
+    if not answer.options and not bills:
         lines.append("No options.")
     if replan is not None and asked.state is not None:
         lines += ["", *changes_lines(replan, asked.state.entities), ""]

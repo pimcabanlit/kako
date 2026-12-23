@@ -1,7 +1,8 @@
 """Every agent prompt, with the version that was used: one place to load them.
 
 Kako's prompts are Markdown files in `kako/agents/prompts/`: the shared rules (`common`), one per
-role (`orchestrator`, the four specialists, the single-agent baseline `single`) and dreaming's (its
+role (`orchestrator`, the four specialists, the single-agent baseline `single`), `bills` (added to
+the role that answers when a turn can compare ways to pay) and dreaming's (its
 extraction, and the habit finder and checker), with the adviser of dreaming's next-choice test
 (`next_choice`). The repo is their record: a change to one is a
 reviewed PR, and a recording replays only against the text it was made with
@@ -31,6 +32,7 @@ PromptName = Literal[
     "savings",
     "goals",
     "single",
+    "bills",
     "dreaming",
     "habit_finder",
     "habit_checker",

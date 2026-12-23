@@ -41,6 +41,7 @@ from kako.planning.reconcile import fits
 from kako.upkeep.sentences import PHRASES
 
 if TYPE_CHECKING:  # these build on the tools
+    from kako.agents.bills import Compared, Family
     from kako.agents.calculator import Calculation
     from kako.agents.lookups import DatedRun, Document
     from kako.agents.proposing import HeldChange
@@ -167,6 +168,11 @@ class TurnState:
     documents: tuple[Document, ...] = ()  # what read_document may read
     documents_read: dict[str, Document] = field(default_factory=dict)  # by name
     new_refs: dict[uuid.UUID, str] = field(default_factory=dict)  # a what-if's new items
+    # Bills compared this turn (`agents.bills`), by ref: B1. `family` looks up what others in the
+    # family shared about a place; None: no shared datapack.
+    bills: dict[str, Compared] = field(default_factory=dict)
+    bills_asked: int = 0
+    family: Family | None = None
 
     @property
     def refs(self) -> Refs:
@@ -409,11 +415,23 @@ class TurnState:
             phrase = PHRASES.get(fact.attribute, fact.attribute)
             shown = f"{name}, {phrase}: {fact_shown(fact)} from {day(fact.valid_from)}"
             return Citation("history", f"history:{value}", str(fact.id), shown)
+        if kind == "way" and self.bills:
+            from kako.agents.bills import cite_way
+
+            way = cite_way(self, value)
+            if way is not None:
+                return way
+        if kind == "lesson" and value in self.brief.lessons:
+            shown = self.brief.excerpts.get(value, "")
+            return Citation("lesson", ref.strip(), str(self.brief.lessons[value]), shown)
         if ref.strip() == "said":
             return Citation("conversation", "said", self.turn_seed, self.said_shown)
         raise ToolInputError(
             f"can't cite {ref!r}: use figure:<ref>, figure:<what-if>:<ref>, fact:<ref>, "
-            "memory:<ref>, doc:<ref>, decision:<ref>, calc:<ref>, history:<ref> or said"
+            "memory:<ref>, doc:<ref>, decision:<ref>, calc:<ref>, history:<ref>"
+            + (", way:<ref>" if self.bills else "")
+            + (", lesson:<ref>" if self.brief.lessons else "")
+            + " or said"
         )
 
     def sources(self, raw: Any) -> tuple[Citation, ...]:
