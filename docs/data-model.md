@@ -1,4 +1,4 @@
-# Kako data model v0.31
+# Kako data model v0.32
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -92,7 +92,9 @@ household whose months are files that code adds up (`months.csv`, `months/`); no
 the path with it. No schema change. v0.31 (Dec 23) is "Lessons" (L-1 to L-5, V-20, V-21; Phase 5c, task 5):
 what one person learned about paying a bill at a place, tried, shared word for word with another person's
 Kako, counted and withdrawn: `lesson` and `lesson_event`, and `lesson` as a kind of proposal and of
-evidence (migration 0013).
+evidence (migration 0013). v0.32 (Dec 23) is "What moved the date" (D-1 to D-5; Phase 5c, task 5): the day
+a goal that waits is reached, looked at on every day the household told Kako something, with what moved
+it. No schema change, nothing stored.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -1083,6 +1085,35 @@ lesson the household keeps about that place (`kako bill … --at`): Kako holds n
 hospitals. In 10,000 made-up households (seeds 0 to 9,999 of `test_engine_ways.py`, which runs
 the first 60), a loan dearer by 5 points a month brought the goal sooner once, because a little less in
 savings had changed the order the household's own plan paid things in.
+
+### What moved the date
+
+A goal that waits has one answer, a date, and the household hears a new one every time it tells Kako
+something. `GET /api/v1/date` says why (`kako/engine/looks.py`, then `kako/planning/goal_date.py` puts
+it in words, both pure). Nothing is stored: the facts keep when each thing was told, so every earlier
+answer can be worked out again as it was given.
+
+| Rule | What it is |
+| --- | --- |
+| `D-1` | **A look.** The path (P-1 to P-4) on each day a fact was recorded or taken back, a day being the household's own, as known by the end of that day; and on the as-of date. What was recorded after the as-of date counts on it. The first look is the first day a goal waits |
+| `D-2` | **A move.** How many calendar months lie between the day one look gives and the day the look before gave. None when either has no day |
+| `D-3` | **What could have moved it.** Two kinds of thing. The balances: every debt, account and goal both looks hold a balance for, set beside what the look before had it at after the whole months between the two (a debt its path had paid by then is planned at ₱0). And every other fact that is new, replaced or taken back, by the thing it is about. A real month (`*.actual`) isn't one: it changes no number by itself (R-4) |
+| `D-4` | **Each on its own.** The later look walked again as if that one thing hadn't happened: the debts at the balances planned, or the savings, or one thing's facts as they were known at the look before. The difference is what it moved by itself. These needn't add up to the move, because one change can hide or double another; the screen says so by trying each alone and never sums them. The averages worth proposing (R-3) are tried the same way, each left out in turn |
+| `D-5` | **What it would take.** The smallest amount a month, in whole ₱100 up to ₱500,000, that brings the goal by its `goal.target_date` when it is added to what comes in from the as-of date on. ₱1 not spent does at least as much as ₱1 earned, since less essential spending also lowers what the fund must hold. Nothing is said when the day is already kept, and when no amount is enough the screen says so: when the day is too near, or when the household's plan leaves what is over unplanned (`plan.leftover`, P-3), so more of it would go nowhere |
+
+On the family with a mother abroad, as it stands on December 3, 2026 (`tests/test_family.py`):
+
+| Told Kako | Mara is home | Moved | What moved it, on its own |
+| --- | --- | --- | --- |
+| Jun 1, 2026 | Nov 1, 2027 | | the first answer |
+| Jul 3 | Dec 3, 2027 | 1 month | ₱4,420.00 more owed than planned |
+| Aug 3, Sep 3, Oct 3 | Dec 3, 2027 | none | ₱6,130.00, ₱5,710.00 and ₱7,930.00 more owed than planned |
+| Nov 3 | Jan 3, 2028 | 1 month | ₱4,700.00 more owed than planned |
+| Dec 3 | Jan 3, 2028 | none | ₱6,360.00 more owed than planned |
+| once the three averages are approved | May 3, 2028 | 4 months | food 3, utilities 1, Lola's medicine 1, each on its own |
+
+Mara said December 25, 2027. ₱900.00 more a month from December 3 would keep it on the numbers the family
+told Kako; on its real months, ₱8,300.00.
 
 ### The money screen
 

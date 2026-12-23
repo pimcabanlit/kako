@@ -92,6 +92,13 @@ the ring always carries each part's name, amount and share in words.
 Segments are separated by a 2px gap in the panel's colour. Hovering a segment or its legend row
 names it in the middle of the ring; text stays in the text colours, never the part's colour.
 
+The date screen's road uses the same tokens for the same things: `chart-debt` for what is owed,
+`chart-savings` for what is saved, `chart-unplanned` for what the first plan had. What has happened is a
+2px line with a dot for each statement; what the plan expects is the same colour at 60%. Lines have a
+legend, a crosshair that names every value of its month, and the same months as a table. A date that
+moved is a dot on a line of months: neutral for an earlier answer, emerald for today's, gold for the one
+that waits for a yes, with the family's own day as a dashed line through every row.
+
 ## Type
 
 | Role | Family | Weights | Where |

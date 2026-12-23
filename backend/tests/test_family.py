@@ -21,6 +21,7 @@ from kako.engine.inputs import Override
 from kako.engine.months import Line, halves, lines
 from kako.engine.path import walk
 from kako.facts.snapshot import take_snapshot
+from kako.planning.goal_date import goal_date
 from kako.planning.money import money_screen
 from kako.planning.months import averages
 from tests.support.facts import HOUSEHOLD, fact
@@ -163,6 +164,54 @@ def test_a_goal_that_waits_and_has_an_amount_to_save_is_listed(
     assert [h.name for h in screen.standing.owns] == ["Emergency fund", "Mara comes home for good"]
     assert screen.standing.owned == owned
     assert (screen.standing.net is None) == (saved is None)
+
+
+def test_the_date_screen_says_each_time_the_date_moved_and_why(family: Villanueva) -> None:
+    """docs/data-model.md, "What moved the date", on the family: the two months the debts fell
+    slower than planned each cost a month, and the other three cost none."""
+    screen = goal_date(HOUSEHOLD, family.facts, family.entities, DEC_3, ZoneInfo("Asia/Manila"))
+    assert screen is not None
+    assert (screen.name, screen.when.on, screen.when.within) == (
+        "Mara comes home for good", date(2028, 1, 3), "in 13 months",
+    )  # fmt: skip
+    assert (screen.target, screen.on_time, screen.late) == (date(2027, 12, 25), False, "9 days")
+    assert [
+        (m.on, m.when.on, m.moved, [(c.title, c.moved) for c in m.causes]) for m in screen.moves
+    ] == [
+        (JUN_1, date(2027, 11, 1), None, []),
+        (date(2026, 7, 3), date(2027, 12, 3), 1, [("₱4,420.00 more owed than planned", 1)]),
+        (date(2026, 8, 3), date(2027, 12, 3), 0, [("₱6,130.00 more owed than planned", 0)]),
+        (date(2026, 9, 3), date(2027, 12, 3), 0, [("₱5,710.00 more owed than planned", 0)]),
+        (date(2026, 10, 3), date(2027, 12, 3), 0, [("₱7,930.00 more owed than planned", 0)]),
+        (date(2026, 11, 3), date(2028, 1, 3), 1, [("₱4,700.00 more owed than planned", 1)]),
+        (DEC_3, date(2028, 1, 3), 0, [("₱6,360.00 more owed than planned", 0)]),
+    ]  # fmt: skip
+
+
+def test_the_date_screen_says_what_the_real_months_would_change(family: Villanueva) -> None:
+    screen = goal_date(HOUSEHOLD, family.facts, family.entities, DEC_3, ZoneInfo("Asia/Manila"))
+    assert screen is not None
+    learned = screen.learned
+    assert learned is not None
+    assert (learned.when.on, learned.later) == (date(2028, 5, 3), 4)
+    # Food alone is three of the four months. Each is left out in turn, so they needn't add up.
+    assert [(n.name, n.told, n.average, n.without, n.later) for n in learned.lines] == [
+        ("Food", "₱14,000.00", "₱17,276.67", date(2028, 2, 3), 3),
+        ("Lola's medicine", "₱3,000.00", "₱3,768.33", date(2028, 4, 3), 1),
+        ("Utilities", "₱5,500.00", "₱6,765.00", date(2028, 4, 3), 1),
+    ]
+    assert screen.range is not None
+    assert (screen.range.better.on, screen.range.worse.on) == (date(2028, 5, 3), date(2028, 6, 3))
+    # Christmas 2027 is still within reach: so much more a month, earned or not spent.
+    assert [(t.amount, t.learned) for t in screen.takes] == [
+        ("₱900.00", False), ("₱8,300.00", True),
+    ]  # fmt: skip
+
+
+def test_a_household_with_no_goal_that_waits_has_no_date_screen() -> None:
+    demo = build()
+    zone = ZoneInfo("Asia/Manila")
+    assert goal_date(HOUSEHOLD, demo.facts, demo.entities, date(2026, 12, 1), zone) is None
 
 
 def _replace(name: str, old: str, new: str) -> Callable[[Path], None]:

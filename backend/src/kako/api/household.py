@@ -1,7 +1,8 @@
 """The household API: who the household is, for the screens.
 
 - `GET /api/v1/household` is the household (the only one, or `household_id`) with its people: the
-  session screen's "writing as" picker, and who may approve (an adult).
+  session screen's "writing as" picker, and who may approve (an adult), and the goal that waits,
+  if it has one (the date screen's).
 
 Read-only. Kako has no sign-in yet: the app answers only on loopback (see `api.app`).
 """
@@ -14,11 +15,13 @@ from typing import cast
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
-from sqlalchemy import Table, case, select
+from sqlalchemy import Table, case, or_, select
 
 from kako.api.sessions import _household, _services
-from kako.db.models import Household, Person
+from kako.db.models import Entity, Fact, Household, Person
 
+ENTITY = cast(Table, Entity.__table__)
+FACT = cast(Table, Fact.__table__)
 HOUSEHOLD = cast(Table, Household.__table__)
 PERSON = cast(Table, Person.__table__)
 
@@ -36,6 +39,7 @@ class HouseholdOut(BaseModel):
     name: str
     currency: str
     as_of_date: date
+    waiting_goal: str | None  # the goal the date screen is about, if the household has one
     people: list[PersonOut]
 
 
@@ -57,10 +61,23 @@ async def read_household(request: Request, household_id: uuid.UUID | None = None
             .where(PERSON.c.household_id == household)
             .order_by(case((PERSON.c.role == "adult", 0), else_=1), PERSON.c.display_name)
         )
+        today = row.as_of_date
+        waiting = await conn.execute(
+            select(ENTITY.c.name)
+            .join(FACT, FACT.c.entity_id == ENTITY.c.id)
+            .where(
+                ENTITY.c.household_id == household,
+                FACT.c.attribute == "goal.waits_for",
+                FACT.c.status != "retracted",
+                FACT.c.valid_from <= today,
+                or_(FACT.c.valid_to.is_(None), FACT.c.valid_to > today),
+            )
+        )  # at most one on any date (V-18)
         return HouseholdOut(
             id=household,
             name=row.name,
             currency=row.currency,
-            as_of_date=row.as_of_date,
+            as_of_date=today,
+            waiting_goal=waiting.scalar_one_or_none(),
             people=[PersonOut(id=p.id, display_name=p.display_name, role=p.role) for p in people],
         )

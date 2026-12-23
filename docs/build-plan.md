@@ -635,6 +635,11 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    and when Jun withdraws it Carlo's Kako stops counting on it and names the plans that used it. Tests: the
    rules and the documents (`test_lessons.py`), and the whole story between two databases, on the fake and
    on local Meko (`tests/integration/test_lessons.py`).
+   The date screen built Dec 23: `engine/looks.py`, `planning/goal_date.py`, `GET /api/v1/date` and `/date`
+   (docs/data-model.md, "What moved the date", D-1 to D-5): the day Mara can come home, every time it moved
+   since June with what moved it, and what the real months would change before anyone says yes. Tests: each
+   rule worked by hand (`test_looks.py`), the family's figures (`test_family.py`), and the screen before a
+   yes, after a no and after a yes (`tests/integration/test_goal_date_api.py`).
 6. **Turns that survive a crash (Jan 5).** Done when: a turn killed between model calls finishes without
    paying for the finished calls again.
 7. **Every plan tried, and one honest table (Jan 5 to 8).** Done when: the options Kako shows are set
