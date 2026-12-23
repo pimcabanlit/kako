@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.present import day
 from kako.db.models import DreamRun, MekoLink, Person, Proposal, ProposalEvidence, Session
+from kako.engine.months import months_named
 from kako.facts.model import FactRow
 
 PROPOSAL = cast(Table, Proposal.__table__)
@@ -44,6 +45,15 @@ class Provenance:
     approved_by: str | None = None  # who said yes to it (None for a seed fact)
 
 
+def _months(source_ref: str) -> str:
+    """The real months a number was worked out from: "the real months Jun 2026 to Nov 2026"."""
+    named = months_named(source_ref)
+    if named is None:
+        return "real months"
+    first, last = (d.strftime("%b %Y") for d in named)
+    return f"the real months {first} to {last}"
+
+
 def source_words(
     fact: FactRow, dreamed_in: str | None, titles: Mapping[str, str], decided: Decided
 ) -> str:
@@ -65,6 +75,8 @@ def source_words(
         return f"Said{who} in {where or 'a session'}, {yes}"
     if fact.source_kind == "statement":
         return f"From a statement, {yes}"
+    if fact.source_kind == "months":
+        return f"Worked out from {_months(fact.source_ref)}, {yes}"
     return f"Entered by the household, {yes}"
 
 

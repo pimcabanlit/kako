@@ -14,6 +14,8 @@ Ending a session queues its run (`end_session`); `run_dream` does it:
 5. **Candidates.** The memories Meko extracted from the session on its own are shown to extraction
    as noted memories; each settles to waiting or delete (`candidates.py`), kept in the run's
    counts, and `memories.py` carries it out in Meko and `meko_link` (V-14).
+6. **Real months.** Code sets the household's real months beside what Kako held for them and
+   proposes a new number where they are the better guide (`months.py`). No model is asked.
 
 The run is done once: a done run does nothing again; a failed one may run again, and what it
 proposed the first time is found under its keys. One worker runs it at a time, holding a Postgres
@@ -67,6 +69,7 @@ from kako.dreaming.habit_store import (
     propose_habits,
     with_doubts,
 )
+from kako.dreaming.months import propose_from_months
 from kako.dreaming.promotion import propose_promotions
 from kako.dreaming.seek import read_again, seek_habits
 from kako.facts.evidence import text_unquoted
@@ -129,17 +132,18 @@ class DreamReport:
     error: str | None = None
     candidates: tuple[Candidate, ...] = ()
     promotions: tuple[uuid.UUID, ...] = ()  # promote proposals made
+    from_months: tuple[uuid.UUID, ...] = ()  # numbers its real months are the better guide to
     habits: HabitLook | None = None  # None: there was nothing new to look at
     attempt: int = 0  # which start of the run this was: past 1, an earlier one failed or died
 
     @property
     def proposed(self) -> tuple[uuid.UUID, ...]:
         """Every proposal the run made: from the session's words, the habits in the
-        household's choices, and promotions."""
+        household's choices, promotions, and what its real months say."""
         looked = self.habits.outcomes if self.habits is not None else ()
         habits = tuple(h.proposal_id for h in looked if h.proposal_id is not None)
         said = tuple(i for o in self.outcomes for i in o.proposal_ids)
-        return said + habits + self.promotions
+        return said + habits + self.promotions + self.from_months
 
 
 async def end_session(engine: AsyncEngine, session_id: uuid.UUID, at: datetime) -> uuid.UUID:
@@ -772,6 +776,10 @@ async def _run_attempt(
             promotions = await propose_promotions(
                 conn, session.household_id, now=now, dream_run_id=attempt.run_id
             )
+            looked = await propose_from_months(
+                conn, session.household_id, on=session.on, now=now, dream_run_id=attempt.run_id
+            )
+            from_months = tuple(m.proposal_id for m in looked if m.proposal_id is not None)
     except Exception as exc:
         error = safe_error(exc)
         await _finish(engine, attempt, "failed", now, {"error": error})
@@ -780,6 +788,8 @@ async def _run_attempt(
     if habits is not None:
         counts["habits"] = look_json(habits)
     counts["promotions"] = [str(i) for i in promotions]
+    if from_months:
+        counts["months"] = [str(i) for i in from_months]
     if not await _finish(engine, attempt, "done", now, counts):
         raise DreamError(attempt.lost)
     return DreamReport(
@@ -792,5 +802,6 @@ async def _run_attempt(
         habits=habits,
         candidates=tuple(candidates),
         promotions=tuple(promotions),
+        from_months=from_months,
         attempt=attempt.number,
     )

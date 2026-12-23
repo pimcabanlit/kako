@@ -50,6 +50,17 @@ def check_value(attr: Attribute, value: Any) -> None:
             raise FactValueError(f'{where} is one sentence: "When …, the household …."')
 
 
+def check_window(attr: Attribute, valid_from: date, valid_to: date | None) -> None:
+    """V-19: a value about one calendar month holds from its first day to the next month's."""
+    if not attr.one_month:
+        return
+    year, month = divmod(valid_from.year * 12 + valid_from.month, 12)
+    if valid_from.day != 1 or valid_to != date(year, month + 1, 1):
+        raise FactValueError(
+            f"{attr.key} is about one calendar month, from its first day to the next month's (V-19)"
+        )
+
+
 def value_columns(attr: Attribute, value: FactValue) -> dict[str, FactValue | None]:
     """The five `value_*` columns for a checked value: the attribute's one set, the rest null."""
     check_value(attr, value)

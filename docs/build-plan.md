@@ -610,6 +610,13 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
    household has no goal that waits, so none of its figures moved.
 4. **Real months against the plan (Dec 30).** Done when: a month's statements are set beside what the plan
    said, and a number the family told Kako is replaced only by one that predicts unseen months better.
+   Real months built Dec 23: `engine/months.py` (docs/data-model.md, "Real months against the plan", R-1 to
+   R-5), `dreaming/months.py`, migration 0012 and `kako months`: each real month beside what Kako held
+   on that month's first day, the average proposed only where it wins on months it hadn't seen, and the
+   goal's date if every month were like the better or the worse half. Tests: the cases worked by hand
+   (`test_engine_months.py`), the proposal's whole life and each refusal
+   (`tests/integration/test_months.py`), and the rule held to 600 made-up families
+   (`kako months --test`, `data/test-set/results/months.json`). Next: a family that lives it.
 5. **A lesson that crosses (Jan 2).** Done when: a lesson one person approved to share changes a second
    person's plan through Meko, never carries a private fact, keeps count of when it held and failed, and
    leaves every plan it touched named when it is withdrawn.

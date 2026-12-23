@@ -12,7 +12,7 @@ from kako.facts.attributes import slot_of
 
 FactValue = int | Decimal | date | str
 Status = Literal["active", "replaced", "retracted"]
-SourceKind = Literal["seed", "session", "statement", "household_entry", "dreaming"]
+SourceKind = Literal["seed", "session", "statement", "household_entry", "dreaming", "months"]
 
 
 @dataclass(frozen=True)
@@ -72,3 +72,8 @@ class EntityRow:
     name: str
     opened_on: date | None
     closed_on: date | None
+
+    def open_on(self, day: date) -> bool:
+        """Opened by then and not yet closed (`closed_on` is the first day it isn't there)."""
+        opened = self.opened_on is None or self.opened_on <= day
+        return opened and (self.closed_on is None or day < self.closed_on)

@@ -107,7 +107,8 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     validate = commands.add_parser(
-        "validate", help="rules V-01 to V-08, V-16 and V-18 over a household's facts; exit 1 on any"
+        "validate",
+        help="rules V-01 to V-08, V-16, V-18 and V-19 over a household's facts; exit 1 on any",
     )
     validate.add_argument("--household", type=uuid.UUID, help="needed when there are several")
 
@@ -138,6 +139,31 @@ def main(argv: list[str] | None = None) -> int:
     )
     path.add_argument("--months", type=int, help="stop after this many months")
     path.add_argument("--facts", type=int, metavar="MONTH", help="every fact that month read")
+
+    real = commands.add_parser(
+        "months",
+        help="each real month beside what Kako held for it, and what the months say",
+    )
+    real.add_argument("--household", type=uuid.UUID, help="needed when there are several")
+    real.add_argument(
+        "--on", type=date.fromisoformat, help="the date (default: the household's as-of date)"
+    )
+    real.add_argument(
+        "--known-at",
+        type=datetime.fromisoformat,
+        help="as Kako knew it then, such as 2026-12-01T18:00+08:00 (default: now)",
+    )
+    real.add_argument(
+        "--propose",
+        action="store_true",
+        help="a pending proposal for each number the months are the better guide to",
+    )
+    real.add_argument(
+        "--test",
+        action="store_true",
+        help="hold the rule to made-up families instead: no database, no model",
+    )
+    real.add_argument("--save", action="store_true", help="with --test: data/test-set/results/")
 
     ask = commands.add_parser(
         "ask",
@@ -486,6 +512,10 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(
             _path(args.household, args.on, args.known_at, months=args.months, facts_of=args.facts)
         )
+    if args.command == "months" and args.test:
+        return _months_test(save=args.save)
+    if args.command == "months":
+        return asyncio.run(_months(args.household, args.on, args.known_at, propose=args.propose))
     if args.command == "ask":
         return asyncio.run(
             _ask(
@@ -2220,6 +2250,71 @@ async def _path(
             print(lines[i + 1])
         for line in reached(path, names):
             print(line)
+        return 0
+
+    return await _connected(work)
+
+
+def _months_test(*, save: bool) -> int:
+    import json
+
+    from kako.evals.months import RESULTS, render, run
+
+    report = run()
+    print(render(report))
+    if save:
+        RESULTS.write_text(json.dumps(report.as_json(), indent=1) + "\n", encoding="utf-8")
+        print(f"Saved {RESULTS}")
+    return 0
+
+
+async def _months(
+    household_id: uuid.UUID | None, on: date | None, known_at: datetime | None, *, propose: bool
+) -> int:
+    from sqlalchemy import select
+
+    from kako.db.fact_store import load_entities
+    from kako.db.models import Household
+    from kako.dreaming.months import look_at_months, propose_from_months
+    from kako.engine import EngineInputError
+    from kako.planning.months import date_rows, dates, line_rows
+
+    if known_at is not None and known_at.tzinfo is None:
+        print("--known-at needs its time zone, such as +08:00.", file=sys.stderr)
+        return 1
+
+    async def work(conn: AsyncConnection) -> int:
+        chosen = await _household(conn, household_id)
+        if chosen is None:
+            return 1
+        household = Household.__table__
+        head = (
+            (await conn.execute(select(household).where(household.c.id == chosen))).mappings().one()
+        )
+        day_, now = on or head["as_of_date"], known_at or datetime.now(UTC)
+        entities = await load_entities(conn, chosen)
+        snap, found = await look_at_months(conn, chosen, day_, now)
+        if not found:
+            print(f"{head['name']}: no real months yet.")
+            return 0
+        print(f"{head['name']}, real months up to {day_}")
+        for line in found:
+            print("\n".join(line_rows(line)))
+        try:
+            print("\n".join(date_rows(dates(snap, entities, found), {e.id: e for e in entities})))
+        except EngineInputError as exc:
+            print(f"The engine can't read these facts: {exc}", file=sys.stderr)
+            return 1
+        if propose:
+            words = {
+                "proposed": "proposed",
+                "waiting": "already waits for a yes",
+                "refused_lately": "turned down lately: asked again after two more months",
+            }
+            for looked in await propose_from_months(conn, chosen, on=day_, now=now):
+                which = f" ({looked.proposal_id})" if looked.proposal_id else ""
+                print(f"{looked.line.name}: {words[looked.outcome]}{which}")
+            await conn.commit()
         return 0
 
     return await _connected(work)

@@ -3,9 +3,9 @@ says yes or no (docs/data-model.md, `proposal`; docs/architecture.md, "A person 
 
 - `propose` stores a **pending** proposal with its evidence. Its payload is checked for its kind,
   every row it names must be this household's, and every number it would write must appear in its
-  quotes (V-09). The idempotency key makes it once only: proposing the same thing from the same
-  turn again returns the first proposal, and proposing something different under the same key is
-  refused.
+  quotes (V-09); one worked out from real months is worked out again here from the months it names.
+  The idempotency key makes it once only: proposing the same thing from the same turn again returns
+  the first proposal, and proposing something different under the same key is refused.
 - `approve` writes what each proposal names, exactly and once (V-08), in one transaction: the fact
   through the fact store, the life event, or the decision with its options and assumptions.
   Approving a proposal that is already approved changes nothing and returns what it wrote.
@@ -24,7 +24,8 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any, Final, Literal, cast
 
-from sqlalchemy import Table, select, update
+from sqlalchemy import Table, Text, select, update
+from sqlalchemy import cast as cast_sql
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection
@@ -46,6 +47,7 @@ from kako.db.models import (
     Session,
 )
 from kako.decisions.tags import DECISION_TAGS
+from kako.engine.months import ACTUAL, AMOUNT, YEAR, average, worked_from
 from kako.facts.evidence import unquoted
 from kako.facts.model import SourceKind
 from kako.facts.proposals import (
@@ -76,11 +78,20 @@ SESSION = cast(Table, Session.__table__)
 PLAN = cast(Table, Plan.__table__)
 CALC_RUN = cast(Table, CalcRun.__table__)
 
-EVIDENCE_KINDS: Final = ("turn", "memory", "extracted_memory", "learning", "fact", "decision")
+EVIDENCE_KINDS: Final = (
+    "turn",
+    "memory",
+    "extracted_memory",
+    "learning",
+    "fact",
+    "decision",
+    "worked_out",
+)
 # Meko's own words: shown with a proposal, never a quote that holds one of its numbers (V-09).
 NOT_QUOTED: Final = frozenset({"extracted_memory", "learning"})
 MAX_QUOTE: Final = 4_000
 MAX_EVIDENCE: Final = 10
+WORKED_OUT: Final = "worked_out"  # what code worked out from the facts named beside it
 MAX_BATCH: Final = 20
 PROMOTABLE: Final = ("preference.",)  # the facts shared as collective memory: durable preferences
 # The order a batch is written in: a life event before the facts that name it, a retraction before
@@ -108,7 +119,7 @@ class ProposalConflict(ProposalError):
 
 @dataclass(frozen=True)
 class Evidence:
-    kind: str  # turn, memory, extracted_memory, learning, fact, decision
+    kind: str  # turn, memory, extracted_memory, learning, fact, decision, worked_out
     ref: str  # a turn's `<conversation id>:<seed>`, a memory id, or a Kako id
     quote: str  # the words the proposal rests on
     person_id: uuid.UUID | None = None  # who said it, for a turn
@@ -293,6 +304,51 @@ async def _check_decision_rows(
             )
 
 
+async def _check_worked_out(
+    conn: AsyncConnection,
+    household_id: uuid.UUID,
+    kind: str,
+    payload: Any,
+    evidence: Sequence[Evidence],
+) -> None:
+    """V-09 for a number nobody said: code works it out again. The proposal replaces an amount a
+    month with the average of the real months named beside it, each still held as true. Checked when
+    proposed and again when approved, as a month may have been taken back in between."""
+    shown = [e for e in evidence if e.kind == WORKED_OUT]
+    if not shown:
+        return
+    write = parse_fact(kind, payload) if kind == "replace_fact" else None
+    line = {AMOUNT[k]: ACTUAL[k] for k in AMOUNT}
+    if write is None or write.attribute not in line or len(shown) != 1:
+        raise ProposalError("only an amount a month is worked out from real months")
+    named = [e.ref for e in evidence if e.kind == "fact"]
+    if len(named) + 1 != len(evidence) or not named or len(set(named)) != len(named):
+        raise ProposalError("a worked-out amount rests on real months and nothing else")
+    rows = list(
+        (
+            await conn.execute(
+                select(FACT.c.value_money, FACT.c.valid_from).where(
+                    cast_sql(FACT.c.id, Text).in_(named),
+                    FACT.c.household_id == household_id,
+                    FACT.c.entity_id == write.entity_id,
+                    FACT.c.attribute == line[write.attribute],
+                    FACT.c.status != "retracted",
+                )
+            )
+        ).all()
+    )
+    if len(rows) != len(named):
+        raise ProposalError(
+            "a real month this was worked out from is no longer held as true; Kako works it out "
+            "again when it next looks at the months"
+        )
+    days = [r.valid_from for r in rows]
+    if shown[0].ref != worked_from(min(days), max(days)):
+        raise ProposalError("a worked-out amount names the first and last month it rests on")
+    if average([r.value_money for r in rows]) != write.value:
+        raise ProposalError("the amount isn't the average of the months it names")
+
+
 async def _check_people(
     conn: AsyncConnection, household_id: uuid.UUID, people: set[uuid.UUID]
 ) -> None:
@@ -337,8 +393,10 @@ async def propose(
         raise ProposalError(f"{kind!r} isn't a kind of proposal")
     if not explanation.strip() or len(explanation) > MAX_TEXT:
         raise ProposalError(f"an explanation is 1 to {MAX_TEXT} characters")
-    if not evidence or len(evidence) > MAX_EVIDENCE:
-        raise ProposalError(f"a proposal rests on 1 to {MAX_EVIDENCE} pieces of evidence")
+    # A year of real months, and what code worked out from them.
+    most = YEAR + 1 if any(e.kind == WORKED_OUT for e in evidence) else MAX_EVIDENCE
+    if not evidence or len(evidence) > most:
+        raise ProposalError(f"a proposal rests on 1 to {most} pieces of evidence")
     for item in evidence:
         if item.kind not in EVIDENCE_KINDS:
             raise ProposalError(f"{item.kind!r} isn't a kind of evidence")
@@ -379,6 +437,7 @@ async def propose(
                 f"(proposal {existing['id']}, {existing['status']})"
             )
         await _check_rows(conn, household_id, kind, payload)
+        await _check_worked_out(conn, household_id, kind, payload, evidence)
         proposal_id = uuid.uuid4()
         inserted = await conn.execute(
             insert(PROPOSAL)
@@ -429,13 +488,13 @@ async def _adult(conn: AsyncConnection, household_id: uuid.UUID, person_id: uuid
 
 
 async def _locked(
-    conn: AsyncConnection, proposal_ids: Sequence[uuid.UUID]
+    conn: AsyncConnection, proposal_ids: Sequence[uuid.UUID], *, most: int | None = MAX_BATCH
 ) -> tuple[uuid.UUID, list[Any]]:
     """The proposals, locked, after their household's row: the same order the fact store locks
     in, so two approvals can't deadlock."""
     ids = list(dict.fromkeys(proposal_ids))
-    if not ids or len(ids) > MAX_BATCH:
-        raise ProposalError(f"decide on 1 to {MAX_BATCH} proposals at a time")
+    if not ids or (most is not None and len(ids) > most):
+        raise ProposalError(f"decide on 1 to {most} proposals at a time")
     households = set(
         (
             await conn.execute(select(PROPOSAL.c.household_id).where(PROPOSAL.c.id.in_(ids)))
@@ -479,7 +538,8 @@ async def written_by(conn: AsyncConnection, proposal_id: uuid.UUID) -> tuple[Wri
 
 async def _source(conn: AsyncConnection, proposal: Any) -> tuple[SourceKind, str]:
     """Where a fact written on approval came from: the turn it was said in (or the first piece of
-    evidence), from dreaming when dreaming proposed it."""
+    evidence), from dreaming when dreaming proposed it; or the real months it was worked out
+    from."""
     rows = list(
         await conn.execute(
             select(EVIDENCE.c.kind, EVIDENCE.c.ref)
@@ -489,6 +549,9 @@ async def _source(conn: AsyncConnection, proposal: Any) -> tuple[SourceKind, str
     )
     if not rows:
         raise ProposalError(f"proposal {proposal['id']} has no evidence to source its fact")
+    worked_out = [r.ref for r in rows if r.kind == WORKED_OUT]
+    if worked_out:
+        return "months", worked_out[0]
     kind: SourceKind = "dreaming" if proposal["dream_run_id"] is not None else "session"
     return kind, rows[0].ref
 
@@ -509,6 +572,15 @@ async def _write_fact(conn: AsyncConnection, proposal: Any, decided_at: datetime
                 "that isn't approved yet: approve the event with it"
             )
     source_kind, source_ref = await _source(conn, proposal)
+    if source_kind == "months":
+        rows = await conn.execute(select(EVIDENCE).where(EVIDENCE.c.proposal_id == proposal["id"]))
+        await _check_worked_out(
+            conn,
+            proposal["household_id"],
+            proposal["kind"],
+            proposal["payload"],
+            [Evidence(e["kind"], e["ref"], e["quote"]) for e in rows.mappings()],
+        )
     new = NewFact(
         household_id=proposal["household_id"],
         entity_id=write.entity_id,
@@ -718,6 +790,20 @@ async def reject(
             )
             results.append(Decided(row["id"], row["kind"], "rejected", False))
     return results
+
+
+async def expire(conn: AsyncConnection, proposal_ids: Sequence[uuid.UUID], *, at: datetime) -> None:
+    """Pending proposals that no longer say what they were made from, closed by code: nothing is
+    written, and nobody said no. One decided in the meantime stays as it was decided."""
+    if at.tzinfo is None:
+        raise ProposalError("at must carry its time zone (UTC)")
+    async with _atomic(conn):
+        _, rows = await _locked(conn, proposal_ids, most=None)
+        await conn.execute(
+            update(PROPOSAL)
+            .where(PROPOSAL.c.id.in_([r["id"] for r in rows]), PROPOSAL.c.status == "pending")
+            .values(status="expired", decided_at=at)
+        )
 
 
 # --- Reading --------------------------------------------------------------------------------

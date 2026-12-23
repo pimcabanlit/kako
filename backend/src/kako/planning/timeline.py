@@ -23,7 +23,7 @@ from typing import Final, Literal
 
 from kako.agents.present import KIND_ORDER, day, fact_value
 from kako.engine.diff import FactChange
-from kako.facts.attributes import CATALOG
+from kako.facts.attributes import CATALOG, attribute
 from kako.facts.model import EntityRow, FactRow
 from kako.planning.why import ChangedFact, changed_fact, fact_title
 from kako.upkeep.sentences import PHRASES
@@ -55,6 +55,7 @@ CHANGE_TITLES: Final[dict[str, str]] = {
     "session": "Told in a session",
     "dreaming": "Learned by dreaming",
     "household_entry": "Entered by the household",
+    "months": "Learned from the household's months",
 }
 PLAN_STATUS: Final[dict[str, str]] = {
     "proposed": "Proposed",
@@ -206,18 +207,21 @@ def _fact_events(
                 "From the household's starting figures",
             )
         )
-    batches: dict[tuple[date, str, bool], list[FactRow]] = {}
+    batches: dict[tuple[date, str, bool, bool], list[FactRow]] = {}
     for fact in facts:
         if fact.source_kind == "seed" or fact.life_event_id is not None:
             continue
         source = sources.get(fact.id, Source("")).words
-        key = (fact.valid_from, source, fact.attribute == "plan.allocation")
+        one_month = attribute(fact.attribute).one_month
+        key = (fact.valid_from, source, fact.attribute == "plan.allocation", one_month)
         batches.setdefault(key, []).append(fact)
-    for (on, source, allocation), batch in batches.items():
+    for (on, source, allocation, _), batch in batches.items():
         rows = sorted(batch, key=lambda f: fact_title(f, _entity(f, by_entity)))
         title = (
             "The plan's amounts a month"
             if allocation
+            else f"What {on:%B %Y} came to"
+            if all(attribute(f.attribute).one_month for f in rows)
             else CHANGE_TITLES.get(rows[0].source_kind, "Changed")
         )
         events.append(

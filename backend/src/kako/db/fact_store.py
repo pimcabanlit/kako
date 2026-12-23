@@ -43,7 +43,7 @@ from kako.facts.rules import (
     windows_overlap,
 )
 from kako.facts.snapshot import Snapshot, take_snapshot
-from kako.facts.values import FactValueError, value_columns
+from kako.facts.values import FactValueError, check_window, value_columns
 
 FACT = cast(Table, Fact.__table__)
 ENTITY = cast(Table, Entity.__table__)
@@ -196,6 +196,7 @@ async def _check_new(
     try:
         attr = attribute(new.attribute)
         columns = value_columns(attr, new.value)
+        check_window(attr, new.valid_from, new.valid_to)
     except (KeyError, FactValueError) as exc:
         raise FactStoreError(str(exc).strip("'\"")) from exc
     if new.valid_to is not None and new.valid_to <= new.valid_from:
@@ -446,7 +447,7 @@ async def retract_fact(
 
 
 async def validate_household(conn: AsyncConnection, household_id: uuid.UUID) -> list[Violation]:
-    """Rules V-01 to V-08, V-16 and V-18 over everything stored for one household."""
+    """Rules V-01 to V-08, V-16, V-18 and V-19 over everything stored for one household."""
     approved = await conn.execute(
         select(PROPOSAL.c.id).where(
             PROPOSAL.c.household_id == household_id, PROPOSAL.c.status == "approved"

@@ -7,8 +7,10 @@ import type { Proposal, Source } from "./types.ts";
 const ATTRIBUTES: Record<string, string> = {
   "income.monthly_net": "take-home pay a month",
   "income.thirteenth_month": "13th-month pay",
+  "income.actual": "what a month brought in",
   "income.pay_day": "pay day",
   "expense.monthly_amount": "spending a month",
+  "expense.actual": "what a month came to",
   "expense.essential": "essential",
   "debt.balance": "balance",
   "debt.monthly_rate": "interest a month",

@@ -5,13 +5,14 @@ import { bookHref } from "./shelf.ts";
 import type { Proposal } from "./types.ts";
 import { attributeWords, lifeEvent } from "./words.ts";
 
-export type NoticedKind = "habit" | "doubt" | "preference" | "note" | "change" | "share";
+export type NoticedKind = "habit" | "doubt" | "preference" | "note" | "months" | "change" | "share";
 
 const KIND_LABEL: Record<NoticedKind, string> = {
   habit: "A habit",
   doubt: "A habit that may be over",
   preference: "A preference",
   note: "Something you said",
+  months: "What your months say",
   change: "A change",
   share: "Share with every agent",
 };
@@ -27,11 +28,17 @@ const SIDES: Record<string, string> = {
 /** Whether this screen shows a proposal: dreaming made it, or it follows from one (sharing). The
  * changes a turn proposed are approved in their conversation. */
 export function isNoticed(p: Proposal): boolean {
-  return p.from_dreaming || p.kind === "preference_pattern" || p.kind === "promote";
+  return p.from_dreaming || p.kind === "preference_pattern" || p.kind === "promote" || fromMonths(p);
+}
+
+/** Whether code worked the number out from the household's real months (docs/data-model.md, R-4). */
+function fromMonths(p: Proposal): boolean {
+  return p.evidence.some((e) => e.kind === "worked_out");
 }
 
 export function noticedKind(p: Proposal): NoticedKind {
   if (p.kind === "promote") return "share";
+  if (fromMonths(p)) return "months";
   const attribute = p.change?.attribute ?? "";
   if (attribute === "preference.habit") return p.change?.after === null ? "doubt" : "habit";
   if (p.kind === "preference_pattern") return "preference";
@@ -94,7 +101,34 @@ export function said(p: Proposal): Said[] {
     }));
 }
 
-const RANK: Record<NoticedKind, number> = { habit: 0, doubt: 1, preference: 2, change: 3, note: 4, share: 5 };
+export interface MonthBehind {
+  month: string; // "Nov 2026"
+  amount: string; // "₱17,910.00"
+  share: number; // of the largest amount shown, 0 to 1
+}
+
+const inPesos = (amount: string) => Number(amount.replace(/[^\d.]/g, "")) || 0;
+
+/** The real months a number was worked out from, the earliest first, each as a share of the largest
+ * amount in the picture (the number Kako has now included), and that number. */
+export function monthsBehind(p: Proposal): { months: MonthBehind[]; now: Omit<MonthBehind, "month"> } | null {
+  if (!fromMonths(p) || !p.change?.before) return null;
+  const found = p.evidence.flatMap((e) => {
+    const [, month, year, amount] = /, (\w+) (\d{4}): (.+)$/.exec(e.kind === "fact" ? e.quote : "") ?? [];
+    return month ? [{ at: Date.parse(`${month} 1, ${year}`), month: `${month.slice(0, 3)} ${year}`, amount }] : [];
+  });
+  const most = Math.max(...[p.change.before, ...found.map((m) => m.amount)].map(inPesos)) || 1;
+  return {
+    months: found
+      .sort((a, b) => a.at - b.at)
+      .map(({ month, amount }) => ({ month, amount, share: inPesos(amount) / most })),
+    now: { amount: p.change.before, share: inPesos(p.change.before) / most },
+  };
+}
+
+const RANK: Record<NoticedKind, number> = {
+  habit: 0, doubt: 1, months: 2, preference: 3, change: 4, note: 5, share: 6,
+};
 
 /** What waits for a yes, habits first and sharing last; and what was decided, the latest first. */
 export function noticed(all: readonly Proposal[]): { waiting: Proposal[]; decided: Proposal[] } {
@@ -120,6 +154,8 @@ export function whatYesDoes(p: Proposal): string {
     return "Every agent that uses this household's memory in Meko starts from it. It can't be undone.";
   if (kind === "doubt")
     return "A yes stops Kako from using this habit in its advice. After a no, Kako keeps it and won't ask again.";
+  if (kind === "months")
+    return "A yes uses it in your plan from that day. After a no, Kako keeps your number and asks again only when two more months are in.";
   const yes = "A yes keeps it as something Kako knows about the household and uses in its advice.";
   return kind === "habit"
     ? `${yes} After a no, Kako won't suggest it again.`

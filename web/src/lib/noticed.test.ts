@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { decidedDay, kindLabel, noticed, noticedKind, said, statement, whatYesDoes } from "./noticed.ts";
+import { decidedDay, kindLabel, monthsBehind, noticed, noticedKind, said, statement, whatYesDoes } from "./noticed.ts";
 import type { Proposal } from "./types.ts";
 
 const HABIT = "When a family cost is coming, the household keeps cash for it.";
@@ -88,4 +88,31 @@ test("the household's words link to where they were said", () => {
 test("a decision's day is the day in Manila", () => {
   assert.equal(decidedDay("2026-10-20T17:00:00Z"), "Oct 21, 2026");
   assert.equal(decidedDay("soon"), "soon");
+});
+
+test("a number worked out from real months shows each month, the earliest first", () => {
+  const e = (kind: string, ref: string, quote: string) => ({ kind, ref, quote, said_by: null, session: null });
+  const food = proposal({
+    id: "food", kind: "replace_fact", from_dreaming: false,
+    change: { ...change("expense.monthly_amount", "₱23,200.00", "₱20,000.00"), subject: "Food" },
+    evidence: [
+      e("fact", "b", "Food, January 2027: ₱24,000.00"),
+      e("fact", "a", "Food, December 2026: ₱23,000.00"),
+      e("worked_out", "months:2026-12:2027-01", "₱23,500.00 a month is the average of these 2 months."),
+    ],
+  });
+  assert.equal(noticedKind(food), "months");
+  assert.equal(kindLabel(food), "What your months say");
+  assert.equal(statement(food), "Food: spending a month, ₱20,000.00 → ₱23,200.00");
+  assert.deepEqual(monthsBehind(food), {
+    months: [
+      { month: "Dec 2026", amount: "₱23,000.00", share: 23 / 24 },
+      { month: "Jan 2027", amount: "₱24,000.00", share: 1 },
+    ],
+    now: { amount: "₱20,000.00", share: 20 / 24 },
+  });
+  assert.deepEqual(said(food), []);
+  assert.equal(monthsBehind(habit), null);
+  assert.match(whatYesDoes(food), /two more months/);
+  assert.deepEqual(noticed([share, food, habit]).waiting.map((p) => p.id), ["habit", "food", "share"]);
 });

@@ -13,6 +13,7 @@ import { api, ApiError } from "@/lib/api";
 import {
   decidedDay,
   kindLabel,
+  monthsBehind,
   noticed,
   noticedKind,
   said,
@@ -124,6 +125,47 @@ function DecidingAs() {
   );
 }
 
+/** Each real month as a bar from zero, with a dashed line at the number Kako has now. */
+function MonthsPicture({ months, now }: NonNullable<ReturnType<typeof monthsBehind>>) {
+  return (
+    <div className="overflow-x-auto pb-1">
+      <div className="min-w-[30rem]">
+        <ul className="relative flex h-28 items-end gap-3 border-b border-line">
+          {months.map((m) => (
+            <li key={m.month} className="h-full flex-1">
+              <span className="sr-only">
+                {m.month}: {m.amount}
+              </span>
+              <span aria-hidden className="flex h-full items-end">
+                <span
+                  className="block w-full rounded-t-md bg-line-strong"
+                  style={{ height: `${m.share * 100}%` }}
+                />
+              </span>
+            </li>
+          ))}
+          <li
+            className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-emerald"
+            style={{ bottom: `${now.share * 100}%` }}
+          >
+            <span className="num absolute top-1 left-1.5 rounded bg-surface px-1.5 py-0.5 text-[12px] font-semibold text-emerald">
+              Kako has {now.amount}
+            </span>
+          </li>
+        </ul>
+        <ul aria-hidden className="num mt-1.5 flex gap-3 text-center text-[12px] text-muted">
+          {months.map((m) => (
+            <li key={m.month} className="flex-1">
+              <span className="block font-semibold text-fg">{m.amount}</span>
+              {m.month}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[] }) {
   const { household, speakerId, noteChange } = useShell();
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
@@ -137,6 +179,7 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
   const share = noticedKind(p) === "share";
   const doubt = noticedKind(p) === "doubt";
   const words = said(p);
+  const months = monthsBehind(p);
 
   const decide = async (action: "approve" | "reject") => {
     if (!speakerId || busy) return;
@@ -194,6 +237,13 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
         </div>
       )}
 
+      {months && (
+        <div className="space-y-4">
+          <MonthsPicture {...months} />
+          <p className="text-[14px]">{p.explanation}</p>
+        </div>
+      )}
+
       <p className="text-[13px] text-muted">{whatYesDoes(p)}</p>
       {error && (
         <p role="alert" className="text-sm text-rose">
@@ -218,7 +268,7 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
             ) : (
               <Check className="size-4" aria-hidden />
             )}
-            {share ? "Yes, share it for good" : doubt ? "Yes, it's over" : "Yes, keep it"}
+            {share ? "Yes, share it for good" : doubt ? "Yes, it's over" : months ? "Yes, use it" : "Yes, keep it"}
           </button>
         )}
         <button type="button" className="btn" disabled={!isAdult || busy !== null} onClick={() => decide("reject")}>

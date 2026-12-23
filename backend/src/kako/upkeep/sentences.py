@@ -14,6 +14,7 @@ from datetime import timedelta
 from typing import Final
 
 from kako.agents.present import day, fact_value
+from kako.engine.months import ACTUAL
 from kako.facts.attributes import HABIT
 from kako.facts.model import EntityRow, FactRow
 
@@ -23,7 +24,9 @@ PHRASES: Final[dict[str, str]] = {
     "income.thirteenth_month": "13th-month pay",
     "income.pay_day": "pay day (day of the month)",
     "income.after_goal": "take-home pay a month once the goal is reached",
+    "income.actual": "what came in that month",
     "expense.monthly_amount": "amount a month",
+    "expense.actual": "what it came to that month",
     "expense.after_goal": "amount a month once the goal is reached",
     "expense.essential": "essential (yes or no)",
     "debt.balance": "balance",
@@ -69,9 +72,11 @@ def _habit_sentence(fact: FactRow, household: str, habit: str) -> str:
 
 
 def fact_sentence(fact: FactRow, household: str, entity: EntityRow | None) -> str | None:
-    """The fact as one sentence, or None for a retracted fact (Meko must not find it again).
+    """The fact as one sentence, or None for a retracted fact (Meko must not find it again) and
+    for what one month came to (a statement's row, not something to remember: what the months
+    taught is a fact of its own).
     A preference shared in collective memory is its sentence while in force, kept as it was."""
-    if fact.status == "retracted":
+    if fact.status == "retracted" or fact.attribute in ACTUAL.values():
         return None
     subject_ = subject(fact, entity)
     value = fact_value(fact)
