@@ -320,6 +320,8 @@ reads, never what Kako works out.
    approved it or decided (`by` on `GET /timeline`). Checked on the demo story through Dec 1 and on
    a household loaded through Nov 20 (the new job ahead, Mara's salary "Changes Dec 1, 2026"), in
    both themes, at phone width, by keyboard, and loading, empty and error.
+   Changed Dec 24: each thing is a line in a list, like what happened, when the web app was checked for the
+   patterns generated interfaces share ([look-and-feel.md](look-and-feel.md#what-kako-leaves-out)).
 2. **Meko not reachable (Nov 25).** On the metrics screen, a Meko that can't be reached reads as a
    plain note ("Meko isn't running here"), not a red error; a real error from Meko stays red.
    Done when: the metrics screen with Meko stopped shows the note, and with Meko failing shows the

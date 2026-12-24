@@ -748,7 +748,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   Claude and Gemini (docs/architecture.md, "The session screen" and "The plan screen"). `next.config.ts` passes `/api/v1/*` (waiting up to 5 minutes for a turn)
   to the backend; `src/proxy.ts` refuses any Host but loopback (`src/lib/hosts.ts`), as the backend
   does (only a picture in `public/` is let through), and `dev` and `start` listen on 127.0.0.1 only. `src/app/`: `globals.css` (the tokens of `docs/look-and-feel.md`, dark and light,
-  and the shared classes: panel, edge, chip, btn), `layout.tsx` (the fonts, the theme set before the
+  and the shared classes: panel, edge-<state>, chip, small-title, btn), `layout.tsx` (the fonts, the theme set before the
   first paint, the app shell), `page.tsx` (a new session), `sessions/[id]/page.tsx` (a session),
   `plans/page.tsx` (the newest plan), `plans/[id]/page.tsx` (one version), `timeline/page.tsx`,
   `decisions/page.tsx`, `noticed/page.tsx`, `metrics/page.tsx`, `money/page.tsx`, `date/page.tsx`, `system/page.tsx` (the system check), `docs/page.tsx` (to the first page) and `docs/[slug]/page.tsx` (one documentation page). `src/components/`: `app-shell.tsx` (the frame, and what every
@@ -765,7 +765,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `working.tsx` ("Show the working": the agents' steps, live while a
   turn runs), `plan-view.tsx` (the plan screen: what changed, each option's why down to the facts,
   the number check, the turn's Meko calls; docs/architecture.md, "The plan screen"),
-  `timeline-view.tsx` (what happened as a list and each thing as cards, details in a sheet),
+  `timeline-view.tsx` (what happened and each thing, both as lists, details in a sheet),
   `page-header.tsx` (a screen's title and its view chips), `detail-sheet.tsx` (an item's details in
   a modal sheet), `decisions-view.tsx` (the decisions
   as books on a shelf, each opened at three bookmarks: the decision, what to revisit, the facts it
@@ -786,8 +786,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   (each lesson and what can happen to it; docs/architecture.md, "The bill screen"), `month-line.tsx` (one line of
   months several answers share), `form-field.tsx` and `terms-fields.tsx` (labelled boxes, the four numbers of terms),
   `answer-parts.tsx` (an answer's labels, its sources as
-  chips, the "Scenario, nothing saved" card and a calculation's working), `compare-view.tsx` (each option beside today's plan:
-  the card's "Before → after", "Compare the options" and the month by month, on the session and
+  a list, the "Scenario, nothing saved" card and a calculation's working), `compare-view.tsx` (each option beside today's plan:
+  the card's "Before and after", "Compare the options" and the month by month, on the session and
   plan screens; docs/architecture.md, "The session screen"), `options-tried.tsx` (the options beside every plan
   code can try, on the session and plan screens), `use-plan-read.ts` (one read of a plan, as both do it), `docs-view.tsx` (the documentation:
   its menu, a page's blocks, "Copy page as Markdown", "On this page", whether Meko is reachable here;
@@ -803,7 +803,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   amounts, months and the donut's arcs), `goal-date.ts` (the date screen's words, its line of months and its
   chart), `every-plan.ts` (from when a plan holds, the chart of every plan), `bill.ts` (the bill form as typed, a way in words, where a lesson stands), `compare.ts` (a change's chip, an option's card rows), `options-tried.ts` (the options' rows beside every plan tried, and whether accepting one is worth the question), `accept.ts` (whether an option can be accepted, or was), `turns.ts` (whether a turn whose request ended with no answer was kept after all, or stopped, and what it goes on from),
   `noticed.ts` (what the Noticed screen shows, each in one plain line, and the words behind it),
-  `text.ts` (a reply in paragraphs, lists and bold), `words.ts`, `sidebar.ts` (open or collapsed) and `hosts.ts` (the loopback Host check,
+  `text.ts` (a reply in paragraphs, lists and bold), `look.test.ts` (no code of its own: it reads the styles and the components for what
+  docs/look-and-feel.md, "What Kako leaves out", marks), `words.ts`, `sidebar.ts` (open or collapsed) and `hosts.ts` (the loopback Host check,
   and the pictures in `public/` it lets through, since Next.js's image optimizer asks for them with no Host),
   each with a `*.test.ts`; `docs/` the documentation's pages as data (`types.ts` the
   blocks, `pages/` one module per page, `index.ts` the menu, `inline.ts` code, bold and links in a line, `markdown.ts`
