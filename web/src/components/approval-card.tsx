@@ -52,7 +52,7 @@ function Row({ change, proposal }: { change: Change; proposal: Proposal | undefi
   if (proposal && event) {
     return (
       <li className="flex flex-wrap items-center gap-2">
-        <span className="chip chip-orange chip-dot">{proposalTitle(proposal)}</span>
+        <span className="chip chip-orange">{proposalTitle(proposal)}</span>
         <span className="text-sm">
           {event.description}, <span className="num text-muted">{formatDay(event.on)}</span>
         </span>
@@ -65,8 +65,8 @@ function Row({ change, proposal }: { change: Change; proposal: Proposal | undefi
   return <li className="text-sm">{proposal?.shown ?? change.shown}</li>;
 }
 
-/** The changes a turn held for the household's yes, inline in the conversation. Gold, its edge
- * sweeping, while it waits; emerald and "Current" once approved; nothing is written before. The
+/** The changes a turn held for the household's yes, inline in the conversation. Gold while
+ * it waits; emerald and "Current" once approved; nothing is written before. The
  * changes of one turn are approved or rejected together: a life event goes with its facts. A lesson
  * somebody in the family shared has a card of its own. */
 export function ApprovalCard({
@@ -115,11 +115,11 @@ export function ApprovalCard({
   // The glow means state: none when the card's proposals are unread, expired or not found.
   const edge =
     state === "approved"
-      ? "edge edge-emerald"
+      ? "edge-emerald"
       : state === "rejected"
-        ? "edge edge-rose"
+        ? "edge-rose"
         : state === "pending" || state === "mixed"
-          ? "edge edge-gold sweep"
+          ? "edge-gold"
           : "";
   return (
     <section
@@ -136,12 +136,12 @@ export function ApprovalCard({
               : "Changes to approve together"}
         </h3>
         {state === "approved" && (
-          <span className="chip chip-emerald chip-dot">{lesson ? "You keep it" : "Current"}</span>
+          <span className="chip chip-emerald">{lesson ? "You keep it" : "Current"}</span>
         )}
-        {state === "rejected" && <span className="chip chip-rose chip-dot">Rejected</span>}
-        {state === "expired" && <span className="chip chip-dot">Expired</span>}
+        {state === "rejected" && <span className="chip chip-rose">Rejected</span>}
+        {state === "expired" && <span className="chip">Expired</span>}
         {(state === "pending" || state === "mixed") && (
-          <span className="chip chip-gold chip-dot">Waiting for your yes</span>
+          <span className="chip chip-gold">Waiting for your yes</span>
         )}
       </div>
 
@@ -154,8 +154,8 @@ export function ApprovalCard({
 
       {evidence && (
         <p className="quote">
+          {evidence.said_by && <span>{evidence.said_by}: </span>}
           <q className="text-fg">{evidence.quote}</q>
-          {evidence.said_by && <span> — {evidence.said_by}</span>}
         </p>
       )}
 

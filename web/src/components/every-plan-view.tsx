@@ -187,9 +187,9 @@ function Plans({ found, goal }: { found: EveryPlan; goal: string }) {
 
 function PlanCard({ plan, bad, goal }: { plan: TriedPlan; bad: number; goal: string }) {
   return (
-    <li className={`panel flex flex-col gap-4 p-6 ${plan.plan === null ? "edge edge-emerald" : ""}`}>
+    <li className={`panel flex flex-col gap-4 p-6 ${plan.plan === null ? "edge-emerald" : ""}`}>
       <div className="space-y-1.5">
-        <p className="eyebrow">{plan.title}</p>
+        <p className="small-title">{plan.title}</p>
         <p className="text-[16px] leading-6 font-semibold">{plan.plan ?? "What the household agreed"}</p>
       </div>
       <div>

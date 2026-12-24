@@ -245,7 +245,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             side, so the choice holds from the first paint. */}
         <aside
           id={SIDEBAR_ID}
-          className="hidden w-[272px] shrink-0 overflow-hidden border-r border-line bg-surface/60 backdrop-blur transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex collapsed:w-[60px]"
+          className="hidden w-[272px] shrink-0 overflow-hidden border-r border-line bg-surface transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex collapsed:w-[60px]"
         >
           <div className="flex w-[272px] shrink-0 collapsed:hidden">
             <Suspense fallback={null}>

@@ -119,10 +119,10 @@ export function PlanView({ id }: { id: string }) {
     <>
       <TopBar>
         <h1 className="shrink-0 text-[15px] font-semibold">Plan v{head.version}</h1>
-        <span className={`chip chip-dot shrink-0 ${status.tone === "plain" ? "" : `chip-${status.tone}`}`}>
+        <span className={`chip shrink-0 ${status.tone === "plain" ? "" : `chip-${status.tone}`}`}>
           {status.label}
         </span>
-        <span className="chip num hidden shrink-0 sm:inline-flex">From {formatDay(head.as_of)}</span>
+        <span className="num hidden shrink-0 text-[13px] text-muted sm:inline">From {formatDay(head.as_of)}</span>
         <div className="ml-auto min-w-0">
           {versions.length > 1 && <VersionPicker current={head.id} versions={versions} />}
         </div>
@@ -213,7 +213,7 @@ function Changed({ changed }: { changed: PlanChanged | null }) {
   const more = changed.figures.slice(MOVED_SHOWN);
   const nothing = changed.figures.length === 0 && changed.facts.length === 0;
   return (
-    <section className="panel edge edge-orange space-y-4 text-[14px]" aria-labelledby="changed">
+    <section className="panel edge-orange space-y-4 text-[14px]" aria-labelledby="changed">
       <div>
         <h2 id="changed" className="display text-[18px]">
           What changed
@@ -243,7 +243,7 @@ function Changed({ changed }: { changed: PlanChanged | null }) {
       )}
       {changed.facts.length > 0 && (
         <div>
-          <h3 className="eyebrow mb-2">The facts behind it</h3>
+          <h3 className="small-title mb-2">The facts behind it</h3>
           <ul className="space-y-2">
             {changed.facts.map((f, i) => (
               <ChangedFactRow key={`${f.title}-${i}`} fact={f} />
@@ -253,14 +253,11 @@ function Changed({ changed }: { changed: PlanChanged | null }) {
       )}
       {changed.revisit.length > 0 && (
         <div>
-          <h3 className="eyebrow mb-2">Decisions to revisit</h3>
+          <h3 className="small-title mb-2">Decisions to revisit</h3>
           <ul className="space-y-3">
             {changed.revisit.map((r) => (
               <li key={r.decision_id} className="space-y-1">
-                <p className="flex flex-col items-start gap-1 sm:flex-row sm:gap-2">
-                  <span className="chip chip-gold chip-dot shrink-0">To revisit</span>
-                  <span className="min-w-0">&ldquo;{r.question}&rdquo;</span>
-                </p>
+                <p>&ldquo;{r.question}&rdquo;</p>
                 <p className="text-[13px] text-muted">
                   You chose {r.chosen} in {r.session_title}, on{" "}
                   <span className="num">{formatDay(r.decided_on)}</span>.
@@ -384,7 +381,7 @@ function OptionPanel({
   ].filter((p): p is string => p !== null);
   return (
     <article
-      className={`panel space-y-4 ${option.recommended ? "edge edge-emerald" : ""}`}
+      className={`panel space-y-4 ${option.recommended ? "edge-emerald" : ""}`}
       aria-label={`Option ${option.label}`}
     >
       <header className="flex items-start gap-3">
@@ -395,13 +392,13 @@ function OptionPanel({
         )}
         <div className="min-w-0 flex-1">
           <h3 className="display text-[16px] leading-snug">{words}</h3>
-          {option.recommended && <span className="chip chip-emerald chip-dot mt-1.5">Recommended</span>}
+          {option.recommended && <span className="chip chip-emerald mt-1.5">Recommended</span>}
         </div>
       </header>
       <p className="text-[14px] text-fg/90">{option.summary}</p>
       {option.allocations.length > 0 && (
         <table className="num w-full text-[14px]">
-          <caption className="eyebrow pb-1.5 text-left">Each month</caption>
+          <caption className="small-title pb-1.5 text-left">Each month</caption>
           <tbody>
             {option.allocations.map((a) => (
               <tr key={a.recommendation_id} className="border-t border-line">
@@ -465,7 +462,7 @@ function OptionPanel({
               <ul className="space-y-2.5">
                 {documents.map((m, i) => (
                   <li key={`${m.source_id}-${i}`} className="space-y-1">
-                    <span className="chip font-medium">
+                    <span className="block font-medium">
                       Document: {m.source_id.replace(/^file:/, "").replace(/-/g, " ")}
                     </span>
                     {m.quote && <p className="quote line-clamp-4">{m.quote}</p>}
@@ -481,7 +478,7 @@ function OptionPanel({
                   const kept = m.fact_id ? plan.facts[m.fact_id] : undefined;
                   return (
                     <li key={`${m.source_id}-${i}`} className="space-y-1">
-                      <span className="chip chip-meko chip-dot">
+                      <span className="block font-medium text-meko">
                         {m.kind === "knowledge" ? "Meko knowledge" : "Meko memory"}
                       </span>
                       {m.quote && <p className="quote">{m.quote}</p>}
@@ -526,7 +523,7 @@ function WhySection({
   return (
     <section className="space-y-2">
       <div>
-        <h4 className="eyebrow">{title}</h4>
+        <h4 className="small-title">{title}</h4>
         {note && <p className="mt-0.5 text-xs text-muted">{note}</p>}
       </div>
       {children}
@@ -548,7 +545,7 @@ function FigureRow({ id, plan, path }: { id: string; plan: Plan; path: string[] 
         <span className="min-w-0">{figure.title}</span>
         <span className="num font-semibold">{figure.value}</span>
       </div>
-      {flag && <span className="chip chip-dot">{flag}</span>}
+      {flag && <span className="chip">{flag}</span>}
       {figure.what_if && path.length === 0 && (
         <p className="num text-xs text-muted">In the option&rsquo;s what-if: {figure.what_if}</p>
       )}
@@ -612,7 +609,7 @@ function FactRow({ fact }: { fact: FactWhy | undefined }) {
       </p>
       {(fact.shared || STATUS_NOW[fact.status]) && (
         <p className="flex flex-wrap gap-1.5 pt-0.5">
-          {fact.shared && <span className="chip chip-meko chip-dot">{fact.shared}</span>}
+          {fact.shared && <span className="chip chip-meko">{fact.shared}</span>}
           {STATUS_NOW[fact.status] && <span className="chip">{STATUS_NOW[fact.status]}</span>}
         </p>
       )}
@@ -625,7 +622,7 @@ function DecisionRow({ decision }: { decision: DecisionWhy }) {
     <li className="space-y-1.5">
       <p>&ldquo;{decision.question}&rdquo;</p>
       <p className="flex flex-wrap items-center gap-2">
-        <span className="chip chip-emerald chip-dot">Chosen</span>
+        <span className="chip chip-emerald">Chosen</span>
         <span>{decision.chosen}</span>
       </p>
       {decision.reasoning && <p className="quote">{decision.reasoning}</p>}
@@ -707,7 +704,7 @@ function Reconciliations({ items }: { items: Reconciliation[] }) {
         {items.map((r, i) => (
           <li key={i} className="space-y-1">
             <p className="flex flex-wrap items-center gap-2">
-              <span className="chip chip-rose chip-dot">{r.kind.replace(/_/g, " ")}</span>
+              <span className="chip chip-rose">{r.kind.replace(/_/g, " ")}</span>
               <span className="text-muted">
                 between the {listOf(r.specialists)} specialists, {plural(r.attempts, "split")} tried
               </span>
@@ -735,7 +732,7 @@ function TurnPanel({ turn }: { turn: PlanTurn }) {
       </div>
       {turn.message && <PersonMessage name={turn.said_by} text={turn.message} />}
       <div className="space-y-2">
-        <h3 className="eyebrow">Meko</h3>
+        <h3 className="small-title">Meko</h3>
         {!turn.in_meko ? (
           <p className="text-muted">Meko was off for this session, so the turn is kept only in Kako.</p>
         ) : (
@@ -758,13 +755,13 @@ function TurnPanel({ turn }: { turn: PlanTurn }) {
               </ul>
             )}
             {turn.trace_url ? (
-              <a href={turn.trace_url} target="_blank" rel="noreferrer" className="chip chip-meko chip-dot hover:underline">
+              <a href={turn.trace_url} target="_blank" rel="noreferrer" className="chip chip-meko hover:underline">
                 Open the trace on Meko Cloud
                 <ExternalLink className="size-3" aria-hidden />
               </a>
             ) : (
               <p className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
-                <span className="chip chip-meko chip-dot">Kept in Meko</span>
+                <span className="text-meko">Kept in Meko.</span>
                 This Meko has no trace page; on Meko Cloud a link to the turn&rsquo;s trace shows here.
               </p>
             )}
@@ -804,7 +801,7 @@ export function Failed({ message, onRetry }: { message: string; onRetry: () => v
     <>
       <TopBar />
       <main className="grid flex-1 place-items-center px-4">
-        <div role="alert" className="panel edge edge-rose max-w-md space-y-3 text-sm">
+        <div role="alert" className="panel edge-rose max-w-md space-y-3 text-sm">
           <p className="flex items-start gap-2 text-rose">
             <CircleX className="mt-0.5 size-4 shrink-0" aria-hidden />
             {message}

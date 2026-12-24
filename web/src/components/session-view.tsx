@@ -129,7 +129,7 @@ export function SessionView({ id }: { id: string }) {
       <>
         <TopBar />
         <main className="grid flex-1 place-items-center px-4">
-          <div role="alert" className="panel edge edge-rose max-w-md space-y-3 text-sm">
+          <div role="alert" className="panel edge-rose max-w-md space-y-3 text-sm">
             <p className="flex items-start gap-2 text-rose">
               <CircleX className="mt-0.5 size-4 shrink-0" aria-hidden />
               {view.message}
@@ -153,7 +153,7 @@ export function SessionView({ id }: { id: string }) {
     <>
       <TopBar>
         <h1 className="min-w-0 truncate text-[15px] font-semibold">{session.title}</h1>
-        <span className="chip num shrink-0">{formatDay(session.household_date)}</span>
+        <span className="num shrink-0 text-[13px] text-muted">{formatDay(session.household_date)}</span>
         {ended && <span className="chip shrink-0">Ended</span>}
         <div className="ml-auto shrink-0">
           {!ended && (

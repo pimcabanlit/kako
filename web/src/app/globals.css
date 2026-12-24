@@ -18,7 +18,6 @@
   --raised: #17221e;
   --line: #22302b;
   --line-strong: #2e3f39;
-  --glass: rgba(23, 34, 30, 0.66);
   --fg: #f2f6f3;
   --muted: #9daea6;
   --emerald: #34d399;
@@ -33,12 +32,6 @@
   --rose-soft: rgba(251, 113, 133, 0.12);
   --meko-soft: rgba(185, 164, 255, 0.13);
   --on-accent: #04221a;
-  --btn: linear-gradient(100deg, #34d399, #2dd4bf);
-  --btn-gold: linear-gradient(100deg, #fcd34d, #fb923c);
-  --grad-text: linear-gradient(90deg, #34d399 0%, #2dd4bf 35%, #fcd34d 70%, #fb923c 100%);
-  --dust: rgba(252, 211, 77, 0.55);
-  --halo-a: rgba(16, 185, 129, 0.16);
-  --halo-b: rgba(249, 115, 22, 0.1);
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 50px -24px rgba(0, 0, 0, 0.7);
   /* The money screen's chart: four parts of the pay, a palette of their own (docs/look-and-feel.md,
      "Charts"), checked for colour blindness against the panel. They mean a part, nothing else. */
@@ -56,7 +49,6 @@
   --raised: #eef3ef;
   --line: #dce5e0;
   --line-strong: #c6d3cc;
-  --glass: rgba(255, 255, 255, 0.82);
   --fg: #0d1613;
   --muted: #52625b;
   --emerald: #047857;
@@ -71,12 +63,6 @@
   --rose-soft: #fce7eb;
   --meko-soft: #eee8fd;
   --on-accent: #ffffff;
-  --btn: linear-gradient(100deg, #047857, #0f766e);
-  --btn-gold: linear-gradient(100deg, #8a5a00, #a8480b);
-  --grad-text: linear-gradient(90deg, #047857 0%, #0f766e 35%, #8a5a00 70%, #c2410c 100%);
-  --dust: rgba(161, 92, 0, 0.3);
-  --halo-a: rgba(16, 185, 129, 0.1);
-  --halo-b: rgba(249, 115, 22, 0.07);
   --shadow: 0 1px 2px rgba(13, 22, 19, 0.05), 0 18px 40px -26px rgba(13, 22, 19, 0.35);
   --chart-needs: #257de0;
   --chart-wants: #f47230;
@@ -92,7 +78,6 @@
   --color-raised: var(--raised);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-glass: var(--glass);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-emerald: var(--emerald);
@@ -121,10 +106,6 @@ body {
 
 body {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(60rem 36rem at 8% -6%, var(--halo-a), transparent 60%),
-    radial-gradient(50rem 30rem at 100% 40%, var(--halo-b), transparent 60%);
-  background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -158,77 +139,37 @@ body {
     letter-spacing: -0.02em;
   }
 
-  .grad-text {
-    background: var(--grad-text);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .eyebrow {
-    font-size: 11.5px;
+  /* A small title over a list, a table or a group of links: a sentence, never small capitals. */
+  .small-title {
+    font-size: 13.5px;
     font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
     color: var(--muted);
-  }
-
-  /* Gold dust, faint, behind a big moment (the empty session). */
-  .dust {
-    position: relative;
-  }
-  .dust::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      radial-gradient(1.2px 1.2px at 12% 18%, var(--dust), transparent 60%),
-      radial-gradient(1px 1px at 78% 12%, var(--dust), transparent 60%),
-      radial-gradient(1.4px 1.4px at 64% 72%, var(--dust), transparent 60%),
-      radial-gradient(1px 1px at 30% 86%, var(--dust), transparent 60%),
-      radial-gradient(1.2px 1.2px at 92% 58%, var(--dust), transparent 60%),
-      radial-gradient(1px 1px at 46% 40%, var(--dust), transparent 60%);
   }
 
   .panel {
     position: relative;
-    background: var(--glass);
+    background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 18px;
+    border-radius: 12px;
     padding: 18px;
-    backdrop-filter: blur(10px);
   }
 
-  /* The glow means state, never decoration: gold waiting, emerald approved, orange changed. */
-  .edge::after {
-    content: "";
-    position: absolute;
-    left: 14%;
-    right: 14%;
-    top: -1px;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, transparent, var(--edge), transparent);
-    box-shadow: 0 0 18px 2px color-mix(in srgb, var(--edge) 55%, transparent);
-  }
+  /* A card's border says its state, and only that: gold waiting, emerald approved, orange changed,
+     rose refused or failed. */
   .edge-gold {
-    --edge: var(--gold);
-    border-color: color-mix(in srgb, var(--gold) 38%, var(--line));
+    border-color: color-mix(in srgb, var(--gold) 60%, var(--line));
   }
   .edge-emerald {
-    --edge: var(--emerald);
-    border-color: color-mix(in srgb, var(--emerald) 38%, var(--line));
+    border-color: color-mix(in srgb, var(--emerald) 60%, var(--line));
   }
   .edge-orange {
-    --edge: var(--orange);
-    border-color: color-mix(in srgb, var(--orange) 34%, var(--line));
+    border-color: color-mix(in srgb, var(--orange) 60%, var(--line));
   }
   .edge-rose {
-    --edge: var(--rose);
-    border-color: color-mix(in srgb, var(--rose) 34%, var(--line));
+    border-color: color-mix(in srgb, var(--rose) 60%, var(--line));
   }
 
+  /* A state in one or two words, on a card or a row. Not for dates, counts or notes. */
   .chip {
     display: inline-flex;
     align-items: center;
@@ -237,45 +178,31 @@ body {
     max-width: 100%;
     font-size: 12.5px;
     font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 999px;
-    line-height: 1.35;
-    border: 1px solid var(--line);
+    padding: 2px 8px;
+    border-radius: 6px;
+    line-height: 1.45;
     color: var(--muted);
     background: var(--raised);
-  }
-  .chip-dot::before {
-    content: "";
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
   }
   .chip-emerald {
     color: var(--emerald);
     background: var(--emerald-soft);
-    border-color: color-mix(in srgb, var(--emerald) 30%, transparent);
   }
   .chip-gold {
     color: var(--gold);
     background: var(--gold-soft);
-    border-color: color-mix(in srgb, var(--gold) 30%, transparent);
   }
   .chip-orange {
     color: var(--orange);
     background: var(--orange-soft);
-    border-color: color-mix(in srgb, var(--orange) 30%, transparent);
   }
   .chip-rose {
     color: var(--rose);
     background: var(--rose-soft);
-    border-color: color-mix(in srgb, var(--rose) 30%, transparent);
   }
   .chip-meko {
     color: var(--meko);
     background: var(--meko-soft);
-    border-color: color-mix(in srgb, var(--meko) 32%, transparent);
   }
 
   .btn {
@@ -301,10 +228,9 @@ body {
     opacity: 0.55;
   }
   .btn-primary {
-    background: var(--btn);
+    background: var(--emerald);
     color: var(--on-accent);
     border-color: transparent;
-    box-shadow: 0 6px 20px -8px color-mix(in srgb, var(--emerald) 70%, transparent);
   }
   .btn-ghost {
     background: transparent;
@@ -351,7 +277,6 @@ body {
   }
   .sheet::backdrop {
     background: rgba(4, 8, 6, 0.55);
-    backdrop-filter: blur(2px);
   }
   @media (min-width: 768px) {
     .sheet {
@@ -420,8 +345,7 @@ body {
     border-radius: 4px;
     background: linear-gradient(180deg, var(--line-strong), var(--raised));
     box-shadow:
-      0 18px 30px -14px rgba(0, 0, 0, 0.6),
-      0 -1px 0 color-mix(in srgb, var(--emerald) 40%, transparent);
+      0 18px 30px -14px rgba(0, 0, 0, 0.6);
   }
   /* An open book's right-hand page: a faint fold along the spine on a wide screen. */
   .book-page {
@@ -486,17 +410,13 @@ body {
 
   .skeleton {
     border-radius: 10px;
-    background: linear-gradient(90deg, var(--raised), var(--line), var(--raised));
-    background-size: 200% 100%;
+    background: var(--raised);
   }
 
   /* The documentation screen (docs/architecture.md, "The documentation screen"). */
   .doc-body {
     font-size: 15.5px;
     line-height: 1.65;
-  }
-  .doc-dashed-left {
-    border-left-style: dashed;
   }
   .flow-node {
     background: var(--surface);
@@ -513,45 +433,13 @@ body {
     border-color: color-mix(in srgb, var(--gold) 60%, var(--line));
   }
   .flow-shared {
-    background: var(--emerald-soft);
-    border-color: color-mix(in srgb, var(--emerald) 60%, var(--line));
-  }
-  /* An arrow tag between two steps: the verb, on Meko's violet. */
-  .flow-arrow {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--bg);
-    background: var(--meko);
-    padding: 3px 11px 3px 7px;
-    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%);
+    border-color: var(--emerald);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Only a card waiting for a yes moves: its edge sweeps. */
-  .sweep::after {
-    animation: sweep 4.5s ease-in-out infinite;
-  }
-  @keyframes sweep {
-    0%,
-    100% {
-      left: 6%;
-      right: 52%;
-    }
-    50% {
-      left: 52%;
-      right: 6%;
-    }
-  }
   .skeleton {
-    animation: shimmer 1.6s linear infinite;
-  }
-  @keyframes shimmer {
-    to {
-      background-position: -200% 0;
-    }
+    animation: pulse 1.6s ease-in-out infinite;
   }
   .pulse-dot {
     animation: pulse 1.2s ease-in-out infinite;

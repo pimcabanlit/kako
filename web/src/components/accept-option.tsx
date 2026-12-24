@@ -39,7 +39,7 @@ export function AcceptOption({
     return (
       <div className="space-y-2 border-t border-line pt-3">
         <p className="flex flex-wrap items-center gap-2 text-[13px]">
-          <span className={`chip chip-dot ${state === "chosen" ? "chip-emerald" : ""}`}>
+          <span className={`chip ${state === "chosen" ? "chip-emerald" : ""}`}>
             {state === "chosen" ? "Accepted" : "Accepted, replaced since"}
           </span>
           <span className="num text-muted">

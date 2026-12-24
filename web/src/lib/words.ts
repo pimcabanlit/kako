@@ -39,26 +39,44 @@ export function attributeWords(key: string): string {
 /** The colour a source carries: violet only for what came from Meko. */
 export type Tone = "emerald" | "gold" | "orange" | "rose" | "meko" | "plain";
 
-const SOURCE_KINDS: Record<string, { label: string; tone: Tone }> = {
-  figure: { label: "Engine figure", tone: "plain" },
-  fact: { label: "Household fact", tone: "emerald" },
-  decision: { label: "Past decision", tone: "plain" },
-  memory: { label: "Meko memory", tone: "meko" },
+const SOURCE_KINDS: Record<string, { label: string; many?: string; tone: Tone }> = {
+  figure: { label: "Engine figure", many: "Engine figures", tone: "plain" },
+  fact: { label: "Household fact", many: "Household facts", tone: "emerald" },
+  decision: { label: "Past decision", many: "Past decisions", tone: "plain" },
+  memory: { label: "Meko memory", many: "Meko memories", tone: "meko" },
   knowledge: { label: "Meko knowledge", tone: "meko" },
   conversation: { label: "Said in the session", tone: "plain" },
   calculation: { label: "Calculated", tone: "plain" },
   history: { label: "Kako's records", tone: "plain" },
-  way: { label: "Way to pay", tone: "plain" },
-  tried: { label: "Plan tried", tone: "plain" },
-  lesson: { label: "Lesson", tone: "plain" },
-  document: { label: "Document", tone: "plain" },
+  way: { label: "Way to pay", many: "Ways to pay", tone: "plain" },
+  tried: { label: "Plan tried", many: "Plans tried", tone: "plain" },
+  lesson: { label: "Lesson", many: "Lessons", tone: "plain" },
+  document: { label: "Document", many: "Documents", tone: "plain" },
 };
 
 export function sourceKind(source: Source): { label: string; tone: Tone } {
-  return SOURCE_KINDS[source.kind] ?? { label: source.kind, tone: "plain" };
+  const known = SOURCE_KINDS[source.kind];
+  return known ? { label: known.label, tone: known.tone } : { label: source.kind, tone: "plain" };
 }
 
-/** What a source chip shows after its kind: the value, the document's name, or nothing for the
+export type SourceGroup = { kind: string; label: string; tone: Tone; values: { text: string; shown: string }[] };
+
+/** An answer's sources by kind, in the order each kind is first cited: its name once, then every
+ * value under it. The same value twice is one. A kind with nothing to show keeps its name alone. */
+export function groupSources(sources: readonly Source[]): SourceGroup[] {
+  const groups = new Map<string, SourceGroup>();
+  for (const s of sources) {
+    const { label, tone } = sourceKind(s);
+    const group = groups.get(s.kind) ?? { kind: s.kind, label, tone, values: [] };
+    groups.set(s.kind, group);
+    const text = sourceDetail(s);
+    if (text && !group.values.some((v) => v.text === text)) group.values.push({ text, shown: s.shown });
+  }
+  for (const g of groups.values()) if (g.values.length > 1) g.label = SOURCE_KINDS[g.kind]?.many ?? g.label;
+  return [...groups.values()];
+}
+
+/** What a source shows after its kind: the value, the document's name, or nothing for the
  * household's own words (shown elsewhere) and bare refs such as M1. */
 export function sourceDetail(source: Source): string | null {
   if (source.kind === "conversation") return null;

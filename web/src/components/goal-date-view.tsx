@@ -117,19 +117,19 @@ function Hero({ goal }: { goal: GoalDate }) {
   return (
     <div className={`grid gap-4 ${goal.learned ? "lg:grid-cols-2" : ""}`}>
       <section className={`panel edge ${against?.onTime === false ? "edge-rose" : "edge-emerald"} flex flex-col gap-3 p-6`}>
-        <p className="eyebrow">{goal.learned ? "On the numbers you told Kako" : "The day"}</p>
+        <p className="small-title">{goal.learned ? "On the numbers you told Kako" : "The day"}</p>
         <Day when={goal.when} />
         {against && (
           <p>
-            <span className={`chip ${against.onTime ? "chip-emerald" : "chip-rose"}`}>{against.text}</span>
+            <span className={`font-semibold ${against.onTime ? "text-emerald" : "text-rose"}`}>{against.text}</span>
           </p>
         )}
         {!goal.learned && <Range range={goal.range} />}
         <Takes goal={goal} learned={false} />
       </section>
       {goal.learned && (
-        <section className="panel edge edge-gold flex flex-col gap-3 p-6">
-          <p className="eyebrow">On your real months</p>
+        <section className="panel edge-gold flex flex-col gap-3 p-6">
+          <p className="small-title">On your real months</p>
           <Day when={goal.learned.when} />
           <Range range={goal.range} />
           <Takes goal={goal} learned />
@@ -219,20 +219,20 @@ function LearnedAsk({ learned }: { learned: LearnedDate }) {
 function Needs({ goal }: { goal: GoalDate }) {
   return (
     <Section title="What it waits for">
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="panel divide-y divide-line py-0">
         {goal.needs.map((n) => (
-          <li key={n.kind} className="panel flex items-start gap-3 px-4 py-3.5">
+          <li key={n.kind} className="flex items-start gap-3 py-3.5">
             {n.held ? (
               <Check className="mt-0.5 size-4 shrink-0 text-emerald" aria-hidden />
             ) : (
               <CircleDashed className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
             )}
-            <div>
+            <div className="min-w-0 flex-1 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
               <p className="text-[14px] font-medium">{n.title}</p>
-              <p className="text-[13px] text-muted">
+              <p className="text-[14px] text-muted">
                 {n.held ? "Already" : n.on ? `From ${fullMonth(n.on)}` : "Not on this plan"}
               </p>
-              {n.note && <p className="mt-1 text-[12.5px] leading-5 text-muted">{n.note}.</p>}
+              {n.note && <p className="mt-0.5 text-[13px] leading-5 text-muted sm:col-span-2">{n.note}.</p>}
             </div>
           </li>
         ))}

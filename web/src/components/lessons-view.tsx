@@ -113,10 +113,10 @@ function LessonCard({ lesson: l, sharing, onChange }: { lesson: Lesson; sharing:
     </button>
   );
   return (
-    <article className={`panel space-y-4 ${ended && l.relied.length > 0 ? "edge edge-orange" : ""}`} data-lesson={l.id}>
+    <article className={`panel space-y-4 ${ended && l.relied.length > 0 ? "edge-orange" : ""}`} data-lesson={l.id}>
       <div className="space-y-1.5">
         <p className="flex flex-wrap items-center gap-2">
-          <span className={`chip chip-dot ${ended ? "chip-rose" : l.own ? "" : "chip-gold"}`}>
+          <span className={`chip ${ended ? "chip-rose" : l.own ? "" : "chip-gold"}`}>
             {ended ? "Withdrawn" : l.own ? "Yours" : `From ${l.shared_by}`}
           </span>
           <span className="num text-[13px] text-muted">
@@ -128,7 +128,7 @@ function LessonCard({ lesson: l, sharing, onChange }: { lesson: Lesson; sharing:
       </div>
 
       {(events.length > 0 || share) && (
-        <ul className="num space-y-1 border-l-2 border-line-strong pl-3 text-[13.5px] text-muted">
+        <ul className="num list-disc space-y-1 pl-5 text-[13.5px] text-muted">
           {events.map((e, i) => (
             <li key={i}>{e.words}</li>
           ))}
@@ -370,7 +370,7 @@ function TryForm({ lesson, onTried }: { lesson: Lesson; onTried: (tried: TriedLe
 
 function Tried({ tried: t }: { tried: TriedLesson }) {
   const side = (title: string, way: TriedLesson["paid"]) => (
-    <div className="space-y-0.5 rounded-xl border border-line px-4 py-3">
+    <div className="space-y-0.5 border-t border-line pt-3">
       <p className="text-[13px] font-semibold text-muted">{title}</p>
       <p className="num text-[15px] font-semibold">{way.cost} over the bill</p>
       <p className="text-[13.5px] text-muted">

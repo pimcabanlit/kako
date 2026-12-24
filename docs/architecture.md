@@ -268,7 +268,7 @@ or fact of theirs), **Scenario, nothing saved** (it cites a hypothetical what-if
 cites a calculation), **From your documents** (it cites a document); then a "Scenario, nothing saved"
 card for each hypothetical what-if (what it changed, what Kako assumed, the headline figures before
 and after, how it was run), a card for each calculation with its formula and inputs, and the sources
-as chips ("What this answer rests on"). A document Kako read from its own files is shown as a
+as a list, each kind once with what came from it ("What this answer rests on"). A document Kako read from its own files is shown as a
 document, never in Meko's violet. "Show the working" names the kind of answer. A hypothetical what-if
 is kept with the turn like any other, as a `scenario` with its changes as `scenario_override` rows
 (never facts); a new item has no entity, so it lives in the scenario's name and its run.
@@ -783,9 +783,9 @@ new to learn about where things are:
   app's "thinking". A bill it compared shows as the bill screen's table ("A bill in a session"),
   and the plans it speaks of as a table of their own ("Every plan in a session").
 - **Before and after each option** (Phase 5a, item 5): each option's card says what it changes
-  against today's plan ("Before → after": each debt paid off, the interest on every debt and the
-  emergency fund at its target, today's value struck through, then the option's, with the change as
-  a chip: emerald when it is better for the household, rose with its words when worse, plain when
+  against today's plan ("Before and after": each debt paid off, the interest on every debt and the
+  emergency fund at its target, today's value struck through, then the option's, with the change in
+  words: emerald when it is better for the household, rose when worse, muted when
   the same). Under the options, "Compare the options" sets today's plan and every option side by
   side, and each card's "See month by month" opens that option's months: each debt's amortization
   table with today's plan's balance beside every month and the month a paid-off debt's payment
@@ -847,13 +847,13 @@ different from before?" from the rows, never from a model:
   accepts it, muted "Replaced"), the household date it plans from, and the version picker.
 - **The plan**: the session that proposed it (linked) and who asked, then Kako's reply as the
   household read it.
-- **What changed** (orange edge), against the household's previous plan version or, for the first
+- **What changed** (orange border), against the household's previous plan version or, for the first
   plan, the decision the household last made, with that run recomputed as Kako knew it then
   (F-DIFF-1): the figures that moved, the headline ones first and the rest under "more", the old
   value struck through; the facts behind them, each labelled (replaced, corrected, new, ended, the
   plan's amount) with the day it took effect; and the decisions to revisit with the facts they
   rested on. With nothing earlier to compare, it says so.
-- **Each option**: its monthly amounts, the same "Before → after" as the session screen and its
+- **Each option**: its monthly amounts, the same "Before and after" as the session screen and its
   specialists, then "Why", open on the recommended option.
   The figures it cites, each with its value, the option's what-if amounts and "How it's worked
   out": the formula in words with its id from [data-model.md](data-model.md#calculations), the
@@ -890,7 +890,7 @@ nothing on them is changed from here.
 
 `/timeline` opens with its title at the top left and its two views as chips under it, "What
 happened" and "Each thing" (Pim, Nov 25, after Claude's Artifacts and Scheduled tasks pages). Each
-view shows one line or one card per item first; an item's details open in a sheet (from the right,
+view shows one line per item first; an item's details open in a sheet (from the right,
 or from the bottom on a phone; Escape, the close button or a click outside closes it).
 
 - **What happened**, newest first, by month, one line each: an icon for its kind, a headline ("Mara
@@ -905,7 +905,7 @@ or from the bottom on a phone; Escape, the close button or a click outside close
   each session with turns, linked. Within a day the life event comes first and its facts are not
   listed again. An event after the household's date sits apart, "Ahead of the household's date":
   told on Nov 20, Mara's new job is approved and true from Dec 1.
-- **Each thing**: cards, grouped by kind (the household itself, then every income, expense, debt,
+- **Each thing**: one line each, grouped by kind (the household itself, then every income, expense, debt,
   account and goal), each with its name, what it holds now (its first value: a salary's pay, a
   debt's balance), when it last changed, and "Changes Dec 1, 2026" or "Corrected" when they apply.
   Opened, a thing shows each attribute's values newest first, each with its window ("Mar 1, 2026 until Dec 1, 2026", the
@@ -1114,10 +1114,10 @@ Meko's own docs:
 - **Meko in Kako:** the sections of the first page, one per part of Meko's context: the datapack
   and its isolation, conversations, decision traces, memory, learning and promotion, the knowledge
   base, self-learning, artifacts, Postgres in the datapack, sharing and collaboration, metrics, and
-  where Kako keeps what, ending with the story told through Meko. Each section carries its status
-  (built, in part, planned), what Kako does with that part, the moment in the household's story
-  where it shows, and links to the screens that show it. A part not yet built is a dashed
-  placeholder that says what it will be.
+  where Kako keeps what, ending with the story told through Meko. A section not fully built says so
+  beside its title ("in part", "planned"), and every section says what Kako does with that
+  part, the moment in the household's story where it shows, and links to the screens that show it. A
+  part not yet built is a dashed placeholder that says what it will be.
 - **Under the hood:** the engine, the agents, dreaming and the guardrails.
 
 The pages are data (`web/src/lib/docs/`): sections of blocks (text, lists, tables, steps, a

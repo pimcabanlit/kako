@@ -57,9 +57,9 @@ export function NewSession() {
           <Brand size="sm" />
         </TopBar>
       </div>
-      <main className="dust flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-10">
-          <div className="mx-auto mb-8 w-full max-w-[420px] overflow-hidden rounded-[20px] border border-line-strong shadow-[var(--shadow)]">
+          <div className="mx-auto mb-8 w-full max-w-[420px] overflow-hidden rounded-xl border border-line-strong">
             <Image
               src="/swirl.jpg"
               alt="kako"
@@ -71,7 +71,7 @@ export function NewSession() {
             />
           </div>
           <h1 className="display text-center text-[28px] leading-tight md:text-[34px]">
-            What should we <span className="grad-text">plan</span> today?
+            What should we plan today?
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-center text-muted">
             Ask about your budget, debts, savings or goals. Kako&rsquo;s specialists look into it,
@@ -89,7 +89,7 @@ export function NewSession() {
             />
           </div>
           {failed && (
-            <div role="alert" className="panel edge edge-rose mt-4 flex flex-wrap items-center gap-3 text-sm">
+            <div role="alert" className="panel edge-rose mt-4 flex flex-wrap items-center gap-3 text-sm">
               <CircleX className="size-4 text-rose" aria-hidden />
               <span className="min-w-0 flex-1">{failed.error}</span>
               <button type="button" className="btn px-3 py-1.5 text-sm" onClick={() => start(failed.message)}>

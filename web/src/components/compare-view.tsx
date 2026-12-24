@@ -40,10 +40,10 @@ export function useMonthsOpen(): MonthsOpen {
   return { label, panelId, open };
 }
 
-function ChangeChip({ cell }: { cell: Pick<CompareCell, "change" | "direction"> }) {
+function ChangeWords({ cell }: { cell: Pick<CompareCell, "change" | "direction"> }) {
   const tone = changeTone(cell.direction);
   if (!cell.change || tone === null) return null;
-  return <span className={`chip shrink-0 ${tone}`}>{cell.change}</span>;
+  return <span className={`num shrink-0 text-[13px] font-semibold ${tone}`}>{cell.change}</span>;
 }
 
 /** On an option's card: what it changes against today's plan, then a way into its months. */
@@ -60,7 +60,7 @@ export function BeforeAfter({
   if (state.kind === "loading")
     return (
       <div aria-busy="true" aria-label="Setting this option beside today's plan" className="space-y-2">
-        <p className="eyebrow">Before → after</p>
+        <p className="small-title">Before and after</p>
         <div className="h-4 w-3/4 animate-pulse rounded bg-raised motion-reduce:animate-none" />
         <div className="h-4 w-2/3 animate-pulse rounded bg-raised motion-reduce:animate-none" />
       </div>
@@ -70,15 +70,15 @@ export function BeforeAfter({
   const open = months.label === label;
   return (
     <div>
-      <p className="eyebrow mb-1.5" title="Today's plan, then with this option">
-        Before → after
+      <p className="small-title mb-1.5" title="Today's plan, then with this option">
+        Before and after
       </p>
       <ul className="divide-y divide-line border-t border-line">
         {rows.map((r) => (
           <li key={r.key} className="py-2">
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <p className="text-[12.5px] text-muted">{r.label}</p>
-              <ChangeChip cell={r.after} />
+              <ChangeWords cell={r.after} />
             </div>
             <div className="num mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
               <span className="sr-only">Today&rsquo;s plan:</span>
@@ -201,7 +201,7 @@ function CompareTable({ c }: { c: Comparison }) {
                     <Value cell={cell} strong={isTotal(r)} />
                     {cell.change && changeTone(cell.direction) !== null && (
                       <div className="mt-1">
-                        <ChangeChip cell={cell} />
+                        <ChangeWords cell={cell} />
                       </div>
                     )}
                   </td>
@@ -290,7 +290,7 @@ function DebtMonths({ debt }: { debt: CompareDebt }) {
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-[15px] font-semibold">{debt.name}</h4>
-        <ChangeChip cell={{ change: debt.change, direction: debt.direction }} />
+        <ChangeWords cell={{ change: debt.change, direction: debt.direction }} />
       </div>
       <div className="space-y-0.5 text-[13.5px]">
         <p className="num">{debt.closing}</p>
@@ -364,7 +364,7 @@ function FundMonths({ fund }: { fund: CompareFund }) {
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-[15px] font-semibold">{fund.name}</h4>
-        <span className="chip num">Target {fund.target}</span>
+        <span className="num text-[13px] text-muted">Target {fund.target}</span>
       </div>
       <div className="space-y-0.5 text-[13.5px]">
         <p className="num">{fund.closing}</p>

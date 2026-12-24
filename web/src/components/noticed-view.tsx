@@ -199,10 +199,10 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
   };
 
   return (
-    <section aria-labelledby={titleId} className="panel edge edge-gold space-y-4" data-kind={noticedKind(p)}>
+    <section aria-labelledby={titleId} className="panel edge-gold space-y-4" data-kind={noticedKind(p)}>
       <div className="space-y-2">
         <p className="flex flex-wrap items-center gap-2">
-          <span className="chip chip-gold chip-dot">{kindLabel(p)}</span>
+          <span className="chip chip-gold">{kindLabel(p)}</span>
           {p.change?.from_day && !share && (
             <span className="num text-[13px] text-muted">from {p.change.from_day}</span>
           )}
@@ -312,7 +312,7 @@ function DecidedRow({ proposal: p, all }: { proposal: Proposal; all: Proposal[] 
           {[isLessonShare(p) ? "With the family" : share ? "With every agent" : kindLabel(p), p.decided_by, p.decided_at && decidedDay(p.decided_at)].filter(Boolean).join(" · ")}
         </p>
       </div>
-      <span className={`chip chip-dot shrink-0 ${yes ? "chip-emerald" : p.status === "rejected" && !doubt ? "chip-rose" : ""}`}>
+      <span className={`chip shrink-0 ${yes ? "chip-emerald" : p.status === "rejected" && !doubt ? "chip-rose" : ""}`}>
         {label}
       </span>
     </li>

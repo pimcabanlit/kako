@@ -250,16 +250,12 @@ function BookOnShelf({ decision: d, cover, at }: { decision: Decision; cover: nu
 
 function AcrossShelf({ pattern }: { pattern: { lead: string; lean: string; tail: string } }) {
   return (
-    <section
-      aria-label="A pattern across the shelf"
-      className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[18px] border border-line bg-glass px-5 py-4"
-    >
-      <span className="eyebrow">Across the shelf</span>
-      <p className="min-w-0 flex-1 text-[15px]">
-        {pattern.lead} <strong className="text-emerald">{pattern.lean}</strong>
+    <section aria-label="A pattern across the shelf" className="border-t border-line pt-4 text-[15px]">
+      <p>
+        {pattern.lead} <strong className="font-semibold">{pattern.lean}</strong>
         {pattern.tail}
       </p>
-      <span className="chip">Counted from each option&rsquo;s tags</span>
+      <p className="mt-0.5 text-[13px] text-muted">Counted from each option&rsquo;s tags.</p>
     </section>
   );
 }
@@ -370,8 +366,8 @@ function BookCover({
     >
       <Icon className="size-8 md:size-9" style={{ color: "var(--cover-icon)" }} strokeWidth={1.6} aria-hidden />
       <p className="mt-1 flex flex-wrap gap-2">
-        <span className={`chip chip-dot ${tone(status.tone)}`}>{status.label}</span>
-        {d.revisit.length > 0 && <span className="chip chip-gold chip-dot">To revisit</span>}
+        <span className={`chip ${tone(status.tone)}`}>{status.label}</span>
+        {d.revisit.length > 0 && <span className="chip chip-gold">To revisit</span>}
       </p>
       <h1
         ref={headingRef}
@@ -465,7 +461,7 @@ function DecisionPage({ decision: d }: { decision: Decision }) {
   const who = d.decided_by ?? "the household";
   return (
     <div className="space-y-5">
-      <p className="eyebrow">What {who} chose</p>
+      <p className="small-title">What {who} chose</p>
       <div className="space-y-2.5 rounded-2xl border border-emerald/35 bg-emerald-soft px-5 py-4">
         <p className="text-[18px] font-bold">{chosen ? optionWords(chosen) : d.chosen}</p>
         {chosen && chosen.leans.length > 0 && (
@@ -474,10 +470,10 @@ function DecisionPage({ decision: d }: { decision: Decision }) {
         {why && <p className="text-[15px]">{why}</p>}
         {d.quote && (
           <figure className="pt-1">
-            <blockquote className="border-l-2 border-emerald pl-3.5 text-[16px] italic">
+            <blockquote className="text-[16px]">
               &ldquo;{d.quote}&rdquo;
             </blockquote>
-            <figcaption className="mt-1 pl-4 text-[13px] text-muted">
+            <figcaption className="mt-0.5 text-[13px] text-muted">
               {[d.said_by, d.session_id ? `in ${d.session_title}` : "on the bill screen"].filter(Boolean).join(", ")}
             </figcaption>
           </figure>
@@ -500,7 +496,7 @@ function DecisionPage({ decision: d }: { decision: Decision }) {
 
       {turnedDown.length > 0 && (
         <>
-          <p className="eyebrow pt-1">What was turned down</p>
+          <p className="small-title pt-1">What was turned down</p>
           <ul className="space-y-3">
             {turnedDown.map((o) => (
               <li key={o.label} className="space-y-1 rounded-2xl border border-line px-5 py-4 text-muted">
@@ -547,7 +543,7 @@ function RevisitPage({ decision: d }: { decision: Decision }) {
   const n = d.revisit.length;
   return (
     <div className="space-y-5">
-      <p className="eyebrow">What has moved since {formatDay(d.on)}</p>
+      <p className="small-title">What has moved since {formatDay(d.on)}</p>
       {n === 0 ? (
         <p className="rounded-2xl border border-line px-5 py-4 text-[15px] text-muted">
           {d.status === "active"
@@ -555,7 +551,7 @@ function RevisitPage({ decision: d }: { decision: Decision }) {
             : "It is no longer in force, so nothing about it is marked to revisit."}
         </p>
       ) : (
-        <div className="edge edge-gold relative space-y-5 rounded-2xl border bg-gold-soft px-5 py-5">
+        <div className="edge-gold relative space-y-5 rounded-2xl border bg-gold-soft px-5 py-5">
           <p className="text-[17px] font-bold">
             {changedHeadline(d.revisit)}
           </p>
@@ -583,7 +579,7 @@ function RevisitPage({ decision: d }: { decision: Decision }) {
                       <ArrowRight className="size-4 shrink-0 self-center text-orange" aria-hidden />
                       <span className="sr-only">now</span>
                       <span className="display text-[24px]">{c.after ?? "no longer held"}</span>
-                      {c.from_day && <span className="chip">from {c.from_day}</span>}
+                      {c.from_day && <span className="text-[14px] text-muted">from {c.from_day}</span>}
                     </p>
                   )}
                 </li>
@@ -611,7 +607,7 @@ function FactsPage({ decision: d }: { decision: Decision }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
-        <p className="eyebrow">What Kako held when {who} decided</p>
+        <p className="small-title">What Kako held when {who} decided</p>
         {moved > 0 && <span className="chip chip-orange ml-auto">{moved} changed since</span>}
       </div>
       {groups.length === 0 ? (

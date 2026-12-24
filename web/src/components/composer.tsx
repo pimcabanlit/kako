@@ -57,7 +57,7 @@ export function Composer({
 
   return (
     <form onSubmit={send} className="w-full">
-      <div className="rounded-[22px] border border-line-strong bg-surface/90 p-2 shadow-[var(--shadow)] backdrop-blur focus-within:border-teal/70">
+      <div className="rounded-[22px] border border-line-strong bg-surface p-2 focus-within:border-teal/70">
         <label htmlFor={`${pickerId}-text`} className="sr-only">
           Message
         </label>
@@ -110,7 +110,7 @@ export function Composer({
               type="submit"
               disabled={!canSend}
               aria-label={busy ? "Kako is answering" : "Send"}
-              className="btn btn-primary size-9 rounded-full p-0 disabled:opacity-40 disabled:shadow-none"
+              className="btn btn-primary size-9 rounded-full p-0 disabled:opacity-40"
             >
               {busy ? (
                 <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />

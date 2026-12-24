@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 import { AcceptOption } from "@/components/accept-option";
 import type { Loaded } from "@/components/app-shell";
-import { AnswerLabels, CalculationCard, ScenarioCard, SourceChips } from "@/components/answer-parts";
+import { AnswerLabels, CalculationCard, ScenarioCard, SourceList } from "@/components/answer-parts";
 import { ApprovalCard } from "@/components/approval-card";
 import { BillCard } from "@/components/bill-ways";
 import { BeforeAfter, ComparePanels, useCompare, useMonthsOpen } from "@/components/compare-view";
@@ -94,14 +94,14 @@ function OptionCard({
         <div className="min-w-0 flex-1">
           <h3 className="display text-[16px] leading-snug">{words}</h3>
           {option.recommended && (
-            <span className="chip chip-emerald chip-dot mt-1.5">Recommended</span>
+            <span className="chip chip-emerald mt-1.5">Recommended</span>
           )}
         </div>
       </header>
       <p className="text-[14px] text-fg/90">{option.summary}</p>
       {option.allocations.length > 0 && (
         <table className="num w-full text-[14px]">
-          <caption className="eyebrow pb-1.5 text-left">Each month</caption>
+          <caption className="small-title pb-1.5 text-left">Each month</caption>
           <tbody>
             {option.allocations.map((a) => (
               <tr key={a.entity} className="border-t border-line">
@@ -115,7 +115,7 @@ function OptionCard({
         </table>
       )}
       {compared}
-      <SourceChips sources={option.sources} />
+      <SourceList sources={option.sources} />
       {option.specialists.length > 0 && (
         <p className="mt-auto text-xs text-muted">
           From the {listOf(option.specialists)}{" "}
@@ -133,7 +133,7 @@ function ResolutionPanel({ resolution }: { resolution: Resolution }) {
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="display text-[16px]">How Kako weighed the proposals</h3>
         {resolution.conflicts.map((c) => (
-          <span key={c} className="chip chip-rose chip-dot">
+          <span key={c} className="chip chip-rose">
             {c}
           </span>
         ))}
@@ -147,12 +147,12 @@ function ResolutionPanel({ resolution }: { resolution: Resolution }) {
       )}
       {resolution.splits.length > 0 && (
         <div>
-          <p className="eyebrow mb-1.5">Splits tried on the engine</p>
+          <p className="small-title mb-1.5">Splits tried on the engine</p>
           <ul className="flex flex-wrap gap-1.5">
             {resolution.splits.map((s) => {
               const fits = s.endsWith(": fits");
               return (
-                <li key={s} className={`chip chip-dot font-mono text-[12px] ${fits ? "chip-emerald" : "chip-rose"}`}>
+                <li key={s} className={`chip font-mono text-[12px] ${fits ? "chip-emerald" : "chip-rose"}`}>
                   {s}
                 </li>
               );
@@ -162,8 +162,8 @@ function ResolutionPanel({ resolution }: { resolution: Resolution }) {
       )}
       {(resolution.chosen || resolution.rejected) && (
         <p className="flex flex-wrap items-center gap-2">
-          {resolution.chosen && <span className="chip chip-emerald chip-dot">Chosen: {resolution.chosen}</span>}
-          {resolution.rejected && <span className="chip chip-rose chip-dot">Rejected: {resolution.rejected}</span>}
+          {resolution.chosen && <span className="chip chip-emerald">Chosen: {resolution.chosen}</span>}
+          {resolution.rejected && <span className="chip chip-rose">Rejected: {resolution.rejected}</span>}
         </p>
       )}
       <p>{resolution.reason}</p>
@@ -175,7 +175,7 @@ function ReplanPanel({ replan }: { replan: Replan }) {
   const revisit = replan.because.map(splitLabel).filter((l) => l.label === "To revisit");
   const facts = replan.because.map(splitLabel).filter((l) => l.label === null);
   return (
-    <section className="panel edge edge-orange space-y-4 text-[14px]" aria-label="What changed">
+    <section className="panel edge-orange space-y-4 text-[14px]" aria-label="What changed">
       <div>
         <h3 className="display text-[16px]">What changed</h3>
         <p className="mt-0.5 text-[13px] text-muted">Since {replan.since}</p>
@@ -185,7 +185,6 @@ function ReplanPanel({ replan }: { replan: Replan }) {
           const parts = parseChange(line);
           return (
             <li key={i} className="num flex flex-wrap items-baseline gap-x-2">
-              <span className="size-1.5 translate-y-[-2px] rounded-full bg-orange" aria-hidden />
               {parts ? (
                 <>
                   <span className="text-muted">{parts.label}:</span>
@@ -204,19 +203,16 @@ function ReplanPanel({ replan }: { replan: Replan }) {
       </ul>
       {replan.why && (
         <div>
-          <h4 className="eyebrow mb-1">Why</h4>
+          <h4 className="small-title mb-1">Why</h4>
           <p>{replan.why}</p>
         </div>
       )}
       {revisit.length > 0 && (
         <div className="space-y-2">
-          <h4 className="eyebrow">Decisions to revisit</h4>
-          <ul className="space-y-1.5">
+          <h4 className="small-title">Decisions to revisit</h4>
+          <ul className="list-disc space-y-1.5 pl-5 marker:text-gold">
             {revisit.map((r, i) => (
-              <li key={i} className="flex flex-col items-start gap-1 sm:flex-row sm:gap-2">
-                <span className="chip chip-gold chip-dot shrink-0">To revisit</span>
-                <span className="min-w-0">{r.text}</span>
-              </li>
+              <li key={i}>{r.text}</li>
             ))}
           </ul>
         </div>
@@ -353,7 +349,7 @@ export function KakoAnswer({
             </ul>
           </div>
         )}
-        <SourceChips sources={answer.sources ?? []} title="What this answer rests on" />
+        <SourceList sources={answer.sources ?? []} title="What this answer rests on" />
         <Working steps={steps} answer={answer} />
       </div>
     </div>
@@ -398,7 +394,7 @@ export function StoppedTurnView({
   return (
     <div className="space-y-6">
       <PersonMessage name={name} text={stopped.message} />
-      <section className="panel edge edge-gold space-y-3 text-sm" aria-label="A turn that stopped">
+      <section className="panel edge-gold space-y-3 text-sm" aria-label="A turn that stopped">
         <h3 className="display flex items-center gap-2 text-[16px]">
           <CirclePause className="size-4 shrink-0 text-gold" aria-hidden />
           Kako stopped before it could answer
@@ -444,7 +440,7 @@ export function PendingTurnView({
         <div className="min-w-0 flex-1 space-y-3">
           <p className="sr-only">Kako:</p>
           {error ? (
-            <div role="alert" className="panel edge edge-rose space-y-3 text-sm">
+            <div role="alert" className="panel edge-rose space-y-3 text-sm">
               <p className="flex items-start gap-2 text-rose">
                 <CircleX className="mt-0.5 size-4 shrink-0" aria-hidden />
                 {error}

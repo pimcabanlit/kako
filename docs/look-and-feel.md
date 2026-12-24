@@ -1,13 +1,14 @@
 # Kako look and feel: tokens
 
 The palette, type and shapes of Kako's web app. The values come from the "Kako Look and Feel" preview Claude
-built on Nov 24, 2026 from Pim's direction (emerald and teal, gold and amber, orange, charcoal, white type,
-Meko-inspired glass). Every text colour was checked against WCAG AA (4.5:1 or better) on `bg`, `surface` and
+built on Nov 24, 2026 from Pim's direction (emerald and teal, gold and amber, orange, charcoal, white type). Every text colour was checked against WCAG AA (4.5:1 or better) on `bg`, `surface` and
 `raised` in its own theme. The web app holds them in `web/src/app/globals.css` (the tokens, under the same names)
 and `web/src/app/layout.tsx` (the fonts); change them there and here together.
 
 Status (Nov 25, 2026): built into the session screen (Phase 5, task 1). Pim has not yet approved or changed the
-direction; a change goes here first, then into the theme.
+direction; a change goes here first, then into the theme. On Dec 24, 2026 the web app was checked against
+[Slopstrap](https://slopstrap.mikelacher.com/#components), a joke library of the patterns generated interfaces share,
+as Pim asked, and what Kako had of them came out: see [What Kako leaves out](#what-kako-leaves-out).
 
 ## Colour tokens
 
@@ -20,7 +21,6 @@ Dark is the default (the video is shot in dark). Light uses the same token names
 | `raised` | `#17221E` | `#EEF3EF` | User chat bubbles, secondary buttons, active tab |
 | `line` | `#22302B` | `#DCE5E0` | Borders, table rules |
 | `line-strong` | `#2E3F39` | `#C6D3CC` | Stronger borders, button outlines |
-| `glass` | `rgba(23,34,30,.66)` | `rgba(255,255,255,.82)` | Translucent panels, with `backdrop-filter: blur(10px)` |
 | `fg` | `#F2F6F3` (17.7:1) | `#0D1613` (17.1:1) | Body text. Never pure white |
 | `muted` | `#9DAEA6` (8.3:1) | `#52625B` (6.0:1) | Secondary text, labels, timestamps |
 | `emerald` | `#34D399` (10.1:1) | `#047857` (5.1:1) | Brand. Current, approved, on track. Main button |
@@ -29,9 +29,9 @@ Dark is the default (the video is shot in dark). Light uses the same token names
 | `orange` | `#FB923C` (8.5:1) | `#C2410C` (4.8:1) | Changed: life events, lines in "what changed". Use sparingly |
 | `rose` | `#FB7185` (7.2:1) | `#BE123C` (5.8:1) | Off track, rejected options, failed what-ifs, retracted facts, errors |
 | `meko` | `#B9A4FF` (9.0:1) | `#6D3FD6` (5.9:1) | Only on things that came from Meko (memories, knowledge, traces) |
-| `on-accent` | `#04221A` | `#FFFFFF` | Text on primary and gold buttons |
+| `on-accent` | `#04221A` | `#FFFFFF` | Text on the main button and on an open bookmark |
 
-Soft fills for chips (background behind the coloured text; border is the colour at 30% mixed with transparent):
+Soft fills for chips (the background behind the coloured text; a chip has no border):
 
 | Token | Dark | Light |
 | --- | --- | --- |
@@ -41,18 +41,8 @@ Soft fills for chips (background behind the coloured text; border is the colour 
 | `rose-soft` | `rgba(251,113,133,.12)` | `#FCE7EB` |
 | `meko-soft` | `rgba(185,164,255,.13)` | `#EEE8FD` |
 
-Gradients:
-
-| Token | Dark | Light |
-| --- | --- | --- |
-| `btn` (primary) | `linear-gradient(100deg, #34D399, #2DD4BF)`, text `on-accent` (8.8:1) | `linear-gradient(100deg, #047857, #0F766E)`, white (5.5:1) |
-| `btn-gold` (promote) | `linear-gradient(100deg, #FCD34D, #FB923C)`, text `on-accent` (7.4:1 worst) | `linear-gradient(100deg, #8A5A00, #A8480B)`, white (5.8:1 worst) |
-| `grad-text` | `90deg: #34D399 0%, #2DD4BF 35%, #FCD34D 70%, #FB923C 100%` | `90deg: #047857, #0F766E, #8A5A00, #C2410C` |
-
-Page background (both themes): `bg` plus two faint halos, emerald top left and orange right:
-`radial-gradient(60rem 36rem at 8% -6%, halo-a, transparent 60%), radial-gradient(50rem 30rem at 100% 40%, halo-b, transparent 60%)`,
-with `halo-a` = `rgba(16,185,129,.16)` dark / `.10` light and `halo-b` = `rgba(249,115,22,.10)` dark / `.07` light.
-Gold dust (tiny 1 to 1.4px radial dots) uses `dust` = `rgba(252,211,77,.55)` dark / `rgba(161,92,0,.30)` light.
+The page ground is `bg`, flat, in both themes. Buttons are flat too: the main one is `emerald` with
+`on-accent` text.
 
 ## One meaning per colour
 
@@ -69,9 +59,9 @@ Orange and rose are kept apart on purpose, so a pay raise never looks like a war
 
 Comparing an option with today's plan (Pim, Nov 25) uses two of these for the change: emerald when
 the option is better for the household (paid off sooner, less interest, a target reached), rose when
-it is worse (later, more, never reached), and a plain chip when nothing changes. Each chip carries
-its words ("38 months sooner", "never reached"), so the colour never stands alone. What is left
-unplanned gets no chip: it is the household's to plan, neither better nor worse.
+it is worse (later, more, never reached), and muted when nothing changes. The change is written in
+words ("38 months sooner", "never reached"), so the colour never stands alone. What is left
+unplanned gets no colour: it is the household's to plan, neither better nor worse.
 
 ## Charts
 
@@ -118,36 +108,54 @@ them with `next/font/google`.
 
 Sizes used in the preview: body 15px / line-height 1.55; chat bubble 14.5px; panel title 17px Unbounded 500
 (letter-spacing -0.015em); section title 22 to 28px Unbounded 500 (-0.02em); page title 28 to 44px Unbounded 500
-(-0.025em); hero figure 30px Unbounded 500 (-0.02em); labels and eyebrows 11.5px, 600, uppercase, letter-spacing
-0.14em; chips 12.5px 600; meta text 12.5 to 13.5px; mono 12.5 to 13px.
+(-0.025em); hero figure 30px Unbounded 500 (-0.02em); a small title over a list or a table 13.5px, 600, muted, in sentence
+case (`small-title`); chips 12.5px 600; meta text 12.5 to 13.5px; mono 12.5 to 13px.
 
-## Shape, glow and shadow
+## Shape and state
 
-- Radii: chips and pills 999px; buttons 10px; panels 18px; app frame 22px; list rows 16px; small cards 14px.
-- Panels: `glass` fill, 1px `line` border, `backdrop-filter: blur(10px)`, padding 18px, inner gap 14px.
-- **The glow means state, never decoration.** A stateful card gets a 2px top edge from 14% to 86% of its width:
-  `linear-gradient(90deg, transparent, <state colour>, transparent)` with
-  `box-shadow: 0 0 18px 2px <state colour at 55%>`, and its border becomes the state colour at 34 to 38% mixed
-  into `line`. Gold = waiting, emerald = approved, orange = changed.
-- Only a card waiting for a yes animates: the edge sweeps left to right over 4.5s. Off under
-  `prefers-reduced-motion`. On approval the card turns emerald and the chip reads "Current".
-- Shadow: dark `0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -24px rgba(0,0,0,.7)`; light
-  `0 1px 2px rgba(13,22,19,.05), 0 18px 40px -26px rgba(13,22,19,.35)`. Use on the app frame and title card, not on
-  every panel.
-- Primary button shadow: `0 6px 20px -8px <emerald at 70%>`; gold button uses orange at 70%.
+- Radii: buttons and the composer's controls 10px; panels and cards 12px; state chips 6px; the view chips at the top
+  of a screen and the starter questions are round.
+- Panels: `surface` fill, 1px `line` border, padding 18px, inner gap 14px. No blur, no shadow. A panel never sits in a
+  panel: inside one, use a rule, a heading or a table.
+- **A card's border says its state, and only that.** It is the state colour at 60% mixed into `line`, the same on all
+  four sides: gold waiting, emerald approved, orange changed, rose refused or failed. Nothing glows and nothing sweeps.
+- A chip is a state in one or two words ("To revisit", "Coming", "Proposed"), on a card or a row. A date, a count, a
+  source or a note is plain text. A row never repeats the state its heading already gives.
+- Shadow only on what floats over the page: a detail sheet, a menu, a chart's tooltip, and the books.
 - Focus: 2px `teal` outline, offset 2px.
 
 ## Style rules
 
 1. Dark first, light just as finished.
-2. Glass cards on charcoal; the glow means state.
-3. One gradient phrase per screen (`grad-text`), on a key phrase, never on numbers.
+2. Flat surfaces on charcoal; a border's colour means state.
+3. Text is one colour. No gradient, highlight or odd italic word in a heading.
 4. The swirl art (Pim's title card) only on big moments: the video's first frame, empty states, the first screen.
 5. Violet means Meko, nowhere else.
 6. Pesos line up: tabular figures, two decimals in tables, whole pesos in sentences, ₱ before the number.
 7. The money, plan, timeline, decisions and metrics screens and the system check keep the line "Synthetic data.
    Not financial advice." at their foot. The chat screens (a new session, a session) leave it out, so nothing sits
    under the composer (Pim, Nov 25).
+
+## What Kako leaves out
+
+Each is a pattern that makes an interface look generated, whatever it says. `web/src/lib/look.test.ts` fails when the
+ones marked * come back.
+
+| Left out | Instead |
+| --- | --- |
+| Gradient text*, gradient buttons, glows, sweeps and shimmers | One text colour, flat buttons, a border in the state's colour |
+| Blurred glass*, halos, dust and grids behind the page | `bg`, flat; `surface` for panels |
+| Small capitals over a title*, pills and badges for what is not a state | `small-title` in sentence case, plain text |
+| A thick coloured line down a card's left side* | The whole border, only when the card has a state |
+| Blinking dots | One dot, and only while a turn is really running |
+| Icons in tinted squares; cards inside cards | The icon alone; rules and headings |
+| Three or four equal cards in a row; big numbers in tiles | A list with rules, or one strip of figures the engine worked out |
+| Sparkles and emoji* | A Lucide icon that names the thing, or none |
+| Lines that only sound good ("not just X, it's Y") and long dashes | What the thing does, in one plain sentence |
+
+Kept, because each is Pim's choice and stands for something: the swirl art on the empty new-session screen, the mark and
+Unbounded for titles, the view chips, the decisions as books with their covers and ribbons, and the donut's palette. The
+grey 2px line beside a person's own words (`quote`) stays too: it marks a quotation and has no colour.
 
 ## Open
 
@@ -158,8 +166,8 @@ Sizes used in the preview: body 15px / line-height 1.55; chat bubble 14.5px; pan
 - Layout: like ChatGPT, Claude and Gemini (Pim, Nov 25): the sessions down the left, the conversation in the
   middle, the composer at the bottom. See [architecture.md](architecture.md#the-session-screen).
 - Screens (Pim, Nov 25): a screen's title large at the top left (Unbounded 500, 28px on a phone,
-  34px wide), with its views as chips under it; lists and cards first, one line or one card per
-  item, and an item's details in a sheet (from the right, or from the bottom on a phone). Built on
+  34px wide), with its views as chips under it; a list first, one line per item (a grid of cards until
+  Dec 24), and an item's details in a sheet (from the right, or from the bottom on a phone). Built on
   the timeline first (`PageHeader`, `ViewChips`, `DetailSheet`).
 - Decisions as books (Pim, Nov 25): each decision a book on a shelf, opened at three bookmarks on one
   row. A book's cover is a coloured object, the same in both themes, its colour and pattern standing
