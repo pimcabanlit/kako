@@ -34,9 +34,9 @@ const C = {
 };
 
 test("better is emerald, worse is rose, the same is plain, and no direction has no chip", () => {
-  assert.equal(changeTone("better"), "chip-emerald");
-  assert.equal(changeTone("worse"), "chip-rose");
-  assert.equal(changeTone("same"), "");
+  assert.equal(changeTone("better"), "text-emerald");
+  assert.equal(changeTone("worse"), "text-rose");
+  assert.equal(changeTone("same"), "text-muted");
   assert.equal(changeTone("none"), null);
 });
 

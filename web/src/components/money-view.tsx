@@ -139,16 +139,16 @@ function Overview({ money, onChoose }: { money: Money; onChoose: (v: View) => vo
   const revisit = money.decisions.filter((d) => d.revisit > 0).length;
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Headline figures">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-4 lg:grid-cols-4" aria-label="Headline figures">
         {money.tiles.map((t) => (
-          <li key={t.label} className="panel min-w-0 space-y-1 px-4 py-3.5">
-            <p className="text-[12.5px] text-muted">{t.label}</p>
-            <p className={`num text-[20px] font-semibold leading-tight sm:text-[22px] ${t.negative ? "text-rose" : ""}`}>
+          <div key={t.label} className="min-w-0">
+            <dt className="text-[13px] text-muted">{t.label}</dt>
+            <dd className={`num text-[20px] font-semibold leading-tight sm:text-[22px] ${t.negative ? "text-rose" : ""}`}>
               {t.value}
-            </p>
-          </li>
+            </dd>
+          </div>
         ))}
-      </ul>
+      </dl>
 
       {money.split ? (
         <Section
@@ -448,7 +448,7 @@ function DebtPanel({ debt }: { debt: MoneyDebt }) {
     <section className="panel space-y-5" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          {order && <p className="eyebrow">{order}</p>}
+          {order && <p className="small-title">{order}</p>}
           <h2 id={headingId} className="text-[19px] font-semibold">
             {debt.name}
           </h2>
@@ -496,7 +496,7 @@ function Schedule({
   const totals = debt.paid_total !== null && (all || !more);
   return (
     <div className="space-y-3">
-      <div className="-mx-[18px] overflow-x-auto border-y border-line sm:mx-0 sm:rounded-xl sm:border">
+      <div className="-mx-[18px] overflow-x-auto border-y border-line">
         <table className="num w-full min-w-[620px] table-fixed text-[14px]">
           <caption className="sr-only">
             {debt.name}, month by month{more && !all ? `: the first ${ROWS_SHOWN} of ${debt.rows.length} months` : ""}
@@ -592,7 +592,7 @@ function Moments({ money }: { money: Money }) {
                       {d.chosen} · {d.session_title}, {formatDay(d.on)}
                     </p>
                   </div>
-                  {d.revisit > 0 && <span className="chip chip-gold chip-dot shrink-0">To revisit</span>}
+                  {d.revisit > 0 && <span className="chip chip-gold shrink-0">To revisit</span>}
                 </Link>
               </li>
             ))}

@@ -122,7 +122,7 @@ export function Sidebar({ onNavigate, onClose }: { onNavigate?: () => void; onCl
         </ul>
       </div>
 
-      <p className="eyebrow mt-6 mb-2 px-5">Sessions</p>
+      <p className="small-title mt-6 mb-2 px-5">Sessions</p>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {sessions.kind === "loading" && (
           <div className="space-y-2 px-2" aria-label="Loading the sessions">

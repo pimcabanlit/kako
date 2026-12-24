@@ -4,7 +4,7 @@
 // middle, "On this page" on the right (docs/architecture.md, "The documentation screen"). Each page
 // is data (src/lib/docs/), so the screen and "Copy page as Markdown" say the same words.
 
-import { ArrowUpRight, BookOpen, Check, ChevronDown, Copy, Hash } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Copy, Hash } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 
@@ -61,7 +61,7 @@ export function DocsView({ page }: { page: DocPage }) {
               ))}
               {page.next && page.next.length > 0 && (
                 <footer className="mt-12 border-t border-line pt-5">
-                  <p className="eyebrow">Next steps</p>
+                  <p className="small-title">Next steps</p>
                   <ul className="mt-2 list-disc space-y-1.5 pl-5">
                     {page.next.map((n) => (
                       <li key={n.href}>
@@ -76,17 +76,15 @@ export function DocsView({ page }: { page: DocPage }) {
 
           <aside className="hidden border-l border-line xl:block" aria-label="On this page">
             <nav className="sticky top-0 max-h-dvh overflow-y-auto px-4 py-10 text-[13.5px]">
-              <p className="eyebrow mb-2">On this page</p>
+              <p className="small-title mb-2">On this page</p>
               <ul>
                 {toc.map((t) => (
                   <li key={t.id}>
                     <a
                       href={`#${t.id}`}
                       aria-current={active === t.id ? "location" : undefined}
-                      className={`block border-l-2 py-1 transition-colors ${t.depth === 3 ? "pl-5" : "pl-2.5"} ${
-                        active === t.id
-                          ? "border-teal text-fg"
-                          : "border-transparent text-muted hover:border-line-strong hover:text-fg"
+                      className={`block py-1 transition-colors ${t.depth === 3 ? "pl-3" : ""} ${
+                        active === t.id ? "font-semibold text-fg" : "text-muted hover:text-fg"
                       }`}
                     >
                       {t.title}
@@ -106,13 +104,13 @@ export function DocsView({ page }: { page: DocPage }) {
 function DocsNav({ page, onNavigate }: { page: DocPage; onNavigate?: () => void }) {
   return (
     <nav aria-label="Documentation" className="text-[14px]">
-      <p className="eyebrow flex items-center gap-2">
+      <p className="small-title flex items-center gap-2">
         <BookOpen className="size-3.5" aria-hidden />
         Documentation
       </p>
       {NAV.map((group) => (
         <div key={group.title} className="mt-5">
-          <p className="eyebrow mb-1.5 px-2.5">{group.title}</p>
+          <p className="small-title mb-1.5 px-2.5">{group.title}</p>
           <ul className="space-y-0.5">
             {group.kind === "pages"
               ? group.slugs.map((slug) => {
@@ -126,7 +124,7 @@ function DocsNav({ page, onNavigate }: { page: DocPage; onNavigate?: () => void 
                         onClick={onNavigate}
                         aria-current={here ? "page" : undefined}
                         className={`block rounded-lg px-2.5 py-1.5 transition-colors ${
-                          here ? "bg-meko-soft font-semibold text-meko" : "text-fg/90 hover:bg-raised"
+                          here ? "bg-raised font-semibold text-fg" : "text-fg/90 hover:bg-raised"
                         }`}
                       >
                         {p.title}
@@ -141,22 +139,15 @@ function DocsNav({ page, onNavigate }: { page: DocPage; onNavigate?: () => void 
                       onClick={onNavigate}
                       className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-fg/90 transition-colors hover:bg-raised"
                     >
-                      <StatusDot status={s.status} />
-                      {s.title}
+                      <span className="min-w-0 flex-1">{s.title}</span>
+                      {s.status && <StatusNote status={s.status} />}
                     </Link>
                   </li>
                 ))}
           </ul>
         </div>
       ))}
-      <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1 px-2.5 text-[12.5px] text-muted" aria-label="What the dots mean">
-        {(["built", "in-part", "planned"] as const).map((s) => (
-          <li key={s} className="flex items-center gap-1.5">
-            <StatusDot status={s} />
-            {STATUS_WORDS[s].toLowerCase()}
-          </li>
-        ))}
-      </ul>
+      <p className="mt-5 px-2.5 text-[12.5px] text-muted">A part with no note beside it is built.</p>
     </nav>
   );
 }
@@ -188,23 +179,10 @@ function PhoneNav({ page }: { page: DocPage }) {
   );
 }
 
-function StatusDot({ status }: { status?: Status }) {
-  if (!status) return <span className="size-[7px] shrink-0" aria-hidden />;
-  const look =
-    status === "built"
-      ? "bg-emerald"
-      : status === "in-part"
-        ? "bg-gold"
-        : "border-[1.5px] border-dashed border-muted bg-transparent";
-  return (
-    <span className={`inline-block size-[7px] shrink-0 rounded-full ${look}`} role="img" aria-label={STATUS_WORDS[status]} />
-  );
-}
-
-function StatusChip({ status }: { status: Status }) {
-  const look =
-    status === "built" ? "chip-emerald" : status === "in-part" ? "chip-gold" : "border-dashed border-line-strong bg-transparent";
-  return <span className={`chip ${look} ml-2 align-[3px] text-[12px]`}>{STATUS_WORDS[status].toLowerCase()}</span>;
+/** What isn't finished says so beside its name; what is built needs no badge. */
+function StatusNote({ status }: { status: Status }) {
+  if (status === "built") return null;
+  return <span className="shrink-0 font-sans text-[12.5px] font-normal tracking-normal text-muted">{STATUS_WORDS[status].toLowerCase()}</span>;
 }
 
 function SectionView({ section, depth }: { section: Section; depth: 2 | 3 }) {
@@ -218,7 +196,7 @@ function SectionView({ section, depth }: { section: Section; depth: 2 | 3 }) {
         }`}
       >
         {section.title}
-        {section.status && <StatusChip status={section.status} />}
+        {section.status && <> <StatusNote status={section.status} /></>}
         <a
           href={`#${section.id}`}
           className="ml-2 inline-flex align-middle text-muted opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
@@ -257,7 +235,7 @@ function BlockView({ block }: { block: Block }) {
       );
     case "story":
       return (
-        <Callout tone="story" label={`In the story${block.when ? ` · ${block.when}` : ""}`}>
+        <Callout tone="story" label={`In the story${block.when ? `, ${block.when}` : ""}`}>
           <Text text={block.text} />
         </Callout>
       );
@@ -283,7 +261,7 @@ function BlockView({ block }: { block: Block }) {
                   <th
                     key={i}
                     scope="col"
-                    className="border-b border-line-strong px-2.5 py-2 text-left text-[11.5px] font-semibold tracking-[0.1em] text-muted uppercase"
+                    className="border-b border-line-strong px-2.5 py-2 text-left text-[13px] font-semibold text-muted"
                   >
                     {h}
                   </th>
@@ -341,27 +319,20 @@ function BlockView({ block }: { block: Block }) {
       );
     case "pack":
       return (
-        <figure
-          className="relative my-5 grid gap-2.5 rounded-[18px] border-[1.5px] border-meko/60 px-4 pt-7 pb-4 sm:grid-cols-2"
-          aria-label={block.label}
-        >
-          <figcaption className="wordmark absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-meko px-3 py-1 text-[11px] tracking-[0.1em] whitespace-nowrap text-bg uppercase">
-            {block.label}
-          </figcaption>
-          {block.parts.map((part) => (
-            <div
-              key={part.title}
-              className={`rounded-[10px] border border-line border-l-4 bg-surface px-3 py-2.5 text-[13.5px] ${
-                part.status === "planned" ? "border-l-muted doc-dashed-left" : "border-l-meko"
-              }`}
-            >
-              <b className="text-[14.5px]">{part.title}</b>
-              <StatusChip status={part.status} />
-              <p className="mt-1 text-muted">
-                <Text text={part.text} />
-              </p>
-            </div>
-          ))}
+        <figure className="my-5 rounded-xl border border-line px-4 pt-3.5 pb-1">
+          <figcaption className="font-semibold text-meko">{block.label}</figcaption>
+          <dl className="mt-1 divide-y divide-line text-[14px]">
+            {block.parts.map((part) => (
+              <div key={part.title} className="gap-x-4 py-2.5 sm:grid sm:grid-cols-[170px_minmax(0,1fr)]">
+                <dt className="font-medium">
+                  {part.title} <StatusNote status={part.status} />
+                </dt>
+                <dd className="text-muted">
+                  <Text text={part.text} />
+                </dd>
+              </div>
+            ))}
+          </dl>
         </figure>
       );
     case "flow":
@@ -370,8 +341,13 @@ function BlockView({ block }: { block: Block }) {
           {/* Each arrow travels with the step it leads to, so a wrapped row starts with its verb. */}
           {block.nodes.map((node, i) => (
             <div key={node.title} className="flex min-w-0 flex-[1_1_200px] items-center gap-2">
-              {i > 0 && block.arrows[i - 1] && <span className="flow-arrow shrink-0">{block.arrows[i - 1]}</span>}
-              <div className={`flow-node flow-${node.tone} min-w-0 flex-1 self-stretch rounded-xl border-[1.5px] px-3 py-2.5 text-[13.5px]`}>
+              {i > 0 && block.arrows[i - 1] && (
+                <span className="flex shrink-0 items-center gap-1 text-[12.5px] text-muted">
+                  {block.arrows[i - 1]}
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </span>
+              )}
+              <div className={`flow-node flow-${node.tone} min-w-0 flex-1 self-stretch rounded-lg border px-3 py-2.5 text-[13.5px]`}>
                 <b className="block text-[14px]">{node.title}</b>
                 <span className="text-[12.5px] text-muted">{node.text}</span>
               </div>
@@ -384,7 +360,7 @@ function BlockView({ block }: { block: Block }) {
         <p className="mb-3 flex flex-wrap items-center gap-2 text-[13.5px] text-muted">
           See it in Kako:
           {block.links.map((l) => (
-            <Link key={l.href + l.label} href={l.href} className="chip hover:text-fg">
+            <Link key={l.href + l.label} href={l.href} className="text-teal underline-offset-2 hover:underline">
               {l.label}
             </Link>
           ))}
@@ -393,6 +369,7 @@ function BlockView({ block }: { block: Block }) {
   }
 }
 
+/** Something beside the text: a moment in the story, a note, or a part that isn't built yet (dashed). */
 function Callout({
   tone,
   label,
@@ -402,16 +379,11 @@ function Callout({
   label: string;
   children: ReactNode;
 }) {
-  const look = {
-    story: "border-l-gold bg-gold-soft",
-    note: "border-l-meko bg-meko-soft",
-    placeholder: "border-l-muted doc-dashed-left bg-raised",
-  }[tone];
-  const ink = { story: "text-gold", note: "text-meko", placeholder: "text-muted" }[tone];
+  const look = tone === "placeholder" ? "border border-dashed border-line-strong" : "bg-raised";
   return (
-    <aside className={`my-4 rounded-xl border border-line border-l-[3px] px-4 py-3 text-[14.5px] ${look}`}>
-      <b className={`block text-[11.5px] tracking-[0.12em] uppercase ${ink}`}>{label}</b>
-      <div className="mt-0.5">{children}</div>
+    <aside className={`my-4 rounded-lg px-4 py-3 text-[14.5px] ${look}`}>
+      <b className="block text-[13px] font-semibold text-muted">{label}</b>
+      <div>{children}</div>
     </aside>
   );
 }

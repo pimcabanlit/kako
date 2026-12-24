@@ -351,7 +351,7 @@ function Ways({
       {decision && (
         <div className="space-y-1.5 text-[14px]" role="status">
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="chip chip-emerald chip-dot">Decided</span>
+            <span className="chip chip-emerald">Decided</span>
             Kept with your reason and what the others would have cost.
             <Link href={bookHref(decision.id)} className="font-semibold text-teal hover:underline">
               Open the decision
@@ -501,7 +501,7 @@ function FromFamily({ place, kind, onKept }: { place: string; kind: BillKind; on
                 </p>
               </div>
               {f.kept ? (
-                <span className="chip chip-emerald chip-dot">You keep it</span>
+                <span className="chip chip-emerald">You keep it</span>
               ) : (
                 <button type="button" className="btn" disabled={!isAdult || busy !== null} onClick={() => keep(f)}>
                   {busy === f.ref ? (

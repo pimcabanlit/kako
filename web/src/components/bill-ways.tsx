@@ -92,7 +92,7 @@ function WayCells({
       <div className="min-w-0 space-y-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
           <span className={`text-[15px] font-semibold ${way.doable ? "" : "text-muted"}`}>{way.name}</span>
-          {chosen && <span className="chip chip-emerald chip-dot">Your choice</span>}
+          {chosen && <span className="chip chip-emerald">Your choice</span>}
           {way.cheapest && <span className="chip">Costs least</span>}
           {way.soonest && <span className="chip">Soonest</span>}
         </p>

@@ -3,7 +3,7 @@
 import { BookOpen, Calculator, FileText, FlaskConical, type LucideIcon } from "lucide-react";
 
 import type { Calculation, Scenario, Source } from "@/lib/types";
-import { sourceDetail, sourceKind } from "@/lib/words";
+import { groupSources } from "@/lib/words";
 
 // The parts of an answer that say how it was worked out: its labels, its sources, a what-if that
 // saved nothing, and a sum with its working. Plain styling: colour keeps its one meaning
@@ -20,12 +20,12 @@ const LABEL_ICONS: Record<string, LucideIcon> = {
 export function AnswerLabels({ labels }: { labels: string[] }) {
   if (labels.length === 0) return null;
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="About this answer">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="About this answer">
       {labels.map((label) => {
         const Icon = LABEL_ICONS[label];
         return (
-          <li key={label} className="chip font-medium">
-            {Icon && <Icon className="size-3.5 text-muted" aria-hidden />}
+          <li key={label} className="flex items-center gap-1.5">
+            {Icon && <Icon className="size-3.5" aria-hidden />}
             {label}
           </li>
         );
@@ -34,27 +34,26 @@ export function AnswerLabels({ labels }: { labels: string[] }) {
   );
 }
 
-/** A list of sources as chips: the kind, then the value or the document's name. */
-export function SourceChips({ sources, title = "Where it comes from" }: { sources: Source[]; title?: string }) {
+/** What an answer rests on: each kind of source once, with its values beside it. */
+export function SourceList({ sources, title = "Where it comes from" }: { sources: Source[]; title?: string }) {
   if (sources.length === 0) return null;
   return (
     <div>
-      <p className="eyebrow mb-1.5">{title}</p>
-      <ul className="flex flex-wrap gap-1.5">
-        {sources.map((s, i) => {
-          const kind = sourceKind(s);
-          const tone = kind.tone === "plain" ? "" : `chip-${kind.tone}`;
-          const detail = sourceDetail(s);
-          return (
-            <li key={`${s.ref}-${i}`} className="max-w-full">
-              <span className={`chip ${tone} font-medium`} title={s.shown}>
-                <span className="shrink-0 font-semibold">{kind.label}</span>
-                {detail && <span className="num truncate">{detail}</span>}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      <p className="small-title mb-1">{title}</p>
+      <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px]">
+        {groupSources(sources).map((g) => (
+          <div key={g.kind} className="contents">
+            <dt className={g.tone === "meko" ? "text-meko" : "text-muted"}>{g.label}</dt>
+            <dd className="num flex flex-wrap gap-x-4">
+              {g.values.map((v) => (
+                <span key={v.text} title={v.shown}>
+                  {v.text}
+                </span>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
@@ -70,7 +69,7 @@ export function ScenarioCard({ scenario }: { scenario: Scenario }) {
       </header>
       {scenario.changes.length > 0 && (
         <div>
-          <h4 className="eyebrow mb-1">What the scenario changes</h4>
+          <h4 className="small-title mb-1">What the scenario changes</h4>
           <ul className="num list-disc space-y-1 pl-5 marker:text-muted">
             {scenario.changes.map((c, i) => (
               <li key={i}>{c}</li>
@@ -80,7 +79,7 @@ export function ScenarioCard({ scenario }: { scenario: Scenario }) {
       )}
       {scenario.assumptions.length > 0 && (
         <div>
-          <h4 className="eyebrow mb-1">Kako assumed</h4>
+          <h4 className="small-title mb-1">Kako assumed</h4>
           <ul className="num list-disc space-y-1 pl-5 text-muted marker:text-muted">
             {scenario.assumptions.map((a, i) => (
               <li key={i}>{a}</li>
@@ -90,7 +89,7 @@ export function ScenarioCard({ scenario }: { scenario: Scenario }) {
       )}
       {scenario.figures.length > 0 && (
         <table className="num w-full text-[14px]">
-          <caption className="eyebrow pb-1.5 text-left">Before and after</caption>
+          <caption className="small-title pb-1.5 text-left">Before and after</caption>
           <tbody>
             {scenario.figures.map((f, i) => (
               <tr key={i} className="border-t border-line">

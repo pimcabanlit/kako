@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   ChevronRight,
   ClipboardList,
-  Clock,
   CreditCard,
   FileText,
   Flag,
@@ -183,7 +182,7 @@ function WhatHappened({
     <div className="space-y-8">
       {ahead.length > 0 && (
         <section aria-labelledby="ahead" className="space-y-2">
-          <h2 id="ahead" className="eyebrow">
+          <h2 id="ahead" className="text-[16px] font-semibold">
             Ahead of <span className="num">{formatDay(timeline.as_of)}</span>
           </h2>
           <p className="text-[13px] text-muted">
@@ -194,7 +193,7 @@ function WhatHappened({
       )}
       {byMonth(past).map((m: Month) => (
         <section key={m.key} aria-labelledby={`month-${m.key}`} className="space-y-2">
-          <h2 id={`month-${m.key}`} className="eyebrow">
+          <h2 id={`month-${m.key}`} className="text-[16px] font-semibold">
             {m.label}
           </h2>
           <EventList events={m.events} onOpen={onOpen} />
@@ -231,7 +230,7 @@ function EventRow({ event, onOpen }: { event: TimelineEvent; onOpen: () => void 
       aria-haspopup="dialog"
       className="group -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3.5 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-raised/70"
     >
-      <IconTile icon={kind.icon} tone={kind.tone} />
+      <KindIcon icon={kind.icon} tone={kind.tone} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold">
           {event.kind === "decision" ? <>&ldquo;{event.title}&rdquo;</> : event.title}
@@ -240,8 +239,8 @@ function EventRow({ event, onOpen }: { event: TimelineEvent; onOpen: () => void 
           {eventLine(event).join(" · ")}
         </span>
       </span>
-      {event.revisit && <span className="chip chip-gold chip-dot shrink-0">To revisit</span>}
-      {event.ahead && <span className="chip chip-orange chip-dot shrink-0">Coming</span>}
+      {event.revisit && <span className="chip chip-gold shrink-0">To revisit</span>}
+      {event.ahead && <span className="chip chip-orange shrink-0">Coming</span>}
       <ChevronRight
         className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
         aria-hidden
@@ -259,10 +258,10 @@ function EventDetails({ event }: { event: TimelineEvent }) {
     <article className="space-y-6 text-[14px]">
       <header className="space-y-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <IconTile icon={kind.icon} tone={kind.tone} />
+          <KindIcon icon={kind.icon} tone={kind.tone} />
           <span className={`chip ${tone(kind.tone)}`}>{label}</span>
-          {event.ahead && <span className="chip chip-orange chip-dot">Coming</span>}
-          {event.revisit && <span className="chip chip-gold chip-dot">To revisit</span>}
+          {event.ahead && <span className="chip chip-orange">Coming</span>}
+          {event.revisit && <span className="chip chip-gold">To revisit</span>}
         </div>
         <h2 className="display text-[22px] leading-snug">
           {event.kind === "decision" ? <>&ldquo;{event.title}&rdquo;</> : event.title}
@@ -272,7 +271,7 @@ function EventDetails({ event }: { event: TimelineEvent }) {
       <Detail event={event} />
       {event.changes.length > 0 && (
         <section className="space-y-2.5">
-          <h3 className="eyebrow">{event.kind === "correction" ? "The correction" : "What changed"}</h3>
+          <h3 className="small-title">{event.kind === "correction" ? "The correction" : "What changed"}</h3>
           <ul className="space-y-2.5">
             {event.changes.map((c, i) => (
               <ChangedFactRow key={`${c.title}-${i}`} fact={c} />
@@ -282,12 +281,12 @@ function EventDetails({ event }: { event: TimelineEvent }) {
       )}
       {event.source && (
         <section className="space-y-1.5">
-          <h3 className="eyebrow">Where it came from</h3>
+          <h3 className="small-title">Where it came from</h3>
           <p>{event.source}</p>
         </section>
       )}
       {event.revisit && (
-        <p className="panel edge edge-gold text-[13.5px]">
+        <p className="panel edge-gold text-[13.5px]">
           Something this decision rested on has changed since, so it is worth a second look.
         </p>
       )}
@@ -304,7 +303,7 @@ function EventDetails({ event }: { event: TimelineEvent }) {
 function Detail({ event }: { event: TimelineEvent }) {
   if (!event.detail || event.kind === "life_event") return null;
   if (event.kind === "change")
-    return <span className="chip chip-meko chip-dot">{event.detail}</span>;
+    return <span className="chip chip-meko">{event.detail}</span>;
   if (event.kind === "correction") return <p className="quote">Why: {event.detail}</p>;
   if (event.kind === "decision") return <p className="text-[15px] font-semibold">{event.detail}</p>;
   return <p className="num text-muted">{event.detail}</p>;
@@ -317,13 +316,13 @@ function EachThing({ timeline, onOpen }: { timeline: Timeline; onOpen: (thing: T
     <div className="space-y-8">
       {byKind(timeline.things).map((g) => (
         <section key={g.kind} aria-labelledby={`kind-${g.kind}`} className="space-y-3">
-          <h2 id={`kind-${g.kind}`} className="eyebrow">
+          <h2 id={`kind-${g.kind}`} className="text-[16px] font-semibold">
             {g.label}
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="divide-y divide-line/70">
             {g.things.map((t) => (
               <li key={t.id ?? "household"} className="min-w-0">
-                <ThingCardButton thing={t} onOpen={() => onOpen(t)} />
+                <ThingRow thing={t} onOpen={() => onOpen(t)} />
               </li>
             ))}
           </ul>
@@ -333,7 +332,7 @@ function EachThing({ timeline, onOpen }: { timeline: Timeline; onOpen: (thing: T
   );
 }
 
-function ThingCardButton({ thing, onOpen }: { thing: Thing; onOpen: () => void }) {
+function ThingRow({ thing, onOpen }: { thing: Thing; onOpen: () => void }) {
   const kind = THING_KIND[thing.kind] ?? { label: thing.kind, icon: FileText };
   const card = thingCard(thing);
   return (
@@ -341,30 +340,33 @@ function ThingCardButton({ thing, onOpen }: { thing: Thing; onOpen: () => void }
       type="button"
       onClick={onOpen}
       aria-haspopup="dialog"
-      className="flex h-full w-full items-start gap-3.5 rounded-[14px] border border-line bg-surface/60 p-4 text-left transition-colors hover:border-line-strong hover:bg-raised/70"
+      className="group -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3.5 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-raised/70"
     >
-      <IconTile icon={kind.icon} tone="plain" />
-      <span className="min-w-0 flex-1 space-y-1">
+      <KindIcon icon={kind.icon} tone="plain" />
+      <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold">{thing.name}</span>
-        <span className="line-clamp-2 block text-[13.5px] text-muted">
+        <span className="block text-[13px] text-muted">
           {card.value !== null && (
             <span className="num font-semibold text-fg">{card.value} </span>
           )}
           {card.words}
+          {card.meta && <span className="num"> · {card.meta}</span>}
         </span>
-        <span className="num flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[12.5px] text-muted">
-          {card.meta && (
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="size-3.5" aria-hidden />
-              {card.meta}
-            </span>
-          )}
-          {card.coming && (
-            <span className="chip chip-orange chip-dot">Changes {formatDay(card.coming)}</span>
-          )}
-          {card.corrected && <span className="chip chip-rose chip-dot">Corrected</span>}
-        </span>
+        {/* Under the words on a phone, beside them on a wide screen. */}
+        {card.coming && (
+          <span className="chip chip-orange mt-1 sm:hidden">Changes {formatDay(card.coming)}</span>
+        )}
       </span>
+      {card.coming && (
+        <span className="chip chip-orange shrink-0 max-sm:hidden">
+          Changes {formatDay(card.coming)}
+        </span>
+      )}
+      {card.corrected && <span className="chip chip-rose shrink-0">Corrected</span>}
+      <ChevronRight
+        className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+        aria-hidden
+      />
     </button>
   );
 }
@@ -379,7 +381,7 @@ function ThingDetails({ thing, asOf }: { thing: Thing; asOf: string }) {
     <article className="space-y-6 text-[14px]">
       <header className="space-y-3">
         <div className="flex items-center gap-2.5">
-          <IconTile icon={kind.icon} tone="plain" />
+          <KindIcon icon={kind.icon} tone="plain" />
           <span className="chip">{kind.label}</span>
         </div>
         <h2 className="display text-[22px] leading-snug">{thing.name}</h2>
@@ -411,7 +413,7 @@ function ThingDetails({ thing, asOf }: { thing: Thing; asOf: string }) {
                             v.value
                           )}
                         </span>
-                        <span className={`chip chip-dot ml-auto ${tone(state.tone)}`}>
+                        <span className={`chip ml-auto ${tone(state.tone)}`}>
                           {state.label}
                         </span>
                       </div>
@@ -420,7 +422,7 @@ function ThingDetails({ thing, asOf }: { thing: Thing; asOf: string }) {
                       <p className="text-xs text-muted">{v.source}</p>
                       {v.shared_on && (
                         <p className="pt-1">
-                          <span className="chip chip-meko chip-dot num">
+                          <span className="chip chip-meko num">
                             Shared with every agent in Meko on {formatDay(v.shared_on)}
                           </span>
                         </p>
@@ -439,18 +441,22 @@ function ThingDetails({ thing, asOf }: { thing: Thing; asOf: string }) {
 
 // --- Shared pieces and states ----------------------------------------------------------------
 
-function IconTile({ icon: Icon, tone: t }: { icon: LucideIcon; tone: Tone }) {
+function KindIcon({ icon: Icon, tone: t }: { icon: LucideIcon; tone: Tone }) {
   return (
-    <span
-      className={`grid size-10 shrink-0 place-items-center rounded-xl border ${
-        t === "plain" ? "border-line bg-raised text-fg" : `chip-${t}`
-      }`}
-      aria-hidden
-    >
+    <span className={`mt-0.5 shrink-0 self-start ${KIND_INK[t]}`} aria-hidden>
       <Icon className="size-[18px]" />
     </span>
   );
 }
+
+const KIND_INK: Record<Tone, string> = {
+  plain: "text-muted",
+  emerald: "text-emerald",
+  gold: "text-gold",
+  orange: "text-orange",
+  rose: "text-rose",
+  meko: "text-meko",
+};
 
 function TimelineSkeleton() {
   return (

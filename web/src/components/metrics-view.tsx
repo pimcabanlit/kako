@@ -1,6 +1,6 @@
 "use client";
 
-import { Gauge, Info, MessageSquare } from "lucide-react";
+import { Gauge, Info } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 
@@ -25,7 +25,7 @@ import {
   whole,
 } from "@/lib/metrics";
 import { formatDay } from "@/lib/text";
-import type { DatapackMetrics, Metrics, SessionSide, Spread, TurnGroup } from "@/lib/types";
+import type { DatapackMetrics, Metrics, SessionSide, TurnGroup } from "@/lib/types";
 import { plural } from "@/lib/working";
 
 /** What Kako measured: each turn's cost and time, the brief against Meko's whole context, the
@@ -66,7 +66,7 @@ export function MetricsView() {
     <>
       <TopBar>
         <h1 className="shrink-0 text-[15px] font-semibold">Metrics</h1>
-        <span className="chip num ml-auto shrink-0">Measured {formatDay(m.measured_at)}</span>
+        <span className="num ml-auto shrink-0 text-[13px] text-muted">Measured {formatDay(m.measured_at)}</span>
       </TopBar>
       <main className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-4xl space-y-10 px-4 pt-8 pb-10">
@@ -112,25 +112,14 @@ function Section({
   );
 }
 
-function Tile({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) {
+/** A few figures side by side, in one row under one line. */
+function Figure({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) {
   return (
-    <div className="panel min-w-0 space-y-1 px-4 py-3.5">
-      <p className="text-[12.5px] text-muted">{label}</p>
-      <p className="text-[22px] font-semibold leading-tight">{value}</p>
-      {children && <div className="text-[12.5px] text-muted">{children}</div>}
+    <div className="min-w-0">
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className="text-[20px] font-semibold leading-tight">{value}</p>
+      {children && <div className="mt-0.5 text-[12.5px] text-muted">{children}</div>}
     </div>
-  );
-}
-
-function SessionLink({ spread }: { spread: Spread }) {
-  return (
-    <Link
-      href={`/sessions/${spread.worst_session_id}`}
-      className="inline-flex items-center gap-1 underline decoration-line-strong underline-offset-4 hover:text-fg hover:decoration-teal"
-    >
-      <MessageSquare className="size-3 shrink-0" aria-hidden />
-      {spread.worst_title}, {spread.worst_seed}
-    </Link>
   );
 }
 
@@ -194,22 +183,6 @@ function Turns({ groups }: { groups: TurnGroup[] }) {
         </Nothing>
       ) : (
         <>
-          {household && household.turns > 0 && (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {MEASURES.map(({ key, label, shown }) => {
-                const s = household[key];
-                return (
-                  <Tile key={key} label={`${label}, on average`} value={s ? shown(s.average) : "None"}>
-                    {s && (
-                      <>
-                        Worst {shown(s.worst)}: <SessionLink spread={s} />
-                      </>
-                    )}
-                  </Tile>
-                );
-              })}
-            </div>
-          )}
           <div className="panel overflow-x-auto p-0">
             <table className="num w-full min-w-[640px] text-[13.5px]">
               <caption className="sr-only">Each turn, by where it was asked: average and worst</caption>
@@ -242,7 +215,14 @@ function Turns({ groups }: { groups: TurnGroup[] }) {
                           {s ? (
                             <>
                               {shown(s.average)}
-                              <span className="block text-muted">{shown(s.worst)}</span>
+                              <Link
+                                href={`/sessions/${s.worst_session_id}`}
+                                title={`The worst: ${s.worst_title}, ${s.worst_seed}`}
+                                className="block text-muted underline decoration-line-strong underline-offset-4 hover:text-fg hover:decoration-teal"
+                              >
+                                <span className="sr-only">worst, open its session: </span>
+                                {shown(s.worst)}
+                              </Link>
                             </>
                           ) : (
                             <span className="text-muted">None</span>
@@ -281,21 +261,21 @@ function Brief({ metrics, meko }: { metrics: Metrics; meko: MekoLoaded }) {
       title="The brief against the whole context"
       note="Every agent starts from one brief: the household's figures, facts and decisions, and what Meko's context search found. It is a small part of what Meko holds for the household."
     >
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Tile label="The brief, on average" value={brief ? `${whole(brief.average)} tokens` : "Not yet"}>
+      <div className="grid gap-x-6 gap-y-4 border-y border-line py-4 sm:grid-cols-3">
+        <Figure label="The brief, on average" value={brief ? `${whole(brief.average)} tokens` : "Not yet"}>
           {brief
             ? `Worst ${whole(brief.worst)}; budget ${whole(metrics.brief_budget)} (${plural(household?.brief_turns ?? 0, "turn")})`
             : `Kept on each turn from Nov 25; budget ${whole(metrics.brief_budget)}`}
-        </Tile>
+        </Figure>
         {meko.kind === "ready" && (
           <>
-            <Tile label="What Meko holds" value={`${whole(meko.value.context_tokens)} tokens`}>
+            <Figure label="What Meko holds" value={`${whole(meko.value.context_tokens)} tokens`}>
               {whole(meko.value.knowledge.count)} documents, {whole(meko.value.memories.count)} memories,{" "}
               {whole(meko.value.conversations.count)} conversations
-            </Tile>
-            <Tile label="The brief's share of it" value={pct(meko.value.brief_pct_of_context)}>
+            </Figure>
+            <Figure label="The brief's share of it" value={pct(meko.value.brief_pct_of_context)}>
               The average brief against the whole datapack
-            </Tile>
+            </Figure>
           </>
         )}
         {meko.kind === "loading" && (
@@ -311,7 +291,7 @@ function Brief({ metrics, meko }: { metrics: Metrics; meko: MekoLoaded }) {
           </div>
         )}
         {meko.kind === "error" && (
-          <div role="alert" className="panel edge edge-rose text-[13.5px] sm:col-span-2">
+          <div role="alert" className="panel edge-rose text-[13.5px] sm:col-span-2">
             <p className="text-rose">Meko&rsquo;s own metrics couldn&rsquo;t be read. {meko.message}</p>
             <p className="mt-1 text-muted">The rest of this page comes from Kako&rsquo;s own rows.</p>
           </div>
@@ -320,13 +300,13 @@ function Brief({ metrics, meko }: { metrics: Metrics; meko: MekoLoaded }) {
       {meko.kind === "ready" && (
         <div className="panel space-y-4">
           <p className="flex flex-wrap items-center gap-2 text-[13.5px]">
-            <span className="chip chip-meko">
+            <span className="flex items-center gap-1.5 font-medium text-meko">
               <Gauge className="size-3.5" aria-hidden />
               Meko&rsquo;s datapack_metrics
             </span>
             <span className="text-muted">
               {meko.value.datapack_name ?? "The datapack"} on {meko.value.target === "cloud" ? "Meko Cloud" : "local Meko"},{" "}
-              {plural(meko.value.searches, "search")} over the last {meko.value.days} days
+              {meko.value.searches === 1 ? "1 search" : `${meko.value.searches} searches`} over the last {meko.value.days} days
             </span>
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -505,7 +485,7 @@ function Habits({ metrics }: { metrics: Metrics }) {
 
 function SideCard({ label, side }: { label: string; side: SessionSide }) {
   return (
-    <div className="space-y-1.5 rounded-xl border border-line px-4 py-3">
+    <div className="space-y-1.5 border-t border-line pt-3">
       <p className="text-[12.5px] text-muted">{label}</p>
       <p className="text-[14px] font-medium">{side.recommended ?? "Leaves the choice to the family"}</p>
       {side.moves.map((move) => (
@@ -724,7 +704,7 @@ function Nothing({ children }: { children: ReactNode }) {
 
 function Unreadable({ message }: { message: string }) {
   return (
-    <p role="alert" className="panel edge edge-rose text-[13.5px] text-rose">
+    <p role="alert" className="panel edge-rose text-[13.5px] text-rose">
       A saved result can&rsquo;t be read: {message}
     </p>
   );

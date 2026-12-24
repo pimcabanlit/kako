@@ -74,7 +74,7 @@ function Group({
       )}
       {group.children.length > 0 && (
         <div className="mb-1 ml-[38px] rounded-xl border border-line bg-raised/50 px-3">
-          <p className="eyebrow pt-2.5">{group.specialist} specialist</p>
+          <p className="small-title pt-2.5">{group.specialist} specialist</p>
           <ul className="divide-y divide-line">
             {group.children.map((s) => (
               <StepRow key={s.seq} step={s} live={s.seq === lastSeq} />
@@ -152,7 +152,7 @@ export function Working({ steps, answer }: { steps: Step[]; answer: TurnAnswer }
         )}
         {answer.proposals.length > 0 && (
           <section>
-            <h4 className="eyebrow mb-2">What each specialist proposed</h4>
+            <h4 className="small-title mb-2">What each specialist proposed</h4>
             <Proposals proposals={answer.proposals} />
           </section>
         )}
@@ -172,11 +172,11 @@ export function Working({ steps, answer }: { steps: Step[]; answer: TurnAnswer }
           {answer.plan && <span>plan v{answer.plan.version}, proposed</span>}
           {answer.meko.message_id && (
             answer.meko.trace_url ? (
-              <a href={answer.meko.trace_url} target="_blank" rel="noreferrer" className="chip chip-meko chip-dot hover:underline">
+              <a href={answer.meko.trace_url} target="_blank" rel="noreferrer" className="chip chip-meko hover:underline">
                 Meko trace
               </a>
             ) : (
-              <span className="chip chip-meko chip-dot">Kept in Meko</span>
+              <span className="chip chip-meko">Kept in Meko</span>
             )
           )}
           {answer.meko.error && <span className="text-rose">Meko didn&rsquo;t keep this turn: {answer.meko.error}</span>}

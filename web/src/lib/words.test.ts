@@ -5,6 +5,7 @@ import type { Proposal } from "./types.ts";
 import {
   answerKindWords,
   attributeWords,
+  groupSources,
   initials,
   lifeEvent,
   proposalTitle,
@@ -88,4 +89,28 @@ test("proposal titles and life events", () => {
   assert.equal(lifeEvent(salary), null);
   assert.equal(initials("Mara"), "M");
   assert.equal(initials("Ana Reyes"), "AR");
+});
+
+test("an answer's sources: each kind named once, its values beside it", () => {
+  const figure = (shown: string) => ({ kind: "figure", ref: shown, shown });
+  const groups = groupSources([
+    figure("₱9,050.00"),
+    { kind: "conversation", ref: "said:1", shown: "We start in December" },
+    figure("7 months"),
+    figure("7 months"),
+    { kind: "memory", ref: "M1", shown: "M1" },
+    { kind: "other", ref: "x", shown: "something" },
+  ]);
+  assert.deepEqual(
+    groups.map((g) => [g.label, g.values.map((v) => v.text)]),
+    [
+      ["Engine figures", ["₱9,050.00", "7 months"]],
+      ["Said in the session", []],
+      ["Meko memory", []],
+      ["other", ["something"]],
+    ],
+  );
+  assert.equal(groups[2].tone, "meko");
+  assert.equal(groupSources([figure("7 months")])[0].label, "Engine figure");
+  assert.deepEqual(groupSources([]), []);
 });

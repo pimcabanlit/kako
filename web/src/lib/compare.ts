@@ -4,12 +4,12 @@
 
 import type { CompareCell, CompareRow, Comparison, Direction } from "./types.ts";
 
-/** A change's chip: emerald when the option is better for the household, rose when it is worse,
+/** A change's colour: emerald when the option is better for the household, rose when it is worse,
  * plain when it is the same. A change with no better or worse (what is left unplanned) has none. */
 export function changeTone(direction: Direction): string | null {
-  if (direction === "better") return "chip-emerald";
-  if (direction === "worse") return "chip-rose";
-  if (direction === "same") return "";
+  if (direction === "better") return "text-emerald";
+  if (direction === "worse") return "text-rose";
+  if (direction === "same") return "text-muted";
   return null;
 }
 
