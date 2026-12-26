@@ -130,6 +130,7 @@ as well or better. What we predicted before each run is in [tuning-log.md](docs/
 | Does a number nobody worked out reach the family? | 58 of 59 answers with every number matched |  |
 | Does a lesson somebody else learned help with the next bill? | Found through Meko: 8 of 8 where a lesson applies, 6 of 6 traps; 10 say to ask the place | Pasted into the message: 8 of 8 where a lesson applies, 3 of 6 traps; 10 say to ask the place<br>No lesson: 0 of 8 where a lesson applies, 5 of 6 traps; 6 say to ask the place |
 | Does it find a habit nobody labelled, and refuse one that isn't there? | 15 of 15 found, 0 of 15 traps accepted |  |
+| Does a family correct Kako less once it has learned their rules? | 10 of 48 plans corrected with the rules they said yes to | With every changed plan and its reason as text: 6 of 48<br>Knowing nothing: 38 of 48 |
 | Does a habit carry what matters about a family's past? | 60 of 60 with only the habit | With their whole history: 60 of 60<br>Knowing nothing: 40 of 60 |
 | Do a family's real months give a better date than what it told Kako? | 5.4 months off when a family spends more than it said, 0.9 when it said it right | The number it told Kako: 7.7 and 0.7<br>Always the average: 4.3 and 1.7<br>The last month: 8.8 and 5.0 |
 | Are the plans Kako proposes any good beside every plain plan code can try? | All ₱25,050.00 on the card: 50 beat it as said, none with the sentence<br>₱10,000.00 on the card, the rest saved: 84, then 14 | The plan the family had: 84 |

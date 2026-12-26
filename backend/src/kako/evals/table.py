@@ -29,7 +29,7 @@ from kako.demo.memory import in_memory, same_ids
 from kako.engine import compute
 from kako.engine.inputs import Override
 from kako.engine.tried import Offer, Trial, Tried, try_options
-from kako.evals import changes, habits, lesson_test, months, next_choices
+from kako.evals import changes, families, habits, lesson_test, months, next_choices
 from kako.evals.preference import read_preference_effect
 from kako.evals.results import (
     DREAMING_RESULTS,
@@ -113,6 +113,17 @@ NOTES: Final[dict[str, tuple[str, tuple[str, ...]]]] = {
         (
             "Reading the family's whole history does just as well, with twice the text. At a full "
             "score the test can't tell the two apart.",
+        ),
+    ),
+    "families": (
+        "1ec300a7",
+        (
+            "The rules did worse than simply reading the family's own words, so this test missed "
+            "the mark set before it ran. Four of the ten are one mistake: two families wanted "
+            "savings up to an amount before the debt, code listed that very rule, and the model "
+            "couldn't tell. A correction that becomes no rule is then forgotten.",
+            "The app's agents read both the rules and the words behind a family's decisions. This "
+            "test gave its adviser one or the other, so it doesn't say how the two do together.",
         ),
     ),
     "lessons": (
@@ -372,6 +383,48 @@ def _changes() -> Measure:
         f"{once // len(raw['runs'])} only for that time, {len(raw['runs'])} runs each. Code lists "
         "the rules; the model picks one by the family's words. A first trial, on few and short "
         "examples: a full score says it is worth building on, not how often it will be right.",
+    )  # fmt: skip
+
+
+def _families() -> Measure:
+    base = Measure(
+        "families",
+        "Does a family correct Kako less once it has learned their rules?",
+        "Made-up families change plans and say why; the score is how many later plans they still "
+        "have to correct.",
+        NOT_RUN,
+        source="data/dreaming/families-results.json",
+        readme=True,
+    )
+    run, raw = families.read_family_run(), load_json(families.RESULTS)
+    if run is None or raw is None:
+        return base
+    rules, text, nothing = run.ways["rules"], run.ways["changes"], run.ways["nothing"]
+    return _with(
+        base,
+        f"{rules.corrected} of {rules.plans} plans corrected with the rules they said yes to",
+        (
+            f"With every changed plan and its reason as text: {text.corrected} of {text.plans}",
+            f"Knowing nothing: {nothing.corrected} of {nothing.plans}",
+        ),
+        (
+            *(
+                f"{r['family']}, month {r['month']}: {'no answer' if r['error'] else 'corrected'}"
+                for r in raw["results"] if r["way"] == "rules" and r["corrected"]
+            ),
+            *(
+                f"{a['family']}, after month {a['after']}: asked about a rule nobody wanted"
+                for a in raw["asks"] if a["wrong"]
+            ),
+        ),
+        _when(run.at),
+        how=f"{run.families} made-up families, {families.MONTHS} more months each, one run. Code "
+        "corrects a plan with the least change that gives the family what it wants. Only a rule "
+        "is something code can hold a plan to, so only that way has code checking it.",
+        level=[
+            name for name, way in (("their changes as text", text), ("knowing nothing", nothing))
+            if way.corrected <= rules.corrected
+        ],
     )  # fmt: skip
 
 
@@ -669,7 +722,8 @@ def _with(
 
 
 ROWS: Final[tuple[Callable[[], Measure], ...]] = (
-    _figures, _sessions, _open, _numbers, _lessons, _habits, _changes, _next_choices,
+    _figures, _sessions, _open, _numbers, _lessons, _habits, _changes, _families,
+    _next_choices,
     _habit_effect,
     _habit_choice, _dreaming, _months, _plans, _break,
 )  # fmt: skip

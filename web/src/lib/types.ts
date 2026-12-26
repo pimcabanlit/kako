@@ -643,6 +643,28 @@ export type HabitTests = {
   };
 };
 
+/** One way of advising the made-up families, and the plans they still had to correct. */
+export type FamilyWay = {
+  way: "nothing" | "changes" | "rules";
+  plans: number;
+  corrected: number;
+  corrected_pct: string;
+  by_month: number[];
+  read_tokens: number;
+};
+
+export type FamiliesTest = {
+  measured: boolean;
+  run_at: string | null;
+  mode: string | null;
+  passed: boolean | null;
+  families: number | null;
+  ways: FamilyWay[];
+  rules_asked: number | null;
+  wrong_asks: number | null;
+  error: string | null;
+};
+
 export type NextArm = {
   arm: "nothing" | "choices" | "habit";
   asked: number;
@@ -667,6 +689,7 @@ export type Metrics = {
   turns: TurnGroup[];
   test_set: { specialists: TestSetRun | null; single: TestSetRun | null; error: string | null };
   habits: HabitTests;
+  families: FamiliesTest;
   preference: {
     measured: boolean;
     preference: string | null;

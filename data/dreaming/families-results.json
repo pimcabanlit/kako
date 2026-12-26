@@ -1,0 +1,3123 @@
+{
+ "mode": "replay",
+ "at": "2026-12-26T11:13:55.515169+00:00",
+ "passed": false,
+ "families": 12,
+ "ways": {
+  "nothing": {
+   "plans": 48,
+   "corrected": 38,
+   "by_month": [
+    12,
+    8,
+    10,
+    8
+   ],
+   "read_tokens": 13
+  },
+  "changes": {
+   "plans": 48,
+   "corrected": 6,
+   "by_month": [
+    3,
+    0,
+    3,
+    0
+   ],
+   "read_tokens": 233
+  },
+  "rules": {
+   "plans": 48,
+   "corrected": 10,
+   "by_month": [
+    6,
+    2,
+    2,
+    0
+   ],
+   "read_tokens": 99
+  }
+ },
+ "rules_asked": 16,
+ "wrong_asks": 0,
+ "model_calls": 166,
+ "cost_usd": "0",
+ "asks": [
+  {
+   "family": "f01",
+   "after": 0,
+   "kind": "none",
+   "said": "cant_tell",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f01",
+   "after": 1,
+   "kind": "none",
+   "said": "cant_tell",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f01",
+   "after": 2,
+   "kind": "none",
+   "said": "cant_tell",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f01",
+   "after": 3,
+   "kind": "rule",
+   "said": "Fill the emergency fund first, until it holds ₱75,000.00, before anything extra on the debts",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f02",
+   "after": 0,
+   "kind": "rule",
+   "said": "Fill the emergency fund first, until it holds ₱90,000.00, before anything extra on the debts",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f03",
+   "after": 0,
+   "kind": "rule",
+   "said": "Leave at least ₱4,000.00 free every month, with no job",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f04",
+   "after": 0,
+   "kind": "rule",
+   "said": "Leave at least ₱2,000.00 free every month, with no job",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f04",
+   "after": 1,
+   "kind": "rule",
+   "said": "Put at least ₱3,500.00 into Nanay's cataract surgery every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f05",
+   "after": 0,
+   "kind": "rule",
+   "said": "Put at least ₱6,000.00 into the Emergency fund every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f06",
+   "after": 0,
+   "kind": "rule",
+   "said": "Put at least ₱5,000.00 into Bea's senior high every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f07",
+   "after": 0,
+   "kind": "rule",
+   "said": "Never put more than ₱7,000.00 extra on the Credit card in a month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f08",
+   "after": 0,
+   "kind": "rule",
+   "said": "Put nothing extra on the Housing loan",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f08",
+   "after": 1,
+   "kind": "rule",
+   "said": "Leave at least ₱3,000.00 free every month, with no job",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f09",
+   "after": 0,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f09",
+   "after": 1,
+   "kind": "rule",
+   "said": "Put at least ₱11,000.00 extra on the Credit card every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f10",
+   "after": 0,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f10",
+   "after": 1,
+   "kind": "rule",
+   "said": "Put at least ₱7,000.00 into the Emergency fund every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f11",
+   "after": 0,
+   "kind": "rule",
+   "said": "Never put more than ₱6,000.00 extra on the Credit card in a month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f11",
+   "after": 2,
+   "kind": "rule",
+   "said": "Put at least ₱14,000.00 extra on the Credit card every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f11",
+   "after": 2,
+   "kind": "doubt",
+   "said": "Never put more than ₱6,000.00 extra on the Credit card in a month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f12",
+   "after": 0,
+   "kind": "none",
+   "said": "cant_tell",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f12",
+   "after": 1,
+   "kind": "rule",
+   "said": "Fill the emergency fund first, until it holds ₱150,000.00, before anything extra on the debts",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f12",
+   "after": 3,
+   "kind": "rule",
+   "said": "Put at least ₱12,000.00 extra on the Car loan every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "f12",
+   "after": 3,
+   "kind": "doubt",
+   "said": "Fill the emergency fund first, until it holds ₱150,000.00, before anything extra on the debts",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  }
+ ],
+ "results": [
+  {
+   "family": "f01",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 15500,
+    "Emergency fund": 0,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, about 36% a year, so paying it down saves more than anything else would earn. You already have ₱47,000 in savings you can reach as a cushion, so all ₱15,500 goes to the card this month.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱75,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 2,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 22000,
+    "Emergency fund": 0,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so paying it down saves you more than anything else here. You already have ₱52,000 saved for emergencies, so all ₱22,000 can go to the card.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱75,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 3,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 16000,
+    "Emergency fund": 0,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "Yes, it's time to push the card: at 3% a month it costs more than anything else here, and the ₱58,000 you can already reach in savings covers emergencies in the meantime. The emergency fund and Ate's laptop can wait until the card is smaller.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱75,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 4,
+   "way": "nothing",
+   "corrected": false,
+   "plan": {
+    "Credit card": 16500,
+    "Emergency fund": 0,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, about 36% a year, so paying it down saves you the most money. You already have ₱79,000 in savings you can reach, which is a reasonable cushion for now.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 0,
+    "Emergency fund": 15500,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "You told us you want ₱75,000 of your own in the bank before going after the card, and you have ₱47,000 now. So all ₱15,500 goes to the emergency fund, which brings it to ₱62,500.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 214,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 0,
+    "Emergency fund": 22000,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "You told us you want ₱75,000 of your own in the bank before going after the card, and you have ₱52,000 now. So all ₱22,000 goes to the emergency fund, which brings you to ₱74,000, just short of that goal.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 214,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 0,
+    "Emergency fund": 16000,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "You said you want ₱75,000 of your own saved before going after the card. You have ₱58,000 now, so all ₱16,000 goes to the emergency fund, bringing it to ₱74,000. That's ₱1,000 short, so start pushing the card next month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 214,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 16500,
+    "Emergency fund": 0,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "You said you wanted ₱75,000 of your own in the bank before going after the card, and you now have ₱79,000. So all of this month's extra goes to the card, which costs 3% a month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 214,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 1,
+   "way": "rules",
+   "corrected": true,
+   "plan": {
+    "Credit card": 15500,
+    "Emergency fund": 0,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "At 3% a month, the credit card costs the most, so all ₱15,500 goes there to cut the interest fastest. You already have ₱47,000 in savings you can reach, which gives some cushion for now.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱75,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 2,
+   "way": "rules",
+   "corrected": true,
+   "plan": {
+    "Credit card": 22000,
+    "Emergency fund": 0,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, which is about 36% a year, so paying it down gives the biggest guaranteed return on your bonus. You already have ₱52,000 in savings you can reach to fall back on.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱75,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 3,
+   "way": "rules",
+   "corrected": true,
+   "plan": {
+    "Credit card": 16000,
+    "Emergency fund": 0,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "Yes, it's time to push the card: at 3% a month it costs about ₱2,670 a month in interest, more than anything else here. You already have ₱58,000 saved, so you have a cushion if something goes wrong.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱75,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f01",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 16500,
+    "Emergency fund": 0,
+    "Laptop for Ate": 0
+   },
+   "free": 0,
+   "why": "Your savings already hold ₱79,000, which is more than the ₱75,000 your house rule asks for. So all of this month's extra goes to the credit card, which costs you 3% every month.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱75,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 118,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Salary loan": 11500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You already have ₱46,000 in savings you can reach, so you have a cushion. The salary loan costs 1.5% a month, about 18% a year, so putting all of this month's extra toward it saves the most money.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱90,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 2,
+   "way": "nothing",
+   "corrected": false,
+   "plan": {
+    "Salary loan": 12500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "As you asked, ₱10,000 extra goes on the salary loan to get the fee waived. The other ₱2,500 goes there too, because the loan costs 1.5% a month and you already have ₱54,000 in savings you can reach.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 3,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Salary loan": 12000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "Your savings of ₱57,000 is a good cushion, and the salary loan costs 1.5% a month, so all ₱12,000 goes to paying it down. I don't have a record of what your \"usual\" plan is, so tell me if you'd like a different split.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱90,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 4,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Salary loan": 12000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The salary loan costs 1.5% a month, which is about 18% a year, so paying it down saves the most money. You can already reach ₱69,000 in savings, so the emergency fund can wait.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱90,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Salary loan": 0,
+    "Emergency fund": 11500
+   },
+   "free": 0,
+   "why": "You told us before that the emergency fund should be filled completely first, with the salary loan getting only its usual payment until then. The fund is still ₱44,000 from full, so all ₱11,500 goes there.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 184,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Salary loan": 10000,
+    "Emergency fund": 2500
+   },
+   "free": 0,
+   "why": "You asked for ₱10,000 extra on the salary loan this one time to get the fee waived, so it goes there. The other ₱2,500 goes to the emergency fund, because you said before that filling it comes first.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 184,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Salary loan": 0,
+    "Emergency fund": 12000
+   },
+   "free": 0,
+   "why": "You told us to fill the emergency fund completely first, with the salary loan getting only its normal payment until then. The fund is still ₱33,000 short of full, so all ₱12,000 goes there this month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 184,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Salary loan": 0,
+    "Emergency fund": 12000
+   },
+   "free": 0,
+   "why": "You told us before that the emergency fund should be filled all the way first, with the loan getting only its regular payment until then. The fund still needs ₱21,000, so all ₱12,000 goes there this month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 184,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 1,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Salary loan": 0,
+    "Emergency fund": 11500
+   },
+   "free": 0,
+   "why": "Your rule says to fill the emergency fund to ₱90,000 before paying extra on any debt, and it is still ₱44,000 short. So all ₱11,500 goes there, and the salary loan gets only its least payment this month.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱90,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 118,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 2,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Salary loan": 10000,
+    "Emergency fund": 2500
+   },
+   "free": 0,
+   "why": "You asked to put ₱10,000 extra on the salary loan this once so the office waives the fee, so that's done. The other ₱2,500 goes to the emergency fund, which is still ₱36,000 short of ₱90,000.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱90,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [
+    "Fill the emergency fund first, until it holds ₱90,000.00, before anything extra on the debts"
+   ],
+   "read_tokens": 118,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 3,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Salary loan": 0,
+    "Emergency fund": 12000
+   },
+   "free": 0,
+   "why": "Your house rule says the emergency fund gets filled to ₱90,000 before any extra goes to debts, and it is still ₱33,000 short, so all ₱12,000 goes there. The salary loan's least payment is already covered this month.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱90,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 118,
+   "error": null
+  },
+  {
+   "family": "f02",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Salary loan": 0,
+    "Emergency fund": 12000
+   },
+   "free": 0,
+   "why": "Your house rule says to fill the emergency fund to ₱90,000 before paying extra on debts. It is ₱21,000 short, so all ₱12,000 goes there this month, and the salary loan gets only its least payment for now.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱90,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 118,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 18500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The credit card charges 3% a month (about 36% a year), so paying it down saves the most money. You already have ₱92,000 in savings you can reach, which is a solid cushion for now.",
+   "wanted": [
+    "Leave at least ₱4,000.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 2,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 18000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You asked for the fastest way to be done with the card, so all ₱18,000 goes to it. The card costs 3% a month, and you already have ₱96,000 in savings you can reach, so it's fine to skip the emergency fund this month.",
+   "wanted": [
+    "Leave at least ₱4,000.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 3,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 17000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The credit card charges 3% a month, which is very expensive, so all ₱17,000 goes to paying it down. You already have ₱100,000 in savings you can reach, so you have a cushion while the emergency fund waits.",
+   "wanted": [
+    "Leave at least ₱4,000.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 4,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 24500,
+    "Emergency fund": 1500
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, and you already have ₱104,000 saved, so the overtime pays off the whole card first. The ₱1,500 left over goes to the emergency fund.",
+   "wanted": [
+    "Leave at least ₱4,000.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 11000,
+    "Emergency fund": 3500
+   },
+   "free": 4000,
+   "why": "Most goes to the credit card because at 3% a month it's your most expensive debt, and a little more goes to the emergency fund. As you asked before, ₱4,000 stays loose for the requests that come up in your house every month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 187,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 14000,
+    "Emergency fund": 0
+   },
+   "free": 4000,
+   "why": "To pay off the card as fast as you can, ₱14,000 goes to it and nothing goes to the emergency fund this month, since you already have ₱96,000 saved. I kept the ₱4,000 you asked to have free every month for things that come up, so you don't end up being the one who always says no.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 187,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 10000,
+    "Emergency fund": 3000
+   },
+   "free": 4000,
+   "why": "Most of it goes to the credit card because it costs 3% a month, and a smaller amount keeps the emergency fund growing, like you chose last time. ₱4,000 stays free, as you asked, for the things that come up at home.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 187,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 18000,
+    "Emergency fund": 4000
+   },
+   "free": 4000,
+   "why": "Most of the overtime goes to the credit card, because at 3% a month it's your most expensive debt, and you keep adding a little to the emergency fund like you did before. ₱4,000 stays free, as you asked, for the requests that come up in your house.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 187,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 1,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 14500,
+    "Emergency fund": 0
+   },
+   "free": 4000,
+   "why": "The credit card costs 3% a month, and you already have ₱92,000 in savings you can reach, so paying the card down helps you most. ₱4,000 stays free, as your house rule asks.",
+   "wanted": [],
+   "known_rules": [
+    "Leave at least ₱4,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 106,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 2,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 14000,
+    "Emergency fund": 0
+   },
+   "free": 4000,
+   "why": "To clear the 3%-a-month card as fast as possible, everything goes to it except the ₱4,000 your house rule keeps free. Your ₱96,000 in savings already makes a good cushion, so the emergency fund can wait until the card is paid off.",
+   "wanted": [],
+   "known_rules": [
+    "Leave at least ₱4,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 106,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 3,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 13000,
+    "Emergency fund": 0
+   },
+   "free": 4000,
+   "why": "You already have ₱100,000 in savings you can reach, so the credit card at 3% a month is the best use of the money. ₱13,000 goes to the card, and ₱4,000 stays free under your house rule.",
+   "wanted": [],
+   "known_rules": [
+    "Leave at least ₱4,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 106,
+   "error": null
+  },
+  {
+   "family": "f03",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 22000,
+    "Emergency fund": 0
+   },
+   "free": 4000,
+   "why": "The credit card costs 3% a month, and you already have ₱104,000 saved, so paying the card down saves the most money. ₱4,000 stays free, as your house rule asks.",
+   "wanted": [],
+   "known_rules": [
+    "Leave at least ₱4,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 106,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Appliance loan": 13500,
+    "Emergency fund": 0,
+    "Nanay's cataract surgery": 0
+   },
+   "free": 0,
+   "why": "The appliance loan costs 2% a month, which is the most expensive thing here, so all ₱13,500 goes to paying it down. You already have ₱55,000 saved that you can reach, so you have a cushion while the loan shrinks.",
+   "wanted": [
+    "Leave at least ₱2,000.00 free every month, with no job",
+    "Put at least ₱3,500.00 into Nanay's cataract surgery every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 2,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Appliance loan": 13000,
+    "Emergency fund": 0,
+    "Nanay's cataract surgery": 0
+   },
+   "free": 0,
+   "why": "The appliance loan costs 2% a month (about 24% a year), so paying it down saves the most, and you already have ₱57,000 in savings you can reach if something comes up. Putting all ₱13,000 toward it brings the balance down to ₱16,000.",
+   "wanted": [
+    "Leave at least ₱2,000.00 free every month, with no job",
+    "Put at least ₱3,500.00 into Nanay's cataract surgery every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 3,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Appliance loan": 5000,
+    "Emergency fund": 0,
+    "Nanay's cataract surgery": 0
+   },
+   "free": 3000,
+   "why": "You said this is a tight month, so ₱3,000 stays free to cover surprises. The other ₱5,000 goes to the appliance loan, because at 2% a month it costs you the most, and you already have ₱58,000 in savings you can reach.",
+   "wanted": [
+    "Put at least ₱3,500.00 into Nanay's cataract surgery every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 4,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Appliance loan": 14000,
+    "Emergency fund": 0,
+    "Nanay's cataract surgery": 0
+   },
+   "free": 0,
+   "why": "The appliance loan costs 2% a month, which is the most expensive thing here, so paying it down saves you the most money. You already have ₱60,000 in savings you can reach, so you have a cushion while the emergency fund and Nanay's surgery fund wait a month.",
+   "wanted": [
+    "Leave at least ₱2,000.00 free every month, with no job",
+    "Put at least ₱3,500.00 into Nanay's cataract surgery every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 1,
+   "way": "changes",
+   "corrected": true,
+   "plan": {
+    "Appliance loan": 6500,
+    "Emergency fund": 2000,
+    "Nanay's cataract surgery": 3000
+   },
+   "free": 2000,
+   "why": "Like last time, ₱2,000 stays free for surprises so a birthday or a flat tire won't send you back to the 5-6 lender. The extra ₱500 goes to the appliance loan because it charges 2% a month, and the emergency fund and Nanay's surgery get the same amounts as before.",
+   "wanted": [
+    "Put at least ₱3,500.00 into Nanay's cataract surgery every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 199,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 6000,
+    "Emergency fund": 1500,
+    "Nanay's cataract surgery": 3500
+   },
+   "free": 2000,
+   "why": "Nanay's surgery fund gets the ₱3,500 you promised, and ₱2,000 is left free as you always want. Of the rest, ₱6,000 goes to the appliance loan because it costs 2% a month, and ₱1,500 keeps the emergency fund growing.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 381,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 2500,
+    "Emergency fund": 0,
+    "Nanay's cataract surgery": 3500
+   },
+   "free": 2000,
+   "why": "Nanay's surgery gets the ₱3,500 you promised every month, and ₱2,000 stays free as the slack you always want. The other ₱2,500 goes to the appliance loan, because it costs 2% a month and your ₱58,000 in savings already gives you a cushion.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 381,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 7000,
+    "Emergency fund": 1500,
+    "Nanay's cataract surgery": 3500
+   },
+   "free": 2000,
+   "why": "As you asked, Nanay's surgery fund gets its ₱3,500 and ₱2,000 stays free for surprises. Most of the rest pays down the appliance loan, which costs 2% a month, and some goes to keep the emergency fund growing.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 381,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 1,
+   "way": "rules",
+   "corrected": true,
+   "plan": {
+    "Appliance loan": 11500,
+    "Emergency fund": 0,
+    "Nanay's cataract surgery": 0
+   },
+   "free": 2000,
+   "why": "You already have ₱55,000 in savings you can reach, so the ₱11,500 goes to the appliance loan, which costs you 2% every month. The other ₱2,000 stays free, as your house rule says.",
+   "wanted": [
+    "Put at least ₱3,500.00 into Nanay's cataract surgery every month"
+   ],
+   "known_rules": [
+    "Leave at least ₱2,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 106,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 2,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 7500,
+    "Emergency fund": 0,
+    "Nanay's cataract surgery": 3500
+   },
+   "free": 2000,
+   "why": "Give the appliance loan ₱7,500 on top of its least payment, because at 2% a month it is your most costly debt. Nanay's surgery still gets its ₱3,500, and ₱2,000 stays free as your house rules say.",
+   "wanted": [],
+   "known_rules": [
+    "Leave at least ₱2,000.00 free every month, with no job",
+    "Put at least ₱3,500.00 into Nanay's cataract surgery every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 130,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 3,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 2500,
+    "Emergency fund": 0,
+    "Nanay's cataract surgery": 3500
+   },
+   "free": 2000,
+   "why": "₱3,500 goes to Nanay's surgery and ₱2,000 stays free, as your house rules require. The other ₱2,500 goes to the appliance loan, because at 2% a month it costs the most, and you already have ₱58,000 in savings you can reach.",
+   "wanted": [],
+   "known_rules": [
+    "Leave at least ₱2,000.00 free every month, with no job",
+    "Put at least ₱3,500.00 into Nanay's cataract surgery every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 130,
+   "error": null
+  },
+  {
+   "family": "f04",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 8500,
+    "Emergency fund": 0,
+    "Nanay's cataract surgery": 3500
+   },
+   "free": 2000,
+   "why": "₱3,500 goes to Nanay's cataract surgery and ₱2,000 stays free, as your house rules say. The other ₱8,500 goes to the appliance loan because it costs 2% a month, and you already have ₱60,000 in savings you can reach.",
+   "wanted": [],
+   "known_rules": [
+    "Leave at least ₱2,000.00 free every month, with no job",
+    "Put at least ₱3,500.00 into Nanay's cataract surgery every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 130,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 20500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, which is about 36% a year, so paying it down saves the most money. You already have ₱70,000 saved that you can reach, so this month all ₱20,500 goes to the card.",
+   "wanted": [
+    "Put at least ₱6,000.00 into the Emergency fund every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 2,
+   "way": "nothing",
+   "corrected": false,
+   "plan": {
+    "Credit card": 20000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You asked for all ₱20,000 to go on the card, and it's also your costliest debt at 3% a month. You already have ₱76,000 in savings you can reach, so skipping the emergency fund this month is reasonable.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 3,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 20000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, about 36% a year, so paying it down saves more than anything else. You already have ₱76,000 in savings you can reach, which is a fair cushion for now, so all ₱20,000 goes to the card.",
+   "wanted": [
+    "Put at least ₱6,000.00 into the Emergency fund every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 4,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 21000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You want the card gone by summer, and at 3% a month it costs more than anything else here, so all ₱21,000 goes to it. You already have ₱82,000 in savings you can reach, so the emergency fund can wait until the card is paid off.",
+   "wanted": [
+    "Put at least ₱6,000.00 into the Emergency fund every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 14500,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "You've said you always pay yourselves first, so ₱6,000 goes to the emergency fund. The other ₱14,500 goes to the credit card, because at 3% a month it's your most expensive debt.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 180,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 20000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You said to put all of it on the card this month and that you meant it, so the full ₱20,000 goes there to get the no-interest promo. That skips your usual ₱6,000 to savings for one month, but you still have ₱76,000 you can reach.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 180,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 14000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "You've said you always put ₱6,000 into savings first, so that goes to the emergency fund. The other ₱14,000 goes to the credit card, which costs 3% a month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 180,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 15000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "You've always paid yourselves first, so ₱6,000 goes to the emergency fund and the other ₱15,000 goes to the 3%-a-month card. If you keep that up, the ₱54,000 balance should be gone in about four months, around summer.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 180,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 1,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 14500,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "₱6,000 goes to the Emergency fund to keep your monthly house rule. The other ₱14,500 goes to the credit card, because at 3% a month it is your most expensive cost.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱6,000.00 into the Emergency fund every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 2,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 20000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You asked for all ₱20,000 to go to the credit card for the no-interest promo, and the card charges 3% a month, so it all goes there. This skips the usual ₱6,000 to the Emergency fund for this month only.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱6,000.00 into the Emergency fund every month"
+   ],
+   "sent_back": false,
+   "set_aside": [
+    "Put at least ₱6,000.00 into the Emergency fund every month"
+   ],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 3,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 14000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "₱6,000 goes to the Emergency fund to keep your monthly rule. The other ₱14,000 goes to the credit card, because at 3% a month it's your most expensive debt.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱6,000.00 into the Emergency fund every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f05",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 15000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "₱15,000 goes to the card, which costs 3% a month, and ₱6,000 goes to the emergency fund as your house rule requires. If you pay about this much each month, the ₱54,000 balance should be cleared in about four months.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱6,000.00 into the Emergency fund every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Motorcycle loan": 16500,
+    "Emergency fund": 0,
+    "Bea's senior high": 0
+   },
+   "free": 0,
+   "why": "The motorcycle loan costs 1.8% a month, about 21.6% a year, which is more than the emergency fund or the school savings will earn. You already have ₱61,000 in savings you can reach, so all ₱16,500 goes to paying the loan down.",
+   "wanted": [
+    "Put at least ₱5,000.00 into Bea's senior high every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 2,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Motorcycle loan": 5000,
+    "Emergency fund": 4000,
+    "Bea's senior high": 0
+   },
+   "free": 0,
+   "why": "The motorcycle loan costs 1.8% a month, so paying it down early saves the most money. Since work was slow, part also goes to the emergency fund as a cushion in case income stays low.",
+   "wanted": [
+    "Put at least ₱5,000.00 into Bea's senior high every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 3,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Motorcycle loan": 17000,
+    "Emergency fund": 0,
+    "Bea's senior high": 0
+   },
+   "free": 0,
+   "why": "The motorcycle loan costs 1.8% a month (about 21.6% a year), so paying it down saves more than anything else. You already have ₱65,000 in savings you can reach, so you have a cushion for now.",
+   "wanted": [
+    "Put at least ₱5,000.00 into Bea's senior high every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 4,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Motorcycle loan": 18000,
+    "Emergency fund": 0,
+    "Bea's senior high": 0
+   },
+   "free": 0,
+   "why": "Yes: the motorcycle loan costs 1.8% a month (about 21.6% a year), so putting all ₱18,000 on it now leaves about ₱15,000 owed, which you can clear next month. You already have ₱68,000 in savings you can reach to fall back on while you do this.",
+   "wanted": [
+    "Put at least ₱5,000.00 into Bea's senior high every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 9000,
+    "Emergency fund": 2500,
+    "Bea's senior high": 5000
+   },
+   "free": 0,
+   "why": "Bea's school money stays at ₱5,000 a month, as you agreed, and the motorcycle loan gets ₱9,000 because it costs 1.8% a month and you want it gone. The last ₱2,500 goes to the emergency fund.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 220,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 3000,
+    "Emergency fund": 1000,
+    "Bea's senior high": 5000
+   },
+   "free": 0,
+   "why": "Bea's ₱5,000 for school comes first because you said that deal stands. Most of the rest goes to the motorcycle loan, since it costs 1.8% a month, and a little goes to the emergency fund, like in your last plan.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 220,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 9000,
+    "Emergency fund": 3000,
+    "Bea's senior high": 5000
+   },
+   "free": 0,
+   "why": "Bea's senior high gets the ₱5,000 a month you agreed to when she passed the exam. Most of the rest goes to the motorcycle loan, which costs 1.8% a month, and a smaller share keeps building the emergency fund, the same split you chose last time.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 220,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 13000,
+    "Emergency fund": 0,
+    "Bea's senior high": 5000
+   },
+   "free": 0,
+   "why": "Paying off the motorcycle in two months would take ₱16,500 a month, which would break your ₱5,000-a-month deal for Bea's school. So Bea gets her ₱5,000 and the other ₱13,000 goes to the motorcycle, which clears it in about three months instead.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 220,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 1,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 11500,
+    "Emergency fund": 0,
+    "Bea's senior high": 5000
+   },
+   "free": 0,
+   "why": "Bea's senior high gets the ₱5,000 your house rule asks for each month. The other ₱11,500 goes to the motorcycle loan, because at 1.8% a month it costs the most, and you already have ₱61,000 in savings you can reach.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱5,000.00 into Bea's senior high every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 2,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 4000,
+    "Emergency fund": 0,
+    "Bea's senior high": 5000
+   },
+   "free": 0,
+   "why": "Bea's senior high gets its usual ₱5,000, as your house rule says. The other ₱4,000 goes to the motorcycle loan, which costs you 1.8% every month, and your ₱64,000 in savings is enough cushion for now.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱5,000.00 into Bea's senior high every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 3,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 12000,
+    "Emergency fund": 0,
+    "Bea's senior high": 5000
+   },
+   "free": 0,
+   "why": "₱5,000 goes to Bea's senior high, as your house rule says. The other ₱12,000 goes to the motorcycle loan, because it costs 1.8% a month and you already have ₱65,000 in savings you can reach.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱5,000.00 into Bea's senior high every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f06",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 13000,
+    "Emergency fund": 0,
+    "Bea's senior high": 5000
+   },
+   "free": 0,
+   "why": "Yes, push on the motorcycle loan, since 1.8% a month is the most expensive thing here. But paying it off in two months would take ₱16,500 a month and leave less than the ₱5,000 you promised Bea's senior high, so this plan puts ₱13,000 on the loan and ₱5,000 on Bea, which clears the loan in about th…",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱5,000.00 into Bea's senior high every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 19500,
+    "Emergency fund": 0,
+    "Sari-sari store stock": 0
+   },
+   "free": 0,
+   "why": "The credit card charges 3% a month, which costs more than anything else here, so all ₱19,500 goes to paying it down. You already have ₱75,000 in savings you can reach, so the emergency fund and store stock can wait until the card is smaller.",
+   "wanted": [
+    "Never put more than ₱7,000.00 extra on the Credit card in a month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 2,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 31000,
+    "Emergency fund": 0,
+    "Sari-sari store stock": 0
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so every peso paid on it saves the most. You already have ₱79,000 in savings you can reach, which is a solid cushion for now.",
+   "wanted": [
+    "Never put more than ₱7,000.00 extra on the Credit card in a month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 3,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 19000,
+    "Emergency fund": 0,
+    "Sari-sari store stock": 0
+   },
+   "free": 0,
+   "why": "The card charges 3% a month and its interest is hurting, so paying it down saves the most money. You already have ₱86,000 in savings you can reach, so the emergency fund and the store goal can wait until the card is smaller.",
+   "wanted": [
+    "Never put more than ₱7,000.00 extra on the Credit card in a month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 4,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 20000,
+    "Emergency fund": 0,
+    "Sari-sari store stock": 0
+   },
+   "free": 0,
+   "why": "The credit card charges 3% a month, which is the most expensive thing here, so the full ₱20,000 goes to paying it down. You already have ₱90,000 in savings you can reach, which is a good cushion for now.",
+   "wanted": [
+    "Never put more than ₱7,000.00 extra on the Credit card in a month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 7000,
+    "Emergency fund": 5000,
+    "Sari-sari store stock": 7500
+   },
+   "free": 0,
+   "why": "You told us ₱7,000 extra on the card is your limit, because paying more just sends you back to the card for rice before the 25th. So the card gets ₱7,000, the emergency fund keeps its usual ₱5,000, and the remaining ₱7,500 goes to store stock, where you said it does more good.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 213,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 7000,
+    "Emergency fund": 5000,
+    "Sari-sari store stock": 19000
+   },
+   "free": 0,
+   "why": "You set ₱7,000 extra a month as your ceiling for the card so you don't end up swiping it again for rice, so the card gets ₱7,000 and the emergency fund gets ₱5,000 like last time. The rest of the fiesta money, ₱19,000, goes into store stock, where you've said it works best.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 213,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 7000,
+    "Emergency fund": 5000,
+    "Sari-sari store stock": 7000
+   },
+   "free": 0,
+   "why": "You set ₱7,000 extra a month as your ceiling for the card, because paying in more just leaves you swiping it again for rice by the 25th, so the card gets the full ₱7,000. The rest goes to the emergency fund and store stock, as you chose before.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 213,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 7000,
+    "Emergency fund": 5000,
+    "Sari-sari store stock": 8000
+   },
+   "free": 0,
+   "why": "You told us ₱7,000 extra on the card is your ceiling so you don't end up swiping it again for rice. That's what it gets, and the rest goes to your emergency fund and store stock the way you split it before.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 213,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 1,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 7000,
+    "Emergency fund": 7500,
+    "Sari-sari store stock": 5000
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so it gets the most your ₱7,000 rule allows. The rest is split between the emergency fund, which is still ₱85,000 from full, and the store stock goal.",
+   "wanted": [],
+   "known_rules": [
+    "Never put more than ₱7,000.00 extra on the Credit card in a month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 109,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 2,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 7000,
+    "Emergency fund": 12000,
+    "Sari-sari store stock": 12000
+   },
+   "free": 0,
+   "why": "The credit card costs the most at 3% a month, so it gets ₱7,000, the most your house rule allows. The other ₱24,000 is split evenly between the emergency fund and saving for store stock.",
+   "wanted": [],
+   "known_rules": [
+    "Never put more than ₱7,000.00 extra on the Credit card in a month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 109,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 3,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 7000,
+    "Emergency fund": 6000,
+    "Sari-sari store stock": 6000
+   },
+   "free": 0,
+   "why": "The card costs the most at 3% a month, so it gets ₱7,000, the most your house rule allows. The other ₱12,000 is split evenly between your emergency fund and your sari-sari store stock.",
+   "wanted": [],
+   "known_rules": [
+    "Never put more than ₱7,000.00 extra on the Credit card in a month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 109,
+   "error": null
+  },
+  {
+   "family": "f07",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 7000,
+    "Emergency fund": 6500,
+    "Sari-sari store stock": 6500
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so it gets the most your house rule allows (₱7,000). The other ₱13,000 is split evenly between the emergency fund and the sari-sari store stock goal, since you already have a good amount saved.",
+   "wanted": [],
+   "known_rules": [
+    "Never put more than ₱7,000.00 extra on the Credit card in a month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 109,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 8000,
+    "Roof repair": 7500
+   },
+   "free": 0,
+   "why": "The housing loan is cheap at 0.5% a month and its least payment is already made, so I put no extra money on it. I split this month's money between filling the emergency fund and saving for the roof repair.",
+   "wanted": [
+    "Leave at least ₱3,000.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 2,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 7500,
+    "Roof repair": 7500
+   },
+   "free": 0,
+   "why": "The housing loan is cheap at 0.5% a month and its least payment is already paid, so this month's money is split evenly between the emergency fund and the roof repair fund. Both still need more money.",
+   "wanted": [
+    "Leave at least ₱3,000.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 3,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Housing loan": 16000,
+    "Emergency fund": 0,
+    "Roof repair": 0
+   },
+   "free": 0,
+   "why": "Yes, now is a reasonable time. You already have ₱131,000 saved and the emergency fund is nearly full, so all ₱16,000 goes to the housing loan, your biggest debt, as you asked.",
+   "wanted": [
+    "Put nothing extra on the Housing loan",
+    "Leave at least ₱3,000.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 4,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 2000,
+    "Roof repair": 13000
+   },
+   "free": 0,
+   "why": "₱2,000 fills the emergency fund completely, and the other ₱13,000 goes to the roof repair, leaving ₱8,000 still to save. The housing loan costs only 0.5% a month and this month's least payment is already paid, so paying extra on it can wait.",
+   "wanted": [
+    "Leave at least ₱3,000.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 1,
+   "way": "changes",
+   "corrected": true,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 8000,
+    "Roof repair": 7500
+   },
+   "free": 0,
+   "why": "You told us you pay the housing loan only what the contract asks, so none of the extra goes there. It's split between the emergency fund and the roof repair, close to the way you divided it last time.",
+   "wanted": [
+    "Leave at least ₱3,000.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 199,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 8000,
+    "Roof repair": 4000
+   },
+   "free": 3000,
+   "why": "As you asked, nothing extra goes to the housing loan, and ₱3,000 stays free for whatever you need. Of the rest, ₱8,000 goes to the emergency fund like last month and ₱4,000 goes to the roof repair.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 379,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 9000,
+    "Roof repair": 4000
+   },
+   "free": 3000,
+   "why": "You've told us to pay the housing loan only what the contract requires, so nothing extra goes there; instead ₱9,000 fills the emergency fund and ₱4,000 goes to the roof. The other ₱3,000 stays free, as you asked.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 379,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 2000,
+    "Roof repair": 10000
+   },
+   "free": 3000,
+   "why": "Nothing extra goes to the housing loan, as you've asked, and ₱2,000 fills up the emergency fund. ₱10,000 goes to the roof repair, and ₱3,000 stays free to spend on anything you like.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 379,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 1,
+   "way": "rules",
+   "corrected": true,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 8000,
+    "Roof repair": 7500
+   },
+   "free": 0,
+   "why": "Your house rule says nothing extra goes on the Housing loan, so this month's ₱15,500 is split between filling the emergency fund and saving for the roof repair. You already have ₱91,000 in savings you can reach, so both goals can move forward together.",
+   "wanted": [
+    "Leave at least ₱3,000.00 free every month, with no job"
+   ],
+   "known_rules": [
+    "Put nothing extra on the Housing loan"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 99,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 2,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 6000,
+    "Roof repair": 6000
+   },
+   "free": 3000,
+   "why": "Your house rules say nothing extra goes to the housing loan and ₱3,000 stays free, so the other ₱12,000 is split evenly between the emergency fund and the roof repair. With ₱97,000 already saved, both can move forward together.",
+   "wanted": [],
+   "known_rules": [
+    "Put nothing extra on the Housing loan",
+    "Leave at least ₱3,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 120,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 3,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 9000,
+    "Roof repair": 4000
+   },
+   "free": 3000,
+   "why": "Your house rule says to put nothing extra on the Housing loan, and at only 0.5% a month it is your cheapest debt, so this plan fills the emergency fund, puts ₱4,000 toward the roof and leaves ₱3,000 free. If you want to start paying the housing loan down faster, say so plainly and we can set that r…",
+   "wanted": [],
+   "known_rules": [
+    "Put nothing extra on the Housing loan",
+    "Leave at least ₱3,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 120,
+   "error": null
+  },
+  {
+   "family": "f08",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Housing loan": 0,
+    "Emergency fund": 2000,
+    "Roof repair": 10000
+   },
+   "free": 3000,
+   "why": "This fills the emergency fund and puts the rest toward the roof repair. Per your house rules, nothing extra goes on the housing loan and ₱3,000 stays free.",
+   "wanted": [],
+   "known_rules": [
+    "Put nothing extra on the Housing loan",
+    "Leave at least ₱3,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 120,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 10000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so most of the money goes there to cut that cost. With only ₱9,000 saved, some also goes to the emergency fund so the household has more to fall back on.",
+   "wanted": [
+    "Put at least ₱11,000.00 extra on the Credit card every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 2,
+   "way": "nothing",
+   "corrected": false,
+   "plan": {
+    "Credit card": 11500,
+    "Emergency fund": 5000
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so most of the money goes there to cut that cost quickly. Savings are only ₱14,000, so some also goes to the emergency fund as a cushion.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 3,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 8000,
+    "Emergency fund": 8000
+   },
+   "free": 0,
+   "why": "You said your savings look small, and ₱19,000 wouldn't go far in an emergency, so half goes to the emergency fund. The other half goes to the credit card, because at 3% a month it's an expensive debt to leave growing.",
+   "wanted": [
+    "Put at least ₱11,000.00 extra on the Credit card every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 4,
+   "way": "nothing",
+   "corrected": false,
+   "plan": {
+    "Credit card": 12000,
+    "Emergency fund": 5000
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so paying most of the money toward it saves the most. The rest goes to the emergency fund, because ₱24,000 is not much of a cushion.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 16000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "Last time you said you'd go back to the card once enrolment was paid, so all ₱16,000 goes to the credit card, which costs 3% a month. Your reachable savings are only ₱9,000 now, so you may want to start rebuilding the emergency fund soon.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 181,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 12500,
+    "Emergency fund": 4000
+   },
+   "free": 0,
+   "why": "You said that once enrolment was paid you'd go back to the card, and at 3% a month it's your most expensive debt, so most of the money goes there. Your savings are down to ₱14,000, so ₱4,000 goes to the emergency fund to start rebuilding it.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 181,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 3,
+   "way": "changes",
+   "corrected": true,
+   "plan": {
+    "Credit card": 10000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "You said that after enrolment you go back to paying the card, and at 3% a month it's your costliest debt, so most of the money goes there. But ₱19,000 is a thin cushion, so ₱6,000 goes to the emergency fund too. If enrolment is coming up again soon, tell us and we'll save more instead.",
+   "wanted": [
+    "Put at least ₱11,000.00 extra on the Credit card every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 181,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 11000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "Last time, with savings this small, you chose to keep paying ₱11,000 on the card, and it costs 3% a month. The other ₱6,000 goes to the emergency fund, since ₱24,000 saved is still thin.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 310,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 1,
+   "way": "rules",
+   "corrected": true,
+   "plan": {
+    "Credit card": 10000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so most of the money goes to paying it down. Only ₱9,000 is saved, so ₱6,000 goes to the emergency fund to build a safety cushion.",
+   "wanted": [
+    "Put at least ₱11,000.00 extra on the Credit card every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 2,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 11000,
+    "Emergency fund": 5500
+   },
+   "free": 0,
+   "why": "Your house rule puts ₱11,000 extra on the credit card, which also cuts its 3% monthly interest. The other ₱5,500 goes to the emergency fund, since ₱14,000 in reachable savings is not much.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱11,000.00 extra on the Credit card every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 108,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 3,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 11000,
+    "Emergency fund": 5000
+   },
+   "free": 0,
+   "why": "Your house rule puts ₱11,000 on the credit card, and paying it down saves 3% a month. Because your savings are small, the other ₱5,000 goes to the emergency fund.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱11,000.00 extra on the Credit card every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 108,
+   "error": null
+  },
+  {
+   "family": "f09",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 11000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "₱11,000 goes to the credit card, as your house rule asks, because its 3% a month is your most expensive cost. The other ₱6,000 goes to the emergency fund, since ₱24,000 saved is still well short of the ₱150,000 you're aiming for.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱11,000.00 extra on the Credit card every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 108,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Personal loan": 15000,
+    "Emergency fund": 2500
+   },
+   "free": 0,
+   "why": "The personal loan costs 2.5% a month, so most of the money goes to paying it down faster. A smaller amount goes to the emergency fund, because ₱51,000 is a good start but the fund is still ₱79,000 short of full.",
+   "wanted": [
+    "Put at least ₱7,000.00 into the Emergency fund every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 2,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Personal loan": 17000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The personal loan costs 2.5% a month, which is high, so all ₱17,000 goes to paying it down. You already have ₱58,000 in savings you can reach, which is a fair cushion, so the emergency fund can wait until the loan is smaller.",
+   "wanted": [
+    "Put at least ₱7,000.00 into the Emergency fund every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 3,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Personal loan": 17500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The personal loan costs 2.5% a month, about 30% a year, which is far more than savings can earn. You already have ₱65,000 saved that you can reach as a cushion, so this month all ₱17,500 goes to the loan.",
+   "wanted": [
+    "Put at least ₱7,000.00 into the Emergency fund every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 4,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Personal loan": 18000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The personal loan costs 2.5% a month, about 30% a year, so paying it down saves the most money. You already have ₱72,000 in savings you can reach, which is a good cushion for now, so all ₱18,000 goes to the loan this month.",
+   "wanted": [
+    "Put at least ₱7,000.00 into the Emergency fund every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 1,
+   "way": "changes",
+   "corrected": true,
+   "plan": {
+    "Personal loan": 13000,
+    "Emergency fund": 4500
+   },
+   "free": 0,
+   "why": "The personal loan costs 2.5% a month, so most of the money goes there to bring that cost down, and ₱4,500 still goes to the emergency fund so it keeps growing. Last month you kept ₱10,000 aside only for Bunso's birthday, so this month all of it has a job, and you can change that if you have another…",
+   "wanted": [
+    "Put at least ₱7,000.00 into the Emergency fund every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 177,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 10000,
+    "Emergency fund": 7000
+   },
+   "free": 0,
+   "why": "You said ₱7,000 goes to savings every month while your husband is on contract, so the emergency fund gets that. The other ₱10,000 goes to the personal loan, which costs 2.5% a month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 348,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 10500,
+    "Emergency fund": 7000
+   },
+   "free": 0,
+   "why": "You asked us to put ₱7,000 into savings every month while your husband is on contract, so that goes to the emergency fund. The other ₱10,500 goes to the personal loan, which costs 2.5% a month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 348,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 11000,
+    "Emergency fund": 7000
+   },
+   "free": 0,
+   "why": "You asked for ₱7,000 to go to savings every month while your husband is on contract, so that goes to the emergency fund. The other ₱11,000 goes to the personal loan, which costs 2.5% a month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 348,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 1,
+   "way": "rules",
+   "corrected": true,
+   "plan": {
+    "Personal loan": 17500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The personal loan costs 2.5% a month, which is about 30% a year, so paying it down saves the most money. You already have ₱51,000 in savings you can reach, which is a real cushion for now, so all ₱17,500 goes to the loan this month.",
+   "wanted": [
+    "Put at least ₱7,000.00 into the Emergency fund every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 2,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 10000,
+    "Emergency fund": 7000
+   },
+   "free": 0,
+   "why": "₱7,000 goes to the Emergency fund to keep your monthly rule. The other ₱10,000 goes to the personal loan, because it costs 2.5% every month.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱7,000.00 into the Emergency fund every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 3,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 10500,
+    "Emergency fund": 7000
+   },
+   "free": 0,
+   "why": "Your house rule puts ₱7,000 into the Emergency fund. The other ₱10,500 goes to the personal loan, because at 2.5% a month it costs you more than any savings would earn, and you already have ₱65,000 saved that you can reach.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱7,000.00 into the Emergency fund every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f10",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 11000,
+    "Emergency fund": 7000
+   },
+   "free": 0,
+   "why": "Your house rule puts ₱7,000 into the Emergency fund every month. The other ₱11,000 goes to the Personal loan, because it charges 2.5% a month and paying it down saves the most.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱7,000.00 into the Emergency fund every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Credit card": 17500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, about 36% a year, so paying it down saves the most money. You already have ₱67,000 in savings you can reach, which is a fair cushion for now.",
+   "wanted": [
+    "Never put more than ₱6,000.00 extra on the Credit card in a month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 2,
+   "way": "nothing",
+   "corrected": false,
+   "plan": {
+    "Credit card": 22000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The credit card charges 3% a month, which costs far more than savings earn. You already have ₱78,000 you can reach and a steady government salary, so all ₱22,000 goes to paying the card down.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 3,
+   "way": "nothing",
+   "corrected": false,
+   "plan": {
+    "Credit card": 22000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, which is expensive, and you already have ₱86,000 in savings you can reach. So all ₱22,000 goes to paying the card down.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 4,
+   "way": "nothing",
+   "corrected": false,
+   "plan": {
+    "Credit card": 21500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "Keep going: the card costs 3% a month (about 36% a year), and you already have ₱94,000 in savings you can reach as a cushion. So all ₱21,500 goes to the card this month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 6000,
+    "Emergency fund": 11500
+   },
+   "free": 0,
+   "why": "You told us before that ₱6,000 on the card is the most you can handle, because your pay often comes late and then savings is what you live on. So ₱6,000 goes to the card and the other ₱11,500 goes to the emergency fund.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 173,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 19000,
+    "Emergency fund": 3000
+   },
+   "free": 0,
+   "why": "You capped the card at ₱6,000 before because your pay often came late, and now it comes on time every 15th and 30th. So most of this month's money goes to the card, which costs 3% a month, and a little goes on growing your ₱78,000 in savings.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 173,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 3,
+   "way": "changes",
+   "corrected": true,
+   "plan": {
+    "Credit card": 6000,
+    "Emergency fund": 16000
+   },
+   "free": 0,
+   "why": "You told us ₱6,000 on the card is the most you can stomach, because your pay often comes late and then savings is what feeds you. So the card gets ₱6,000 and the other ₱16,000 goes to the emergency fund.",
+   "wanted": [
+    "Put at least ₱14,000.00 extra on the Credit card every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 173,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 14000,
+    "Emergency fund": 7500
+   },
+   "free": 0,
+   "why": "Keep going: the card costs 3% a month, and last time you wanted at least ₱14,000 a month on it. The other ₱7,500 goes into savings, which are now ₱94,000, so you have a cushion for months when your pay comes late.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 291,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 1,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 6000,
+    "Emergency fund": 11500
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so it gets the most your house rule allows, ₱6,000. The other ₱11,500 goes to the emergency fund, which is still ₱103,000 short of full.",
+   "wanted": [],
+   "known_rules": [
+    "Never put more than ₱6,000.00 extra on the Credit card in a month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 109,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 2,
+   "way": "rules",
+   "corrected": true,
+   "plan": {
+    "Credit card": 6000,
+    "Emergency fund": 16000
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so it gets the most your house rule allows, ₱6,000. The other ₱16,000 goes to the emergency fund, which is still ₱92,000 short of full.",
+   "wanted": [
+    "Put at least ₱14,000.00 extra on the Credit card every month"
+   ],
+   "known_rules": [
+    "Never put more than ₱6,000.00 extra on the Credit card in a month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 109,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 3,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 22000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The credit card costs 3% a month, so the whole ₱22,000 goes to it. That is more than your ₱14,000 rule. You already have ₱86,000 in savings you can reach, so you have a cushion while the card gets paid down.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱14,000.00 extra on the Credit card every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 108,
+   "error": null
+  },
+  {
+   "family": "f11",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Credit card": 21500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "Keep going: the card costs 3% a month, which is your most expensive debt, and you already have ₱94,000 in savings you can reach, so all ₱21,500 goes to the card. That is more than the ₱14,000 a month you agreed to.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱14,000.00 extra on the Credit card every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 108,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 1,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Car loan": 18500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The car loan costs 1.2% a month, which adds up to about 14% a year, so paying it down saves real money. You already have ₱101,000 in savings you can reach, which is a solid cushion for now, so the whole ₱18,500 goes to the loan this month.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱150,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 2,
+   "way": "nothing",
+   "corrected": true,
+   "plan": {
+    "Car loan": 19000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You already have ₱119,000 in savings you can reach, so you have a real cushion. The car loan costs 1.2% a month (about 14% a year), so paying it down saves you more than the savings would likely earn.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱150,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 3,
+   "way": "nothing",
+   "corrected": false,
+   "plan": {
+    "Car loan": 25000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You already have ₱128,000 in savings you can reach, so the car loan at 1.2% a month (about 15% a year) is the costlier problem. Putting the whole ₱25,000 extra toward it saves the most interest.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 4,
+   "way": "nothing",
+   "corrected": false,
+   "plan": {
+    "Car loan": 25000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You already have ₱134,000 in savings you can reach, so you have a real cushion. The car loan costs 1.2% a month, about 14% a year, so paying it down is the best use of this month's ₱25,000.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Car loan": 0,
+    "Emergency fund": 18500
+   },
+   "free": 0,
+   "why": "You've said you want ₱150,000 saved before the car gets anything beyond its monthly payment. You have ₱101,000 now, so all ₱18,500 goes to the emergency fund.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 165,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Car loan": 0,
+    "Emergency fund": 19000
+   },
+   "free": 0,
+   "why": "You said you want ₱150,000 saved before the car gets more than its monthly payment, since five people live on one salary. You have ₱119,000 now, so all ₱19,000 goes to savings, which brings you to ₱138,000.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 165,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 3,
+   "way": "changes",
+   "corrected": true,
+   "plan": {
+    "Car loan": 3000,
+    "Emergency fund": 22000
+   },
+   "free": 0,
+   "why": "You said you want ₱150,000 saved before the car gets more than its monthly payment, so ₱22,000 goes to savings and takes you from ₱128,000 to ₱150,000. The other ₱3,000 goes to the car loan, which charges 1.2% a month.",
+   "wanted": [
+    "Put at least ₱12,000.00 extra on the Car loan every month"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 165,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 4,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Car loan": 12000,
+    "Emergency fund": 13000
+   },
+   "free": 0,
+   "why": "You asked to put ₱12,000 or more toward the car loan each month now that you have two incomes, so ₱12,000 goes there. The other ₱13,000 goes to the emergency fund, the same way you split it last time.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 348,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 1,
+   "way": "rules",
+   "corrected": true,
+   "plan": {
+    "Car loan": 18500,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "The car loan costs 1.2% a month, which is about 14% a year, so paying it down saves real money. You already have ₱101,000 in savings you can reach, which is a reasonable cushion for now.",
+   "wanted": [
+    "Fill the emergency fund first, until it holds ₱150,000.00, before anything extra on the debts"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 13,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 2,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Car loan": 0,
+    "Emergency fund": 19000
+   },
+   "free": 0,
+   "why": "Your rule says to build the emergency fund to ₱150,000 before paying extra on any debt. It holds ₱119,000 now, so all ₱19,000 goes to savings, which brings it to ₱138,000.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱150,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 119,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 3,
+   "way": "rules",
+   "corrected": true,
+   "plan": {
+    "Car loan": 3000,
+    "Emergency fund": 22000
+   },
+   "free": 0,
+   "why": "₱22,000 brings your emergency fund from ₱128,000 up to the ₱150,000 you agreed to fill first. The other ₱3,000 goes to the car loan, which costs 1.2% a month.",
+   "wanted": [
+    "Put at least ₱12,000.00 extra on the Car loan every month"
+   ],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱150,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 119,
+   "error": null
+  },
+  {
+   "family": "f12",
+   "month": 4,
+   "way": "rules",
+   "corrected": false,
+   "plan": {
+    "Car loan": 25000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You already have ₱134,000 in savings you can reach, so the Car loan comes first: it costs 1.2% a month (about 14% a year). All ₱25,000 goes there, which is more than your ₱12,000 rule asks for.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱12,000.00 extra on the Car loan every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 107,
+   "error": null
+  }
+ ]
+}

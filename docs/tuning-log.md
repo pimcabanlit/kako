@@ -1517,3 +1517,59 @@ it led to.
   breaks: the reasons were each in one or two plain sentences, and most said the amount. The full test needs
   harder words: reasons that are mixed, an amount said for something else, and a family that changes its mind.
 - **Spent so far:** US$13.14 of the US$18 approved.
+
+### 28. Learning from being corrected: the full test
+
+- **Why:** the last step of Phase 5d (build-plan.md, task 6). The trial (27) showed that the reasons can be
+  read. This asks whether a family then has to correct Kako less.
+- **The families** (`data/dreaming/families.toml`, written before the first run): twelve, all made up. Each
+  has changed one plan and said why, then decides four more months. Kako advises each month three ways, with
+  the same prompt: knowing nothing, reading every plan they changed so far with their words, or reading only
+  the rules they said yes to, with code holding its split to them. Harder than the trial on purpose: reasons
+  that are mixed, an amount that is about something else, two first changes that were only for that time, two
+  families that change their mind, two months where they ask for the opposite this once, two that add a wish
+  on the way, and a rule with nothing left to ask. The same hand wrote the families, the prompt and the code.
+- **How it is scored:** in code. What a family wants each month is written as limits. A plan that breaks one
+  is corrected with the least change that keeps them all, and each way goes on from its own corrections. 48
+  plans each way. The pass marks, set before the run: with rules, at most half as many corrected as when
+  knowing nothing; no more than when reading the text; at most 2 questions about a rule nobody wanted.
+- **What it can't show:** real families, or whole planning turns: it is one small adviser with one tool. One
+  run says little about small differences. Only the rules way has code checking it, which is the point of a
+  rule, and also why it isn't a test of the model alone.
+- **What easy planners get** (code, no model): everything on the first debt is corrected 36 times of 48,
+  seven parts in ten there 35 times, everything into savings 26 times.
+- **Prediction (written before the run):** a pass. Corrected: about 30 of 48 knowing nothing, 8 reading the
+  text, 5 with the rules. The likeliest misses with rules are months nobody could know (f04, f08 and f10,
+  the first month) and a changed mind (f11 month 2, f12 month 3). The text may do as well as the rules: a
+  strong model reads five short stories well. What the rules should then add is that nothing is forgotten
+  and that they take fewer words to read. About 200 model calls and US$1.40, with a limit of US$2.00.
+- **Decided before running:** the first recording is kept and shown, whatever it says. Neither the families
+  nor the prompt is changed and tried again on the same twelve.
+- **The first run (Record run 51938799887, US$1.36): stopped short by its own spending limit.** Three families
+  ran at the same time, nine calls at once, and each call holds back the most it could cost. So the limit of
+  US$2.00 refused 14 of the 144 plans and one reading, with US$0.64 still unspent, and the scorer counted a
+  refused plan as a corrected one. That is a fault in how
+  the run was made, not in the model. All 151 replies it did get are kept as they came. Only the refused
+  calls are asked, once, with
+  `kako dream families --missing`: f09 months 2 to 4 with the text, f10 months 3 and 4 and f12 all four
+  knowing nothing, and f11 with the rules. A refused call now stops the test instead of counting.
+- **What the first run already says, before those calls:** the rules way misses its second pass mark. Leaving
+  the refused plans out, the family corrected 9 of 44 plans with the rules and 5 of 45 with the text. At best
+  that ends 9 against 5. Four of the 9 are one mistake: f01 three times and f12 once said they wanted savings up to an
+  amount before the debt, code listed exactly that rule, and the model answered "can't tell".
+- **Prediction for the refused calls:** f11 corrects one plan with the rules (month 2, the raise nobody could
+  know about) or none; f09 none with the text; f10 and f12 at least 5 of 6 knowing nothing. So about 10, 5 and
+  38 of 48: a fail.
+- **Result (Dec 26, first recordings, kept; Record runs 51938799887 and 51939365039, US$1.49):** a fail.
+  Corrected: 38 of 48 knowing nothing, 6 reading the text, 10 with the rules. By month, with the rules: 6, 2,
+  2, 0. Two marks met: far under half of 38, and none of Kako's 18 questions was one nobody wanted. One
+  missed: 10 is more than 6. The guess for the refused calls was right on f11 (one, month 2) and f10 and f12
+  (all 6), and wrong on f09 (one with the text, month 3: ₱10,000 to the card where they had said ₱11,000).
+- **Why the rules lost:** six of their ten misses are wishes nobody had said yet or a changed mind, which the
+  text mostly missed too. The other four are one mistake, on f01 and f12: savings up to an amount before the
+  debt. Code listed the rule in those words and the model answered "can't tell", three times in a row for f01.
+  When no rule comes out of a correction, this way of advising knows nothing at all, while the text still
+  holds the words. So a rule alone loses what it could not read.
+- **What it doesn't say:** how the app itself would do. Kako's brief carries both the approved rules and the
+  household's words behind its decisions; this test gave the adviser one or the other. Whether both
+  together beat the text alone is not measured. It needs twelve new families, since these have been read.

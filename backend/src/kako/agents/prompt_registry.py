@@ -6,7 +6,8 @@ the role that answers when a turn can compare ways to pay), `every_plan` (the sa
 waits and a turn can try every plan), `house_rules` (the same, when the household keeps one) and
 dreaming's (its
 extraction, and the habit finder and checker), with the adviser of dreaming's next-choice test
-(`next_choice`) and the reader of a plan the household changed (`change_reader`). The repo is their
+(`next_choice`), the reader of a plan the household changed (`change_reader`) and the adviser of
+the test of learning from that (`plan_adviser`). The repo is their
 record: a change to one is a reviewed PR, and a recording replays only against the text it was made
 with (`chat.ChatRequest.digest`).
 
@@ -42,6 +43,7 @@ PromptName = Literal[
     "habit_checker",
     "next_choice",
     "change_reader",
+    "plan_adviser",
 ]
 PROMPT_NAMES: Final[tuple[PromptName, ...]] = get_args(PromptName)
 PromptSource = Literal["repo"]

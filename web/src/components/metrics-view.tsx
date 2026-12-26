@@ -13,6 +13,8 @@ import { Text } from "@/components/turn";
 import { ApiError, api } from "@/lib/api";
 import {
   ARM_WORDS,
+  WAY_WORDS,
+  correctedWords,
   GROUP_WORDS,
   allowanceWords,
   effectWords,
@@ -25,7 +27,7 @@ import {
   whole,
 } from "@/lib/metrics";
 import { formatDay } from "@/lib/text";
-import type { DatapackMetrics, Metrics, SessionSide, TurnGroup } from "@/lib/types";
+import type { DatapackMetrics, FamilyWay, Metrics, SessionSide, TurnGroup } from "@/lib/types";
 import { plural } from "@/lib/working";
 
 /** What Kako measured: each turn's cost and time, the brief against Meko's whole context, the
@@ -79,6 +81,7 @@ export function MetricsView() {
           <Checks groups={m.turns} />
           <TestSets metrics={m} />
           <Habits metrics={m} />
+          <Corrected metrics={m} />
           <Learning metrics={m} />
           <MekoCalls metrics={m} />
           <Disclaimer />
@@ -480,6 +483,76 @@ function Habits({ metrics }: { metrics: Metrics }) {
         )}
       </div>
     </Section>
+  );
+}
+
+function Corrected({ metrics }: { metrics: Metrics }) {
+  const f = metrics.families;
+  const tallest = Math.max(1, ...f.ways.flatMap((w) => w.by_month));
+  return (
+    <Section
+      id="metrics-corrected"
+      title="Do families correct Kako less?"
+      note="When a family changes a plan and says why, Kako asks whether that is a rule from now on. Made-up families then decide four more months each. The score is how many of Kako's plans they still have to correct: fewer is better."
+    >
+      <div className="panel space-y-5">
+        {f.error && <Unreadable message={f.error} />}
+        {!f.error && !f.measured && <NotYet command="kako dream families --save" />}
+        {f.measured && (
+          <>
+            <p className="text-[14px] font-medium">{correctedWords(f.ways)}</p>
+            <div className="grid gap-x-6 gap-y-7 sm:grid-cols-3">
+              {f.ways.map((w) => (
+                <Months key={w.way} way={w} tallest={tallest} />
+              ))}
+            </div>
+            <p className="text-[13.5px] text-muted">
+              Each column is how many of the {f.families} families corrected that month&rsquo;s plan. Kako suggested{" "}
+              {plural(f.rules_asked ?? 0, "rule")} along the way, and asked {plural(f.wrong_asks ?? 0, "question")} nobody
+              needed.{" "}
+              {f.passed ? "Every mark set before the run was met." : "Not every mark set before the run was met."}
+            </p>
+            <Ran mode={f.mode} at={f.run_at} />
+          </>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+/** The plans corrected in each month, one way of knowing the family. All ways share one scale. */
+function Months({ way, tallest }: { way: FamilyWay; tallest: number }) {
+  const kept = way.way === "rules";
+  return (
+    <figure className="flex flex-col gap-3">
+      <figcaption className="space-y-0.5">
+        <p className="text-[14px] font-medium">{WAY_WORDS[way.way]}</p>
+        <p className="text-[12.5px] text-muted">
+          <span className="num font-semibold text-fg">{way.corrected}</span> of {way.plans} corrected. Reads about{" "}
+          {whole(way.read_tokens)} tokens on the family.
+        </p>
+      </figcaption>
+      <ol className="mt-auto flex h-32 items-stretch gap-2 border-b border-line">
+        {way.by_month.map((n, i) => (
+          <li key={i} className="flex flex-1 flex-col items-center justify-end gap-1">
+            <span className="sr-only">Month {i + 1}:</span>
+            <span className="num text-[13px] font-semibold">{n}</span>
+            <span
+              aria-hidden
+              className={`w-6 rounded-t-[4px] ${kept ? "bg-emerald" : "bg-muted/60"}`}
+              style={{ height: `${(n / tallest) * 78}%` }}
+            />
+          </li>
+        ))}
+      </ol>
+      <div className="-mt-2 flex gap-2 text-[12px] text-muted" aria-hidden>
+        {way.by_month.map((_, i) => (
+          <span key={i} className="flex-1 text-center">
+            Month {i + 1}
+          </span>
+        ))}
+      </div>
+    </figure>
   );
 }
 

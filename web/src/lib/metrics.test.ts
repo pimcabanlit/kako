@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  correctedWords,
   effectWords,
   allowanceWords,
   fill,
@@ -32,6 +33,23 @@ test("what a habit changed is said as it was measured", () => {
     "Kako recommends the same amounts both times.",
   );
   assert.match(effectWords(true, open, { recommended: "A" }), /changed what Kako recommends/);
+});
+
+test("the full test is said with its own counts, or not at all", () => {
+  const way = (name: "nothing" | "changes" | "rules", corrected: number) => ({
+    way: name,
+    plans: 48,
+    corrected,
+    corrected_pct: "0",
+    by_month: [corrected],
+    read_tokens: 0,
+  });
+  assert.equal(
+    correctedWords([way("nothing", 38), way("changes", 6), way("rules", 10)]),
+    "The families corrected 10 of 48 plans when Kako kept their rules, and 38 when it knew nothing about them. " +
+      "When it read their own words instead, they corrected 6.",
+  );
+  assert.equal(correctedWords([]), null);
 });
 
 test("a meter's fill stays between 0 and 100", () => {

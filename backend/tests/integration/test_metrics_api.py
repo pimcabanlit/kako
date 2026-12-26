@@ -366,6 +366,13 @@ async def test_the_metrics_from_stored_rows(
         "choices": (60, 60),
         "habit": (60, 60),
     }
+    families = found["families"]  # data/dreaming/families-results.json: a missed mark stays shown
+    assert (families["measured"], families["passed"]) == (True, False)
+    assert {w["way"]: (w["corrected"], w["plans"]) for w in families["ways"]} == {
+        "nothing": (38, 48),
+        "changes": (6, 48),
+        "rules": (10, 48),
+    }
     session = found["habits"]["session"]
     assert (session["measured"], session["session"], session["differs"]) == (
         True,

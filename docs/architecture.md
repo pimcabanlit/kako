@@ -1043,6 +1043,11 @@ them. Six parts, top to bottom:
      household went on to choose, beside how much each had to read.
   3. *Does it change the advice in the demo?* Session 4 replayed for the household that approved the habit
      and for one that never learned it, with what each recommends.
+- **Do families correct Kako less?** The full test of learning from being corrected
+  (`data/dreaming/families.toml`, `kako dream families`): twelve made-up families decide four more months each,
+  advised knowing nothing, reading every plan they changed and why, or keeping the rules they said yes to.
+  Columns show how many had to correct the plan in each month, all three on one scale, with the pass marks
+  met or missed.
 - **What Kako learned, measured:** the demo habit's effect in the test set (the four questions
   whose answer should cite it, scored with the preference and without it, and again leaving out the
   check that names it, question by question), dreaming's labelled set and its runs, and Context

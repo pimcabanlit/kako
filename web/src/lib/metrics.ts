@@ -1,7 +1,7 @@
 // The metrics screen's words. Every figure comes from the backend (api/metrics.py); these only
 // name and format what it sends.
 
-import type { MetricsGroup, NextArm, SessionSide } from "./types.ts";
+import type { FamilyWay, MetricsGroup, NextArm, SessionSide } from "./types.ts";
 
 export const GROUP_WORDS: Record<MetricsGroup, { label: string; note: string }> = {
   household: { label: "Household sessions", note: "the household's own turns" },
@@ -15,6 +15,23 @@ export const ARM_WORDS: Record<NextArm["arm"], string> = {
   choices: "Reading all their past choices",
   habit: "Knowing only the habit Kako found",
 };
+
+/** What Kako knew about a family when it advised (the full test of learning from being corrected). */
+export const WAY_WORDS: Record<FamilyWay["way"], string> = {
+  nothing: "Knowing nothing about the family",
+  changes: "Reading every plan they changed, and why",
+  rules: "Keeping the rules they said yes to",
+};
+
+/** What the full test says in one line: the rules, knowing nothing, and the text, better or worse. */
+export function correctedWords(ways: FamilyWay[]): string | null {
+  const rules = ways.find((w) => w.way === "rules");
+  const nothing = ways.find((w) => w.way === "nothing");
+  const text = ways.find((w) => w.way === "changes");
+  if (!rules || !nothing || !text) return null;
+  const said = `corrected ${rules.corrected} of ${rules.plans} plans when Kako kept their rules, and ${nothing.corrected} when it knew nothing about them.`;
+  return `The families ${said} When it read their own words instead, they corrected ${text.corrected}.`;
+}
 
 /** What Session 4 says about the habit's effect: on the recommendation, or only on what it weighs. */
 export function effectWords(
