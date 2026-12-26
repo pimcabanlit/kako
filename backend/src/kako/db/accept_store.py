@@ -518,8 +518,7 @@ async def accept_option(
     if ticked:
         changes.append(_Change(None, LEFTOVER, GOES_ON, rest, GOES_ON_WORDS))
     card = f"{option}: {_shown(amounts, entities)}{f'; {GOES_ON_WORDS}' if ticked else ''}"
-    # Their own version is what they typed; an option's amounts are what its card showed.
-    shown = Evidence("turn", turn, card, person_id if version is not None else None)
+    shown = Evidence("turn", turn, card)  # what the card showed: code's words, so nobody's
     made = [
         await _propose_change(conn, household_id, plan_id, option, c, on, (shown, said), now)
         for c in changes
