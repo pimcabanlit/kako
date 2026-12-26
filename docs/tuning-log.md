@@ -1597,3 +1597,12 @@ it led to.
 - **Entry 27's trial runs again on the new prompt**, only to see that nothing it read right is lost: those
   twelve have been read, so it proves nothing new. Predicted: 8 of 8 and 0 of 4 again, US$0.19.
 - **Decided before running:** the first recording is kept and shown, whatever it says.
+- **The run (Record run 51941666080, US$1.05): one call short.** The last of its 72 plans (g12, month 3, with the
+  text) was refused, because a call holds back the most it could cost and only US$0.1251 was left. The 109 replies
+  are kept as they came, and that one call is asked by itself with `--missing`. (Run 51941595426 was stopped
+  before it asked anything: a line added to the reader's prompt read as one more condition.)
+- **What it already says:** corrected, 2 of 36 with both and 2 of 35 with the text. Both ways miss the same two
+  plans (g08 month 3 and g12 month 2), wishes nobody had said yet. The reader's fix held: all four rules about savings up to an
+  amount were read right.
+- **Prediction for the refused call:** not corrected, since the family's last words ask for ₱2,000 free in every
+  plan. So 2 against 2: a tie.

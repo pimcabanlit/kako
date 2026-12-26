@@ -93,6 +93,8 @@ jobs:
                 record="dream families --missing --max-usd 1.00" ;;
               # The second test: twelve other families, the rules and the words together.
               families-2) record="dream families --set 2 --max-usd 1.30"; cap=1.30 ;;
+              families-2-missing) name=families-2; keep=yes; cap=0.20
+                record="dream families --set 2 --missing --max-usd 0.20" ;;
               test-set-specialists) first="demo run"; cap=1.60
                 record="test-set --architecture specialists" ;;
               test-set-single) first="demo run"; cap=1.50; record="test-set --architecture single" ;;
