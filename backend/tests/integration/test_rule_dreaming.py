@@ -26,9 +26,9 @@ from kako.db.metrics_read import read_dreams
 from kako.db.proposal_store import WORKED_OUT, Evidence, ProposalError, approve, propose
 from kako.dreaming.corrections import Heard
 from kako.dreaming.job import DreamReport, end_session, run_dream
-from kako.dreaming.rule_store import propose_rule
+from kako.dreaming.rule_store import BROKE_IT, doubt_rules, propose_rule
 from kako.engine.house_rules import HouseRule
-from kako.facts.proposals import fact_payload
+from kako.facts.proposals import fact_payload, retract_payload
 from kako.meko.fake import FakeMeko
 from kako.upkeep.sync import keep_up
 from tests.conftest import MakeSettings
@@ -334,6 +334,63 @@ async def test_a_new_amount_takes_the_place_of_the_rule_they_keep(
             (10_000_00, "replaced", DEC_1),
             (4_000_00, "active", date(2026, 12, 2)),
         ]
+
+        # When they say the rule no longer holds, the amount before it doesn't come back.
+        [(active,)] = await offered.rows(
+            "SELECT id FROM fact WHERE attribute = 'rule.at_least' AND status = 'active'"
+        )
+        async with migrated.begin() as conn:
+            now = datetime.now(UTC)
+            done = await propose(
+                conn,
+                household_id=offered.household,
+                kind="retract_fact",
+                payload=retract_payload(active, BROKE_IT),
+                explanation="Does it still hold?",
+                idempotency_key=f"test|retract|{active}",
+                evidence=[Evidence("decision", str(second), words, offered.people["Jun"])],
+                today=date(2026, 12, 2),
+                created_at=now,
+            )
+            await approve(conn, [done.proposal_id], person_id=offered.people["Jun"])
+            assert await validate_household(conn, offered.household) == []
+        left = await offered.rows(
+            "SELECT status, count(*) FROM fact WHERE attribute = 'rule.at_least' GROUP BY 1"
+        )
+        assert [tuple(r) for r in left] == [("retracted", 2)]
+
+
+async def test_one_question_at_a_time_about_a_rule(
+    migrated: AsyncEngine, make_settings: MakeSettings
+) -> None:
+    """A new amount closes the question whether the rule still holds, and none is asked while the
+    new amount waits: a yes to one would leave the other impossible to answer."""
+    async with _offered(migrated, make_settings) as offered:
+        await _changed(offered, "15,050", "10,000", KEEP)
+        report, _ = await _dream(offered, make_settings, _reads("r2", "from now on"))
+        assert report.changes is not None
+        [rule] = [o.proposal_id for o in report.changes.outcomes if o.proposal_id]
+        async with migrated.begin() as conn:
+            await approve(conn, [rule], person_id=offered.people["Mara"])
+        change = await _changed_again(offered, 21_050, 4_000, "₱4,000 a month is enough for it.", B)
+        fund = (await _things(offered))["Emergency fund"]
+        on = date(2026, 12, 2)
+        async with migrated.begin() as conn:
+            now = datetime.now(UTC)
+            plan = await read_changed_plan(conn, offered.household, change)
+            unclear = Heard("cant_tell")
+            [doubt] = await doubt_rules(conn, offered.household, plan, unclear, on=on, now=now)
+            assert doubt.status == "doubted"
+            less = Heard("rule", HouseRule("at_least", 4_000_00, fund), "₱4,000 a month")
+            new = await propose_rule(conn, offered.household, plan, less, "", on=on, now=now)
+            assert (new.status, new.proposal_id is None) == ("proposed", False)
+            assert await doubt_rules(conn, offered.household, plan, unclear, on=on, now=now) == []
+            assert new.proposal_id is not None
+            await approve(conn, [new.proposal_id], person_id=offered.people["Jun"])
+        states = await offered.rows(
+            "SELECT status FROM proposal WHERE id = :p", p=doubt.proposal_id
+        )
+        assert [tuple(r) for r in states] == [("expired",)]
 
 
 async def test_a_change_nobody_can_read_never_hides_a_newer_one(

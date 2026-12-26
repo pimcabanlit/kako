@@ -261,12 +261,12 @@ below; a database trigger rejects any other update, and deletes.
 | (new) | `active` | A proposal is approved, or the seed is loaded | Insert, always as `active` with no replacement or retraction |
 | `active` | `replaced` | An approved new fact for the same entity and attribute takes effect | `valid_to` = the new fact's `valid_from`; `replaced_by` = the new fact. Only an open fact (no `valid_to`) can be replaced, by one that starts later; the new fact is inserted first, in the same transaction |
 | `active` | `retracted` | The household says it was wrong, or that a habit no longer holds (`preference.habit`: a habit speaks for how the household chooses, so one its later choices go against is taken back, not replaced) | `retracted_at`, `retraction_reason` |
-| `replaced` | `active` | The fact that replaced it is retracted | `replaced_by` cleared and `valid_to` back to null, in the same transaction as the retraction: the old value was true all along |
+| `replaced` | `active` | The fact that replaced it is retracted | `replaced_by` cleared and `valid_to` back to null, in the same transaction as the retraction: the old value was true all along. A house rule (`rule.*`) that no longer holds takes the amounts it had before with it: each is opened again and retracted too, the latest first, so a stricter one never comes back by itself |
 
 A fact that has already been replaced can't be retracted: its replacement is retracted first (Pim, Nov
 17). This keeps every chain repairable without changing a fact's `replaces`, which never changes. The
 proposals that may write: `new_fact` or `preference_pattern` records a fact; `replace_fact` or
-`preference_pattern` replaces one; `retract_fact` retracts one. Each writes exactly what its payload
+`preference_pattern` replaces one; `retract_fact` retracts one (and, for a house rule, the amounts before it). Each writes exactly what its payload
 names, once (see "Proposal payloads"). Seed facts have no proposal: only the seed loader records them,
 and a seed fact never replaces another.
 
@@ -1298,7 +1298,7 @@ model writes a rule or its amount.
 | `H-5` | **What it costs.** The plan Kako proposed, walked as it is and again with the rule kept every month, through the same bad months (T-2): when each is done, the interest, and how often the savings run out (T-3) |
 | `H-6` | **Proposed.** After a session, dreaming reads each changed plan once, the oldest first and at most 5 a run (`dreaming/rule_store.py`). A rule the words ask for becomes one pending `rule.*` fact from the household's date. Its evidence is all they said about the change (`decision`) and where the amount comes from (`worked_out`, `change:<decision id>`, written by code). It takes the place of a rule of the same shape about the same thing: one still waiting expires, one in force is replaced from the day after it started at the earliest. "Only this time" and "can't tell" propose nothing |
 | `H-7` | **Checked by code, twice.** The store works the change out again on the plan's own snapshot, when the rule is proposed and when it is approved, and refuses any `rule.*` fact that doesn't name exactly one change, or that H-3 doesn't list for it. So neither a model nor a caller of the API can write a rule the household's change doesn't show |
-| `H-8` | **Doubted.** When the household changes a later plan in a way that breaks a rule it keeps, and doesn't say it was only for that time, Kako asks once whether the rule still holds (a `retract_fact` proposal with their words). A no keeps the rule |
+| `H-8` | **Doubted.** When the household changes a later plan in a way that breaks a rule it keeps, and doesn't say it was only for that time, Kako asks once whether the rule still holds (a `retract_fact` proposal with their words). A no keeps the rule; a yes ends it, with every amount it had. There is one question at a time about a rule: a new amount closes an open doubt, and nothing is doubted while a new amount waits |
 | `H-9` | **Held against advice.** An option breaks a rule when an ordinary month of its amounts does (H-2). It is shown with the rule named, and with the words of that message that set it aside, if any; those have to be in the message, word for word, and at least three of them. The split code offers instead is the one that moves the least money (H-4) (`agents/house_rules.py`; [architecture.md](architecture.md), "House rules in a session") |
 
 A household with no rule is walked exactly as before: none of its figures moves.

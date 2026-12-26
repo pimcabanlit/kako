@@ -134,6 +134,8 @@ FILE_ONLY: Final = frozenset(
     }
 )
 
+RULE_PREFIX: Final = "rule."  # every house rule's attribute starts so
+
 
 def attribute(key: str) -> Attribute:
     """The catalog entry for `key`; a KeyError names an attribute that isn't in the catalog."""
