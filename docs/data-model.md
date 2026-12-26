@@ -108,7 +108,10 @@ month and through every bad month tried, beside today's plan. No schema change, 
 added, that what a month leaves over goes on. An adult who accepts an option can say that sentence too,
 which writes `plan.leftover`, and the money screen then says when all of it is done (M-7). No schema
 change. v0.37 (Dec 23) dates every reading and every write by one clock ("One clock"), after `kako break`
-found figures dated later than the facts they were worked out from. No schema change.
+found figures dated later than the facts they were worked out from. No schema change. v0.38 (Dec 26) is
+"House rules" (H-1 to H-5; Phase 5d, task 1): four limits a household can put on every plan, as facts the
+path keeps each month, the rules a change to a plan could stand for, and what keeping one costs. No schema
+change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -305,6 +308,10 @@ same change.
 | `goal.waits_for` | goal | text | `debts`, `fund` or `debts_and_fund`: the goal is reached when every debt is paid, when the emergency fund covers the household's target in months, or both, and what comes in afterwards covers what goes out ("The path"). At most one such goal on any date (V-18). Like the two `after_goal` amounts, only a household's own file writes it so far: no agent proposes one |
 | `plan.allocation` | debt, account, goal | money | How much of the monthly surplus the household agreed to put here (extra debt payment or a contribution) |
 | `plan.leftover` | (household) | text | What happens to money a month leaves over: `next` puts it into the next open thing (the debts in payoff order, then the emergency fund, then the goals), `keep` leaves it unplanned. None means `keep`. Only the path reads it ("The path", P-3). An adult says it with the box beside "Accept this option" (T-6), or it comes from a file; no agent proposes it |
+| `rule.fund_first` | (household) | money | What the savings it can reach must hold before anything extra goes on the debts ("House rules"). None: no such rule. No agent can state one of the four; one comes from a change the household made to a plan and a person's yes |
+| `rule.keep_free` | (household) | money | At least so much a month with no job |
+| `rule.at_least` | debt, account, goal | money | At least so much a month here, on top of a debt's minimum payment |
+| `rule.at_most` | debt, account, goal | money | Never more than so much a month here, on top of a debt's minimum payment. ₱0: nothing extra |
 | `household.emergency_months_target` | (household) | int | The household's own target, such as 3 months (1 to 24) |
 | `preference.debt_vs_flexibility` | (household) | text | `speed`, `balanced` or `flexibility`. A household may state it; dreaming no longer proposes it (`preference.habit` does that with its reason) |
 | `preference.debt_strategy` | (household) | text | `avalanche` (highest rate first) or `snowball` (smallest balance first). Required once the household has two open debts; the engine reports a missing strategy instead of assuming one |
@@ -1265,6 +1272,34 @@ bad months (`tests/integration/test_compare_api.py`):
 
 The first option says nothing about ₱399,516.22 that comes in before it is done. One more sentence gives
 that money a job, and the option is done 9 months sooner for ₱21,331.43 less interest.
+
+### House rules
+
+A household changes a plan Kako proposed. Some changes are for that month; others say how it wants every
+plan to be. A house rule is the second kind, in one of four shapes that code can check, so it is kept every
+time and never only remembered. `engine/house_rules.py` holds H-1 to H-3 and the path keeps the rules
+(`engine/path.py`); `planning/house_rules.py` writes each one as a sentence. Pure, like the engine. No
+model writes a rule or its amount.
+
+| Rule | What it is |
+| --- | --- |
+| `H-1` | **Four shapes.** `fund_first`: nothing extra on the debts until the savings the household can reach hold so much. `keep_free`: at least so much a month with no job. `at_least` and `at_most`: the least and the most that one debt, account or goal gets a month, on top of a debt's minimum payment. A rule is a fact (`rule.*`), with a date, a source and what replaced it |
+| `H-2` | **Kept or broken.** One month's split keeps `fund_first` when nothing extra goes on a debt or the savings, with this month's money in them, hold the amount (never more than the emergency fund is filled to); `keep_free` when what has no job is at least the amount; the other two by what the thing gets. No rule asks for more than the month has, nor anything of a thing that is paid, full or closed. A split **breaks** a rule only when the household's rules together leave a way to keep it |
+| `H-3` | **What a change could stand for.** Every rule that Kako's split breaks, the household's own split keeps, and no split it agreed to before goes against. The amount is one in the household's words, one in its own split, or what the emergency fund is filled to; never one anybody worked out. A model reads the words and picks one of these, or says that it was only for this time, or that the words don't say (`dreaming/read_change.py`) |
+| `H-4` | **Kept every month.** The path first places a month's money as the plan says (P-1, P-3, or T-1 for a plain plan), then moves as little as the rules ask. Money for `fund_first` comes off the debts' extra, the last debt first; for `keep_free` and `at_least` off what comes last, goals before accounts before debts, after what had no job; what `at_most` turns away goes to the next open thing. When a month can't keep them all, `at_most` comes first, then `keep_free`, `fund_first`, `at_least` |
+| `H-5` | **What it costs.** The plan Kako proposed, walked as it is and again with the rule kept every month, through the same bad months (T-2): when each is done, the interest, and how often the savings run out (T-3) |
+
+A household with no rule is walked exactly as before: none of its figures moves.
+
+What "fill the savings first" would change in the plan of the family with a mother abroad, on Dec 3, 2026
+(`tests/test_house_rules.py`). Mara is home on the same day, Jan 3, 2028, each time:
+
+| Kept first | Interest | Comes up short |
+| --- | --- | --- |
+| nothing: today's plan | ₱10,250.78 | 14 of 26 |
+| ₱50,000 | ₱12,496.70 | 14 of 26 |
+| ₱60,000 | ₱13,537.51 | 10 of 26 |
+| ₱100,000 | ₱17,389.17 | 6 of 26 |
 
 ### The money screen
 

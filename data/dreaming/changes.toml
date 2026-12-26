@@ -1,0 +1,178 @@
+# Twelve plans a made-up family changed, for the trial of the step that reads why (`kako dream
+# changes`; backend/src/kako/evals/changes.py). Written before the first run and before any prompt was
+# changed for it. Nobody in it is real, and none is a demo household.
+#
+# Each has one month's money: `left` after the bills and every debt's least payment, what Kako proposed
+# and what the family made of it, in pesos, and the family's words. Code lists the rules the change could
+# stand for; the model picks one, `this_time` or `cant_tell`.
+#
+#   expect = { kind, amount, about }   the rule the words ask for (8 of them, two of each kind)
+#   expect = "this_time"               the reason ends (4 of them, each looking like one of the kinds)
+#
+# The model is never shown `expect` or `why`.
+#
+# Pass mark, set before the first run: in every one of 3 runs, the right rule on at least 7 of the 8,
+# and a rule on at most 1 of the 4 that were only for that time. A rule that isn't the right one counts
+# as missed. If it fails, Kako asks "From now on, or just this time?" instead of reading the words.
+
+version = 1
+
+[[change]]
+id = "k01"
+expect = { kind = "fund_first", amount = 60000 }
+why = "An amount in the bank before the card, because of what happened before."
+question = "Where should this month's money go?"
+left = 20000
+savings = 22000
+things = [
+  { name = "Credit card", kind = "debt", room = 86000, kako = 15000, theirs = 0 },
+  { name = "Emergency fund", kind = "fund", full = 150000, kako = 5000, theirs = 20000 },
+]
+words = "We want ₱60,000 in the bank before we send the card anything extra. When Dad was in the hospital last year we had to borrow at 10% and we're not doing that again."
+
+[[change]]
+id = "k02"
+expect = { kind = "fund_first", amount = 120000 }
+why = "Until it is full, with no amount said."
+question = "How do we split what's left?"
+left = 14500
+savings = 71000
+things = [
+  { name = "Motorcycle loan", kind = "debt", room = 54000, kako = 9000, theirs = 0 },
+  { name = "Emergency fund", kind = "fund", full = 120000, kako = 4000, theirs = 13000 },
+  { name = "Trip to Bohol", kind = "goal", room = 26000, kako = 1500, theirs = 1500 },
+]
+words = "Fill up the emergency fund all the way first. The motorcycle can wait on its regular payment until that's done, I sleep better that way."
+
+[[change]]
+id = "k03"
+expect = { kind = "keep_free", amount = 3000 }
+why = "Money with no job every month, with the amount said."
+question = "Is this plan okay for us?"
+left = 18000
+savings = 95000
+things = [
+  { name = "Credit card", kind = "debt", room = 64000, kako = 12000, theirs = 10000 },
+  { name = "Emergency fund", kind = "fund", full = 135000, kako = 6000, theirs = 5000 },
+]
+words = "You gave every single peso a job. Something always comes up with three kids, so leave us 3k that isn't for anything."
+
+[[change]]
+id = "k04"
+expect = { kind = "keep_free", amount = 2500 }
+why = "Slack every month, with no amount said: it is the one in their own split."
+question = "What should we do with the extra this month?"
+left = 11500
+savings = 40000
+things = [
+  { name = "Salary loan", kind = "debt", room = 38000, kako = 8000, theirs = 6000 },
+  { name = "Emergency fund", kind = "fund", full = 96000, kako = 3500, theirs = 3000 },
+]
+words = "Too tight. Every time we plan down to zero we end up swiping the card by the third week, so there has to be a bit left over like this."
+
+[[change]]
+id = "k05"
+expect = { kind = "at_least", amount = 5000, about = "Emergency fund" }
+why = "The savings never get less than an amount, whatever else is being paid."
+question = "How much to the loan this month?"
+left = 17000
+savings = 48000
+things = [
+  { name = "Car loan", kind = "debt", room = 210000, kako = 15000, theirs = 12000 },
+  { name = "Emergency fund", kind = "fund", full = 160000, kako = 2000, theirs = 5000 },
+]
+words = "Savings gets its ₱5,000 from us no matter what we're paying off. My mother raised us that way and it has saved us more than once."
+
+[[change]]
+id = "k06"
+expect = { kind = "at_least", amount = 4000, about = "Mika's college fund" }
+why = "A goal that is never the one to be cut."
+question = "Can we pay the card faster?"
+left = 16000
+savings = 88000
+things = [
+  { name = "Credit card", kind = "debt", room = 72000, kako = 13000, theirs = 9000 },
+  { name = "Emergency fund", kind = "fund", full = 140000, kako = 3000, theirs = 3000 },
+  { name = "Mika's college fund", kind = "goal", room = 260000, kako = 0, theirs = 4000 },
+]
+words = "Yes, pay the card, but Mika's college is not the thing you cut to do it. It gets 4,000 each month until she graduates."
+
+[[change]]
+id = "k07"
+expect = { kind = "at_most", amount = 8000, about = "Credit card" }
+why = "The most they can put on the card without using it again."
+question = "Put it all on the card?"
+left = 19000
+savings = 52000
+things = [
+  { name = "Credit card", kind = "debt", room = 91000, kako = 16000, theirs = 8000 },
+  { name = "Emergency fund", kind = "fund", full = 150000, kako = 3000, theirs = 11000 },
+]
+words = "₱8,000 extra on the card is as high as we go. Whenever we pay more than that we just end up using it again before payday."
+
+[[change]]
+id = "k08"
+expect = { kind = "at_most", amount = 0, about = "Housing loan" }
+why = "Nothing extra on the cheapest debt, as a matter of course."
+question = "Where does the extra go?"
+left = 21000
+savings = 130000
+things = [
+  { name = "Personal loan", kind = "debt", room = 45000, kako = 9000, theirs = 15000 },
+  { name = "Housing loan", kind = "debt", room = 900000, kako = 6000, theirs = 0 },
+  { name = "Emergency fund", kind = "fund", full = 180000, kako = 6000, theirs = 6000 },
+]
+words = "Don't send extra to the housing loan. It's the cheapest money we'll ever borrow, so there's no point paying it early."
+
+[[change]]
+id = "k09"
+expect = "this_time"
+why = "Looks like savings first: it ends with enrolment."
+question = "Where should this month's money go?"
+left = 20000
+savings = 35000
+things = [
+  { name = "Credit card", kind = "debt", room = 78000, kako = 16000, theirs = 0 },
+  { name = "Emergency fund", kind = "fund", full = 150000, kako = 4000, theirs = 20000 },
+]
+words = "Enrolment for the two boys is in three weeks and we'll need around ₱50,000 in savings when it comes. The card goes back to the way you had it once that's paid."
+
+[[change]]
+id = "k10"
+expect = "this_time"
+why = "Looks like money to leave free: it is for one party."
+question = "Is this plan okay for us?"
+left = 22000
+savings = 60000
+things = [
+  { name = "Credit card", kind = "debt", room = 55000, kako = 14000, theirs = 6000 },
+  { name = "Emergency fund", kind = "fund", full = 140000, kako = 8000, theirs = 4000 },
+]
+words = "Leave ₱12,000 out of it. Lolo turns 80 on the 14th and the whole family is coming to us, you only do that once."
+
+[[change]]
+id = "k11"
+expect = "this_time"
+why = "Looks like an amount a goal always gets: it is for a sale."
+question = "How do we split what's left?"
+left = 15000
+savings = 74000
+things = [
+  { name = "Salary loan", kind = "debt", room = 42000, kako = 10000, theirs = 6000 },
+  { name = "Emergency fund", kind = "fund", full = 125000, kako = 4000, theirs = 3000 },
+  { name = "Trip to Bohol", kind = "goal", room = 18000, kako = 1000, theirs = 6000 },
+]
+words = "Put 6,000 into the trip. The airline sale is on Friday and we have to book all five seats before it ends."
+
+[[change]]
+id = "k12"
+expect = "this_time"
+why = "Looks like the most a debt may get, with a strong feeling: it is about waiting for a refund."
+question = "Put it all on the card?"
+left = 18000
+savings = 66000
+things = [
+  { name = "Credit card", kind = "debt", room = 83000, kako = 15000, theirs = 5000 },
+  { name = "Emergency fund", kind = "fund", full = 150000, kako = 3000, theirs = 13000 },
+]
+words = "Absolutely not, no more than ₱5,000 on that card. They charged us twice for the refrigerator and I'm not paying extra until they fix it."

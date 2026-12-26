@@ -1488,3 +1488,32 @@ it led to.
   - The Meko side cost less, but the three sides ran one after the other and share a cached prompt, so this
     says nothing about price.
 - **Spent on the plan so far:** US$12.95 of the US$15 approved.
+
+### 27. Reading why a family changed a plan: the trial (Dec 26, 2026)
+
+- **Why:** the first step of learning from being corrected (build-plan.md, Phase 5d, task 2). A family
+  changes Kako's plan and says why. Code lists the rules that change could stand for; the model reads the
+  words and picks one, or says that it was only for this time, or that the words don't say. If it can't do
+  that, Kako asks "From now on, or just this time?" instead.
+- **The changes** (`data/dreaming/changes.toml`, written before the first run): twelve, all made up. Eight ask
+  for a rule, two of each kind; in two of them no amount is said. Four were only for that time, and each
+  looks like one of the kinds. The prompt (`prompts/change_reader.md`) was written before any run, and the
+  same hand wrote both.
+- **How it is scored:** in code, against the rule written down with each change. Another rule, `cant_tell` and
+  no answer all count as missed. Pass: in each of 3 runs, at least 7 of the 8 right and a rule on at most 1
+  of the 4.
+- **What it can't show:** how real families write. Twelve is few: it says whether to build on this, not how
+  often it will be right. The full test comes later, with other families.
+- **Prediction (written before the run):** a pass, with 8 of 8 in at least two runs. The likeliest miss is
+  k04, where "like this" is all that points to the amount. The likeliest false rule is k12, whose words are
+  strong ("absolutely not, no more than ₱5,000") and whose reason, a double charge, ends. 36 model calls,
+  about US$0.45, with a limit of US$0.80.
+- **Decided before running:** the first recording is kept and shown, whatever it says. The prompt isn't
+  changed and tried again on the same twelve.
+- **Result (Dec 26, first recording, kept):** a pass. 8 of 8 and 0 of 4 in each of the 3 runs; k04 and k12 were
+  read right every time. 36 model calls, 52,113 tokens in and 4,635 out, **US$0.1868**: less than half of
+  what was predicted, because the answers are short.
+- **What it says and doesn't:** the step is worth building on. With no miss, the trial can't say where it
+  breaks: the reasons were each in one or two plain sentences, and most said the amount. The full test needs
+  harder words: reasons that are mixed, an amount said for something else, and a family that changes its mind.
+- **Spent so far:** US$13.14 of the US$18 approved.

@@ -29,7 +29,7 @@ from kako.demo.memory import in_memory, same_ids
 from kako.engine import compute
 from kako.engine.inputs import Override
 from kako.engine.tried import Offer, Trial, Tried, try_options
-from kako.evals import habits, lesson_test, months, next_choices
+from kako.evals import changes, habits, lesson_test, months, next_choices
 from kako.evals.preference import read_preference_effect
 from kako.evals.results import (
     DREAMING_RESULTS,
@@ -349,6 +349,32 @@ def _habits() -> Measure:
     )  # fmt: skip
 
 
+def _changes() -> Measure:
+    base = Measure(
+        "changes",
+        "Can it tell why a family changed its plan: a rule from now on, or only this time?",
+        "Made-up plans a family changed, with the family's words.",
+        NOT_RUN,
+        source="data/dreaming/changes-results.json",
+    )
+    raw = load_json(changes.RESULTS)
+    if raw is None:
+        return base
+    right, rules, false, once = (
+        sum(r[k] for r in raw["runs"]) for k in ("right", "rules", "false", "once")
+    )
+    return _with(
+        base, f"{_of(right, rules, 'rules read right')}, {false} of {once} one-time changes "
+        "read as a rule", (),
+        tuple(f"{r['id']}, run {r['run']}" for r in raw["results"] if not r["right"]),
+        _when(when_of(raw, "at", "changes-results.json")),
+        how=f"{rules // len(raw['runs'])} made-up changes that ask for a rule and "
+        f"{once // len(raw['runs'])} only for that time, {len(raw['runs'])} runs each. Code lists "
+        "the rules; the model picks one by the family's words. A first trial, on few and short "
+        "examples: a full score says it is worth building on, not how often it will be right.",
+    )  # fmt: skip
+
+
 def _next_choices() -> Measure:
     base = Measure(
         "next-choices",
@@ -643,7 +669,8 @@ def _with(
 
 
 ROWS: Final[tuple[Callable[[], Measure], ...]] = (
-    _figures, _sessions, _open, _numbers, _lessons, _habits, _next_choices, _habit_effect,
+    _figures, _sessions, _open, _numbers, _lessons, _habits, _changes, _next_choices,
+    _habit_effect,
     _habit_choice, _dreaming, _months, _plans, _break,
 )  # fmt: skip
 

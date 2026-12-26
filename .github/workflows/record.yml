@@ -13,7 +13,7 @@ name: Record
 
 on:
   push:
-    branches: [claude/project-thread-vyw8c8]
+    branches: [claude/project-thread-5u9g2k]
     paths: [.github/record.txt]
 
 permissions:
@@ -86,6 +86,7 @@ jobs:
               session-[1-4]|learning) cap=0.59; record="demo record $name" ;;
               session-4-without-habit) record="demo record session-4 --without-learning" ;;
               next-choices) record="dream next --max-usd 1.50"; cap=1.50 ;;
+              changes) record="dream changes --max-usd 0.80"; cap=0.80 ;;
               test-set-specialists) first="demo run"; cap=1.60
                 record="test-set --architecture specialists" ;;
               test-set-single) first="demo run"; cap=1.50; record="test-set --architecture single" ;;

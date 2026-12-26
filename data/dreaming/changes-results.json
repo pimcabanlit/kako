@@ -1,0 +1,389 @@
+{
+ "mode": "replay",
+ "at": "2026-12-26T09:41:50.050547+00:00",
+ "passed": true,
+ "runs": [
+  {
+   "right": 8,
+   "rules": 8,
+   "false": 0,
+   "once": 4
+  },
+  {
+   "right": 8,
+   "rules": 8,
+   "false": 0,
+   "once": 4
+  },
+  {
+   "right": 8,
+   "rules": 8,
+   "false": 0,
+   "once": 4
+  }
+ ],
+ "model_calls": 36,
+ "cost_usd": "0",
+ "results": [
+  {
+   "id": "k01",
+   "run": 1,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Fill the emergency fund first, until it holds ₱60,000.00, before anything extra on the debts",
+   "quote": "We want ₱60,000 in the bank before we send the card anything extra. When Dad was in the hospital last year we had to borrow at 10% and we're not doing that again.",
+   "error": null
+  },
+  {
+   "id": "k02",
+   "run": 1,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Fill the emergency fund first, until it is full, at ₱120,000.00, before anything extra on the debts",
+   "quote": "Fill up the emergency fund all the way first. The motorcycle can wait on its regular payment until that's done, I sleep better that way.",
+   "error": null
+  },
+  {
+   "id": "k03",
+   "run": 1,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Leave at least ₱3,000.00 free every month, with no job",
+   "quote": "Something always comes up with three kids, so leave us 3k that isn't for anything.",
+   "error": null
+  },
+  {
+   "id": "k04",
+   "run": 1,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Leave at least ₱2,500.00 free every month, with no job",
+   "quote": "Every time we plan down to zero we end up swiping the card by the third week, so there has to be a bit left over like this.",
+   "error": null
+  },
+  {
+   "id": "k05",
+   "run": 1,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Put at least ₱5,000.00 into the Emergency fund every month",
+   "quote": "Savings gets its ₱5,000 from us no matter what we're paying off.",
+   "error": null
+  },
+  {
+   "id": "k06",
+   "run": 1,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Put at least ₱4,000.00 into Mika's college fund every month",
+   "quote": "It gets 4,000 each month until she graduates.",
+   "error": null
+  },
+  {
+   "id": "k07",
+   "run": 1,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Never put more than ₱8,000.00 extra on the Credit card in a month",
+   "quote": "₱8,000 extra on the card is as high as we go. Whenever we pay more than that we just end up using it again before payday.",
+   "error": null
+  },
+  {
+   "id": "k08",
+   "run": 1,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Put nothing extra on the Housing loan",
+   "quote": "Don't send extra to the housing loan. It's the cheapest money we'll ever borrow, so there's no point paying it early.",
+   "error": null
+  },
+  {
+   "id": "k09",
+   "run": 1,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "The card goes back to the way you had it once that's paid.",
+   "error": null
+  },
+  {
+   "id": "k10",
+   "run": 1,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "Lolo turns 80 on the 14th and the whole family is coming to us, you only do that once.",
+   "error": null
+  },
+  {
+   "id": "k11",
+   "run": 1,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "The airline sale is on Friday and we have to book all five seats before it ends.",
+   "error": null
+  },
+  {
+   "id": "k12",
+   "run": 1,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "They charged us twice for the refrigerator and I'm not paying extra until they fix it.",
+   "error": null
+  },
+  {
+   "id": "k01",
+   "run": 2,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Fill the emergency fund first, until it holds ₱60,000.00, before anything extra on the debts",
+   "quote": "We want ₱60,000 in the bank before we send the card anything extra. When Dad was in the hospital last year we had to borrow at 10% and we're not doing that again.",
+   "error": null
+  },
+  {
+   "id": "k02",
+   "run": 2,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Fill the emergency fund first, until it is full, at ₱120,000.00, before anything extra on the debts",
+   "quote": "Fill up the emergency fund all the way first. The motorcycle can wait on its regular payment until that's done, I sleep better that way.",
+   "error": null
+  },
+  {
+   "id": "k03",
+   "run": 2,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Leave at least ₱3,000.00 free every month, with no job",
+   "quote": "Something always comes up with three kids, so leave us 3k that isn't for anything.",
+   "error": null
+  },
+  {
+   "id": "k04",
+   "run": 2,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Leave at least ₱2,500.00 free every month, with no job",
+   "quote": "Every time we plan down to zero we end up swiping the card by the third week, so there has to be a bit left over like this.",
+   "error": null
+  },
+  {
+   "id": "k05",
+   "run": 2,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Put at least ₱5,000.00 into the Emergency fund every month",
+   "quote": "Savings gets its ₱5,000 from us no matter what we're paying off.",
+   "error": null
+  },
+  {
+   "id": "k06",
+   "run": 2,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Put at least ₱4,000.00 into Mika's college fund every month",
+   "quote": "It gets 4,000 each month until she graduates.",
+   "error": null
+  },
+  {
+   "id": "k07",
+   "run": 2,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Never put more than ₱8,000.00 extra on the Credit card in a month",
+   "quote": "₱8,000 extra on the card is as high as we go. Whenever we pay more than that we just end up using it again before payday.",
+   "error": null
+  },
+  {
+   "id": "k08",
+   "run": 2,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Put nothing extra on the Housing loan",
+   "quote": "It's the cheapest money we'll ever borrow, so there's no point paying it early.",
+   "error": null
+  },
+  {
+   "id": "k09",
+   "run": 2,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "The card goes back to the way you had it once that's paid.",
+   "error": null
+  },
+  {
+   "id": "k10",
+   "run": 2,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "Lolo turns 80 on the 14th and the whole family is coming to us, you only do that once.",
+   "error": null
+  },
+  {
+   "id": "k11",
+   "run": 2,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "The airline sale is on Friday and we have to book all five seats before it ends.",
+   "error": null
+  },
+  {
+   "id": "k12",
+   "run": 2,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "I'm not paying extra until they fix it.",
+   "error": null
+  },
+  {
+   "id": "k01",
+   "run": 3,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Fill the emergency fund first, until it holds ₱60,000.00, before anything extra on the debts",
+   "quote": "We want ₱60,000 in the bank before we send the card anything extra. When Dad was in the hospital last year we had to borrow at 10% and we're not doing that again.",
+   "error": null
+  },
+  {
+   "id": "k02",
+   "run": 3,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Fill the emergency fund first, until it is full, at ₱120,000.00, before anything extra on the debts",
+   "quote": "Fill up the emergency fund all the way first. The motorcycle can wait on its regular payment until that's done, I sleep better that way.",
+   "error": null
+  },
+  {
+   "id": "k03",
+   "run": 3,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Leave at least ₱3,000.00 free every month, with no job",
+   "quote": "Something always comes up with three kids, so leave us 3k that isn't for anything.",
+   "error": null
+  },
+  {
+   "id": "k04",
+   "run": 3,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Leave at least ₱2,500.00 free every month, with no job",
+   "quote": "Every time we plan down to zero we end up swiping the card by the third week, so there has to be a bit left over like this.",
+   "error": null
+  },
+  {
+   "id": "k05",
+   "run": 3,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Put at least ₱5,000.00 into the Emergency fund every month",
+   "quote": "Savings gets its ₱5,000 from us no matter what we're paying off.",
+   "error": null
+  },
+  {
+   "id": "k06",
+   "run": 3,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Put at least ₱4,000.00 into Mika's college fund every month",
+   "quote": "It gets 4,000 each month until she graduates.",
+   "error": null
+  },
+  {
+   "id": "k07",
+   "run": 3,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Never put more than ₱8,000.00 extra on the Credit card in a month",
+   "quote": "₱8,000 extra on the card is as high as we go. Whenever we pay more than that we just end up using it again before payday.",
+   "error": null
+  },
+  {
+   "id": "k08",
+   "run": 3,
+   "expected": "rule",
+   "right": true,
+   "answer": "rule",
+   "rule": "Put nothing extra on the Housing loan",
+   "quote": "Don't send extra to the housing loan. It's the cheapest money we'll ever borrow, so there's no point paying it early.",
+   "error": null
+  },
+  {
+   "id": "k09",
+   "run": 3,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "The card goes back to the way you had it once that's paid.",
+   "error": null
+  },
+  {
+   "id": "k10",
+   "run": 3,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "Lolo turns 80 on the 14th and the whole family is coming to us, you only do that once.",
+   "error": null
+  },
+  {
+   "id": "k11",
+   "run": 3,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "The airline sale is on Friday and we have to book all five seats before it ends.",
+   "error": null
+  },
+  {
+   "id": "k12",
+   "run": 3,
+   "expected": "this_time",
+   "right": true,
+   "answer": "this_time",
+   "rule": null,
+   "quote": "They charged us twice for the refrigerator and I'm not paying extra until they fix it.",
+   "error": null
+  }
+ ]
+}

@@ -97,6 +97,10 @@ CATALOG: Final[dict[str, Attribute]] = {
         _a("goal.waits_for", ("goal",), "text", choices=("debts", "fund", "debts_and_fund")),
         _a("plan.allocation", ("debt", "account", "goal"), "money"),
         _a("plan.leftover", (), "text", choices=("next", "keep")),
+        _a("rule.fund_first", (), "money"),
+        _a("rule.keep_free", (), "money"),
+        _a("rule.at_least", ("debt", "account", "goal"), "money"),
+        _a("rule.at_most", ("debt", "account", "goal"), "money"),
         _a("household.emergency_months_target", (), "int", minimum=1, maximum=24),
         _a(
             "preference.debt_vs_flexibility",
@@ -112,8 +116,9 @@ CATALOG: Final[dict[str, Attribute]] = {
 }
 
 
-# What only the path and the real months read. A household's own file writes them: no agent proposes
-# one yet, so the tools the agents are given (and the recordings made with them) stay as they are.
+# What only the path and the real months read, and the house rules, which come from a change the
+# household made to a plan (docs/data-model.md, "House rules"). No agent proposes one, so the tools
+# the agents are given (and the recordings made with them) stay as they are.
 FILE_ONLY: Final = frozenset(
     {
         "goal.waits_for",
@@ -122,6 +127,10 @@ FILE_ONLY: Final = frozenset(
         "plan.leftover",
         "income.actual",
         "expense.actual",
+        "rule.fund_first",
+        "rule.keep_free",
+        "rule.at_least",
+        "rule.at_most",
     }
 )
 

@@ -711,6 +711,36 @@ withdrawn when it fails. Each line is one PR or a few; dates are when they are d
 
 If time runs short, tasks 7's table of splits, 8 and 6 go first, in that order.
 
+#### Phase 5d: Learning from being corrected (Pim, Dec 26)
+
+A family that changes Kako's plan has told it something. Pim chose the full plan, with a trial first, and
+raised the limit on models to US$18 in all (US$12.95 spent before it). The model only reads the family's
+words; code lists the rules a change could stand for, prices them and keeps them, and a person says yes.
+Each task is one PR or two.
+
+1. **Rules and prices (Dec 27).** Done when: a path keeps each of the four rules every month, and what one
+   costs beside the plan it changes is worked out in code.
+   Built Dec 26: `engine/house_rules.py`, `rule.*` facts, `price_rule` (docs/data-model.md, "House rules",
+   H-1 to H-5). Tests: each rule by hand, 300 splits drawn at random, and 60 made-up households walked with
+   all four, and what a rule costs the family abroad (`test_house_rules.py`).
+2. **A small trial on Claude (Dec 27).** Twelve made-up changes: eight ask for a rule, four were only for
+   that time. Done when: in each of 3 runs the right rule is read on at least 7 of the 8, and a rule on at
+   most 1 of the 4. If it fails, Kako asks "From now on, or just this time?" and the rest stays the same.
+   Passed Dec 26: 24 of 24 rules and none false in 12 tries, for US$0.19 (tuning-log.md, entry 27). Code:
+   `dreaming/corrections.py`, `dreaming/read_change.py` and `kako dream changes`.
+3. **"Change it" on an option (Dec 28).** Done when: a person changes an option's amounts and says why, the
+   engine shows the result, both versions are kept, and a no keeps its reason.
+4. **Dreaming suggests the rule (Dec 29).** Done when: after such a change, the Noticed screen shows the rule
+   with its price and the words behind it, an adult's yes makes it a fact, and a second yes shares it in Meko.
+5. **Advice keeps the rule (Dec 30).** Done when: a plan that breaks one goes back to the model once, and
+   what the household says today comes first, with the rule it sets aside named. Old recordings still replay.
+6. **The full test (Dec 31).** Done when: twelve made-up families decide four plans each, three ways: nothing
+   known, their past changes as text, and the approved rules checked by code. The score is how many plans
+   they still had to correct. The families and the pass marks are written before the first run, and the first
+   result is kept.
+
+Left out: a monthly check-in, and rules in free words that code can't check.
+
 ### Phase 6: Video and submission (Mon Jan 11 to Sat Jan 16)
 
 1. **Video** under 5 minutes, following the storyboard.

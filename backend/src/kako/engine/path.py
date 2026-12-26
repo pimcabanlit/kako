@@ -30,6 +30,7 @@ from kako.engine.arith import interest
 from kako.engine.dates import HORIZON_MONTHS, add_months
 from kako.engine.debts import Debt, Strategy, strategy_order
 from kako.engine.figures import Flag
+from kako.engine.house_rules import ABOUT_ONE, ATTRIBUTES, HouseRule, Split, hold
 from kako.engine.inputs import EngineInputError, Inputs, Override
 from kako.engine.trace import Trace
 from kako.facts.model import EntityRow
@@ -165,7 +166,7 @@ class _Terms:
 
 
 @dataclass
-class _Flows:
+class Flows:
     """What one stretch of days says comes in, goes out and is planned: read once, used by every
     month that starts in it."""
 
@@ -189,6 +190,7 @@ class _Flows:
     goals: list[EntityRow]  # by priority, then name
     sweeps: bool  # what is left at a month's end goes to the next open thing (`plan.leftover`)
     targets: dict[uuid.UUID, int]
+    house: tuple[HouseRule, ...]  # the rules the household put on every plan (H-4)
 
 
 @dataclass(frozen=True)
@@ -196,7 +198,7 @@ class Step:
     """One month as it was walked."""
 
     number: int
-    flows: _Flows
+    flows: Flows
     income: int
     thirteenth: int
     expenses: int
@@ -245,7 +247,7 @@ class Walk:
         for e in self.entities:
             edges |= {d for d in (e.opened_on, e.closed_on) if d is not None}
         self.edges = sorted(d for d in edges if d > snapshot.on)
-        self.flows_at: dict[int, _Flows] = {}
+        self.flows_at: dict[int, Flows] = {}
         self.goal = waiting_goal(Inputs(snapshot, self.entities, self.overrides))
         self.waits_for = ""
         self.after: int | None = (
@@ -300,7 +302,7 @@ class Walk:
 
     # --- Reading a stretch of days -------------------------------------------------------------
 
-    def flows(self, on: date) -> _Flows:
+    def flows(self, on: date) -> Flows:
         stretch = sum(1 for d in self.edges if d <= on)
         if stretch not in self.flows_at:
             first = self.snapshot.on if stretch == 0 else self.edges[stretch - 1]
@@ -319,7 +321,7 @@ class Walk:
             return 0
         raise _missing(entity, attribute)
 
-    def _read(self, inputs: Inputs) -> _Flows:
+    def _read(self, inputs: Inputs) -> Flows:
         t = Trace(inputs)
         income = thirteenth = income_after = 0
         pays: dict[uuid.UUID, tuple[int, int]] = {}
@@ -395,7 +397,7 @@ class Walk:
             targets[g.id] = target or 0  # a goal that waits may need nothing of its own
             place = t.count(g.id, "goal.priority")
             ranked.append((HORIZON_MONTHS if place is None else place, g.name, str(g.id), g))
-        return _Flows(
+        return Flows(
             inputs=inputs,
             trace=t,
             income=income,
@@ -416,9 +418,10 @@ class Walk:
             goals=[g for *_, g in sorted(ranked, key=lambda r: r[:3])],
             sweeps=t.text(None, LEFTOVER) == GOES_ON,
             targets=targets,
+            house=_house_rules(t, [*debts, *into]),
         )
 
-    def admit(self, f: _Flows) -> None:
+    def admit(self, f: Flows) -> None:
         """What the path meets for the first time joins with its balance then."""
         for debt_id in f.order:
             if debt_id not in self.owed:
@@ -439,7 +442,7 @@ class Walk:
 
     # --- One month -------------------------------------------------------------------------------
 
-    def fund_target(self, f: _Flows) -> int | None:
+    def fund_target(self, f: Flows) -> int | None:
         """What the emergency fund is filled to (F-SAV-2). While a goal waits for it, no less than
         what the months after the goal will need."""
         if f.fund_months is None:
@@ -481,6 +484,8 @@ class Walk:
             left = self._by_plan(f, ahead, put, left)
         else:
             left = self._by_rule(f, self.rule, ahead, put, left)
+        if f.house:
+            left = self._held_to(f, ahead, put, left)
         self.paid_off |= {d for d in open_debts if self.owed[d] == 0}
 
         return Step(number, f, income, thirteenth, expenses, charged, paid, put, from_savings, left)
@@ -513,7 +518,7 @@ class Walk:
         )
 
     def _by_plan(
-        self, f: _Flows, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int
+        self, f: Flows, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int
     ) -> int:
         """What is left goes where the household's plan puts it (P-1 and P-3), and the rest of it
         is unplanned."""
@@ -559,7 +564,7 @@ class Walk:
         return left
 
     def _by_rule(
-        self, f: _Flows, rule: Rule, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int
+        self, f: Flows, rule: Rule, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int
     ) -> int:
         """What is left goes where the rule says (T-1), and nothing stays unplanned while something
         is still open. A debt paid off passes nothing on by name: its payment is part of what is
@@ -569,6 +574,42 @@ class Walk:
         over = self._more_on_debts(ahead, put, on_debts)
         over = self._more_saved(f, put, left - on_debts + over)
         return self._more_on_debts(ahead, put, over)
+
+    def _held_to(
+        self, f: Flows, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int
+    ) -> int:
+        """The month as the plan has it, moved as little as the household's own rules ask (H-4)."""
+        target = self.fund_target(f)
+        into_savings = sum(put.get(a, 0) for a in f.liquid)
+        room: dict[uuid.UUID, int | None] = {d: self.owed[d] + put.get(d, 0) for d in ahead}
+        for a in f.accounts:
+            is_fund = f.fund is not None and a.id == f.fund.id
+            full = is_fund and target is not None
+            room[a.id] = max((target or 0) - self.pool + into_savings, 0) if full else None
+        for g in f.goals:
+            room[g.id] = max(f.targets[g.id] - self.saved[g.id] + put.get(g.id, 0), 0)
+        fund = f.fund.id if f.fund is not None and f.fund.id in f.liquid else None
+        month = Split(
+            left=left + sum(put.values()),
+            put=put,
+            room=room,
+            debts=frozenset(ahead),
+            fund=fund,
+            savings=self.pool - into_savings,
+            reachable=f.liquid,
+        )
+        held = hold(f.house, month)
+        for e, amount in held.put.items():
+            more = amount - put.get(e, 0)
+            if e in self.owed:
+                self.owed[e] -= more
+            elif e in self.held:
+                self.held[e] += more
+                self.pool += more if e in f.liquid else 0
+            else:
+                self.saved[e] += more
+            put[e] = amount
+        return held.free
 
     def _more_on_debts(self, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int) -> int:
         """Put what is left on the open debts, one after the other; what they don't need is back."""
@@ -580,7 +621,7 @@ class Walk:
         return left
 
     def _more_in_fund(
-        self, f: _Flows, put: dict[uuid.UUID, int], left: int, up_to: int | None = None
+        self, f: Flows, put: dict[uuid.UUID, int], left: int, up_to: int | None = None
     ) -> int:
         """Fill the emergency fund to its target, or to `up_to` when that is less."""
         target = self.fund_target(f)
@@ -592,7 +633,7 @@ class Walk:
         put[f.fund.id] = put.get(f.fund.id, 0) + more
         return left - more
 
-    def _more_saved(self, f: _Flows, put: dict[uuid.UUID, int], left: int) -> int:
+    def _more_saved(self, f: Flows, put: dict[uuid.UUID, int], left: int) -> int:
         """Put what is left into the emergency fund, then the goals. What nothing needs is back."""
         left = self._more_in_fund(f, put, left)
         for g in f.goals:
@@ -602,7 +643,7 @@ class Walk:
             left -= more
         return left
 
-    def _draw(self, f: _Flows, amount: int) -> None:
+    def _draw(self, f: Flows, amount: int) -> None:
         """Take what a month is short of out of the savings the household can reach: the emergency
         fund first, then the others by name."""
         self.pool -= amount
@@ -645,7 +686,7 @@ class Walk:
 
     # --- The months in a row ---------------------------------------------------------------------
 
-    def first_day(self) -> tuple[_Flows, int | None]:
+    def first_day(self) -> tuple[Flows, int | None]:
         """The household on the as-of date, and what its emergency fund is filled to."""
         f = self.flows(self.snapshot.on)
         if self.goal is not None:
@@ -693,6 +734,19 @@ class Walk:
             return True
         self.all_done = self.goal is None and self._settled(on) and self.nothing_left(on)
         return self.all_done
+
+
+def _house_rules(t: Trace, things: Iterable[uuid.UUID]) -> tuple[HouseRule, ...]:
+    """The rules that hold on a day. Each is a fact like any other, read and cited as one."""
+    found: list[HouseRule] = []
+    things = tuple(things)
+    for kind, attribute in ATTRIBUTES.items():
+        about: tuple[uuid.UUID | None, ...] = things if kind in ABOUT_ONE else (None,)
+        for entity_id in about:
+            amount = t.money(entity_id, attribute)
+            if amount is not None and (amount > 0 or kind == "at_most"):
+                found.append(HouseRule(kind, amount, entity_id))
+    return tuple(found)
 
 
 def _known(value: int | None, entity: EntityRow, attribute: str) -> int:

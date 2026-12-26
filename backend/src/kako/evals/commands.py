@@ -1,6 +1,6 @@
-"""The commands of the test sets that need no household in Postgres: `kako lesson-test`, which
-replays its recording and calls the models only when asked to record, and `kako results`, the one
-table of everything measured."""
+"""The commands of the test sets that need no household in Postgres: `kako lesson-test` and `kako
+dream changes`, which replay their recordings and call the models only when asked to record, and
+`kako results`, the one table of everything measured."""
 
 from __future__ import annotations
 
@@ -213,3 +213,76 @@ async def _lesson_test(only: str | None, *, max_usd: Decimal | None, save: bool)
         )
         print(f"Saved {RESULTS}")
     return 1 if failed else 0
+
+
+async def dream_changes(only: str | None, *, runs: int, max_usd: Decimal | None, save: bool) -> int:
+    from dataclasses import replace
+
+    from kako.agents.chat import ModelError
+    from kako.agents.model_manager import ModelManager, chat_backend
+    from kako.agents.spend import MemoryLlmLog
+    from kako.db.engine import make_engine
+    from kako.db.llm_log import DbLlmLog
+    from kako.evals.changes import (
+        RESULTS,
+        ChangeResult,
+        ChangeSetError,
+        read_change_set,
+        render_changes,
+        run_changes,
+    )
+
+    settings = settings_for_set("changes.json", max_usd)
+    if settings is None:
+        return 1
+    if save and only:
+        print("--save writes every change: leave out --only.", file=sys.stderr)
+        return 1
+    try:
+        cases = read_change_set()
+    except ChangeSetError as exc:
+        print(f"The changes can't be read: {exc}", file=sys.stderr)
+        return 1
+    if only:
+        wanted = {c.strip() for c in only.split(",") if c.strip()}
+        unknown = wanted - {c.id for c in cases}
+        if unknown:
+            print(f"No such changes: {', '.join(sorted(unknown))}", file=sys.stderr)
+            return 1
+        cases = tuple(c for c in cases if c.id in wanted)
+    try:
+        backend = chat_backend(settings)
+    except ModelError as exc:
+        print(f"No model to ask: {exc}", file=sys.stderr)
+        return 1
+
+    def progress(r: ChangeResult) -> None:
+        print(
+            f"{r.case.id} run {r.run}: {'ok' if r.right else 'MISS'}", file=sys.stderr, flush=True
+        )
+
+    started = datetime.now(UTC)
+    mode = settings.model_mode
+    url = settings.database_url if mode == "record" else None
+    engine = make_engine(url) if url is not None else None
+    try:
+        log = DbLlmLog(engine) if engine is not None else MemoryLlmLog()
+        report = await run_changes(
+            ModelManager(settings, backend, log),
+            cases,
+            runs=runs,
+            mode=mode,
+            at=started,
+            progress=progress,
+        )
+        report = replace(report, cost_usd=await log.spent_since(started))
+    finally:
+        if engine is not None:
+            await engine.dispose()
+    print(render_changes(report))
+    if save:
+        RESULTS.write_text(
+            json.dumps(report.as_json(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        print(f"Saved {RESULTS}")
+    return 0 if report.passed else 1
