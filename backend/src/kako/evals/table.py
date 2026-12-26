@@ -428,6 +428,43 @@ def _families() -> Measure:
     )  # fmt: skip
 
 
+def _both() -> Measure:
+    base = Measure(
+        "families-2",
+        "Does keeping a family's rules add anything to reading their words?",
+        "Twelve other made-up families, each with three changed plans behind them; the score is "
+        "how many later plans they still have to correct.",
+        NOT_RUN,
+        source="data/dreaming/families-2-results.json",
+        readme=True,
+    )
+    test = families.SECOND
+    run, raw = families.read_family_run(test=test), load_json(test.results)
+    if run is None or raw is None:
+        return base
+    both, text = run.ways["both"], run.ways["changes"]
+    return _with(
+        base,
+        f"{both.corrected} of {both.plans} plans corrected with their words and their rules",
+        (f"With their words alone: {text.corrected} of {text.plans}",),
+        (
+            *(
+                f"{r['family']}, month {r['month']}: {'no answer' if r['error'] else 'corrected'}"
+                for r in raw["results"] if r["way"] == "both" and r["corrected"]
+            ),
+            *(
+                f"{a['family']}, after change {a['after']}: a question nobody needed"
+                for a in raw["asks"] if a["wrong"]
+            ),
+        ),
+        _when(run.at),
+        how=f"{run.families} made-up families, {test.months} more months each, one run. Both ways "
+        "read every plan the family changed and why. One also gets the rules they said yes to, and "
+        "code holds its plan to them.",
+        level=["their words alone"] if text.corrected <= both.corrected else [],
+    )  # fmt: skip
+
+
 def _next_choices() -> Measure:
     base = Measure(
         "next-choices",
@@ -722,7 +759,7 @@ def _with(
 
 
 ROWS: Final[tuple[Callable[[], Measure], ...]] = (
-    _figures, _sessions, _open, _numbers, _lessons, _habits, _changes, _families,
+    _figures, _sessions, _open, _numbers, _lessons, _habits, _changes, _families, _both,
     _next_choices,
     _habit_effect,
     _habit_choice, _dreaming, _months, _plans, _break,

@@ -1,11 +1,13 @@
 # What the Record workflow (.github/workflows/record.yml) runs on Claude, in order, one name a line:
 # check (the key and one tiny call per model), a scripted recording (session-1 to session-4,
 # session-4-without-habit, learning), next-choices, changes (why a family changed a plan), families (the
-# full test of learning from that; families-missing goes on with the committed one), or a test set (test-set-specialists, test-set-single,
-# test-set-specialists-without-preference, conversations-specialists, open-questions-specialists,
-# lesson-test; :q21 after one records that question alone).
+# full test of learning from that; families-missing goes on with the committed one), families-2 (the
+# second), or a test set (test-set-specialists, test-set-single, test-set-specialists-without-preference,
+# conversations-specialists, open-questions-specialists, lesson-test; :q21 after one records that
+# question alone).
 # It spends: log a prediction in docs/tuning-log.md first. Changing this file on the recording branch
 # starts a run.
-# Run 16, Dec 26: only the calls that run 15 (entry 28) was refused by its own limit, which stops by itself
-# at US$1.00. US$14.50 of the US$18 Pim approved was spent before it.
-families-missing
+# Run 17, Dec 26: the rules and the words together, on twelve other families (entry 29), which stops by
+# itself at US$1.30, today's room under the daily limit. US$14.63 of the US$18 Pim approved was spent
+# before it.
+families-2

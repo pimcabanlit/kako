@@ -1593,7 +1593,7 @@ it led to.
 - **Prediction (written before the run):** a pass, narrowly. Corrected: about 7 of 36 with the text and 5 with
   both. The likeliest misses either way are wishes said late or never (g03 month 3, g08 month 3, g12 month 2)
   and a floor on a debt nobody had stated (g02, g10, the first month). One wrong question. About 120 calls and US$1.10,
-  with a limit of US$1.80.
+  with a limit of US$1.30, what is left under the day's US$3.00.
 - **Entry 27's trial runs again on the new prompt**, only to see that nothing it read right is lost: those
   twelve have been read, so it proves nothing new. Predicted: 8 of 8 and 0 of 4 again, US$0.19.
 - **Decided before running:** the first recording is kept and shown, whatever it says.

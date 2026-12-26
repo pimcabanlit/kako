@@ -15,6 +15,7 @@ import {
   ARM_WORDS,
   WAY_WORDS,
   correctedWords,
+  togetherWords,
   GROUP_WORDS,
   allowanceWords,
   effectWords,
@@ -27,7 +28,7 @@ import {
   whole,
 } from "@/lib/metrics";
 import { formatDay } from "@/lib/text";
-import type { DatapackMetrics, FamilyWay, Metrics, SessionSide, TurnGroup } from "@/lib/types";
+import type { DatapackMetrics, FamiliesTest, FamilyWay, Metrics, SessionSide, TurnGroup } from "@/lib/types";
 import { plural } from "@/lib/working";
 
 /** What Kako measured: each turn's cost and time, the brief against Meko's whole context, the
@@ -487,42 +488,68 @@ function Habits({ metrics }: { metrics: Metrics }) {
 }
 
 function Corrected({ metrics }: { metrics: Metrics }) {
-  const f = metrics.families;
-  const tallest = Math.max(1, ...f.ways.flatMap((w) => w.by_month));
   return (
     <Section
       id="metrics-corrected"
       title="Do families correct Kako less?"
-      note="When a family changes a plan and says why, Kako asks whether that is a rule from now on. Made-up families then decide four more months each. The score is how many of Kako's plans they still have to correct: fewer is better."
+      note="When a family changes a plan and says why, Kako asks whether that is a rule from now on. Made-up families then decide more months. The score is how many of Kako's plans they still have to correct: fewer is better."
     >
-      <div className="panel space-y-5">
-        {f.error && <Unreadable message={f.error} />}
-        {!f.error && !f.measured && <NotYet command="kako dream families --save" />}
-        {f.measured && (
-          <>
-            <p className="text-[14px] font-medium">{correctedWords(f.ways)}</p>
-            <div className="grid gap-x-6 gap-y-7 sm:grid-cols-3">
-              {f.ways.map((w) => (
-                <Months key={w.way} way={w} tallest={tallest} />
-              ))}
-            </div>
-            <p className="text-[13.5px] text-muted">
-              Each column is how many of the {f.families} families corrected that month&rsquo;s plan. Kako suggested{" "}
-              {plural(f.rules_asked ?? 0, "rule")} along the way, and asked {plural(f.wrong_asks ?? 0, "question")} nobody
-              needed.{" "}
-              {f.passed ? "Every mark set before the run was met." : "Not every mark set before the run was met."}
-            </p>
-            <Ran mode={f.mode} at={f.run_at} />
-          </>
-        )}
-      </div>
+      <CorrectedTest
+        test={metrics.families}
+        title="1. Is it better than knowing nothing?"
+        said={correctedWords(metrics.families.ways)}
+        command="kako dream families --save"
+      />
+      <CorrectedTest
+        test={metrics.families_again}
+        title="2. Do the rules add to their words?"
+        said={togetherWords(metrics.families_again.ways)}
+        command="kako dream families --set 2 --save"
+      />
     </Section>
+  );
+}
+
+function CorrectedTest({
+  test: f,
+  title,
+  said,
+  command,
+}: {
+  test: FamiliesTest;
+  title: string;
+  said: string | null;
+  command: string;
+}) {
+  const tallest = Math.max(1, ...f.ways.flatMap((w) => w.by_month));
+  return (
+    <div className="panel space-y-5">
+      <h3 className="text-[15px] font-semibold">{title}</h3>
+      {f.error && <Unreadable message={f.error} />}
+      {!f.error && !f.measured && <NotYet command={command} />}
+      {f.measured && (
+        <>
+          <p className="text-[14px] font-medium">{said}</p>
+          <div className={`grid gap-x-6 gap-y-7 ${f.ways.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+            {f.ways.map((w) => (
+              <Months key={w.way} way={w} tallest={tallest} />
+            ))}
+          </div>
+          <p className="text-[13.5px] text-muted">
+            Each column is how many of the {f.families} families corrected that month&rsquo;s plan. Kako suggested{" "}
+            {plural(f.rules_asked ?? 0, "rule")} along the way, and asked {plural(f.wrong_asks ?? 0, "question")} nobody
+            needed. {f.passed ? "Every mark set before the run was met." : "Not every mark set before the run was met."}
+          </p>
+          <Ran mode={f.mode} at={f.run_at} />
+        </>
+      )}
+    </div>
   );
 }
 
 /** The plans corrected in each month, one way of knowing the family. All ways share one scale. */
 function Months({ way, tallest }: { way: FamilyWay; tallest: number }) {
-  const kept = way.way === "rules";
+  const kept = way.way === "rules" || way.way === "both";
   return (
     <figure className="flex flex-col gap-3">
       <figcaption className="space-y-0.5">

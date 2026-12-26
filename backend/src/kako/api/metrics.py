@@ -38,7 +38,7 @@ from kako.db.metrics_read import (
     read_turns,
 )
 from kako.db.models import Household
-from kako.evals.families import WAYS, Way, read_family_run
+from kako.evals.families import FIRST, SECOND, FamilyTest, Way, read_family_run
 from kako.evals.habits import read_habit_run
 from kako.evals.next_choices import ARMS, Arm, read_next_run
 from kako.evals.preference import EffectSide, PreferenceEffect, read_preference_effect
@@ -291,6 +291,7 @@ class MetricsOut(BaseModel):
     test_set: TestSetsOut
     habits: HabitsOut
     families: FamiliesOut
+    families_again: FamiliesOut  # the rules and the words together, on twelve others
     preference: PreferenceOut
     dreaming: DreamingOut
     gaps: GapsOut
@@ -463,9 +464,9 @@ def _next_choices() -> NextChoicesOut:
     )
 
 
-def _families() -> FamiliesOut:
+def _families(test: FamilyTest) -> FamiliesOut:
     try:
-        run = read_family_run()
+        run = read_family_run(test=test)
     except ResultsError as exc:
         return FamiliesOut(measured=False, error=str(exc))
     if run is None:
@@ -482,7 +483,7 @@ def _families() -> FamiliesOut:
                 corrected_pct=_pct(Decimal(t.corrected) / t.plans if t.plans else Decimal(0)),
                 **vars(t),
             )
-            for way, t in ((way, run.ways[way]) for way in WAYS)
+            for way, t in ((way, run.ways[way]) for way in test.ways)
         ],
         rules_asked=run.rules_asked,
         wrong_asks=run.wrong_asks,
@@ -606,7 +607,8 @@ async def read_metrics(request: Request, household_id: uuid.UUID | None = None) 
         habits=HabitsOut(
             finding=_habit_finding(), next_choices=_next_choices(), session=_session_habit()
         ),
-        families=_families(),
+        families=_families(FIRST),
+        families_again=_families(SECOND),
         preference=_preference(_messages()),
         dreaming=_dreaming(stored.dreams),
         gaps=_gaps(stored.gaps),
