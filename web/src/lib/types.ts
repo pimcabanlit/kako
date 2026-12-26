@@ -225,6 +225,7 @@ export type Proposal = {
   created_at: string;
   decided_by: string | null;
   decided_at: string | null;
+  rejected_because: string | null; // why not, in the household's words, when they said
   evidence: {
     kind: string;
     ref: string;
@@ -258,6 +259,25 @@ export type AcceptedOption = {
   by: string | null;
   on: string; // YYYY-MM-DD: the day it starts
   goes_on: boolean; // they also said that what a month leaves over goes on
+  changed_from: string | null; // the option they changed; null: accepted as proposed
+  amounts: { entity_id: string; name: string; shown: string }[]; // their own version's, a month
+};
+
+/** Something an option can put money into, with its amounts as a person types them. */
+export type ChangeThing = {
+  entity_id: string;
+  name: string;
+  kind: "debt" | "account" | "goal" | string;
+  proposed: string;
+  today: string;
+};
+
+/** An option as the household is changing it: a look, nothing is saved. */
+export type ChangeLook = {
+  things: ChangeThing[];
+  label: string | null;
+  refused: string | null;
+  compared: Comparison | null; // the option, then their version
 };
 
 export type FigureWhy = {

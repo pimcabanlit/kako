@@ -9,6 +9,7 @@ import { Disclaimer } from "@/components/composer";
 import { PageHeader } from "@/components/page-header";
 import { Failed } from "@/components/plan-view";
 import { TopBar } from "@/components/top-bar";
+import { WhyNot } from "@/components/why-not";
 import { api, ApiError } from "@/lib/api";
 import {
   decidedDay,
@@ -172,6 +173,7 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
   const { household, speakerId, noteChange } = useShell();
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [refusing, setRefusing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
 
@@ -184,12 +186,12 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
   const months = monthsBehind(p);
   const page = pageShared(p);
 
-  const decide = async (action: "approve" | "reject") => {
+  const decide = async (action: "approve" | "reject", because = "") => {
     if (!speakerId || busy) return;
     setBusy(action);
     setError(null);
     try {
-      await api.decide(action, [p.id], speakerId, share && action === "approve");
+      await api.decide(action, [p.id], speakerId, share && action === "approve", because);
       noteChange();
     } catch (e) {
       if (!(e instanceof ApiError)) console.error("Deciding failed", e);
@@ -262,39 +264,44 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        {share && !confirming ? (
-          <button type="button" className="btn" disabled={!isAdult || busy !== null} onClick={() => setConfirming(true)}>
-            <Share2 className="size-4" aria-hidden />
-            Share it
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={!isAdult || busy !== null}
-            onClick={() => decide("approve")}
-          >
-            {busy === "approve" ? (
-              <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
-            ) : (
-              <Check className="size-4" aria-hidden />
-            )}
-            {page ? "Yes, share this page" : share ? "Yes, share it for good" : doubt ? "Yes, it's over" : months ? "Yes, use it" : "Yes, keep it"}
-          </button>
-        )}
-        <button type="button" className="btn" disabled={!isAdult || busy !== null} onClick={() => decide("reject")}>
-          {busy === "reject" ? (
-            <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
+      {refusing ? (
+        <WhyNot
+          action={doubt ? "No, keep it" : "No"}
+          busy={busy !== null}
+          onNo={(why) => decide("reject", why)}
+          onBack={() => setRefusing(false)}
+        />
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          {share && !confirming ? (
+            <button type="button" className="btn" disabled={!isAdult || busy !== null} onClick={() => setConfirming(true)}>
+              <Share2 className="size-4" aria-hidden />
+              Share it
+            </button>
           ) : (
-            <X className="size-4" aria-hidden />
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!isAdult || busy !== null}
+              onClick={() => decide("approve")}
+            >
+              {busy === "approve" ? (
+                <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
+              ) : (
+                <Check className="size-4" aria-hidden />
+              )}
+              {page ? "Yes, share this page" : share ? "Yes, share it for good" : doubt ? "Yes, it's over" : months ? "Yes, use it" : "Yes, keep it"}
+            </button>
           )}
-          {doubt ? "No, keep it" : "No"}
-        </button>
-        {speaker && !isAdult && (
-          <span className="text-[13px] text-muted">Only an adult can decide. Choose who is deciding above.</span>
-        )}
-      </div>
+          <button type="button" className="btn" disabled={!isAdult || busy !== null} onClick={() => setRefusing(true)}>
+            <X className="size-4" aria-hidden />
+            {doubt ? "No, keep it" : "No"}
+          </button>
+          {speaker && !isAdult && (
+            <span className="text-[13px] text-muted">Only an adult can decide. Choose who is deciding above.</span>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -311,6 +318,7 @@ function DecidedRow({ proposal: p, all }: { proposal: Proposal; all: Proposal[] 
         <p className="num text-[13px] text-muted">
           {[isLessonShare(p) ? "With the family" : share ? "With every agent" : kindLabel(p), p.decided_by, p.decided_at && decidedDay(p.decided_at)].filter(Boolean).join(" · ")}
         </p>
+        {p.rejected_because && <q className="quote mt-1.5 block text-[13.5px] text-fg">{p.rejected_because}</q>}
       </div>
       <span className={`chip shrink-0 ${yes ? "chip-emerald" : p.status === "rejected" && !doubt ? "chip-rose" : ""}`}>
         {label}

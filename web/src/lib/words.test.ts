@@ -26,6 +26,7 @@ function proposal(kind: string, extra: Partial<Proposal> = {}): Proposal {
     created_at: "2026-11-20T00:00:00Z",
     decided_by: null,
     decided_at: null,
+    rejected_because: null,
     evidence: [],
     written: [],
     ...extra,

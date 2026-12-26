@@ -286,6 +286,9 @@ class OptionWrite:
     calc_run_id: uuid.UUID | None
     rejected_reason: str | None  # None for the chosen option
     tags: tuple[str, ...]
+    # The household's own version of an option: the label of the one it changed. Its amounts are
+    # the overrides of its run.
+    changed_from: str | None = None
 
 
 @dataclass(frozen=True)
@@ -309,20 +312,21 @@ class DecisionWrite:
 def _option(raw: Any, tag_list: tuple[str, ...]) -> OptionWrite:
     if not isinstance(raw, Mapping):
         raise PayloadError("each option is an object")
-    _keys(raw, OPTION_FIELDS, "an option")
+    _keys({**raw, "changed_from": None}, OPTION_FIELDS | {"changed_from"}, "an option")
     tags = raw["tags"]
     if not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
         raise PayloadError("an option's tags are a list of names")
     unknown = sorted(set(tags) - set(tag_list))
     if unknown:
         raise PayloadError(f"tag {', '.join(unknown)} isn't on the list (V-15)")
-    reason = raw["rejected_reason"]
+    reason, changed_from = raw["rejected_reason"], raw.get("changed_from")
     return OptionWrite(
         _uuid(raw["id"], "an option's id"),
         _words(raw["label"], "an option's label", MAX_LABEL),
         None if raw["calc_run_id"] is None else _uuid(raw["calc_run_id"], "calc_run_id"),
         None if reason is None else _words(reason, "rejected_reason"),
         tuple(dict.fromkeys(tags)),
+        None if changed_from is None else _words(changed_from, "changed_from", MAX_LABEL),
     )
 
 
@@ -356,6 +360,12 @@ def parse_decision(payload: Any, tag_list: tuple[str, ...]) -> DecisionWrite:
             raise PayloadError(
                 "the chosen option has no reason for rejection, and every other option has one"
             )
+        if o.changed_from is not None and (
+            o.label != chosen or o.changed_from not in labels or o.changed_from == o.label
+        ):
+            raise PayloadError("only the chosen option is a changed one, and it names another")
+        if o.changed_from is not None and o.calc_run_id is None:
+            raise PayloadError("a changed option names the run that holds its amounts")
     raw_assumptions = payload["assumptions"]
     if not isinstance(raw_assumptions, list) or len(raw_assumptions) > MAX_ASSUMPTIONS:
         raise PayloadError(f"assumptions are a list of at most {MAX_ASSUMPTIONS} fact ids")
@@ -393,6 +403,7 @@ def decision_payload(write: DecisionWrite) -> dict[str, Any]:
                 "calc_run_id": _id(o.calc_run_id),
                 "rejected_reason": o.rejected_reason,
                 "tags": list(o.tags),
+                **({"changed_from": o.changed_from} if o.changed_from is not None else {}),
             }
             for o in write.options
         ],

@@ -730,6 +730,9 @@ Each task is one PR or two.
    `dreaming/corrections.py`, `dreaming/read_change.py` and `kako dream changes`.
 3. **"Change it" on an option (Dec 28).** Done when: a person changes an option's amounts and says why, the
    engine shows the result, both versions are kept, and a no keeps its reason.
+   Built Dec 26: migration 0015, `planning/changed.py`, `POST /plans/{id}/change` and `changed` on accept,
+   "Why not?" on every no (docs/data-model.md, "Changing an option", O-1 to O-4). Tests:
+   `test_changed.py`, and through the API in `test_accept_option.py` and `test_proposals_api.py`.
 4. **Dreaming suggests the rule (Dec 29).** Done when: after such a change, the Noticed screen shows the rule
    with its price and the words behind it, an adult's yes makes it a fact, and a second yes shares it in Meko.
 5. **Advice keeps the rule (Dec 30).** Done when: a plan that breaks one goes back to the model once, and

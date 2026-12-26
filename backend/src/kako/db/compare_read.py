@@ -5,25 +5,30 @@ Reads only, and only the household's rows. Today's plan is the snapshot the turn
 facts true on its date as Kako knew them then (`calc_run.as_of_date`, `calc_run.known_at`). Facts
 are never overwritten, so it is taken again exactly, and its hash must be the stored run's; each
 option is that snapshot with its allocations (`recommendation.allocation`) as overrides, the
-what-if the agents ran. `db/tried_read.py` sets the same options beside every plan tried. Nothing is
-written.
+what-if the agents ran. `db/tried_read.py` sets the same options beside every plan tried.
+`read_changed` sets an option beside the household's own version of it, as they type its amounts.
+Nothing is written.
 """
 
 from __future__ import annotations
 
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import cast
 
 from sqlalchemy import Table, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from kako.db.accept_store import NoSuchPlan, own_version
 from kako.db.calc_store import load_run
 from kako.db.fact_store import load_entities, load_facts
 from kako.db.models import Plan, Recommendation
 from kako.engine import EngineInputError, Override
+from kako.engine.inputs import Inputs
 from kako.facts.model import EntityRow
 from kako.facts.snapshot import Snapshot, take_snapshot
+from kako.planning.changed import ChangeRefused, Thing, read_amount, things
 from kako.planning.compare import Comparison, comparison
 
 PLAN = cast(Table, Plan.__table__)
@@ -94,3 +99,50 @@ async def read_compare(
         return comparison(plan_id, found.snapshot, found.entities, found.options)
     except EngineInputError as exc:
         raise NotComparable(f"the engine can't run this plan's options: {exc}") from None
+
+
+@dataclass(frozen=True)
+class Changed:
+    """An option as the household is changing it."""
+
+    things: tuple[Thing, ...]  # what it can put money into, with the option's amounts and today's
+    label: str | None  # what its version would be called; None while it can't be kept
+    refused: str | None  # why it can't be kept as typed; None before anything is typed, too
+    compared: Comparison | None  # the option and its version beside today's plan
+
+
+async def read_changed(
+    conn: AsyncConnection,
+    household_id: uuid.UUID,
+    plan_id: uuid.UUID,
+    option: str,
+    typed: Mapping[uuid.UUID, str],
+) -> Changed:
+    """What the option becomes with the amounts typed, before anybody accepts it. Raises NoSuchPlan
+    for a plan or an option the household doesn't have, NotComparable as above."""
+    found = await read_options(conn, household_id, plan_id)
+    if found is None:
+        raise NoSuchPlan("no such plan")
+    offered = dict(found.options)
+    if option not in offered:
+        raise NoSuchPlan(f"the plan has no option {option!r}")
+    options = {
+        label: {o.entity_id: int(cast(int, o.value)) for o in values if o.entity_id is not None}
+        for label, values in found.options
+    }
+    try:
+        among = things(Inputs(found.snapshot, found.entities), options[option])
+    except EngineInputError as exc:
+        raise NotComparable(f"the engine can't run this plan's options: {exc}") from None
+    if not typed:
+        return Changed(among, None, None, None)
+    try:
+        amounts = {e: read_amount(text) for e, text in typed.items()}
+        version = own_version(found.snapshot, found.entities, options, option, amounts)
+    except ChangeRefused as exc:
+        return Changed(among, None, str(exc), None)
+    on = found.snapshot.on
+    own = [Override(uuid.uuid4(), e, "plan.allocation", v, on) for e, v in version.amounts.items()]
+    beside = [(option, offered[option]), (version.label, own)]
+    compared = comparison(plan_id, found.snapshot, found.entities, beside)
+    return Changed(among, version.label, None, compared)

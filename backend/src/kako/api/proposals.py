@@ -14,7 +14,8 @@
   the approval. A lesson approved for sharing goes to the family's shared datapack
   (`kako.lessons`). Once upkeep has written them, the searches of the Context Gaps answered by
   what was approved are replayed (`kako.gaps`, Meko Cloud only).
-- `POST /api/v1/proposals/reject` rejects pending proposals; nothing is written.
+- `POST /api/v1/proposals/reject` rejects pending proposals; nothing is written but the no, with why
+  in the household's words when they say (`because`).
 
 Kako has no sign-in yet, so the person deciding is named in the request, and must be an adult of
 the household. The app answers only on loopback (see `api.app`), and these routes take JSON only.
@@ -30,7 +31,7 @@ from decimal import Decimal
 from typing import Annotated, Literal, cast
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import Table, Text, select
 from sqlalchemy import cast as cast_sql
 from sqlalchemy.ext.asyncio import AsyncConnection
@@ -42,6 +43,7 @@ from kako.db.models import Decision, Person, Session
 from kako.db.moment import write_moment
 from kako.db.proposal_store import (
     MAX_BATCH,
+    MAX_BECAUSE,
     Decided,
     ProposalError,
     ProposalView,
@@ -84,6 +86,14 @@ class Decide(_In):
     person_id: uuid.UUID  # the adult who decides (no sign-in yet)
     household_id: uuid.UUID | None = None  # unset: the only household
     confirm_promotion: bool = False  # the second yes a promotion needs: it can't be undone
+
+
+class Reject(_In):
+    proposal_ids: Annotated[list[uuid.UUID], Field(min_length=1, max_length=MAX_BATCH)]
+    person_id: uuid.UUID
+    household_id: uuid.UUID | None = None
+    # Why not, in their own words; nothing said is fine.
+    because: Annotated[str, StringConstraints(max_length=MAX_BECAUSE)] | None = None
 
 
 class SeenInOut(BaseModel):
@@ -130,6 +140,7 @@ class ProposalOut(BaseModel):
     created_at: datetime
     decided_by: str | None
     decided_at: datetime | None
+    rejected_because: str | None  # why not, in the household's words, when they said
     evidence: list[EvidenceOut]
     written: list[WrittenOut]
 
@@ -334,6 +345,7 @@ async def _views(
             created_at=v.created_at,
             decided_by=v.decided_by,
             decided_at=v.decided_at,
+            rejected_because=v.rejected_because,
             evidence=_evidence(v, seen),
             written=_written(v),
         )
@@ -434,8 +446,7 @@ async def _offer_promotions(services: Services, household_id: uuid.UUID) -> None
 
 async def _decide(
     request: Request,
-    body: Decide,
-    action: Literal["approve", "reject"],
+    body: Decide | Reject,
     tasks: BackgroundTasks | None = None,
 ) -> list[DecidedOut]:
     _json_only(request)
@@ -448,7 +459,7 @@ async def _decide(
         if len(mine) != len(set(body.proposal_ids)):
             raise HTTPException(404, "no such proposal in this household")
         try:
-            if action == "approve":
+            if isinstance(body, Decide):
                 decided = await approve(
                     conn,
                     body.proposal_ids,
@@ -456,10 +467,12 @@ async def _decide(
                     confirm_promotion=body.confirm_promotion,
                 )
             else:
-                decided = await reject(conn, body.proposal_ids, person_id=body.person_id)
+                decided = await reject(
+                    conn, body.proposal_ids, person_id=body.person_id, because=body.because
+                )
         except ProposalError as exc:
             raise HTTPException(409, str(exc)) from None
-    if action == "approve" and any(not d.already for d in decided):
+    if isinstance(body, Decide) and any(not d.already for d in decided):
         await _offer_promotions(services, household)
     if tasks is not None and any(not d.already for d in decided):
         tasks.add_task(_upkeep, services, household)
@@ -478,13 +491,13 @@ async def approve_proposals(
 ) -> list[DecidedOut]:
     """Approve the proposals together and write what each names. If any write is refused, none
     is made (409, with the reason). Then, after the answer, Meko upkeep for the household."""
-    return await _decide(request, body, "approve", tasks)
+    return await _decide(request, body, tasks)
 
 
 @router.post("/reject", response_model=list[DecidedOut])
-async def reject_proposals(body: Decide, request: Request) -> list[DecidedOut]:
-    """Reject pending proposals. Nothing is written."""
-    return await _decide(request, body, "reject")
+async def reject_proposals(body: Reject, request: Request) -> list[DecidedOut]:
+    """Reject pending proposals, with why when they say. Nothing else is written."""
+    return await _decide(request, body)
 
 
 async def people(conn: AsyncConnection, household_id: uuid.UUID) -> dict[str, uuid.UUID]:

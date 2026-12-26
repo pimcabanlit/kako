@@ -109,9 +109,23 @@ async def test_list_approve_twice_and_reject(
         assert refused.status_code == 409
         assert "only an adult" in refused.json()["detail"]
         rejected = await api.post(
-            "/api/v1/proposals/reject", json={**child, "person_id": str(h.jun)}
+            "/api/v1/proposals/reject",
+            json={**child, "person_id": str(h.jun), "because": "  That was only\nlast year. "},
         )
         assert rejected.json()[0]["status"] == "rejected"
+        # The no keeps its reason; said again, it changes nothing.
+        why = "That was only last year."
+        for because in (why, "Something else"):
+            (no,) = (await api.get("/api/v1/proposals", params={"status": "rejected"})).json()
+            assert (no["decided_by"], no["rejected_because"]) == ("Jun", why)
+            again = await api.post(
+                "/api/v1/proposals/reject",
+                json={**child, "person_id": str(h.mara), "because": because},
+            )
+            assert again.json()[0]["already"] is True
+        # A yes has no reason of this kind.
+        yes = {**body, "because": "Yes"}
+        assert (await api.post("/api/v1/proposals/approve", json=yes)).status_code == 422
 
         approved = (await api.get("/api/v1/proposals", params={"status": "approved"})).json()
         assert [(p["id"], p["decided_by"]) for p in approved] == [(str(salary), "Mara")]

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 
 import { type Loaded, useShell } from "@/components/app-shell";
+import { WhyNot } from "@/components/why-not";
 import { api, ApiError } from "@/lib/api";
 import { billHref } from "@/lib/bill";
 import { formatDay } from "@/lib/text";
@@ -80,6 +81,7 @@ export function ApprovalCard({
 }) {
   const { household, speakerId, noteChange } = useShell();
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
+  const [refusing, setRefusing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
 
@@ -91,17 +93,19 @@ export function ApprovalCard({
   // A lesson's evidence is the page somebody shared, already said in the row.
   const evidence = found.flatMap((p) => p.evidence).find((e) => e.quote && e.kind !== "lesson");
   const decidedBy = found.find((p) => p.decided_by)?.decided_by;
+  const because = found.find((p) => p.rejected_because)?.rejected_because;
   const people = household.kind === "ready" ? household.value.people : [];
   const speaker = people.find((p) => p.id === speakerId);
   const isAdult = speaker?.role === "adult";
   const waiting = found.filter((p) => p.status === "pending").map((p) => p.id);
 
-  const decide = async (action: "approve" | "reject") => {
+  const decide = async (action: "approve" | "reject", because = "") => {
     if (!speakerId || waiting.length === 0) return;
     setBusy(action);
     setError(null);
     try {
-      await api.decide(action, waiting, speakerId);
+      await api.decide(action, waiting, speakerId, false, because);
+      setRefusing(false);
       onDecided();
       noteChange();
     } catch (e) {
@@ -183,12 +187,23 @@ export function ApprovalCard({
         <p className="text-[13px] text-muted">
           Rejected{decidedBy ? ` by ${decidedBy}` : ""}. Nothing was written.
           {lesson && " Kako won't bring it up again in your sessions."}
+          {because && (
+            <q className="quote mt-1.5 block text-fg">{because}</q>
+          )}
         </p>
       )}
       {state === "expired" && (
         <p className="text-[13px] text-muted">Expired before anyone decided. Nothing was written.</p>
       )}
-      {waiting.length > 0 && (
+      {waiting.length > 0 && refusing && (
+        <WhyNot
+          action={lesson ? "Not for us" : "Reject"}
+          busy={busy !== null}
+          onNo={(why) => decide("reject", why)}
+          onBack={() => setRefusing(false)}
+        />
+      )}
+      {waiting.length > 0 && !refusing && (
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -208,13 +223,9 @@ export function ApprovalCard({
             type="button"
             className="btn"
             disabled={!isAdult || busy !== null}
-            onClick={() => decide("reject")}
+            onClick={() => setRefusing(true)}
           >
-            {busy === "reject" ? (
-              <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
-            ) : (
-              <X className="size-4" aria-hidden />
-            )}
+            <X className="size-4" aria-hidden />
             {lesson ? "Not for us" : "Reject"}
           </button>
           {speaker && !isAdult && (

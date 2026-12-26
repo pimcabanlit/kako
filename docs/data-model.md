@@ -1,4 +1,4 @@
-# Kako data model v0.37
+# Kako data model v0.39
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -111,7 +111,9 @@ change. v0.37 (Dec 23) dates every reading and every write by one clock ("One cl
 found figures dated later than the facts they were worked out from. No schema change. v0.38 (Dec 26) is
 "House rules" (H-1 to H-5; Phase 5d, task 1): four limits a household can put on every plan, as facts the
 path keeps each month, the rules a change to a plan could stand for, and what keeping one costs. No schema
-change.
+change. v0.39 (Dec 26) is "Changing an option" (Phase 5d, task 3; migration 0015): an adult changes an
+option's amounts and the household's version is kept beside Kako's (`decision_option.changed_from`), and a
+no keeps its reason (`proposal.rejected_because`).
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -711,6 +713,7 @@ for it are never out of step.
 | `calc_run_id` | UUID FK, null | The figures that described the option |
 | `rejected_reason` | TEXT, null | Null for the chosen option |
 | `tags` | TEXT[] | Empty by default. From a fixed list in `kako/decisions/tags.py`: `favours_flexibility`, `favours_speed` (the two sides of `preference.debt_vs_flexibility`). When an option of a plan is accepted, code tags every option from what it does with the money (`kako/decisions/sides.py`): the most on debts is `favours_speed`; the least on debts, with more kept in savings and goals, is `favours_flexibility`; anything between has none. Code rejects a tag that is not on the list, and a database check holds the same list (V-15). The decisions screen counts chosen options by tag. A new tag is added to all three in the same change |
+| `changed_from` | TEXT, null | The label of the option the household changed to make this one, its own version ([Changing an option](#changing-an-option)). Only the chosen option has one. Its amounts are the overrides of its run's scenario, so it has a `calc_run_id` |
 
 ### `decision_assumption`
 
@@ -759,6 +762,7 @@ Everything dreaming or an agent wants to add to household knowledge waits here f
 | `decided_at` | TIMESTAMPTZ, null | |
 | `idempotency_key` | TEXT | Unique. `<source>\|<kind>\|<target>`: the source turn (`<session id>:<turn seed>`), the kind (`fact` for the three kinds that write a fact, so one value can't be proposed as two kinds) and the target (`<entity id or household>/<attribute>/<valid_from>` for a fact, `fact/<id>` for a retraction, `<kind>/<occurs_on>` for a life event, `plan/<id>` for a decision on a plan), so a rerun of the turn, or dreaming over it, can't propose it twice. A question about a line's real months names its place in that line's count of questions instead of a turn (`months:<household>:<n>`). The same key with a different payload is refused |
 | `created_at` | TIMESTAMPTZ | |
+| `rejected_because` | TEXT, null | Why not, in the household's words, when they said (at most 500 characters). Only a `rejected` proposal has one |
 
 Checks: a `pending` proposal has no decision yet; an `approved` one names the person who approved it and
 when; a `rejected` or `expired` one has `decided_at`. Only an adult of the household decides. A proposal
@@ -780,7 +784,7 @@ second write with the same proposal.
 | `preference_pattern` | Either of the two above |
 | `retract_fact` | `fact_id`, `reason` |
 | `life_event` | `id` (chosen when proposed, so its facts can name it), `kind`, `description` (in the household's words), `occurs_on`, `source_ref` (the turn that reported it) |
-| `decision` | `id`, `session_id`, `question`, `reasoning`, `valid_from`, `chosen` (the chosen option's label), `options` (each `id`, `label`, `calc_run_id` or null, `rejected_reason`, null only for the chosen one, and `tags` from the fixed list), `assumptions` (fact ids), `plan_id` (the plan it accepts, or null), `revises` (the active decisions it revises, a list; one id or null in an older payload) |
+| `decision` | `id`, `session_id`, `question`, `reasoning`, `valid_from`, `chosen` (the chosen option's label), `options` (each `id`, `label`, `calc_run_id` or null, `rejected_reason`, null only for the chosen one, `tags` from the fixed list, and for the household's own version of one, `changed_from`), `assumptions` (fact ids), `plan_id` (the plan it accepts, or null), `revises` (the active decisions it revises, a list; one id or null in an older payload) |
 | `promote` | `fact_id` (an active, open `preference.*` fact) `decision_id` (an active decision) or `lesson_id` (one's own lesson, L-3): what it shares, by id only, so nothing in it is a number. The words shared are written by code from rows that never change (`upkeep/sentences.py`, `upkeep/records.py`). Approving one needs its second confirmation (`confirm_promotion` in the API, `--confirm-promotion` on the command line), because it can't be undone, and checks again that what it shares still holds. It writes no row: Meko upkeep shares it |
 | `lesson` | `ref`, `origin`, `place`, `bill`, `ask_for`, `down`, `months`, `monthly`, `kept`, `learned_on`, `shared_by`: a `lesson` row's own columns, the four shares as decimal strings |
 
@@ -1350,6 +1354,21 @@ approved, so each option is set beside what happens if nothing else changes.
 The session screen shows each option's dates and the interest on every debt (a single debt's own
 interest when there is one debt) on its card; a row no run can tell (every value unknown) stays off
 the card and in the table.
+
+### Changing an option
+
+An adult can change an option's amounts before accepting it (`kako/planning/changed.py`, pure;
+`POST /api/v1/plans/{id}/change` works it out and writes nothing). The engine runs the household's
+version on the same snapshot as the option (above), and shows the two side by side.
+
+| Id | What | Definition |
+| --- | --- | --- |
+| `O-1` | What can be changed | Each debt with something still owed, the emergency fund, each goal with an amount of its own (not one that waits), and anything the option or today's plan pays into |
+| `O-2` | The household's version | The option's amounts with the ones typed in their place. An amount is ₱0 or more, typed as 4000, 4,000.00 or ₱4,000. One the option doesn't name and nobody changed stays as today's plan has it |
+| `O-3` | What is refused | Amounts that leave less than ₱0 unplanned (F-ALLOC-1), with how much too much they are, or where F-ALLOC-1 has no value; amounts that are the option's own, or another option's of the plan (it is accepted instead). Money left unplanned is the household's to decide |
+| `O-4` | What is kept | Accepting it writes the version's amounts as `plan.allocation` facts and one `decision`: every option as Kako proposed it, each turned down for the reason given, and the version, chosen, with `changed_from` naming the option it changed. Its amounts are a `scenario` with its run. It is called by the option it changed and what differs: "A: all extra on the card, but ₱15,050.00 to Credit card and ₱10,000.00 to Emergency fund"; "…, changed by the household" when that is more than 120 characters |
+
+The household's words are read later for a rule they may stand for ([House rules](#house-rules), H-3).
 
 ## Validation rules
 

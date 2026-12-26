@@ -10,7 +10,7 @@ function proposal(over: Partial<Proposal>): Proposal {
   return {
     id: "p", kind: "preference_pattern", status: "pending", shown: "shown", change: null,
     explanation: "", payload: {}, from_dreaming: true, created_at: "2026-10-20T12:30:00Z",
-    decided_by: null, decided_at: null, evidence: [], written: [], ...over,
+    decided_by: null, decided_at: null, rejected_because: null, evidence: [], written: [], ...over,
   };
 }
 

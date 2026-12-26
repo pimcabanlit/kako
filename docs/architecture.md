@@ -195,6 +195,14 @@ preference aside: the engine reads only the order of the debts), or when another
 day. Accepting the
 same option again changes nothing.
 
+**Changing an option.** Beside it, "Change it" opens the option's amounts (`planning/changed.py`;
+docs/data-model.md, "Changing an option"). As an adult types, `POST /api/v1/plans/{id}/change` has the
+engine work out their version on the plan's own facts and sets it beside Kako's; nothing is written, and
+amounts that a month can't hold are refused with how much too much they are. "Use our version" accepts it
+with why, in the same transaction and under the same refusals as above. The decision keeps both: the
+option as Kako proposed it, turned down in their words, and their version, with the run that worked it
+out. No model runs. The words behind a change are what dreaming reads for a rule (Phase 5d).
+
 
 ## Answering any question
 
@@ -805,9 +813,14 @@ new to learn about where things are:
   what it changes ("9 months sooner, ₱21,331.43 less interest"). The box starts unticked, because it is
   the household's to say. A refusal
   says why in plain words (the figures have changed: ask Kako to plan again).
+- **Change it.** Beside that button. The option's amounts become boxes; under them, what Kako's version
+  and theirs each reach, worked out as they type; then "Why did you change it?". Once saved, the card says
+  "Accepted with changes", with their amounts and their words, under Kako's own.
 - **Approval cards inline.** A change the household stated waits on a gold card with the value it
   replaces struck through, who said it and their words. Approve or reject acts as the adult chosen
-  in the composer; a child can't. Once decided it turns emerald ("Current") or rose ("Rejected").
+  in the composer; a child can't. Once decided it turns emerald ("Current") or rose ("Rejected"). A no
+  asks "Why not?", which may stay empty; what they say is kept with it (`proposal.rejected_because`)
+  and shown under it, here and on the Noticed screen.
 - **The agents' steps** ("Show the working"): every tool call in order, a specialist's steps nested
   under the orchestrator's ask, each what-if split, what was sent back or refused and why, what each
   specialist proposed, and the turn's model calls, tokens, cost and Meko trace. While a turn runs,
@@ -878,7 +891,7 @@ different from before?" from the rows, never from a model:
 The words are written by code (`planning/why.py`: formulas, names, the number check's matches,
 what changed) from the rows `db/plan_read.py` reads, only the household's. The screen has loading,
 empty ("No plan yet"), error (try again) and missing ("No such plan") states. A
-proposed plan's options have "Accept this option", as on the session screen. Plan reports
+proposed plan's options have "Accept this option" and "Change it", as on the session screen. Plan reports
 (Meko artifacts) are not built yet.
 
 ## The timeline and decisions screens
