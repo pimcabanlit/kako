@@ -57,6 +57,17 @@ def test_household_wide_facts_rates_and_dates() -> None:
     assert fact_sentence(rate, HOUSEHOLD, card) == (
         "In the Villanueva household, from Mar 1, 2026, Credit card (interest rate) is 3% a month."
     )
+    first = fact(card.id, "rule.at_most", 1_505_000, "2026-12-01")
+    sentence = (
+        "In the Villanueva household, from Dec 1, 2026, this house rule holds for every plan: "
+        "Never put more than ₱15,050.00 extra on the Credit card in a month."
+    )
+    assert fact_sentence(first, HOUSEHOLD, card) == sentence
+    over = replace(first, status="replaced", valid_to=date(2027, 2, 1))
+    assert fact_sentence(over, HOUSEHOLD, card) == (
+        "In the Villanueva household, from Dec 1, 2026 until Jan 31, 2027, this house rule held "
+        "for every plan: Never put more than ₱15,050.00 extra on the Credit card in a month."
+    )
     house = entity("goal", "House fund")
     when = fact(house.id, "goal.target_date", date(2031, 12, 1), "2026-12-01")
     assert fact_sentence(when, HOUSEHOLD, house) == (

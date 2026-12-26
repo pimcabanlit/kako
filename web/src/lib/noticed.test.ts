@@ -15,7 +15,7 @@ function proposal(over: Partial<Proposal>): Proposal {
 }
 
 function change(attribute: string, after: string | null, before: string | null = null) {
-  return { subject: "Household", attribute, before, after, from_day: "Oct 18, 2026" };
+  return { subject: "Household", attribute, before, after, from_day: "Oct 18, 2026", rule: null };
 }
 
 const habit = proposal({ id: "habit", change: change("preference.habit", HABIT) });
@@ -129,4 +129,27 @@ test("a lesson is offered to the family with the page that would leave, and can 
   assert.deepEqual([pageShared(lesson), pageShared(share)], [page, null]);
   assert.deepEqual(said(lesson), []);
   assert.match(whatYesDoes(lesson), /can take the lesson back later, but .* can't be unread/);
+});
+
+test("a rule from a plan they changed is one sentence, and one they broke asks if it still holds", () => {
+  const RULE = "Put at least ₱10,000.00 into the Emergency fund every month";
+  const worked = { kind: "worked_out", ref: "change:d1", quote: "₱10,000.00 is the amount you said.", said_by: null, session: null };
+  const words = { kind: "decision", ref: "d1", quote: "₱10,000 first, from now on.", said_by: "Mara", session: null };
+  const rule = proposal({
+    id: "rule", kind: "new_fact", change: { ...change("rule.at_least", "₱10,000.00"), rule: RULE }, evidence: [words, worked],
+  });
+  assert.deepEqual([noticedKind(rule), kindLabel(rule), statement(rule)], ["rule", "A house rule", RULE]);
+  assert.equal(monthsBehind(rule), null); // worked out from a change, not from months
+  assert.deepEqual(said(rule).map((w) => w.words), [words.quote]);
+  assert.match(whatYesDoes(rule), /asks again only if you change another plan/);
+
+  const broken = proposal({
+    id: "broken", kind: "retract_fact", change: { ...change("rule.at_least", null, "₱10,000.00"), rule: RULE }, evidence: [words],
+  });
+  assert.deepEqual([noticedKind(broken), kindLabel(broken), statement(broken)], ["broken", "A house rule that may be over", RULE]);
+  assert.match(whatYesDoes(broken), /ends the rule/);
+  assert.deepEqual(noticed([share, habit, broken, rule]).waiting.map((p) => p.id), ["rule", "broken", "habit", "share"]);
+
+  const kept = { ...rule, status: "approved", written: [{ table: "fact", id: "f1" }] };
+  assert.equal(statement(share, [share, kept]), RULE);
 });

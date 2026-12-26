@@ -486,7 +486,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   one worker holds a run at a time, and one whose worker died is started again, its `attempt` raised)
   and `memories.py` (`settle_memories` links or deletes each candidate, `check_extracted` is V-14,
   `forgotten` marks one upkeep deleted); `habit_store.py` (habits against Postgres: the choices to read, only when
-  one is new, each habit that held as a proposal, once, and an approved habit the later choices went against as a retraction, asked once); `months.py` (at the end of each run, a proposal
+  one is new, each habit that held as a proposal, once, and an approved habit the later choices went against as a retraction, asked once); `rule_store.py` (each plan the household changed, read once for the
+  house rule it asks for: the proposal with its price, H-6, and a rule they then broke asked about once, H-8); `months.py` (at the end of each run, a proposal
   to use the average of the real months where it would have missed by less, worked out in code with no
   model, each month its evidence; the approval works it out again; a question the months no longer ask
   expires, `db/months_asked.py` reads them all); and `promotion.py` (step 5 at the end of
@@ -539,7 +540,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   memories and the fact each is kept for, the household's words), the final number checks, the
   reconciliations, the turn that proposed it with its Meko calls, and what changed against the
   previous version or, for a first plan, the household's last decision as known then (its run
-  recomputed), with the decisions to revisit; `db/compare_read.py` reads a plan's options beside
+  recomputed), with the decisions to revisit; `db/changes_read.py` reads a plan the household changed, Kako's split and theirs
+  worked out again, and says why a house rule may not be written (`rule_refused`, H-7); `db/compare_read.py` reads a plan's options beside
   today's plan (the turn's snapshot taken again, its hash checked, each option's allocations as
   overrides: `read_options`, which `tried_read.py` uses too, and `read_changed`, an option beside their version; `NotComparable` when the snapshot differs);
   `api/plans.py` is `/api/v1/plans`, `/api/v1/plans/{id}/compare` and `/api/v1/plans/{id}/tried`, and
@@ -612,7 +614,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   them, as said and with one sentence added, by hand, on made-up households and on the demo's, and M-7;
   `test_changed.py` an option the household changed (what it can put money into, amounts as typed, each refusal, its name);
   `test_house_rules.py` the house rules by hand, on splits drawn at random, on made-up households' paths and
-  what one costs the family abroad, and `test_changes.py` reading why a plan was changed (what the model sees,
+  what one costs the family abroad, and `tests/integration/test_rule_dreaming.py` a changed plan becoming a rule through both yeses, forged rules refused
+  and a rule they broke asked about, and `test_changes.py` reading why a plan was changed (what the model sees,
   its answer checked, the trial's set and scoring);
   `test_looks.py` what moved the date, worked by hand (a look for each day told, a balance beside the plan's,
   each change left out on its own, a mistake taken back, what more a month it would take), `test_family.py`
@@ -785,7 +788,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   rests on; the open book in the address, `?book=<id>&mark=`; docs/architecture.md, "The timeline
   and decisions screens"),
   `noticed-view.tsx` (what dreaming proposed, each with the household's words behind it, for an
-  adult's yes or no; sharing asks twice; docs/architecture.md, "The noticed screen"),
+  adult's yes or no; sharing asks twice, and a house rule shows what it costs; docs/architecture.md, "The noticed screen"),
   `metrics-view.tsx` (what Kako measured; docs/architecture.md, "The metrics screen"),
   `money-view.tsx` (where the money stands: overview with the donut, the monthly plan, each debt's
   amortization table, big moments, net worth; the view in the address, `?view=`;

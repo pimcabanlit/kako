@@ -595,8 +595,17 @@ but not write beside or over the one that took its place.
    and why it doesn't apply. What the household says now comes first. Until Dec 22 a rule counted the
    options' tags instead and could find one preference, cash on hand or faster payoff, with no idea of
    the reason. Decisions keep their tags for the decisions screen.
+
+   **A changed plan, read for a rule.** When the household changed one of Kako's options before accepting it
+   ([the plan screen](#the-plan-screen)), the next run reads that change once (`dreaming/rule_store.py`,
+   `dreaming/read_change.py`). Code lists the rules the change could stand for, each with its amount
+   (docs/data-model.md, "House rules", H-3). One AI step reads the household's words and picks one, or says it
+   was only for this time, or that the words don't say. Code prices the rule on the plan Kako proposed and holds
+   it for a yes; the store works the change out again before it writes anything (H-7). A later change that
+   breaks a rule in force asks once whether it still holds. A model that can't be asked ends this step, not the
+   run, and the next run reads what is left.
 5. **Promotion candidates.** A habit the household approved (its choices already span two
-   sessions), and an active decision once two sessions have ended after it without revising it, are
+   sessions), a house rule it approved, and an active decision once two sessions have ended after it without revising it, are
    proposed for promotion, once ever (a no is final), with the plain warning that promotion can't be
    undone. The same runs right after each approval, so a preference approved between sessions is offered
    at once. Approving one needs a second confirmation. A preference goes to **collective memory** (its
@@ -641,8 +650,8 @@ Habits are tested on twenty made-up households, ten of them held back (`kako dre
 `data/dreaming/habits.toml`; docs/tuning-log.md, entries 18 and 19). On those ten the two AI steps and
 the count found all five habits and accepted none on the five traps, in each of three runs.
 
-Dreaming is a fixed workflow with three kinds of model step (extraction, and the habit finder and
-checker when there is a new choice to read); the orchestrator and specialists are the agentic part. The docs and the video say so.
+Dreaming is a fixed workflow with four kinds of model step (extraction, the habit finder and
+checker when there is a new choice to read, and the reader of a changed plan); the orchestrator and specialists are the agentic part. The docs and the video say so.
 
 Dreaming is tested against a labelled set (`data/dreaming/labelled.toml`, `kako dream eval`): scripted
 sessions on the demo household with the proposals a person would expect, scored in code for what it
@@ -961,7 +970,7 @@ states.
 answers dreaming without the command line. It shows what dreaming proposed, and the sharing that
 follows from it; the changes a turn proposed stay in their conversation, on the approval card.
 
-- **Waiting for your yes**: a card each, habits first and sharing last. A card says it in one
+- **Waiting for your yes**: a card each, house rules first and sharing last. A card says it in one
   sentence, with the household's own words behind it, the earliest first: who said each, in which
   session, and a link to the decision or the session. "Deciding as" picks the adult, the same person
   as "Writing as" in a session. A yes writes exactly what the proposal names; a no writes nothing.
@@ -972,6 +981,11 @@ follows from it; the changes a turn proposed stay in their conversation, on the 
   back, so the card says that and not "every agent".
 - **A habit that may be over** shows the habit with the later choices that went against it: "Yes, it's
   over" or "No, keep it".
+- **A house rule** shows the rule in one sentence, all the household said when it changed the plan, and what
+  keeping it would change in the plan Kako proposed: when everything is done, the interest, and the bad months
+  that empty the savings (`GET /proposals/{id}/price`, worked out by code when the card is shown), with where
+  the amount comes from. One that takes the place of a rule in force says both amounts. **A house rule that may be
+  over** shows the change that broke it, with the same two answers as a habit.
 - **Already decided**: what was kept, ended, turned down or shared, by whom and when.
 
 It reads `GET /proposals`, where each decision or turn quoted as evidence names its session, and

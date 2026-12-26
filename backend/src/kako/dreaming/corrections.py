@@ -16,6 +16,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
+from kako.agents.present import money
 from kako.engine.house_rules import HouseRule, Split, candidates
 from kako.facts.evidence import quote_pool
 from kako.planning.house_rules import rule_words
@@ -41,7 +42,6 @@ class Change:
     names: Mapping[uuid.UUID, str]
     proposed: Split
     changed: Split
-    earlier: tuple[Split, ...] = ()  # what they agreed to before
 
     @property
     def full(self) -> int | None:
@@ -52,10 +52,22 @@ class Change:
 
     @property
     def rules(self) -> tuple[HouseRule, ...]:
-        return candidates(self.proposed, self.changed, said_amounts(self.words), self.earlier)
+        return candidates(self.proposed, self.changed, said_amounts(self.words))
 
     def in_words(self, rule: HouseRule) -> str:
         return rule_words(rule, self.names, debts=self.changed.debts, full=self.full)
+
+    def amount_from(self, rule: HouseRule) -> str:
+        """Where the rule's amount comes from, in a sentence: never worked out by anybody."""
+        amount = money(rule.amount)
+        if rule.amount in said_amounts(self.words):
+            return f"{amount} is the amount you said."
+        if rule.kind == "fund_first":
+            return f"{amount} is what the emergency fund is filled to."
+        if rule.kind == "keep_free":
+            return f"{amount} is what your version leaves with no job each month."
+        name = self.names[rule.entity_id] if rule.entity_id is not None else ""
+        return f"{amount} a month is what your version puts into {name}."
 
 
 @dataclass(frozen=True)

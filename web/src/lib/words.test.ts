@@ -79,6 +79,7 @@ test("proposal titles and life events", () => {
       before: "₱52,000.00",
       after: "₱68,000.00",
       from_day: "Dec 1, 2026",
+      rule: null,
     },
   });
   assert.equal(proposalTitle(salary), "Mara's salary: take-home pay a month");

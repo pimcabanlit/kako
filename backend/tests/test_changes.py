@@ -23,6 +23,7 @@ from kako.dreaming.corrections import (
     said_amounts,
 )
 from kako.dreaming.read_change import _reading_tool, read_change, render_change
+from kako.engine.house_rules import HouseRule
 from kako.evals.changes import (
     CHANGES,
     RESULTS,
@@ -86,6 +87,21 @@ def test_an_answer_needs_words_they_said() -> None:
     ):
         with pytest.raises(ChangeError):
             parse_heard(raw, words, rules)
+
+
+def test_a_rules_amount_says_where_it_comes_from() -> None:
+    fund = next(e for e, name in K01.change.names.items() if name == "Emergency fund")
+    froms = {
+        HouseRule("fund_first", 60_000_00): "₱60,000.00 is the amount you said.",
+        HouseRule("fund_first", 150_000_00): "₱150,000.00 is what the emergency fund is filled to.",
+        HouseRule("keep_free", 2_000_00): (
+            "₱2,000.00 is what your version leaves with no job each month."
+        ),
+        HouseRule("at_least", 9_000_00, fund): (
+            "₱9,000.00 a month is what your version puts into Emergency fund."
+        ),
+    }
+    assert {r: K01.change.amount_from(r) for r in froms} == froms
 
 
 # --- What the model sees --------------------------------------------------------------------------

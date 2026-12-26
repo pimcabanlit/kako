@@ -579,24 +579,13 @@ class Walk:
         self, f: Flows, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int
     ) -> int:
         """The month as the plan has it, moved as little as the household's own rules ask (H-4)."""
-        target = self.fund_target(f)
-        into_savings = sum(put.get(a, 0) for a in f.liquid)
-        room: dict[uuid.UUID, int | None] = {d: self.owed[d] + put.get(d, 0) for d in ahead}
-        for a in f.accounts:
-            is_fund = f.fund is not None and a.id == f.fund.id
-            full = is_fund and target is not None
-            room[a.id] = max((target or 0) - self.pool + into_savings, 0) if full else None
-        for g in f.goals:
-            room[g.id] = max(f.targets[g.id] - self.saved[g.id] + put.get(g.id, 0), 0)
-        fund = f.fund.id if f.fund is not None and f.fund.id in f.liquid else None
-        month = Split(
-            left=left + sum(put.values()),
-            put=put,
-            room=room,
-            debts=frozenset(ahead),
-            fund=fund,
-            savings=self.pool - into_savings,
-            reachable=f.liquid,
+        month = self._split(
+            f,
+            put,
+            left + sum(put.values()),
+            {d: self.owed[d] + put.get(d, 0) for d in ahead},
+            self.pool - sum(put.get(a, 0) for a in f.liquid),
+            {g.id: self.saved[g.id] - put.get(g.id, 0) for g in f.goals},
         )
         held = hold(f.house, month)
         for e, amount in held.put.items():
@@ -610,6 +599,42 @@ class Walk:
                 self.saved[e] += more
             put[e] = amount
         return held.free
+
+    def _split(
+        self,
+        f: Flows,
+        put: dict[uuid.UUID, int],
+        left: int,
+        owed: dict[uuid.UUID, int],
+        savings: int,
+        saved: dict[uuid.UUID, int],
+    ) -> Split:
+        """One month's money as the house rules read it, every balance as it was before `put`."""
+        target = self.fund_target(f)
+        room: dict[uuid.UUID, int | None] = dict(owed)
+        for a in f.accounts:
+            is_fund = f.fund is not None and a.id == f.fund.id
+            room[a.id] = max(target - savings, 0) if is_fund and target is not None else None
+        for g in f.goals:
+            room[g.id] = max(f.targets[g.id] - saved[g.id], 0)
+        fund = f.fund.id if f.fund is not None and f.fund.id in f.liquid else None
+        return Split(left, put, room, frozenset(owed), fund, savings, f.liquid)
+
+    def month(self) -> Split:
+        """An ordinary month of the plan on the as-of date, before any house rule moves its money:
+        what is left once the bills and the least payments are paid, and the amounts the plan puts
+        on top. 13th-month pay is left out: it comes once a year, and a rule is for every month.
+        Raises Stopped when a fact is missing."""
+        f, _ = self.first_day()
+        owed: dict[uuid.UUID, int] = {}
+        left = f.income - f.expenses
+        for d in (d for d in f.order if self.owed.get(d, 0) > 0):
+            due = self.owed[d] + interest(self.owed[d], f.debts[d].rate)
+            least = min(f.debts[d].minimum, due)
+            owed[d] = due - least
+            left -= least
+        put = {d: f.debts[d].extra for d in owed} | dict(f.into)
+        return self._split(f, put, left, owed, self.pool, self.saved)
 
     def _more_on_debts(self, ahead: list[uuid.UUID], put: dict[uuid.UUID, int], left: int) -> int:
         """Put what is left on the open debts, one after the other; what they don't need is back."""

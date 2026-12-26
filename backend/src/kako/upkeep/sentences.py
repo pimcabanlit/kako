@@ -14,9 +14,11 @@ from datetime import timedelta
 from typing import Final
 
 from kako.agents.present import day, fact_value
+from kako.engine.house_rules import HouseRule
 from kako.engine.months import ACTUAL
 from kako.facts.attributes import HABIT
 from kako.facts.model import EntityRow, FactRow
+from kako.planning.house_rules import KIND_OF, rule_words
 
 # What each attribute is, in plain words, after the thing it describes.
 PHRASES: Final[dict[str, str]] = {
@@ -75,6 +77,24 @@ def _habit_sentence(fact: FactRow, household: str, habit: str) -> str:
     return f"In the {household}, from {day(fact.valid_from)}, this habit holds: {habit}"
 
 
+def _rule_sentence(fact: FactRow, household: str, entity: EntityRow | None) -> str:
+    """A house rule is a sentence of its own too."""
+    rule = HouseRule(KIND_OF[fact.attribute], fact.value_money or 0, fact.entity_id)
+    names = {entity.id: entity.name} if entity is not None else {}
+    debts = frozenset(e for e in names if entity is not None and entity.kind == "debt")
+    words = rule_words(rule, names, debts=debts)
+    if fact.status == "replaced" and fact.valid_to is not None:
+        until = fact.valid_to - timedelta(days=1)
+        return (
+            f"In the {household}, from {day(fact.valid_from)} until {day(until)}, "
+            f"this house rule held for every plan: {words}."
+        )
+    return (
+        f"In the {household}, from {day(fact.valid_from)}, "
+        f"this house rule holds for every plan: {words}."
+    )
+
+
 def fact_sentence(fact: FactRow, household: str, entity: EntityRow | None) -> str | None:
     """The fact as one sentence, or None for a retracted fact (Meko must not find it again) and
     for what one month came to (a statement's row, not something to remember: what the months
@@ -86,6 +106,8 @@ def fact_sentence(fact: FactRow, household: str, entity: EntityRow | None) -> st
     value = fact_value(fact)
     if fact.attribute == HABIT:
         return _habit_sentence(fact, household, value)
+    if fact.attribute in KIND_OF:
+        return _rule_sentence(fact, household, entity)
     if fact.status == "replaced" and fact.valid_to is not None:
         until = fact.valid_to - timedelta(days=1)  # valid_to is the replacement's first day
         return (

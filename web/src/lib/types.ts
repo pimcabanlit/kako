@@ -211,6 +211,14 @@ export type ProposalChange = {
   before: string | null;
   after: string | null;
   from_day: string | null;
+  rule: string | null; // a house rule, as one sentence
+};
+
+/** What keeping a proposed house rule changes in the plan Kako proposed, worked out by code. */
+export type RulePrice = {
+  rows: { title: string; without: string; kept: string; better: boolean | null }[];
+  words: string;
+  amount_from: string; // where the rule's amount comes from
 };
 
 export type Proposal = {
