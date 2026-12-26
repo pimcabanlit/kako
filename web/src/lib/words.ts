@@ -30,6 +30,10 @@ const ATTRIBUTES: Record<string, string> = {
   "preference.note": "preference",
   "constraint.note": "constraint",
   "preference.habit": "habit",
+  "rule.fund_first": "house rule, savings first until they hold",
+  "rule.keep_free": "house rule, kept with no job each month",
+  "rule.at_least": "house rule, at least this much a month",
+  "rule.at_most": "house rule, at most this much a month",
 };
 
 export function attributeWords(key: string): string {

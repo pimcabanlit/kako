@@ -193,8 +193,8 @@ async def read_checks(conn: AsyncConnection, household_id: uuid.UUID) -> dict[Gr
 
 def _proposed(counts: Any) -> int:
     """What a run proposed, as its counts say: the changes it found (`proposals`, by kind), the
-    habits it noticed (`habits`) and the sharing it offered (`promotions`); a run from before habits
-    were looked for also has `patterns`."""
+    habits it noticed (`habits`), the rules it read in changed plans (`changes`) and the sharing it
+    offered (`promotions`); a run from before habits were looked for also has `patterns`."""
     if not isinstance(counts, dict):
         return 0
     kinds = counts.get("proposals")
@@ -204,14 +204,12 @@ def _proposed(counts: Any) -> int:
         else 0
     )
     listed = sum(len(v) for k in ("patterns", "promotions") if isinstance(v := counts.get(k), list))
-    look = counts.get("habits")
-    noticed = look.get("found") if isinstance(look, dict) else None
-    habits = (
-        sum(isinstance(h, dict) and h.get("proposal_id") is not None for h in noticed)
-        if isinstance(noticed, list)
-        else 0
-    )
-    return found + listed + habits
+    noticed = 0
+    for look in (counts.get("habits"), counts.get("changes")):
+        each = look.get("found") if isinstance(look, dict) else None
+        if isinstance(each, list):
+            noticed += sum(isinstance(h, dict) and h.get("proposal_id") is not None for h in each)
+    return found + listed + noticed
 
 
 async def read_dreams(conn: AsyncConnection, household_id: uuid.UUID) -> DreamRuns:

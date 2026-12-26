@@ -5,7 +5,7 @@ import { bookHref } from "./shelf.ts";
 import type { Proposal } from "./types.ts";
 import { attributeWords, lifeEvent } from "./words.ts";
 
-export type NoticedKind = "habit" | "doubt" | "preference" | "note" | "months" | "change" | "share";
+export type NoticedKind = "habit" | "doubt" | "preference" | "note" | "months" | "rule" | "broken" | "change" | "share";
 
 const KIND_LABEL: Record<NoticedKind, string> = {
   habit: "A habit",
@@ -13,6 +13,8 @@ const KIND_LABEL: Record<NoticedKind, string> = {
   preference: "A preference",
   note: "Something you said",
   months: "What your months say",
+  rule: "A house rule",
+  broken: "A house rule that may be over",
   change: "A change",
   share: "Share with every agent",
 };
@@ -33,13 +35,14 @@ export function isNoticed(p: Proposal): boolean {
 
 /** Whether code worked the number out from the household's real months (docs/data-model.md, R-4). */
 function fromMonths(p: Proposal): boolean {
-  return p.evidence.some((e) => e.kind === "worked_out");
+  return p.evidence.some((e) => e.kind === "worked_out" && e.ref.startsWith("months:"));
 }
 
 export function noticedKind(p: Proposal): NoticedKind {
   if (p.kind === "promote") return "share";
   if (fromMonths(p)) return "months";
   const attribute = p.change?.attribute ?? "";
+  if (p.change?.rule) return p.change.after === null ? "broken" : "rule";
   if (attribute === "preference.habit") return p.change?.after === null ? "doubt" : "habit";
   if (p.kind === "preference_pattern") return "preference";
   return NOTES.has(attribute) ? "note" : "change";
@@ -79,6 +82,7 @@ export function statement(p: Proposal, all: readonly Proposal[] = []): string {
     return p.evidence.find((e) => e.kind === "decision")?.quote ?? p.shown;
   }
   const c = p.change;
+  if (c?.rule) return c.rule;
   if (c) {
     if (c.attribute === "preference.debt_vs_flexibility" && c.after)
       return SIDES[c.after] ?? upperFirst(c.after);
@@ -139,10 +143,10 @@ export function monthsBehind(p: Proposal): { months: MonthBehind[]; now: Omit<Mo
 }
 
 const RANK: Record<NoticedKind, number> = {
-  habit: 0, doubt: 1, months: 2, preference: 3, change: 4, note: 5, share: 6,
+  rule: 0, broken: 1, habit: 2, doubt: 3, months: 4, preference: 5, change: 6, note: 7, share: 8,
 };
 
-/** What waits for a yes, habits first and sharing last; and what was decided, the latest first. */
+/** What waits for a yes, house rules first and sharing last; and what was decided, the latest first. */
 export function noticed(all: readonly Proposal[]): { waiting: Proposal[]; decided: Proposal[] } {
   const mine = all.filter(isNoticed);
   return {
@@ -168,6 +172,10 @@ export function whatYesDoes(p: Proposal): string {
     return "Every agent that uses this household's memory in Meko starts from it. It can't be undone.";
   if (kind === "doubt")
     return "A yes stops Kako from using this habit in its advice. After a no, Kako keeps it and won't ask again.";
+  if (kind === "rule")
+    return "A yes makes it your rule from that day, and Kako's month-by-month figures keep to it. After a no, Kako asks again only if you change another plan for it.";
+  if (kind === "broken")
+    return "A yes ends the rule. After a no, Kako keeps it and won't ask again.";
   if (kind === "months")
     return "A yes uses it in your plan from that day. After a no, Kako keeps your number and asks again only when two more months are in.";
   const yes = "A yes keeps it as something Kako knows about the household and uses in its advice.";

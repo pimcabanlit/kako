@@ -735,6 +735,9 @@ Each task is one PR or two.
    `test_changed.py`, and through the API in `test_accept_option.py` and `test_proposals_api.py`.
 4. **Dreaming suggests the rule (Dec 29).** Done when: after such a change, the Noticed screen shows the rule
    with its price and the words behind it, an adult's yes makes it a fact, and a second yes shares it in Meko.
+   Built Dec 26: `db/changes_read.py`, `dreaming/rule_store.py`, `GET /proposals/{id}/price` and the Noticed
+   card (docs/data-model.md, H-6 to H-8). Added: a rule the household then breaks is asked about once. Tests:
+   `test_rule_dreaming.py`, from the change through both yeses to Meko, with every forged rule refused.
 5. **Advice keeps the rule (Dec 30).** Done when: a plan that breaks one goes back to the model once, and
    what the household says today comes first, with the rule it sets aside named. Old recordings still replay.
 6. **The full test (Dec 31).** Done when: twelve made-up families decide four plans each, three ways: nothing

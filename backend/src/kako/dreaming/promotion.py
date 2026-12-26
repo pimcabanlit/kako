@@ -2,7 +2,8 @@
 (docs/architecture.md, "How dreaming works").
 
 An approved habit has held across the sessions of the choices behind it, so it is proposed for
-collective memory once approved. An active decision is proposed for a decision record in shared
+collective memory once approved, and so is a house rule: it is how the household wants every plan
+to be. An active decision is proposed for a decision record in shared
 knowledge once two sessions have ended after it without revising it. Each is proposed once, ever: a
 no is final. Approving one needs a second confirmation (`db/proposal_store.py`), and Meko upkeep
 then shares it.
@@ -18,12 +19,12 @@ import uuid
 from datetime import datetime
 from typing import Final, cast
 
-from sqlalchemy import Table, and_, func, select
+from sqlalchemy import Table, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.shown import BILL_SESSION
 from kako.db.models import Decision, Fact, Proposal, Session
-from kako.db.proposal_store import MAX_QUOTE, Evidence, propose
+from kako.db.proposal_store import MAX_QUOTE, RULE, Evidence, propose
 from kako.facts.proposals import idempotency_key, promote_payload
 
 DECISION = cast(Table, Decision.__table__)
@@ -33,6 +34,11 @@ FACT = cast(Table, Fact.__table__)
 HELD_FOR: Final = 2  # sessions ended after a decision, without revising it, before it is shared
 SHARE_PREFERENCE: Final = (
     "Share this preference with every agent in Meko's collective memory, so each one starts from "
+    "it. Promotion can't be undone: a promoted memory can't be changed or deleted, and a later "
+    "change is shared as a new one."
+)
+SHARE_RULE: Final = (
+    "Share this house rule with every agent in Meko's collective memory, so each one starts from "
     "it. Promotion can't be undone: a promoted memory can't be changed or deleted, and a later "
     "change is shared as a new one."
 )
@@ -55,7 +61,7 @@ async def propose_promotions(
     now: datetime,
     dream_run_id: uuid.UUID | None = None,
 ) -> list[uuid.UUID]:
-    """Step 5: a pending `promote` proposal for each preference and decision ready to share, once
+    """Step 5: a pending `promote` proposal for each habit, rule and decision ready to share, once
     ever. Returns the new proposals."""
     made: list[uuid.UUID] = []
     preferences = await conn.execute(
@@ -65,16 +71,22 @@ async def propose_promotions(
             FACT.c.household_id == household_id,
             FACT.c.status == "active",
             FACT.c.valid_to.is_(None),
-            FACT.c.attribute.startswith("preference."),
+            or_(
+                and_(
+                    FACT.c.attribute.startswith("preference."),
+                    PROPOSAL.c.kind == "preference_pattern",
+                ),
+                FACT.c.attribute.startswith(RULE),
+            ),
             FACT.c.recorded_at <= now,
-            PROPOSAL.c.kind == "preference_pattern",
             PROPOSAL.c.status == "approved",
         )
         .order_by(FACT.c.recorded_at, FACT.c.id)
     )
-    for fact_id, _, why, _ in list(preferences):
+    for fact_id, attribute, why, _ in list(preferences):
+        share = SHARE_RULE if attribute.startswith(RULE) else SHARE_PREFERENCE
         made += await _offer(
-            conn, household_id, "fact", fact_id, SHARE_PREFERENCE,
+            conn, household_id, "fact", fact_id, share,
             Evidence("fact", str(fact_id), why[:MAX_QUOTE]), now, dream_run_id,
         )  # fmt: skip
     later = (

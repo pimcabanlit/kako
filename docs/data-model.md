@@ -1,4 +1,4 @@
-# Kako data model v0.39
+# Kako data model v0.40
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -113,7 +113,8 @@ found figures dated later than the facts they were worked out from. No schema ch
 path keeps each month, the rules a change to a plan could stand for, and what keeping one costs. No schema
 change. v0.39 (Dec 26) is "Changing an option" (Phase 5d, task 3; migration 0015): an adult changes an
 option's amounts and the household's version is kept beside Kako's (`decision_option.changed_from`), and a
-no keeps its reason (`proposal.rejected_because`).
+no keeps its reason (`proposal.rejected_because`). v0.40 (Dec 26) is a rule from a change (H-6 to H-8; Phase
+5d, task 4): how one is proposed, checked, doubted and shared, and `dream_run.counts.changes`. No schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -742,7 +743,7 @@ does.
 | `status` | TEXT | `queued`, `running`, `done`, `failed`. A done run never runs again; a failed one may, and what it proposed the first time is found under its keys. So may a `running` one that no worker holds: its worker died partway |
 | `started_at` | TIMESTAMPTZ, null | Null while queued |
 | `finished_at` | TIMESTAMPTZ, null | |
-| `counts` | JSONB | Empty by default. A done run: `claims` (what extraction handed in), `model_calls`, `proposals` (made, by kind), `outcomes` (by outcome: `new`, `replace`, `retract`, `same`, `conflict`, `refused`, `deferred`, `already`) `findings` (up to 40: the claim, the turn, the outcome, what it is and why) and `memories` (each memory Meko extracted from the session: its ref, id, the agent that wrote it, its words, its fate `waiting` or `delete`, why, the proposals it waits on (each showing its words), and its `state` as settling carries it out: `linked` with its `links`, `deleted`, or `undeletable` when an agent that isn't Kako's wrote it) and `habits`, when it looked for them (each habit handed in, its status `proposed`, `already` or `refused`, why, the decisions behind it and its proposal; the calls it took; and `read`, the decisions read, or `error` when a step failed). A failed run: `error` |
+| `counts` | JSONB | Empty by default. A done run: `claims` (what extraction handed in), `model_calls`, `proposals` (made, by kind), `outcomes` (by outcome: `new`, `replace`, `retract`, `same`, `conflict`, `refused`, `deferred`, `already`) `findings` (up to 40: the claim, the turn, the outcome, what it is and why) and `memories` (each memory Meko extracted from the session: its ref, id, the agent that wrote it, its words, its fate `waiting` or `delete`, why, the proposals it waits on (each showing its words), and its `state` as settling carries it out: `linked` with its `links`, `deleted`, or `undeletable` when an agent that isn't Kako's wrote it) and `habits`, when it looked for them (each habit handed in, its status `proposed`, `already` or `refused`, why, the decisions behind it and its proposal; the calls it took; and `read`, the decisions read, or `error` when a step failed) and `changes`, when a changed plan waited to be read (`read`, the decisions it finished with, never read again; `found`, each with its status, the rule in words, why and its proposal; the calls it took; `error` when a step failed, and the next run reads the rest). A failed run: `error` |
 | `attempt` | INT | 0 while queued; raised by 1 at each start (a run started before migration 0010 counts as 1). Only the latest attempt may propose anything or write how the run ended |
 
 ### `proposal`
@@ -760,7 +761,7 @@ Everything dreaming or an agent wants to add to household knowledge waits here f
 | `status` | TEXT | `pending`, `approved`, `rejected`, `expired` |
 | `decided_by_person_id` | UUID FK, null | |
 | `decided_at` | TIMESTAMPTZ, null | |
-| `idempotency_key` | TEXT | Unique. `<source>\|<kind>\|<target>`: the source turn (`<session id>:<turn seed>`), the kind (`fact` for the three kinds that write a fact, so one value can't be proposed as two kinds) and the target (`<entity id or household>/<attribute>/<valid_from>` for a fact, `fact/<id>` for a retraction, `<kind>/<occurs_on>` for a life event, `plan/<id>` for a decision on a plan), so a rerun of the turn, or dreaming over it, can't propose it twice. A question about a line's real months names its place in that line's count of questions instead of a turn (`months:<household>:<n>`). The same key with a different payload is refused |
+| `idempotency_key` | TEXT | Unique. `<source>\|<kind>\|<target>`: the source turn (`<session id>:<turn seed>`), the kind (`fact` for the three kinds that write a fact, so one value can't be proposed as two kinds) and the target (`<entity id or household>/<attribute>/<valid_from>` for a fact, `fact/<id>` for a retraction, `<kind>/<occurs_on>` for a life event, `plan/<id>` for a decision on a plan), so a rerun of the turn, or dreaming over it, can't propose it twice. A question about a line's real months names its place in that line's count of questions instead of a turn (`months:<household>:<n>`), and a house rule names the change it comes from (`change:<decision id>`). The same key with a different payload is refused |
 | `created_at` | TIMESTAMPTZ | |
 | `rejected_because` | TEXT, null | Why not, in the household's words, when they said (at most 500 characters). Only a `rejected` proposal has one |
 
@@ -785,7 +786,7 @@ second write with the same proposal.
 | `retract_fact` | `fact_id`, `reason` |
 | `life_event` | `id` (chosen when proposed, so its facts can name it), `kind`, `description` (in the household's words), `occurs_on`, `source_ref` (the turn that reported it) |
 | `decision` | `id`, `session_id`, `question`, `reasoning`, `valid_from`, `chosen` (the chosen option's label), `options` (each `id`, `label`, `calc_run_id` or null, `rejected_reason`, null only for the chosen one, `tags` from the fixed list, and for the household's own version of one, `changed_from`), `assumptions` (fact ids), `plan_id` (the plan it accepts, or null), `revises` (the active decisions it revises, a list; one id or null in an older payload) |
-| `promote` | `fact_id` (an active, open `preference.*` fact) `decision_id` (an active decision) or `lesson_id` (one's own lesson, L-3): what it shares, by id only, so nothing in it is a number. The words shared are written by code from rows that never change (`upkeep/sentences.py`, `upkeep/records.py`). Approving one needs its second confirmation (`confirm_promotion` in the API, `--confirm-promotion` on the command line), because it can't be undone, and checks again that what it shares still holds. It writes no row: Meko upkeep shares it |
+| `promote` | `fact_id` (an active, open `preference.*` or `rule.*` fact) `decision_id` (an active decision) or `lesson_id` (one's own lesson, L-3): what it shares, by id only, so nothing in it is a number. The words shared are written by code from rows that never change (`upkeep/sentences.py`, `upkeep/records.py`). Approving one needs its second confirmation (`confirm_promotion` in the API, `--confirm-promotion` on the command line), because it can't be undone, and checks again that what it shares still holds. It writes no row: Meko upkeep shares it |
 | `lesson` | `ref`, `origin`, `place`, `bill`, `ask_for`, `down`, `months`, `monthly`, `kept`, `learned_on`, `shared_by`: a `lesson` row's own columns, the four shares as decimal strings |
 
 Values are JSON: money and whole numbers as integers (money in centavos), a rate as a decimal string
@@ -800,7 +801,7 @@ recorded at the approval's time.
 | --- | --- | --- |
 | `id` | UUID PK | |
 | `proposal_id` | UUID FK | |
-| `kind` | TEXT | `turn`, `memory`, `extracted_memory` (one Meko extracted on its own, shown with what dreaming proposed; its words never hold a number for V-09), `learning` (one of Meko's Learnings; never a quote for V-09 either), `fact` (such as the fact a correction takes the place of, from its start date, or one real month), `decision`, `worked_out` (what code worked out from the real months named beside it, R-4), `lesson` (a lesson's document, word for word: as it was read from the shared datapack, or as it would be shared) |
+| `kind` | TEXT | `turn`, `memory`, `extracted_memory` (one Meko extracted on its own, shown with what dreaming proposed; its words never hold a number for V-09), `learning` (one of Meko's Learnings; never a quote for V-09 either), `fact` (such as the fact a correction takes the place of, from its start date, or one real month), `decision`, `worked_out` (what code worked out: from the real months named beside it, R-4, or where a house rule's amount comes from, H-6), `lesson` (a lesson's document, word for word: as it was read from the shared datapack, or as it would be shared) |
 | `ref` | TEXT | Turn seed, memory id, or Kako id; `told:<lesson ref>` for a lesson a person told outside a session |
 | `person_id` | UUID FK, null | Who said it, for a turn |
 | `quote` | TEXT | The words the proposal rests on |
@@ -825,7 +826,9 @@ One kind of number is nobody's words: an amount a month worked out from real mon
 proposal names each month (`fact`) and carries one `worked_out` quote, written by code, with the
 average and the day it starts. Code works the average out again from the months named, when it is
 proposed and again when it is approved, and refuses a number that isn't it, a month that has been
-retracted since, or any other evidence beside them. No agent can hand one in.
+retracted since, or any other evidence beside them. No agent can hand one in. A house rule's amount may be
+the other kind: one in the household's own split that nobody said aloud. Its `worked_out` quote says which it
+is, and code finds the rule again from the change itself (H-7).
 
 ## Self-learning
 
@@ -1289,9 +1292,12 @@ model writes a rule or its amount.
 | --- | --- |
 | `H-1` | **Four shapes.** `fund_first`: nothing extra on the debts until the savings the household can reach hold so much. `keep_free`: at least so much a month with no job. `at_least` and `at_most`: the least and the most that one debt, account or goal gets a month, on top of a debt's minimum payment. A rule is a fact (`rule.*`), with a date, a source and what replaced it |
 | `H-2` | **Kept or broken.** One month's split keeps `fund_first` when nothing extra goes on a debt or the savings, with this month's money in them, hold the amount (never more than the emergency fund is filled to); `keep_free` when what has no job is at least the amount; the other two by what the thing gets. No rule asks for more than the month has, nor anything of a thing that is paid, full or closed. A split **breaks** a rule only when the household's rules together leave a way to keep it |
-| `H-3` | **What a change could stand for.** Every rule that Kako's split breaks, the household's own split keeps, and no split it agreed to before goes against. The amount is one in the household's words, one in its own split, or what the emergency fund is filled to; never one anybody worked out. A model reads the words and picks one of these, or says that it was only for this time, or that the words don't say (`dreaming/read_change.py`) |
+| `H-3` | **What a change could stand for.** Every rule that Kako's split breaks, and the household's own split keeps, in an ordinary month (13th-month pay comes once a year, so it is left out). What they agreed to before rules nothing out: a family may only now have decided it. The amount is one in the household's words, one in its own split, or what the emergency fund is filled to; never one anybody worked out. A model reads the words and picks one of these, or says that it was only for this time, or that the words don't say (`dreaming/read_change.py`) |
 | `H-4` | **Kept every month.** The path first places a month's money as the plan says (P-1, P-3, or T-1 for a plain plan), then moves as little as the rules ask. Money for `fund_first` comes off the debts' extra, the last debt first; for `keep_free` and `at_least` off what comes last, goals before accounts before debts, after what had no job; what `at_most` turns away goes to the next open thing. When a month can't keep them all, `at_most` comes first, then `keep_free`, `fund_first`, `at_least` |
 | `H-5` | **What it costs.** The plan Kako proposed, walked as it is and again with the rule kept every month, through the same bad months (T-2): when each is done, the interest, and how often the savings run out (T-3) |
+| `H-6` | **Proposed.** After a session, dreaming reads each changed plan once, the oldest first and at most 5 a run (`dreaming/rule_store.py`). A rule the words ask for becomes one pending `rule.*` fact from the household's date. Its evidence is all they said about the change (`decision`) and where the amount comes from (`worked_out`, `change:<decision id>`, written by code). It takes the place of a rule of the same shape about the same thing: one still waiting expires, one in force is replaced from the day after it started at the earliest. "Only this time" and "can't tell" propose nothing |
+| `H-7` | **Checked by code, twice.** The store works the change out again on the plan's own snapshot, when the rule is proposed and when it is approved, and refuses any `rule.*` fact that doesn't name exactly one change, or that H-3 doesn't list for it. So neither a model nor a caller of the API can write a rule the household's change doesn't show |
+| `H-8` | **Doubted.** When the household changes a later plan in a way that breaks a rule it keeps, and doesn't say it was only for that time, Kako asks once whether the rule still holds (a `retract_fact` proposal with their words). A no keeps the rule |
 
 A household with no rule is walked exactly as before: none of its figures moves.
 

@@ -70,7 +70,8 @@ build fails ([run_readme.py](.github/scripts/run_readme.py)). To start over:
    stopped, and what replaced it.
 5. **Noticed.** What Kako picked up after a session, with the family's own words behind it. One thing
    waits for your yes. Below it is a habit nobody had labelled: Mara kept it, and Jun agreed to share it
-   with every agent.
+   with every agent. When the family changes a plan for a reason that will still be there next month, Kako also
+   asks here whether it is a rule from now on, and shows what keeping it would cost.
 
 ## What is real here, and what is recorded
 

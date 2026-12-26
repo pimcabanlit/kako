@@ -16,7 +16,7 @@ and a person says yes. Pure, like the rest of the engine.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Final, Literal, get_args
 
@@ -202,11 +202,11 @@ def candidates(
     proposed: Split,
     changed: Split,
     said: Collection[int] = (),
-    earlier: Sequence[Split] = (),
 ) -> tuple[HouseRule, ...]:
-    """H-3: the rules a change could stand for. Kako's split breaks each one, the family's keeps it,
-    and no split they agreed to before goes against it. Its amount is one they said (`said`), one in
-    their own split, or what the emergency fund is filled to; never one anybody worked out."""
+    """H-3: the rules a change could stand for. Kako's split breaks each one and the family's keeps
+    it. Its amount is one they said (`said`), one in their own split, or what the emergency fund is
+    filled to; never one anybody worked out. A plan they agreed to before rules nothing out: what
+    they want from now on is what they say now."""
     amounts = {a for a in said if a > 0}
     found: list[HouseRule] = []
     full: set[int] = set()
@@ -223,10 +223,7 @@ def candidates(
     return tuple(
         r
         for r in found
-        if not keeps(r, proposed)
-        and keeps(r, changed)
-        and not _asks_too_much(r, changed)
-        and all(keeps(r, s) for s in earlier)
+        if not keeps(r, proposed) and keeps(r, changed) and not _asks_too_much(r, changed)
     )
 
 

@@ -15,10 +15,11 @@ from kako.agents.scenarios import CHANGEABLE
 from kako.demo.files import FAMILY_DIR, read_demo
 from kako.dreaming.classify import NOT_STATED
 from kako.engine.house_rules import ATTRIBUTES, HouseRule, Split, broken, candidates, hold, keeps
-from kako.engine.path import walk
+from kako.engine.path import Walk, told, walk
 from kako.engine.tried import price_rule
 from kako.facts.attributes import CATALOG
 from kako.facts.snapshot import take_snapshot
+from kako.planning.house_rules import priced
 from tests.support.facts import HOUSEHOLD, fact
 from tests.support.villanueva import build
 from tests.test_engine_path import ON
@@ -146,13 +147,6 @@ def test_a_change_lists_every_rule_it_could_stand_for() -> None:
     assert all(not keeps(r, kako) and keeps(r, family) for r in found)
 
 
-def test_an_earlier_choice_rules_some_out() -> None:
-    kako, family = split(card=15_000, fund=5_000), split(fund=20_000)
-    before = split(card=10_000, fund=10_000, savings=62_000)  # over ₱60,000, they paid the card
-    found = candidates(kako, family, said=[60_000], earlier=[before])
-    assert found == (HouseRule("fund_first", 60_000),)
-
-
 def test_a_change_that_moves_nothing_is_no_rule() -> None:
     same = split(card=15_000, fund=5_000)
     assert candidates(same, same, said=[5_000, 15_000]) == ()
@@ -227,6 +221,44 @@ def test_a_rule_is_priced_on_the_plan_it_changes() -> None:
     [fund] = [e for e in f.entities if e.name == "Fund"]
     idle = price_rule(snapshot, f.entities, HouseRule("at_least", 5_000_00, fund.id))
     assert idle.kept.marks == idle.without.marks
+
+
+def test_an_ordinary_month_is_split_before_any_rule_moves_it() -> None:
+    f = _family()
+    ids = {e.name: e.id for e in f.entities}
+    f.facts.append(fact(ids["Big loan"], "plan.allocation", 12_000_00, "2026-01-01"))
+    f.facts.append(fact(None, "rule.fund_first", 30_000_00, "2026-01-01"))
+    snapshot = _snapshot(f)
+    month = Walk(snapshot, told(snapshot, f.entities), ()).month()
+    # ₱50,000 less ₱30,000 of bills and ₱3,000 of least payments; the plan's own ₱12,000 stays.
+    assert month.left == 17_000_00
+    assert {e: amount for e, amount in month.put.items() if amount} == {ids["Big loan"]: 12_000_00}
+    assert (month.fund, month.savings) == (ids["Fund"], 10_000_00)
+
+
+def test_a_price_says_what_moves_and_what_doesnt() -> None:
+    f = _family()
+    ids = {e.name: e.id for e in f.entities}
+    for name, amount in (("Big loan", 12_000_00), ("Fund", 5_000_00)):
+        f.facts.append(fact(ids[name], "plan.allocation", amount, "2026-01-01"))
+    snapshot = _snapshot(f)
+    said = priced(price_rule(snapshot, f.entities, HouseRule("fund_first", 60_000_00)), ON, None)
+    assert [r.title for r in said.rows] == [
+        "Everything paid and saved",
+        "Interest until then",
+        "Bad months that empty the savings",
+    ]
+    assert said.rows[2].better is True
+    assert said.words.startswith("In the plan Kako proposed, keeping it means: everything paid")
+    idle = priced(
+        price_rule(snapshot, f.entities, HouseRule("at_least", 1_00, ids["Big loan"])), ON, None
+    )
+    assert [r.better for r in idle.rows] == [None, None, None]
+    assert "on the same day; the same interest; " in idle.words
+    assert idle.words.endswith("bad months, as before.")
+    # A goal that waits is named, as they named it.
+    home = priced(price_rule(snapshot, f.entities, HouseRule("keep_free", 1_00)), ON, "Mama home")
+    assert home.rows[0].title == "Mama home reached"
 
 
 @pytest.mark.parametrize("seed", SEEDS)

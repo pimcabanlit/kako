@@ -49,6 +49,10 @@ export const DREAMING: DocPage = {
               title: "Promotion",
               text: "An approved habit, or a decision still in force two sessions later, is offered for sharing with every agent, once, and asked twice because it can't be undone. All of it waits on the [Noticed](/noticed) screen.",
             },
+            {
+              title: "Read a changed plan",
+              text: "When the household changed one of Kako's options and said why, code lists the rules that change could stand for. One AI step reads the words and picks one, or says it was only for this time. Code works out what keeping the rule would cost, and checks the change again before anything is written.",
+            },
             { title: "Propose", text: "Everything goes to the household with its evidence: the quote, the turn, who said it." },
             { title: "Settle Meko's candidates", text: "Each ends linked to a fact a person approved, or deleted." },
           ],

@@ -8,9 +8,15 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import date
 
-from kako.agents.present import money
-from kako.engine.house_rules import HouseRule
+from kako.agents.present import day, money
+from kako.engine.dates import add_months
+from kako.engine.house_rules import ATTRIBUTES, HouseRule, RuleKind
+from kako.engine.tried import Price, Trial
+
+KIND_OF: dict[str, RuleKind] = {attribute: kind for kind, attribute in ATTRIBUTES.items()}
 
 
 def rule_words(
@@ -37,3 +43,67 @@ def rule_words(
     if rule.amount == 0:
         return f"Put nothing{extra} {where}"
     return f"Never put more than {amount}{extra} {where} in a month"
+
+
+@dataclass(frozen=True)
+class PriceRow:
+    """One thing keeping the rule may change: without it, with it, and whether that is better."""
+
+    title: str
+    without: str
+    kept: str
+    better: bool | None  # None: the same
+
+
+@dataclass(frozen=True)
+class Priced:
+    """What keeping a rule changes in the plan Kako proposed (H-5)."""
+
+    rows: tuple[PriceRow, ...]
+    words: str
+
+
+def _done(on: date, trial: Trial) -> str:
+    return "never" if trial.month is None else day(add_months(on, trial.month))
+
+
+def _row(title: str, without: str, kept: str, less: int) -> PriceRow:
+    """`less`: how much less of it there is with the rule kept; less is better."""
+    return PriceRow(title, without, kept, None if less == 0 else less > 0)
+
+
+def priced(price: Price, on: date, goal: str | None) -> Priced:
+    """The price as rows and as a sentence. `goal`: the goal that waits, if there is one."""
+    a, b = price.without, price.kept
+    done = f"{goal} reached" if goal else "Everything paid and saved"
+    rows = [_row(done, _done(on, a), _done(on, b), a.marks[0] - b.marks[0])]
+    if a.month == b.month:
+        parts = [f"{done[0].lower() if not goal else done[0]}{done[1:]} on the same day"]
+        if a.month is None:
+            parts = [f"{goal or 'everything paid and saved'} is still never reached"]
+    else:
+        parts = [
+            f"{done[0].lower() if not goal else done[0]}{done[1:]} moves from "
+            f"{_done(on, a)} to {_done(on, b)}"
+        ]
+    if a.month is not None and b.month is not None:
+        more = b.interest - a.interest
+        rows.append(_row("Interest until then", money(a.interest), money(b.interest), -more))
+        parts.append(
+            f"{money(abs(more))} {'more' if more > 0 else 'less'} interest"
+            if more
+            else "the same interest"
+        )
+    if price.bad:
+        short, kept, bad = len(a.short), len(b.short), len(price.bad)
+        rows.append(
+            _row(
+                "Bad months that empty the savings",
+                f"{short} of {bad}",
+                f"{kept} of {bad}",
+                short - kept,
+            )
+        )
+        instead = f" instead of {short}" if short != kept else ", as before"
+        parts.append(f"savings that run out in {kept} of {bad} bad months{instead}")
+    return Priced(tuple(rows), f"In the plan Kako proposed, keeping it means: {'; '.join(parts)}.")

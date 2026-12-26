@@ -11,6 +11,8 @@ Ending a session queues its run (`end_session`); `run_dream` does it:
    already made from the same words is **already**: dreaming never proposes it twice.
    Then **habits**: when the household has made a choice no run has read, two AI steps look for a
    habit across all its choices and code counts (`seek.py`, `habits.py`, `habit_store.py`).
+   And **changed plans**: for each option the household changed before accepting it, one AI step
+   reads its words for a rule code listed (`read_change.py`, `rule_store.py`).
 5. **Candidates.** The memories Meko extracted from the session on its own are shown to extraction
    as noted memories; each settles to waiting or delete (`candidates.py`), kept in the run's
    counts, and `memories.py` carries it out in Meko and `meko_link` (V-14).
@@ -72,6 +74,17 @@ from kako.dreaming.habit_store import (
 )
 from kako.dreaming.months import propose_from_months
 from kako.dreaming.promotion import propose_promotions
+from kako.dreaming.read_change import read_change
+from kako.dreaming.rule_store import (
+    ChangeOutcome,
+    ChangesLook,
+    changed_plan,
+    changes_json,
+    changes_to_read,
+    doubt_rules,
+    price_of,
+    propose_rule,
+)
 from kako.dreaming.seek import read_again, seek_habits
 from kako.facts.evidence import text_unquoted
 from kako.facts.proposals import PayloadError, idempotency_key, parse_life_event
@@ -135,16 +148,19 @@ class DreamReport:
     promotions: tuple[uuid.UUID, ...] = ()  # promote proposals made
     from_months: tuple[uuid.UUID, ...] = ()  # numbers its real months are the better guide to
     habits: HabitLook | None = None  # None: there was nothing new to look at
+    changes: ChangesLook | None = None  # the plans they changed; None: no new one
     attempt: int = 0  # which start of the run this was: past 1, an earlier one failed or died
 
     @property
     def proposed(self) -> tuple[uuid.UUID, ...]:
         """Every proposal the run made: from the session's words, the habits in the
-        household's choices, promotions, and what its real months say."""
+        household's choices, the plans it changed, promotions, and what its real months say."""
         looked = self.habits.outcomes if self.habits is not None else ()
         habits = tuple(h.proposal_id for h in looked if h.proposal_id is not None)
         said = tuple(i for o in self.outcomes for i in o.proposal_ids)
-        return said + habits + self.promotions + self.from_months
+        changed = self.changes.outcomes if self.changes is not None else ()
+        rules = tuple(c.proposal_id for c in changed if c.proposal_id is not None)
+        return said + habits + rules + self.promotions + self.from_months
 
 
 async def end_session(engine: AsyncEngine, session_id: uuid.UUID, at: datetime) -> uuid.UUID:
@@ -627,6 +643,68 @@ async def look_for_habits(
     return with_doubts(look, doubted, calls, None)
 
 
+async def look_at_changes(
+    engine: AsyncEngine,
+    manager: ModelManager,
+    session: DreamSession,
+    attempt: Attempt,
+    read_at: datetime,
+    now: datetime | None,
+    steps: StepLog,
+) -> ChangesLook | None:
+    """One AI step on each plan the household changed since the last look, then a proposal for the
+    rule its words ask for, with its price, or a doubt about a rule it broke (`rule_store.py`);
+    None when no plan was changed. Its model calls are keyed `change:<the turn>/…`, the same on any
+    database. A model that can't be asked ends the look, not the run: what was read is kept, and
+    the next run reads the rest."""
+    async with engine.connect() as conn:
+        waiting = await changes_to_read(conn, session.household_id, read_at)
+    if not waiting:
+        return None
+    read: list[uuid.UUID] = []
+    outcomes: list[ChangeOutcome] = []
+    model_calls, error = 0, None
+    for decision_id in waiting:
+        async with engine.connect() as conn:
+            plan = await changed_plan(conn, session.household_id, decision_id)
+        if isinstance(plan, ChangeOutcome):
+            read.append(decision_id)
+            outcomes.append(plan)
+            continue
+        turn = manager.turn(f"change:{plan.seed}", session_id=session.id, steps=steps)
+        try:
+            heard, calls = await read_change(manager, turn, plan.change)
+        except ModelError as exc:
+            error = safe_error(exc)
+            break
+        model_calls += calls
+        if heard is None:
+            # Asked twice and nothing usable. Finished with, so that it never hides a newer change,
+            # and is never read after one: the newest words are the ones that count.
+            read.append(decision_id)
+            outcomes.append(
+                ChangeOutcome(decision_id, "unreadable", reason="the reader handed in nothing")
+            )
+            continue
+        price = await price_of(plan, heard.rule) if heard.rule is not None else ""
+        on = max(session.on, plan.starts)
+        async with engine.begin() as conn:
+            await _still_ours(conn, attempt)
+            at = await _dated(conn, session, now)
+            dream = attempt.run_id
+            outcomes.append(
+                await propose_rule(
+                    conn, session.household_id, plan, heard, price,
+                    on=on, now=at, dream_run_id=dream,
+                )
+            )  # fmt: skip
+            outcomes += await doubt_rules(
+                conn, session.household_id, plan, heard, on=on, now=at, dream_run_id=dream
+            )
+        read.append(decision_id)
+    return ChangesLook(tuple(read), tuple(outcomes), model_calls, error)
+
+
 def _named(noted: Sequence[Noted], extraction: Extraction) -> dict[int, list[Noted]]:
     """The noted memories each claim names (by its position from 1); unknown refs are dropped."""
     by_ref = {n.ref: n for n in noted}
@@ -786,6 +864,7 @@ async def _run_attempt(
         habits = await look_for_habits(
             engine, manager, session, attempt, list(names.values()), read_at, now, steps
         )
+        changes = await look_at_changes(engine, manager, session, attempt, read_at, now, steps)
         async with engine.begin() as conn:
             await _still_ours(conn, attempt)
             at = await _dated(conn, session, now)
@@ -803,6 +882,8 @@ async def _run_attempt(
     counts = _counts(outcomes, extraction, candidates)
     if habits is not None:
         counts["habits"] = look_json(habits)
+    if changes is not None:
+        counts["changes"] = changes_json(changes)
     counts["promotions"] = [str(i) for i in promotions]
     if from_months:
         counts["months"] = [str(i) for i in from_months]
@@ -814,8 +895,11 @@ async def _run_attempt(
         "done",
         True,
         tuple(outcomes),
-        extraction.model_calls + (habits.model_calls if habits is not None else 0),
+        extraction.model_calls
+        + (habits.model_calls if habits is not None else 0)
+        + (changes.model_calls if changes is not None else 0),
         habits=habits,
+        changes=changes,
         candidates=tuple(candidates),
         promotions=tuple(promotions),
         from_months=from_months,

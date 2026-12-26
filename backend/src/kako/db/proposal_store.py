@@ -3,7 +3,8 @@ says yes or no (docs/data-model.md, `proposal`; docs/architecture.md, "A person 
 
 - `propose` stores a **pending** proposal with its evidence. Its payload is checked for its kind,
   every row it names must be this household's, and every number it would write must appear in its
-  quotes (V-09); one worked out from real months is worked out again here from the months it names.
+  quotes (V-09); one worked out from real months is worked out again here from the months it names,
+  and a house rule has to be one that code lists for the change to a plan it names.
   The idempotency key makes it once only: proposing the same thing from the same turn again returns
   the first proposal, and proposing something different under the same key is refused.
 - `approve` writes what each proposal names, exactly and once (V-08), in one transaction: the fact
@@ -51,7 +52,7 @@ from kako.db.models import (
 )
 from kako.db.moment import clock
 from kako.decisions.tags import DECISION_TAGS
-from kako.engine.months import ACTUAL, AMOUNT, YEAR, average, worked_from
+from kako.engine.months import ACTUAL, AMOUNT, YEAR, average, months_named, worked_from
 from kako.facts.evidence import unquoted
 from kako.facts.model import SourceKind
 from kako.facts.proposals import (
@@ -103,7 +104,8 @@ MAX_EVIDENCE: Final = 10
 MAX_BECAUSE: Final = 500  # why a proposal was turned down, in the household's words
 WORKED_OUT: Final = "worked_out"  # what code worked out from the facts named beside it
 MAX_BATCH: Final = 20
-PROMOTABLE: Final = ("preference.",)  # the facts shared as collective memory: durable preferences
+RULE: Final = "rule."  # a house rule (docs/data-model.md, "House rules")
+PROMOTABLE: Final = ("preference.", RULE)  # the facts shared as collective memory: what lasts
 # The order a batch is written in: a life event before the facts that name it, a retraction before
 # a fact that takes its place, the facts before the decision that rests on them.
 PHASE: Final = {
@@ -266,7 +268,9 @@ async def _check_promotable(
         if row is None or row["household_id"] != household_id:
             raise ProposalError(f"fact {row_id} isn't this household's")
         if not str(row["attribute"]).startswith(PROMOTABLE):
-            raise ProposalError("only a preference is promoted to collective memory")
+            raise ProposalError(
+                "only a preference or a house rule is promoted to collective memory"
+            )
         if row["status"] != "active" or row["valid_to"] is not None:
             raise ProposalError(f"fact {row_id} no longer holds, so it isn't promoted")
         return
@@ -389,22 +393,34 @@ async def _check_worked_out(
 ) -> None:
     """V-09 for a number nobody said: code works it out again. The proposal replaces an amount a
     month with the average of the real months named beside it, each still held as true. Checked when
-    proposed and again when approved, as a month may have been taken back in between."""
+    proposed and again when approved, as a month may have been taken back in between. A house rule
+    is always checked: it is one that the change it names could stand for (H-3)."""
+    write = parse_fact(kind, payload) if kind in FACT_KINDS else None
+    if write is not None and write.attribute.startswith(RULE):
+        from kako.db.changes_read import rule_refused  # it reads plans, which rest on this module
+
+        named = [(e.kind, e.ref) for e in evidence]
+        why_not = await rule_refused(
+            conn, household_id, write.attribute, write.entity_id, write.value, named
+        )
+        if why_not is not None:
+            raise ProposalError(why_not)
+        return
     shown = [e for e in evidence if e.kind == WORKED_OUT]
     if not shown:
         return
-    write = parse_fact(kind, payload) if kind == "replace_fact" else None
+    write = write if kind == "replace_fact" else None
     line = {AMOUNT[k]: ACTUAL[k] for k in AMOUNT}
     if write is None or write.attribute not in line or len(shown) != 1:
         raise ProposalError("only an amount a month is worked out from real months")
-    named = [e.ref for e in evidence if e.kind == "fact"]
-    if len(named) + 1 != len(evidence) or not named or len(set(named)) != len(named):
+    months = [e.ref for e in evidence if e.kind == "fact"]
+    if len(months) + 1 != len(evidence) or not months or len(set(months)) != len(months):
         raise ProposalError("a worked-out amount rests on real months and nothing else")
     rows = list(
         (
             await conn.execute(
                 select(FACT.c.value_money, FACT.c.valid_from).where(
-                    cast_sql(FACT.c.id, Text).in_(named),
+                    cast_sql(FACT.c.id, Text).in_(months),
                     FACT.c.household_id == household_id,
                     FACT.c.entity_id == write.entity_id,
                     FACT.c.attribute == line[write.attribute],
@@ -413,7 +429,7 @@ async def _check_worked_out(
             )
         ).all()
     )
-    if len(rows) != len(named):
+    if len(rows) != len(months):
         raise ProposalError(
             "a real month this was worked out from is no longer held as true; Kako works it out "
             "again when it next looks at the months"
@@ -620,7 +636,7 @@ async def written_by(conn: AsyncConnection, proposal_id: uuid.UUID) -> tuple[Wri
 async def _source(conn: AsyncConnection, proposal: Any) -> tuple[SourceKind, str]:
     """Where a fact written on approval came from: the turn it was said in (or the first piece of
     evidence), from dreaming when dreaming proposed it; or the real months it was worked out
-    from."""
+    from. A house rule names the change to a plan it comes from."""
     rows = list(
         await conn.execute(
             select(EVIDENCE.c.kind, EVIDENCE.c.ref)
@@ -631,10 +647,10 @@ async def _source(conn: AsyncConnection, proposal: Any) -> tuple[SourceKind, str
     if not rows:
         raise ProposalError(f"proposal {proposal['id']} has no evidence to source its fact")
     worked_out = [r.ref for r in rows if r.kind == WORKED_OUT]
-    if worked_out:
+    if worked_out and months_named(worked_out[0]):
         return "months", worked_out[0]
     kind: SourceKind = "dreaming" if proposal["dream_run_id"] is not None else "session"
-    return kind, rows[0].ref
+    return kind, (worked_out or [rows[0].ref])[0]
 
 
 async def _write_fact(conn: AsyncConnection, proposal: Any, decided_at: datetime) -> Written:
@@ -653,7 +669,7 @@ async def _write_fact(conn: AsyncConnection, proposal: Any, decided_at: datetime
                 "that isn't approved yet: approve the event with it"
             )
     source_kind, source_ref = await _source(conn, proposal)
-    if source_kind == "months":
+    if source_kind == "months" or write.attribute.startswith(RULE):
         rows = await conn.execute(select(EVIDENCE).where(EVIDENCE.c.proposal_id == proposal["id"]))
         await _check_worked_out(
             conn,

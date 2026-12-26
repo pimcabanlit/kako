@@ -22,6 +22,7 @@ import type {
   Plan,
   PlanSummary,
   Proposal,
+  RulePrice,
   SessionSummary,
   SessionTurns,
   Timeline,
@@ -217,6 +218,9 @@ export const api = {
     const known = new Set(latest.map((p) => p.id));
     return [...latest, ...waiting.filter((p) => !known.has(p.id))];
   },
+  /** What a proposed house rule costs, beside the plan it would have changed. */
+  rulePrice: (proposalId: string, signal?: AbortSignal) =>
+    call<RulePrice>(`/proposals/${encodeURIComponent(proposalId)}/price`, { signal }),
   decide: (
     action: "approve" | "reject",
     proposalIds: string[],

@@ -91,6 +91,7 @@ async def test_list_approve_twice_and_reject(
             "before": "₱52,000.00",
             "after": "₱68,000.00",
             "from_day": "Dec 1, 2026",
+            "rule": None,
         }
         constraint = next(p for p in pending if p["id"] == str(note))["change"]
         assert (constraint["subject"], constraint["before"]) == ("Household", None)

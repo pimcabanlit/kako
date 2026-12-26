@@ -4,6 +4,8 @@
   would write in plain words, its evidence (the quote, who said it and in which session), who
   decided and when, and what an approved one wrote. The Noticed screen reads what dreaming
   proposed from here.
+- `GET /api/v1/proposals/{id}/price` says what a proposed house rule costs beside the plan it would
+  have changed.
 - `POST /api/v1/proposals/approve` approves one or more proposals in one transaction and writes
   what each names (`db.proposal_store.approve`). Approving an approved proposal again changes
   nothing and says so (`already`). A promotion shares with every agent and can't be undone, so it
@@ -26,6 +28,7 @@ from __future__ import annotations
 import logging
 import uuid
 from collections.abc import Sequence
+from dataclasses import asdict
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal, cast
@@ -38,6 +41,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.present import day, fact_value, money
 from kako.api.sessions import Services, _household, _services
+from kako.db.changes_read import Unreadable, read_changed_plan
 from kako.db.fact_store import load_entities, load_facts
 from kako.db.models import Decision, Person, Session
 from kako.db.moment import write_moment
@@ -52,6 +56,8 @@ from kako.db.proposal_store import (
     reject,
 )
 from kako.dreaming.promotion import propose_promotions
+from kako.dreaming.rule_store import price_of
+from kako.engine.house_rules import HouseRule
 from kako.facts.attributes import attribute
 from kako.facts.model import EntityRow, FactRow
 from kako.facts.proposals import (
@@ -65,6 +71,7 @@ from kako.facts.proposals import (
 from kako.health import safe_error
 from kako.lessons.document import LessonDoc, read
 from kako.lessons.model import lesson_of
+from kako.planning.house_rules import KIND_OF, rule_words
 from kako.planning.lessons import headline
 from kako.planning.ways import terms_words
 
@@ -126,6 +133,7 @@ class ChangeShapeOut(BaseModel):
     before: str | None  # the value it replaces or retracts, as shown; None for a new fact
     after: str | None  # the value it writes, as shown; None for a retraction
     from_day: str | None  # when the new value takes effect, as shown
+    rule: str | None = None  # a house rule, as one sentence
 
 
 class ProposalOut(BaseModel):
@@ -170,6 +178,20 @@ def _value(attribute_key: str, raw: object) -> str:
     return str(value)
 
 
+def _rule(
+    attribute_key: str,
+    amount: object,
+    entity_id: uuid.UUID | None,
+    entities: Sequence[EntityRow],
+) -> str | None:
+    """A house rule as one sentence, or None for any other fact."""
+    if attribute_key not in KIND_OF or not isinstance(amount, int):
+        return None
+    debts = frozenset(e.id for e in entities if e.kind == "debt")
+    rule = HouseRule(KIND_OF[attribute_key], amount, entity_id)
+    return rule_words(rule, {e.id: e.name for e in entities}, debts=debts)
+
+
 def describe(view: ProposalView, entities: Sequence[EntityRow], facts: Sequence[FactRow]) -> str:
     """What a proposal would write, in plain words, from its payload and the household's rows."""
     names = {e.id: e.name for e in entities}
@@ -179,20 +201,22 @@ def describe(view: ProposalView, entities: Sequence[EntityRow], facts: Sequence[
         if view.kind in FACT_KINDS:
             write = parse_fact(view.kind, payload)
             whose = names.get(write.entity_id, "The household") if write.entity_id else "Household"
-            text = (
-                f"{whose}: {write.attribute} = {_value(write.attribute, payload['value'])} "
-                f"from {day(write.valid_from)}"
-            )
+            rule = _rule(write.attribute, write.value, write.entity_id, entities)
+            what = f"{whose}: {write.attribute} = {_value(write.attribute, payload['value'])}"
+            text = f"{f'House rule: {rule},' if rule else what} from {day(write.valid_from)}"
             old = by_id.get(write.replaces) if write.replaces else None
             if old is not None:
                 text += f", replacing {fact_value(old)} (since {day(old.valid_from)})"
             return text
         if view.kind == "retract_fact":
             fact = by_id.get(uuid.UUID(str(payload["fact_id"])))
+            old_rule = fact and _rule(fact.attribute, fact.value_money, fact.entity_id, entities)
             what = (
                 f"{names.get(fact.entity_id, 'Household') if fact.entity_id else 'Household'}: "
                 f"{fact.attribute} = {fact_value(fact)}"
-                if fact
+                if fact and not old_rule
+                else f"the house rule “{old_rule}”"
+                if old_rule
                 else "a fact"
             )
             return f"Retract {what}, because: {payload['reason']}"
@@ -217,9 +241,11 @@ def describe(view: ProposalView, entities: Sequence[EntityRow], facts: Sequence[
                 )
             if target == "fact":
                 fact = by_id.get(row_id)
+                kept = fact and _rule(fact.attribute, fact.value_money, fact.entity_id, entities)
                 what = f"{fact.attribute} = {fact_value(fact)}" if fact else "a preference"
+                what = f"house rule “{kept}”" if kept else f"preference {what}"
                 return (
-                    f"Share the preference {what} with every agent in Meko's collective memory "
+                    f"Share the {what} with every agent in Meko's collective memory "
                     "(can't be undone)"
                 )
             return (
@@ -249,6 +275,7 @@ def shape(
                 before=fact_value(old) if old is not None else None,
                 after=_value(write.attribute, payload["value"]),
                 from_day=day(write.valid_from),
+                rule=_rule(write.attribute, write.value, write.entity_id, entities),
             )
         if view.kind == "retract_fact":
             fact = by_id.get(uuid.UUID(str(payload["fact_id"])))
@@ -260,6 +287,7 @@ def shape(
                 before=fact_value(fact),
                 after=None,
                 from_day=None,
+                rule=_rule(fact.attribute, fact.value_money, fact.entity_id, entities),
             )
     except (KeyError, ValueError, PayloadError):
         return None  # shown as its kind; the payload itself is in the response
@@ -351,6 +379,53 @@ async def _views(
         )
         for v in views
     ]
+
+
+class PriceRowOut(BaseModel):
+    title: str
+    without: str
+    kept: str
+    better: bool | None  # None: the same
+
+
+class PriceOut(BaseModel):
+    """What keeping a house rule changes in the plan Kako proposed (docs/data-model.md, H-5)."""
+
+    rows: list[PriceRowOut]
+    words: str
+    amount_from: str  # where the rule's amount comes from
+
+
+@router.get("/{proposal_id}/price", response_model=PriceOut)
+async def read_price(
+    proposal_id: uuid.UUID, request: Request, household_id: uuid.UUID | None = None
+) -> PriceOut:
+    """What a proposed house rule costs, worked out again from the change it comes from."""
+    services: Services = _services(request)
+    household, _ = await _household(services.engine, household_id)
+    async with services.engine.connect() as conn:
+        views = await list_proposals(conn, household, proposal_ids=[proposal_id], limit=1)
+        write = (
+            parse_fact(views[0].kind, views[0].payload)
+            if views and views[0].kind in FACT_KINDS
+            else None
+        )
+        if write is None or write.attribute not in KIND_OF or not isinstance(write.value, int):
+            raise HTTPException(404, "no such house rule in this household")
+        rule = HouseRule(KIND_OF[write.attribute], write.value, write.entity_id)
+        [change] = [e.ref for e in views[0].evidence if e.kind == "decision"]
+        try:
+            plan = await read_changed_plan(conn, household, uuid.UUID(change))
+        except Unreadable as exc:
+            raise HTTPException(409, str(exc)) from None
+    price = await price_of(plan, rule)
+    if isinstance(price, str):
+        raise HTTPException(409, price)
+    return PriceOut(
+        rows=[PriceRowOut(**asdict(r)) for r in price.rows],
+        words=price.words,
+        amount_from=plan.change.amount_from(rule),
+    )
 
 
 @router.get("", response_model=list[ProposalOut])

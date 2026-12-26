@@ -9,6 +9,7 @@ import { Disclaimer } from "@/components/composer";
 import { PageHeader } from "@/components/page-header";
 import { Failed } from "@/components/plan-view";
 import { TopBar } from "@/components/top-bar";
+import { usePlanRead } from "@/components/use-plan-read";
 import { WhyNot } from "@/components/why-not";
 import { api, ApiError } from "@/lib/api";
 import {
@@ -169,6 +170,50 @@ function MonthsPicture({ months, now }: NonNullable<ReturnType<typeof monthsBehi
   );
 }
 
+/** What keeping a house rule changes in the plan Kako proposed, from GET /proposals/{id}/price. */
+function RulePrice({ id }: { id: string }) {
+  const state = usePlanRead(id, api.rulePrice, "Couldn't work out what this rule costs.");
+  if (state === null || state.kind === "loading")
+    return <div className="skeleton h-36" aria-busy="true" aria-label="Working out what this rule costs" />;
+  if (state.kind === "error") return <p className="text-[13.5px] text-muted">{state.message}</p>;
+  const { rows, amount_from } = state.value;
+  return (
+    <div className="space-y-2">
+      <p className="text-[13px] font-semibold text-muted">What it would change in the plan Kako proposed</p>
+      <div className="overflow-x-auto">
+        <table className="num w-full text-[13.5px] sm:text-[14px]">
+          <thead>
+            <tr className="text-left text-[12.5px] text-muted">
+              <th scope="col" className="py-1.5 pr-3 font-medium">
+                <span className="sr-only">What changes</span>
+              </th>
+              <th scope="col" className="px-2 py-1.5 text-right font-medium sm:px-3">Kako&rsquo;s plan</th>
+              <th scope="col" className="py-1.5 pl-2 text-right font-medium sm:pl-3">With this rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.title} className="border-t border-line">
+                <th scope="row" className="py-2 pr-3 text-left font-normal">{r.title}</th>
+                <td className="px-2 py-2 text-right whitespace-nowrap text-muted sm:px-3">{r.without}</td>
+                <td
+                  className={`py-2 pl-2 text-right font-semibold whitespace-nowrap sm:pl-3 ${
+                    r.better === null ? "" : r.better ? "text-emerald" : "text-rose"
+                  }`}
+                >
+                  {r.kept}
+                  <span className="sr-only">{r.better === null ? ", the same" : r.better ? ", better" : ", worse"}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[13px] text-muted">{amount_from}</p>
+    </div>
+  );
+}
+
 function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[] }) {
   const { household, speakerId, noteChange } = useShell();
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
@@ -181,7 +226,7 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
   const speaker = people.find((x) => x.id === speakerId);
   const isAdult = speaker?.role === "adult";
   const share = noticedKind(p) === "share";
-  const doubt = noticedKind(p) === "doubt";
+  const doubt = noticedKind(p) === "doubt" || noticedKind(p) === "broken";
   const words = said(p);
   const months = monthsBehind(p);
   const page = pageShared(p);
@@ -212,6 +257,11 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
         <h3 id={titleId} className="text-[19px] leading-snug font-semibold text-balance md:text-[21px]">
           {statement(p, all)}
         </h3>
+        {p.change?.rule && p.change.before && p.change.after && (
+          <p className="num text-[14px] text-muted">
+            Today the rule says {p.change.before}. A yes makes it {p.change.after}.
+          </p>
+        )}
       </div>
 
       {words.length > 0 && (
@@ -248,6 +298,8 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
           <p className="text-[14px]">{p.explanation}</p>
         </div>
       )}
+
+      {noticedKind(p) === "rule" && <RulePrice id={p.id} />}
 
       {page && (
         <div className="space-y-2">
@@ -309,7 +361,7 @@ function WaitingCard({ proposal: p, all }: { proposal: Proposal; all: Proposal[]
 function DecidedRow({ proposal: p, all }: { proposal: Proposal; all: Proposal[] }) {
   const share = noticedKind(p) === "share";
   const yes = p.status === "approved";
-  const doubt = noticedKind(p) === "doubt";
+  const doubt = noticedKind(p) === "doubt" || noticedKind(p) === "broken";
   const label = doubt && p.status !== "expired" ? (yes ? "Ended" : "Kept") : yes ? (share ? "Shared" : "Kept") : p.status === "rejected" ? "Turned down" : "Expired";
   return (
     <li className="flex flex-col gap-1.5 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-6">

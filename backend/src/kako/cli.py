@@ -2024,6 +2024,12 @@ async def _dream_run(session_id: uuid.UUID | None, at: datetime | None) -> int:
                     print(f"- habit {h.status}: {h.habit}" + (f" ({h.reason})" if h.reason else ""))
                 if report.habits.error:
                     print(f"- habits: the look stopped, {report.habits.error}", file=sys.stderr)
+            if report.changes is not None:
+                for c in report.changes.outcomes:
+                    why = f" ({c.reason})" if c.reason else ""
+                    print(f"- changed plan, {c.status.replace('_', ' ')}: {c.rule or '-'}{why}")
+                if report.changes.error:
+                    print(f"- changes: the look stopped, {report.changes.error}", file=sys.stderr)
             if report.promotions:
                 print(
                     f"- {len(report.promotions)} promotion(s) offered for sharing: each can't be "
