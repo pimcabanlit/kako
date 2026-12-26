@@ -24,13 +24,15 @@ from kako.agents.answers import Allocation, BrokenRule, Option
 from kako.agents.present import money
 from kako.agents.proposing import _words
 from kako.agents.tools import ORCHESTRATOR, TurnState, WhatIf, object_schema
-from kako.engine import Override
+from kako.engine import Override, Run
 from kako.facts.model import FactRow
 from kako.planning.house_rules import BrokenBy, broken_by, rule_of, rule_words, rules_held
+from kako.planning.reconcile import fits
 
 KEEPS: Final = "rule"  # the prefix of the splits code moved to keep the rules: rule-W1
 SENT_BACK: Final = f"{ORCHESTRATOR}/rules"  # in `TurnState.regenerated`
-MIN_WORDS: Final = 2  # a rule is set aside by something they said, not by "ok"
+MIN_WORDS: Final = 3  # a rule is set aside by something they asked for, not by "the card"
+EDGES: Final = ".,;:!?()\"'\u2018\u2019\u201c\u201d\u2026"  # what may stand beside a word
 SETS_ASIDE: Final = {
     "type": "array",
     "description": "House rules an option breaks because this message asks for it; else []",
@@ -63,9 +65,11 @@ def breaks(state: TurnState, what_if: WhatIf) -> BrokenBy | None:
     return broken_by(state.snapshot, state.entities, overrides)
 
 
-def nearest(state: TurnState, what_if: WhatIf, found: BrokenBy) -> WhatIf | None:
-    """The split nearest to this one that keeps every rule, as a what-if of the turn, once: the
-    same amounts are the same what-if. None when the engine finds no room for it."""
+def _that_keeps(
+    state: TurnState, what_if: WhatIf, found: BrokenBy
+) -> tuple[dict[uuid.UUID, int], Run] | None:
+    """The split nearest to this one that keeps every rule, and its run; None when it asks for
+    more than the month has, as no split may (a debt's last month can leave less than it seems)."""
     now = state.current_allocations()
     named = {a.entity_id for a in what_if.allocations}
     amounts = {
@@ -73,21 +77,32 @@ def nearest(state: TurnState, what_if: WhatIf, found: BrokenBy) -> WhatIf | None
         for e, centavos in found.nearest.items()
         if e in named or centavos != now.get(e, 0)
     }
+    run = state.run_allocations(amounts)
+    return (amounts, run) if fits(run) else None
+
+
+def _allocations(state: TurnState, amounts: Mapping[uuid.UUID, int]) -> tuple[Allocation, ...]:
+    return tuple(
+        sorted(
+            (Allocation(e, state.refs.entity(e) or "", c, KEEPS) for e, c in amounts.items()),
+            key=lambda a: a.entity_ref,
+        )
+    )
+
+
+def nearest(state: TurnState, what_if: WhatIf, found: BrokenBy) -> WhatIf | None:
+    """That split as a what-if of the turn, once: the same amounts are the same what-if."""
+    kept = _that_keeps(state, what_if, found)
+    if kept is None:
+        return None
+    amounts, run = kept
     for other in state.what_ifs.values():
         if (
             not other.hypothetical
             and {a.entity_id: a.centavos for a in other.allocations} == amounts
         ):
             return other
-    allocations = tuple(
-        sorted(
-            (Allocation(e, state.refs.entity(e) or "", c, KEEPS) for e, c in amounts.items()),
-            key=lambda a: a.entity_ref,
-        )
-    )
-    run = state.run_allocations(amounts)
-    kept = state.add_what_if(state.next_ref(KEEPS), allocations, run)
-    return None if kept.over_allocated else kept
+    return state.add_what_if(state.next_ref(KEEPS), _allocations(state, amounts), run)
 
 
 def _split(allocations: Sequence[Allocation]) -> str:
@@ -110,18 +125,32 @@ def rule_note(state: TurnState, what_if: WhatIf, path: str = ORCHESTRATOR) -> st
         return None
     named = _named(state, (f for f, _ in found.rules))
     line = f"{what_if.ref} breaks the household's house rule: {named}."
-    kept = nearest(state, what_if, found) if path == ORCHESTRATOR else None
-    if kept is not None:
+    if path != ORCHESTRATOR:  # what-ifs of code's own are the orchestrator's: this one hears it
+        amounts = _that_keeps(state, what_if, found)
+        if amounts is None:
+            return line
         return (
-            f"{line} The nearest split that keeps every rule is {kept.ref}: "
-            f"{_split(kept.allocations)} a month. You can offer it and cite its figures "
-            f"(get_figures with {kept.ref}:<ref>)."
+            f"{line} The nearest split that keeps every rule: "
+            f"{_split(_allocations(state, amounts[0]))} a month."
         )
-    amounts = {state.refs.entity(e) or "": c for e, c in found.nearest.items()}
+    kept = nearest(state, what_if, found)
+    if kept is None:
+        return line
     return (
-        f"{line} The nearest split that keeps every rule: "
-        + "; ".join(f"{ref} {money(amounts[ref])}" for ref in sorted(amounts))
-        + " a month."
+        f"{line} The nearest split that keeps every rule is {kept.ref}: "
+        f"{_split(kept.allocations)} a month. You can offer it and cite its figures "
+        f"(get_figures with {kept.ref}:<ref>)."
+    )
+
+
+def said_in(said: str, message: str) -> bool:
+    """Whether these words are in the message as whole words, and are enough of them to ask for
+    something: "the car" isn't in "the card"."""
+    words, among = said.casefold().split(), message.casefold().split()
+    n = len(words)
+    return n >= MIN_WORDS and any(
+        [w.strip(EDGES) for w in among[i : i + n]] == [w.strip(EDGES) for w in words]
+        for i in range(len(among) - n + 1)
     )
 
 
@@ -133,7 +162,7 @@ def read_asides(state: TurnState, raw: Any) -> dict[str, str]:
         if not isinstance(item, Mapping):
             continue
         said = _words(str(item.get("said", "")))
-        if len(said.split()) >= MIN_WORDS and said.lower() in _words(state.message).lower():
+        if said_in(said, state.message):
             asides[str(item.get("rule", "")).strip().removeprefix("fact:")] = said
     return asides
 

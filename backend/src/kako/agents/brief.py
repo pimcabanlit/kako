@@ -214,7 +214,7 @@ def inputs_rules(inputs: BriefInputs) -> list[tuple[FactRow, str]]:
     names = {e.id: e.name for e in inputs.entities}
     debts = frozenset(e.id for e in inputs.entities if e.kind == "debt")
     return [
-        (fact, plain(rule_words(rule, names, debts=debts)))
+        (fact, plain(rule_words(rule, names, debts=debts), 200))
         for rule, fact in rules_held(inputs.snapshot).items()
     ]
 

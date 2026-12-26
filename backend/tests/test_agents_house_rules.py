@@ -189,7 +189,15 @@ def test_only_words_of_this_message_set_a_rule_aside(house: Villanueva) -> None:
     assert read_asides(state, _aside("put everything on the card")) == {
         RULE: "put everything on the card"
     }
-    for nothing in (_aside("card"), _aside(""), _aside("skip the fund"), ["x"], None, "put"):
+    for nothing in (
+        _aside("the card"),
+        _aside(""),
+        _aside("put everything on the car"),
+        _aside("skip the fund"),
+        ["x"],
+        None,
+        "put",
+    ):
         assert read_asides(state, nothing) == {}
 
 
@@ -254,3 +262,24 @@ async def test_a_question_about_other_facts_is_no_plan(house: Villanueva) -> Non
         {"allocations": ALL_ON_CARD, "changes": [raise_], "new": []}
     )
     assert "house rule" not in result.content
+
+
+def test_the_longest_rule_is_whole_in_the_brief(house: Villanueva) -> None:
+    rule = fact(None, "rule.fund_first", 50_000_00, "2026-09-01", recorded_at=BEFORE_PLAN_V2)
+    assert (
+        "Fill the emergency fund first, until it holds ₱50,000.00, before anything extra on the "
+        "debts (since Sep 1, 2026)"
+    ) in _state(house, rule).brief.text
+
+
+async def test_a_split_that_does_not_fit_is_never_offered(
+    house: Villanueva, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("kako.agents.house_rules.fits", lambda run: False)
+    for path in ("orchestrator", "debt#1", "orchestrator"):
+        state = _state(house, _rule(house))
+        for _ in range(2):  # asked twice, it is still never there to offer
+            result = await what_if_tool(state, path).run({"allocations": ALL_ON_CARD})
+            assert "breaks the household's house rule" in result.content
+            assert "nearest split" not in result.content
+        assert not [r for r in state.what_ifs if r.startswith(KEEPS)]
