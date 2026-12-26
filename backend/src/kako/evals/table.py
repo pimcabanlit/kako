@@ -129,9 +129,10 @@ NOTES: Final[dict[str, tuple[str, tuple[str, ...]]]] = {
     "families-2": (
         "22046f4c",
         (
-            "A tie: the rules cost nothing here, and nothing shows that they help the advice. With "
-            "three changed plans to read, the words alone were already enough. Both ways missed "
-            "the same two plans, each a wish the family hadn't said yet.",
+            "A tie: the rules cost no extra corrections here, and nothing shows that they help the "
+            "advice. With three changed plans to read, the words alone were already enough. Both "
+            "ways missed the same two plans, each a wish the family hadn't said yet. The model "
+            "kept the rules by itself, so code never had to send a plan back.",
             "What a rule adds isn't in this score: code checks it every time, a person said yes to "
             "it, and it still holds when there is more history than fits.",
         ),

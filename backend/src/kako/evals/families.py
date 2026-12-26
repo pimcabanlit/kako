@@ -15,6 +15,10 @@ picks one by the words), the family says yes only to what it really wants (`keep
 breaks itself is asked about, and a split that breaks a rule goes back to the model once with the
 nearest one that keeps it, unless it quotes this month's message (`agents.house_rules.said_in`).
 
+A second test (`SECOND`, `families-2.toml`) gives the adviser both, as the app's agents have them:
+twelve other families, each with three changed plans behind it, decide three months two ways, with
+**changes** and with **both** (those words, and the rules as above).
+
 No model sees what the family wants. This is one small adviser with one tool, not a whole planning
 turn: it measures what knowing the rules does, not how good Kako's plans are.
 """

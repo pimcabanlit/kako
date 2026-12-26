@@ -108,7 +108,7 @@ jobs:
             esac
             case "$only" in
               '') ;;
-              [cfoqlt][0-9]*) record="$record --only $only" ;;
+              [cfgoqlt][0-9]*) record="$record --only $only" ;;
               *) echo "Unknown questions in record.txt: $only"; exit 1 ;;
             esac
             export KAKO_DAILY_SPEND_CAP_USD=$cap

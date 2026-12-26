@@ -1611,8 +1611,9 @@ it led to.
   (g08 month 3 and g12 month 2). Kako asked 25 questions, 21 of them rules; one was a rule nobody wanted. The
   prediction was wrong on the size: 7 against 5 was expected. The floors on a debt nobody had stated (g02,
   g10) were met without being told.
-- **What it says:** the rules cost nothing here, and this doesn't show that they make the advice better. Three
-  changed plans in plain words are enough for a strong model, so the set was too easy to tell the two apart.
+- **What it says:** the rules cost no extra corrections here, and this doesn't show that they make the advice
+  better. Three changed plans in plain words are enough for a strong model, so the set was too easy to tell the
+  two apart. Code never had to send one of the 36 plans back, so its check wasn't tried either.
   It is not tried again on harder families: that would be looking for a set that gives the answer we want.
   What a rule still adds is not in the score. Code checks it on every plan, a person said yes to it, and it
   stays when a family's history no longer fits in what is read.
