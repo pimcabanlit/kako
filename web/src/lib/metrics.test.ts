@@ -36,7 +36,7 @@ test("what a habit changed is said as it was measured", () => {
 });
 
 test("the full test is said with its own counts, or not at all", () => {
-  const way = (name: "nothing" | "rules", corrected: number) => ({
+  const way = (name: "nothing" | "changes" | "rules", corrected: number) => ({
     way: name,
     plans: 48,
     corrected,
@@ -45,8 +45,9 @@ test("the full test is said with its own counts, or not at all", () => {
     read_tokens: 0,
   });
   assert.equal(
-    correctedWords([way("nothing", 30), way("rules", 5)]),
-    "The families corrected 5 of 48 plans once Kako kept their rules, and 30 of 48 when it knew nothing about them.",
+    correctedWords([way("nothing", 38), way("changes", 6), way("rules", 10)]),
+    "The families corrected 10 of 48 plans when Kako kept their rules, and 38 when it knew nothing about them. " +
+      "When it read their own words instead, they corrected 6.",
   );
   assert.equal(correctedWords([]), null);
 });

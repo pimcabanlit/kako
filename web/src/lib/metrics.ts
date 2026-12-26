@@ -23,13 +23,14 @@ export const WAY_WORDS: Record<FamilyWay["way"], string> = {
   rules: "Keeping the rules they said yes to",
 };
 
-/** What the full test says in one line: Kako's own way beside knowing nothing. */
+/** What the full test says in one line: the rules, knowing nothing, and the text, better or worse. */
 export function correctedWords(ways: FamilyWay[]): string | null {
   const rules = ways.find((w) => w.way === "rules");
   const nothing = ways.find((w) => w.way === "nothing");
-  if (!rules || !nothing) return null;
-  const said = `corrected ${rules.corrected} of ${rules.plans} plans once Kako kept their rules, and ${nothing.corrected} of ${nothing.plans} when it knew nothing about them.`;
-  return `The families ${said}`;
+  const text = ways.find((w) => w.way === "changes");
+  if (!rules || !nothing || !text) return null;
+  const said = `corrected ${rules.corrected} of ${rules.plans} plans when Kako kept their rules, and ${nothing.corrected} when it knew nothing about them.`;
+  return `The families ${said} When it read their own words instead, they corrected ${text.corrected}.`;
 }
 
 /** What Session 4 says about the habit's effect: on the recommendation, or only on what it weighs. */

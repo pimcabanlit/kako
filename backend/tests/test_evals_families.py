@@ -17,9 +17,10 @@ import pytest
 
 from kako.agents.chat import ChatReply, ChatRequest
 from kako.agents.house_rules import said_in
-from kako.agents.model_manager import ModelManager, SpendRefused
+from kako.agents.model_manager import ModelManager, SpendRefused, chat_backend
 from kako.agents.recorded import RecordingBackend, read_recording
 from kako.agents.spend import MemoryLlmLog
+from kako.demo.sessions import RECORDED_DIR
 from kako.dreaming.corrections import CANT_TELL, THIS_TIME
 from kako.engine.house_rules import HouseRule, hold
 from kako.evals.commands import KeptReplies
@@ -27,6 +28,7 @@ from kako.evals.families import (
     COUNT,
     FAMILIES,
     MONTHS,
+    RESULTS,
     TRAPS,
     WAYS,
     Family,
@@ -294,3 +296,20 @@ def test_the_saved_result_is_read_back(tmp_path: Path, make_settings: MakeSettin
     path.write_text(json.dumps(raw), encoding="utf-8")
     with pytest.raises(ResultsError, match="don't add up"):
         read_family_run(path)
+
+
+def test_the_saved_result_is_what_its_recording_gives(make_settings: MakeSettings) -> None:
+    """The test on Claude, replayed with the requests Kako sends today: a prompt, a family or a
+    rule's sentence that changed since would be refused here."""
+    settings = make_settings(
+        model_mode="replay", recorded_responses=RECORDED_DIR / "families.json", replay_strict=True
+    )
+    manager = ModelManager(settings, chat_backend(settings), MemoryLlmLog())
+    saved = json.loads(RESULTS.read_text(encoding="utf-8"))
+    at = datetime.fromisoformat(saved["at"])
+    report = asyncio.run(run_families(manager, FOUND, mode="replay", at=at))
+    assert not any(r.error for r in report.results)
+    now = json.loads(json.dumps(report.as_json()))
+    assert {k: v for k, v in now.items() if k != "cost_usd"} == {
+        k: v for k, v in saved.items() if k != "cost_usd"
+    }

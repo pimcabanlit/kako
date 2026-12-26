@@ -1548,7 +1548,9 @@ it led to.
 - **The first run (Record run 51938799887, US$1.36): stopped short by its own spending limit.** Three families
   ran at the same time, nine calls at once, and each call holds back the most it could cost. So the limit of
   US$2.00 refused 14 of the 144 plans and one reading, with US$0.64 still unspent, and the scorer counted a
-  refused plan as a corrected one. That is a fault in how the run was made, not in the model. All 151 replies it did get are kept as they came. Only the refused calls are asked, once, with
+  refused plan as a corrected one. That is a fault in how
+  the run was made, not in the model. All 151 replies it did get are kept as they came. Only the refused
+  calls are asked, once, with
   `kako dream families --missing`: f09 months 2 to 4 with the text, f10 months 3 and 4 and f12 all four
   knowing nothing, and f11 with the rules. A refused call now stops the test instead of counting.
 - **What the first run already says, before those calls:** the rules way misses its second pass mark. Leaving
@@ -1558,3 +1560,16 @@ it led to.
 - **Prediction for the refused calls:** f11 corrects one plan with the rules (month 2, the raise nobody could
   know about) or none; f09 none with the text; f10 and f12 at least 5 of 6 knowing nothing. So about 10, 5 and
   38 of 48: a fail.
+- **Result (Dec 26, first recordings, kept; Record runs 51938799887 and 51939365039, US$1.49):** a fail.
+  Corrected: 38 of 48 knowing nothing, 6 reading the text, 10 with the rules. By month, with the rules: 6, 2,
+  2, 0. Two marks met: far under half of 38, and none of Kako's 18 questions was one nobody wanted. One
+  missed: 10 is more than 6. The guess for the refused calls was right on f11 (one, month 2) and f10 and f12
+  (all 6), and wrong on f09 (one with the text, month 3: ₱10,000 to the card where they had said ₱11,000).
+- **Why the rules lost:** six of their ten misses are wishes nobody had said yet or a changed mind, which the
+  text mostly missed too. The other four are one mistake, on f01 and f12: savings up to an amount before the
+  debt. Code listed the rule in those words and the model answered "can't tell", three times in a row for f01.
+  When no rule comes out of a correction, this way of advising knows nothing at all, while the text still
+  holds the words. So a rule alone loses what it could not read.
+- **What it doesn't say:** how the app itself would do. Kako's brief carries both the approved rules and the
+  household's words behind its decisions; this test gave the adviser one or the other. Whether both
+  together beat the text alone is not measured. It needs twelve new families, since these have been read.

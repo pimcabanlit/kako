@@ -747,9 +747,10 @@ Each task is one PR or two.
    known, their past changes as text, and the approved rules checked by code. The score is how many plans
    they still had to correct. The families and the pass marks are written before the first run, and the first
    result is kept.
-   Built Dec 26, not run yet: `data/dreaming/families.toml`, `evals/families.py`, `kako dream families`, its
-   prediction (tuning-log.md, entry 28), its row in results.md and its columns on the metrics screen.
-   Tests: `test_evals_families.py`. The run on Claude waits for tasks 3 to 5 to be merged.
+   Built and run Dec 26: `data/dreaming/families.toml`, `evals/families.py`, `kako dream families`, its row in
+   results.md and its columns on the metrics screen. Tests: `test_evals_families.py`. The result, kept: 38 of
+   48 plans corrected knowing nothing, 10 with the rules, 6 with the text. The rules missed one pass mark:
+   they had to do no worse than the text (tuning-log.md, entry 28).
 
 Left out: a monthly check-in, and rules in free words that code can't check.
 

@@ -115,6 +115,17 @@ NOTES: Final[dict[str, tuple[str, tuple[str, ...]]]] = {
             "score the test can't tell the two apart.",
         ),
     ),
+    "families": (
+        "1ec300a7",
+        (
+            "The rules did worse than simply reading the family's own words, so this test missed "
+            "the mark set before it ran. Four of the ten are one mistake: two families wanted "
+            "savings up to an amount before the debt, code listed that very rule, and the model "
+            "couldn't tell. A correction that becomes no rule is then forgotten.",
+            "The app's agents read both the rules and the words behind a family's decisions. This "
+            "test gave its adviser one or the other, so it doesn't say how the two do together.",
+        ),
+    ),
     "lessons": (
         "c9225efa",
         (
