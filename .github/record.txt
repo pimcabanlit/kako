@@ -2,10 +2,10 @@
 # check (the key and one tiny call per model), a scripted recording (session-1 to session-4,
 # session-4-without-habit, learning), next-choices, changes (why a family changed a plan), families (the
 # full test of learning from that), or a test set (test-set-specialists, test-set-single,
-# test-set-specialists-without-preference, conversations-specialists, open-questions-specialists, lesson-test; :q21 after one records that
-# question alone).
+# test-set-specialists-without-preference, conversations-specialists, open-questions-specialists,
+# lesson-test; :q21 after one records that question alone).
 # It spends: log a prediction in docs/tuning-log.md first. Changing this file on the recording branch
 # starts a run.
-# Run 14, Dec 26: the trial of reading why a family changed a plan (entry 27), which stops by itself at
-# US$0.80. US$12.95 of the US$18 Pim approved was spent before it.
-changes
+# Run 15, Dec 26: the full test of learning from being corrected (entry 28), which stops by itself at
+# US$2.00. US$13.14 of the US$18 Pim approved was spent before it.
+families

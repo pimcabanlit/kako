@@ -59,6 +59,7 @@ WAY_WORDS: Final[dict[Way, str]] = {
 COUNT: Final = 12
 MONTHS: Final = 4
 MOST_WRONG_ASKS: Final = 2
+AT_ONCE: Final = 3  # families decided at the same time
 TRAPS: Final = ("today", "once", "over", "done", "two")
 SPACE: Final = uuid.UUID("0c4b7a52-3f0e-4f0b-9a55-2f1f6f0c9e31")  # ids that are the same every time
 NOTHING_KNOWN: Final = "Nothing is known about this household."
@@ -649,34 +650,30 @@ async def run_families(
     at: datetime,
     progress: Callable[[MonthResult], None] | None = None,
 ) -> FamilyReport:
-    """Every family, every way, once: a family's three ways side by side, since none reads another.
-    A call that fails says why and counts as a plan the family had to make itself; the test goes
-    on."""
-    results: list[MonthResult] = []
-    asks: list[Ask] = []
-    calls = 0
-    for family in families:
-        ways: list[list[MonthResult]] = [[] for _ in WAYS]
+    """Every family, every way, once: a family's three ways side by side, since none reads another,
+    and `AT_ONCE` families at a time. A call that fails says why and counts as a plan the family had
+    to make itself; the test goes on."""
+    room = asyncio.Semaphore(AT_ONCE)
 
-        def done(kept: list[MonthResult]) -> Callable[[MonthResult], None]:
-            def add(result: MonthResult) -> None:
-                kept.append(result)
-                if progress is not None:
-                    progress(result)
+    async def one(family: Family, way: Way) -> tuple[list[MonthResult], list[Ask], int]:
+        kept: list[MonthResult] = []
 
-            return add
+        def done(result: MonthResult) -> None:
+            kept.append(result)
+            if progress is not None:
+                progress(result)
 
-        decided = await asyncio.gather(
-            *(
-                _decide(manager, family, way, done(kept))
-                for way, kept in zip(WAYS, ways, strict=True)
-            )
-        )
-        for asked, more in decided:
-            asks += asked
-            calls += more
-        results += [r for kept in ways for r in kept]
-    return FamilyReport(mode, at, tuple(results), tuple(asks), calls)
+        asked, calls = await _decide(manager, family, way, done)
+        return kept, asked, calls
+
+    async def every_way(family: Family) -> list[tuple[list[MonthResult], list[Ask], int]]:
+        async with room:
+            return await asyncio.gather(*(one(family, way) for way in WAYS))
+
+    decided = [d for ways in await asyncio.gather(*map(every_way, families)) for d in ways]
+    results = tuple(r for kept, _, _ in decided for r in kept)
+    asks = tuple(a for _, asked, _ in decided for a in asked)
+    return FamilyReport(mode, at, results, asks, sum(calls for _, _, calls in decided))
 
 
 @dataclass(frozen=True)
