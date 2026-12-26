@@ -48,6 +48,14 @@ from kako.agents.chat import ToolSpec
 from kako.agents.checks import Subject, record
 from kako.agents.conversation import ASKS_CHARS, TOPIC_CHARS, new_message
 from kako.agents.every_plan import every_plan_tool, plans_apply
+from kako.agents.house_rules import (
+    SENT_BACK,
+    SETS_ASIDE,
+    read_asides,
+    rules_apply,
+    unkept,
+    with_rules,
+)
 from kako.agents.lookups import document_tool, figures_on_tool, history_tool
 from kako.agents.model_manager import ModelManager
 from kako.agents.numbers import check_texts, mismatch, names_of
@@ -294,6 +302,8 @@ def _kind(arguments: dict[str, Any]) -> AnswerKind | None:
 
 
 def answer_tool(state: TurnState, asked: AskedSpecialists, reconciler: Reconciler) -> Tool:
+    rules = rules_apply(state)
+
     async def submit_answer(arguments: dict[str, Any]) -> ToolResult:
         reply = _text(arguments, "reply", MAX_REPLY)
         kind = _kind(arguments)
@@ -322,6 +332,9 @@ def answer_tool(state: TurnState, asked: AskedSpecialists, reconciler: Reconcile
         resolution = reconciler.resolution(
             arguments.get("resolution"), options, recommended.strip() or None
         )
+        if rules:
+            asides = read_asides(state, arguments.get("sets_aside"))
+            options = tuple(with_rules(state, o, asides) for o in options)
         why = arguments.get("why", "")
         if not isinstance(why, str) or len(why) > MAX_WHY:
             raise ToolInputError(f"why must be a string of at most {MAX_WHY} characters")
@@ -360,13 +373,19 @@ def answer_tool(state: TurnState, asked: AskedSpecialists, reconciler: Reconcile
             sources,
         )
         failed = [c for c in checks if not c.ok]
+        back: list[str] = []
         if failed and PATH not in state.regenerated:
             # V-10: sent back once with the numbers named; a second miss is shown flagged.
             state.regenerated.add(PATH)
-            state.held[PATH] = answer
             for check in failed:
                 await state.checks.write(record(check, "regenerated"))
-            raise ToolInputError(mismatch(failed))
+            back.append(mismatch(failed))
+        if rules and SENT_BACK not in state.regenerated and (why_not := unkept(state, options)):
+            state.regenerated.add(SENT_BACK)  # a second one is shown marked
+            back.append(why_not)
+        if back:
+            state.held[PATH] = answer
+            raise ToolInputError(". Also, ".join(back))
         state.held.pop(PATH, None)
         summary = (
             (f"{kind}: " if kind else "")
@@ -419,6 +438,7 @@ def answer_tool(state: TurnState, asked: AskedSpecialists, reconciler: Reconcile
                         "description": "The question your reply asks the household and waits "
                         'on, word for word; "" if none',
                     },
+                    **({"sets_aside": SETS_ASIDE} if rules else {}),
                 }
             ),
         ),
@@ -433,7 +453,11 @@ async def answer_turn(manager: ModelManager, turn: TurnContext, state: TurnState
     asked = AskedSpecialists()
     reconciler = Reconciler(state, lambda: [p for p in asked.proposals if p is not None])
     bills, plans = bills_apply(state), plans_apply(state)
-    also: tuple[tuple[PromptName, bool], ...] = (("bills", bills), ("every_plan", plans))
+    also: tuple[tuple[PromptName, bool], ...] = (
+        ("bills", bills),
+        ("every_plan", plans),
+        ("house_rules", rules_apply(state)),
+    )
     tools = [
         *read_tools(state),
         decisions_tool(state),

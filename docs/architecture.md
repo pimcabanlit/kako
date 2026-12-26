@@ -718,6 +718,27 @@ isn't a button yet.
 The tool and its prompt (`prompts/every_plan.md`) are there only for a household with a goal that waits.
 Any other sends the same requests as before, so its recordings replay unchanged.
 
+## House rules in a session
+
+A rule an adult approved (docs/data-model.md, "House rules") holds for every plan, so an agent can't
+forget it: code checks every split (`agents/house_rules.py`, H-9).
+
+- **In the brief:** a section of their own, each rule with its date, who approved it and the words it came
+  from, as data. An agent cites one as a fact.
+- **While it tries splits:** a what-if that breaks a rule says so, and names the nearest split that keeps
+  them all. For the orchestrator, code runs that split too, as a what-if to offer (`rule-W1`). A what-if
+  that changes facts is a question, not a plan, so no rule is held against it.
+- **When it answers:** an option that breaks a rule sends the answer back once, with the rule named and the
+  split that keeps it. If it comes back the same, the option is shown marked "Breaks your house rule".
+- **What the household says today comes first.** An option may set a rule aside when the answer quotes the
+  words of this message that ask for it (`sets_aside`). Code checks that the words are in the message. The
+  card then says "Sets aside your house rule", with the rule and the words. Whether the words really ask
+  for that is the model's reading, so both are always shown and the choice stays the household's.
+
+"Change it" says which rules the household's own amounts break, and never stops it from using them. The
+prompt (`prompts/house_rules.md`), the notes and `sets_aside` are there only for a household with a rule.
+Any other sends the same requests as before, so its recordings replay unchanged.
+
 ## A lesson that crosses
 
 Two people's Kakos share one thing: a second Meko datapack that holds lesson documents and nothing else

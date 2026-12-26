@@ -30,6 +30,7 @@ from kako.facts.model import EntityRow
 from kako.facts.snapshot import Snapshot, take_snapshot
 from kako.planning.changed import ChangeRefused, Thing, read_amount, things
 from kako.planning.compare import Comparison, comparison
+from kako.planning.house_rules import broken_by
 
 PLAN = cast(Table, Plan.__table__)
 REC = cast(Table, Recommendation.__table__)
@@ -109,6 +110,7 @@ class Changed:
     label: str | None  # what its version would be called; None while it can't be kept
     refused: str | None  # why it can't be kept as typed; None before anything is typed, too
     compared: Comparison | None  # the option and its version beside today's plan
+    breaks: tuple[str, ...] = ()  # the house rules their version doesn't keep, in words
 
 
 async def read_changed(
@@ -145,4 +147,6 @@ async def read_changed(
     own = [Override(uuid.uuid4(), e, "plan.allocation", v, on) for e, v in version.amounts.items()]
     beside = [(option, offered[option]), (version.label, own)]
     compared = comparison(plan_id, found.snapshot, found.entities, beside)
-    return Changed(among, version.label, None, compared)
+    broke = broken_by(found.snapshot, found.entities, own)
+    words = () if broke is None else tuple(words for _, words in broke.rules)
+    return Changed(among, version.label, None, compared, words)

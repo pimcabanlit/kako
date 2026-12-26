@@ -62,6 +62,7 @@ from kako.facts.model import EntityRow, FactRow
 from kako.facts.snapshot import Snapshot
 from kako.lessons.kept import Kept
 from kako.meko.adapter import Context
+from kako.planning.house_rules import rule_words, rules_held
 from kako.planning.lessons import headline, state, went
 from kako.planning.ways import terms_words
 
@@ -206,6 +207,16 @@ class _Parts:
 
 def is_preference(attribute: str) -> bool:
     return attribute.startswith(PREFERENCE_PREFIXES) or attribute in PREFERENCE_KEYS
+
+
+def inputs_rules(inputs: BriefInputs) -> list[tuple[FactRow, str]]:
+    """The house rules in force, each with its sentence."""
+    names = {e.id: e.name for e in inputs.entities}
+    debts = frozenset(e.id for e in inputs.entities if e.kind == "debt")
+    return [
+        (fact, plain(rule_words(rule, names, debts=debts)))
+        for rule, fact in rules_held(inputs.snapshot).items()
+    ]
 
 
 def decision_lines(ref: str, decision: DecisionView, *, rejected: bool = True) -> list[str]:
@@ -387,9 +398,22 @@ def _render(inputs: BriefInputs, refs: Refs, parts: _Parts) -> _Rendered:
             line += " " + data(approval.explanation, source="proposal")
         lines.append(line)
 
+    rules = {f.id: words for f, words in inputs_rules(inputs)}
+    if rules:
+        lines += ["", "## House rules the household approved, for every plan (cite as fact:<ref>)"]
+    for fact in sorted((f for f in snap.facts if f.id in rules), key=refs.fact):
+        line = f"- {refs.fact(fact)}: {rules[fact.id]} (since {day(fact.valid_from)})"
+        if (approval := inputs.approvals.get(fact.id)) is not None:
+            line += (
+                f"; from a plan they changed, approved by {plain(approval.approved_by)} on "
+                f"{day(approval.approved_at.date())} "
+                + data(approval.explanation, source="proposal")
+            )
+        lines.append(line)
+
     if parts.facts:
         lines += ["", "## Other facts (cite as fact:<ref>)"]
-        others = [f for f in snap.facts if not is_preference(f.attribute)]
+        others = [f for f in snap.facts if not is_preference(f.attribute) and f.id not in rules]
         for fact in sorted(others, key=lambda f: refs.fact(f)):
             lines.append(
                 f"- {refs.fact(fact)} = {fact_value(fact)} "

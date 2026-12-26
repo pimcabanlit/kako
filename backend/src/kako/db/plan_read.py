@@ -201,6 +201,12 @@ class Check:
 
 
 @dataclass(frozen=True)
+class BrokenRuleView:
+    words: str
+    said: str | None  # the household's words that set it aside
+
+
+@dataclass(frozen=True)
 class OptionView:
     label: str
     recommended: bool
@@ -209,6 +215,7 @@ class OptionView:
     allocations: list[Allocation]
     why: Why
     checks: list[Check]
+    breaks: list[BrokenRuleView]  # the house rules it doesn't keep, as its turn showed them
 
 
 @dataclass(frozen=True)
@@ -394,6 +401,8 @@ async def read_plan(
     kept_for = await _kept_for(conn, memory_ids)
     checks = await _checks(conn, rec_ids, entities)
 
+    breaks = await _breaks(conn, plan_id, plan.session_id)
+
     options: list[OptionView] = []
     for label in dict.fromkeys(r["option"] for r in recs):
         mine = [r for r in recs if r["option"] == label]
@@ -435,6 +444,7 @@ async def read_plan(
                     ],
                 ),
                 checks=[c for r in mine for c in checks.get(r["id"], [])],
+                breaks=breaks.get(label, []),
             )
         )
     # The memories' facts are part of the why too.
@@ -681,6 +691,22 @@ async def _checks(
             )
         )
     return out
+
+
+async def _breaks(
+    conn: AsyncConnection, plan_id: uuid.UUID, session_id: uuid.UUID
+) -> dict[str, list[BrokenRuleView]]:
+    """The house rules each option breaks, by its label, from the turn that proposed the plan."""
+    options = await conn.scalar(
+        select(SESSION_TURN.c.shown["options"]).where(
+            SESSION_TURN.c.session_id == session_id,
+            SESSION_TURN.c.shown["plan"]["id"].astext == str(plan_id),
+        )
+    )
+    return {
+        o["label"]: [BrokenRuleView(b["words"], b["said"]) for b in o.get("breaks") or []]
+        for o in options or []
+    }
 
 
 async def _turn(

@@ -150,6 +150,13 @@ export function ChangeOption({
             </tbody>
           </table>
         )}
+        {rows.length > 0 &&
+          look?.breaks.map((words) => (
+            <p key={words} className="text-[13.5px]">
+              <span className="font-semibold">This doesn&rsquo;t keep your house rule:</span> {words}. You can still
+              use it.
+            </p>
+          ))}
       </div>
 
       <div className="space-y-1.5">

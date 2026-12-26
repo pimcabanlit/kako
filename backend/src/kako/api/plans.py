@@ -168,6 +168,11 @@ class CheckOut(_Out):
     numbers: list[CheckedNumberOut]
 
 
+class BrokenRuleOut(_Out):
+    words: str
+    said: str | None
+
+
 class OptionOut(_Out):
     label: str
     recommended: bool
@@ -176,6 +181,7 @@ class OptionOut(_Out):
     allocations: list[AllocationOut]
     why: WhyOut
     checks: list[CheckOut]
+    breaks: list[BrokenRuleOut]  # the house rules it doesn't keep
 
 
 class ReconciliationOut(_Out):
@@ -501,6 +507,7 @@ class ChangeOut(BaseModel):
     label: str | None  # what their version would be called; null while it can't be kept
     refused: str | None  # why it can't be kept as typed
     compared: CompareOut | None  # the option, then their version, beside today's plan
+    breaks: list[str]  # the house rules their version doesn't keep, in words: theirs to decide
 
 
 @router.post("/{plan_id}/change", response_model=ChangeOut)
@@ -530,6 +537,7 @@ async def change_option(plan_id: uuid.UUID, body: ChangeIn, request: Request) ->
         label=found.label,
         refused=found.refused,
         compared=None if found.compared is None else CompareOut.model_validate(found.compared),
+        breaks=list(found.breaks),
     )
 
 

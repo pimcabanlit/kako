@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from typing import Any, Final
 
 from kako.agents.answers import Allocation, Option, Resolution, SpecialistProposal, Split
+from kako.agents.house_rules import rule_note
 from kako.agents.present import Refs, figure_value, money
 from kako.agents.tool_loop import Tool, ToolInputError, ToolResult
 from kako.agents.tools import TurnState, WhatIf, object_schema
@@ -166,11 +167,13 @@ class Reconciler:
             )
             + "."
         ]
+        if (note := rule_note(state, what_if)) is not None:
+            lines.append(note)
         if not together.conflicts:
             self.open = None
             lines.append(
                 "They fit together: no over-allocation, no opposite moves, no goal date missed. "
-                f"You can offer {ref} as an option."
+                + ("" if note else f"You can offer {ref} as an option.")
             )
             return "\n".join(lines)
         conflicts = self._ordered(together.conflicts)

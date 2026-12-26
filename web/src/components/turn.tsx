@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AcceptOption } from "@/components/accept-option";
+import { BrokenRules } from "@/components/broken-rules";
 import type { Loaded } from "@/components/app-shell";
 import { AnswerLabels, CalculationCard, ScenarioCard, SourceList } from "@/components/answer-parts";
 import { ApprovalCard } from "@/components/approval-card";
@@ -99,6 +100,7 @@ function OptionCard({
         </div>
       </header>
       <p className="text-[14px] text-fg/90">{option.summary}</p>
+      <BrokenRules rules={option.breaks} />
       {option.allocations.length > 0 && (
         <table className="num w-full text-[14px]">
           <caption className="small-title pb-1.5 text-left">Each month</caption>

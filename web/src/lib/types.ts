@@ -53,6 +53,9 @@ export type Source = {
   shown: string;
 };
 
+/** A house rule an option doesn't keep, and the household's words that set it aside, if any. */
+export type BrokenRule = { words: string; said: string | null };
+
 export type Option = {
   label: string;
   summary: string;
@@ -62,6 +65,7 @@ export type Option = {
   sources: Source[];
   specialists: string[];
   recommendation_ids: string[];
+  breaks?: BrokenRule[]; // absent on a turn kept before house rules
 };
 
 export type Resolution = {
@@ -286,6 +290,7 @@ export type ChangeLook = {
   label: string | null;
   refused: string | null;
   compared: Comparison | null; // the option, then their version
+  breaks: string[]; // the house rules their version doesn't keep
 };
 
 export type FigureWhy = {
@@ -364,6 +369,7 @@ export type PlanOption = {
     words: Words[];
   };
   checks: Check[];
+  breaks: BrokenRule[];
 };
 
 export type Reconciliation = {

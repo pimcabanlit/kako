@@ -1,0 +1,171 @@
+"""The household's house rules in a turn (docs/architecture.md, "House rules in a session").
+
+A rule an adult approved holds for every plan (docs/data-model.md, "House rules"), so code checks
+each split an agent tries and each option it offers against them:
+
+- a what-if that breaks one says so, with the rule in words, and code adds the nearest split that
+  keeps them all as a what-if of its own (`rule-W1`), which the orchestrator can offer;
+- an answer whose option breaks a rule goes back to the model once, with the rule named;
+- what the household says now comes first: an option may set a rule aside when the answer quotes the
+  words of this message that ask for it (`sets_aside`), and the household is shown both;
+- an option that still breaks a rule nobody set aside is shown, marked so.
+
+A household with no rule is asked, told and checked exactly as before, so its recordings replay.
+"""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
+from typing import Any, Final
+
+from kako.agents.answers import Allocation, BrokenRule, Option
+from kako.agents.present import money
+from kako.agents.proposing import _words
+from kako.agents.tools import ORCHESTRATOR, TurnState, WhatIf, object_schema
+from kako.engine import Override
+from kako.planning.house_rules import BrokenBy, broken_by, rules_held
+
+KEEPS: Final = "rule"  # the prefix of the splits code moved to keep the rules: rule-W1
+SENT_BACK: Final = f"{ORCHESTRATOR}/rules"  # in `TurnState.regenerated`
+MIN_WORDS: Final = 2  # a rule is set aside by something they said, not by "ok"
+SETS_ASIDE: Final = {
+    "type": "array",
+    "description": "House rules an option breaks because this message asks for it; else []",
+    "items": object_schema(
+        {
+            "rule": {"type": "string", "description": "The rule's fact ref, from the brief"},
+            "said": {
+                "type": "string",
+                "description": "Their exact words in this message that ask for it",
+            },
+        }
+    ),
+}
+
+
+def rules_apply(state: TurnState) -> bool:
+    return bool(rules_held(state.snapshot))
+
+
+def breaks(state: TurnState, what_if: WhatIf) -> BrokenBy | None:
+    """The rules a split breaks. A what-if that changes facts is a question, not a plan, and one
+    that asks for more than a month has is refused for that."""
+    if what_if.hypothetical or what_if.over_allocated:
+        return None
+    on, seed = state.snapshot.on, state.snapshot.household_id
+    overrides = [
+        Override(uuid.uuid5(seed, str(a.entity_id)), a.entity_id, "plan.allocation", a.centavos, on)
+        for a in what_if.allocations
+    ]
+    return broken_by(state.snapshot, state.entities, overrides)
+
+
+def nearest(state: TurnState, what_if: WhatIf, found: BrokenBy) -> WhatIf | None:
+    """The split nearest to this one that keeps every rule, as a what-if of the turn, once: the
+    same amounts are the same what-if. None when the engine finds no room for it."""
+    now = state.current_allocations()
+    named = {a.entity_id for a in what_if.allocations}
+    amounts = {
+        e: centavos
+        for e, centavos in found.nearest.items()
+        if e in named or centavos != now.get(e, 0)
+    }
+    for other in state.what_ifs.values():
+        if (
+            not other.hypothetical
+            and {a.entity_id: a.centavos for a in other.allocations} == amounts
+        ):
+            return other
+    allocations = tuple(
+        sorted(
+            (Allocation(e, state.refs.entity(e) or "", c, KEEPS) for e, c in amounts.items()),
+            key=lambda a: a.entity_ref,
+        )
+    )
+    run = state.run_allocations(amounts)
+    kept = state.add_what_if(state.next_ref(KEEPS), allocations, run)
+    return None if kept.over_allocated else kept
+
+
+def _split(allocations: Sequence[Allocation]) -> str:
+    return "; ".join(f"{a.entity_ref} {money(a.centavos)}" for a in allocations)
+
+
+def _named(state: TurnState, found: BrokenBy) -> str:
+    return "; ".join(f"fact:{state.refs.fact(f)} ({words})" for f, words in found.rules)
+
+
+def rule_note(state: TurnState, what_if: WhatIf, path: str = ORCHESTRATOR) -> str | None:
+    """What an agent is told when the split it tried breaks a rule, or None."""
+    found = breaks(state, what_if)
+    if found is None:
+        return None
+    line = f"{what_if.ref} breaks the household's house rule: {_named(state, found)}."
+    kept = nearest(state, what_if, found) if path == ORCHESTRATOR else None
+    if kept is not None:
+        return (
+            f"{line} The nearest split that keeps every rule is {kept.ref}: "
+            f"{_split(kept.allocations)} a month. You can offer it and cite its figures "
+            f"(get_figures with {kept.ref}:<ref>)."
+        )
+    amounts = {state.refs.entity(e) or "": c for e, c in found.nearest.items()}
+    return (
+        f"{line} The nearest split that keeps every rule: "
+        + "; ".join(f"{ref} {money(amounts[ref])}" for ref in sorted(amounts))
+        + " a month."
+    )
+
+
+def read_asides(state: TurnState, raw: Any) -> dict[str, str]:
+    """The rules the answer sets aside, by fact ref, each with the household's words for it. Words
+    that aren't in this message set nothing aside."""
+    asides: dict[str, str] = {}
+    for item in raw if isinstance(raw, list) else ():
+        if not isinstance(item, Mapping):
+            continue
+        said = _words(str(item.get("said", "")))
+        if len(said.split()) >= MIN_WORDS and said.lower() in _words(state.message).lower():
+            asides[str(item.get("rule", "")).strip().removeprefix("fact:")] = said
+    return asides
+
+
+def with_rules(state: TurnState, option: Option, asides: Mapping[str, str]) -> Option:
+    """The option with each rule it breaks, and the words that set it aside, if any."""
+    found = breaks(state, state.what_ifs[option.what_if])
+    if found is None:
+        return option
+    return replace(
+        option,
+        breaks=tuple(
+            BrokenRule(ref := state.refs.fact(fact), words, asides.get(ref))
+            for fact, words in found.rules
+        ),
+    )
+
+
+def unkept(state: TurnState, options: Sequence[Option]) -> str | None:
+    """Why the answer goes back: each option that breaks a rule nobody set aside, or None."""
+    lines = []
+    for o in options:
+        rules = [b for b in o.breaks if b.said is None]
+        if not rules:
+            continue
+        what_if = state.what_ifs[o.what_if]
+        found = breaks(state, what_if)
+        kept = nearest(state, what_if, found) if found is not None else None
+        lines.append(
+            f"option {o.label!r} breaks "
+            + "; ".join(f"fact:{b.ref} ({b.words})" for b in rules)
+            + (f". {kept.ref} keeps every rule: {_split(kept.allocations)} a month" if kept else "")
+        )
+    if not lines:
+        return None
+    return (
+        "the household's house rules hold for every plan: "
+        + ". ".join(lines)
+        + ". Offer a split that keeps them. If this message itself asks for a move that breaks "
+        "one, keep the option, put the rule in sets_aside with their exact words, and name in the "
+        "reply the rule it sets aside"
+    )

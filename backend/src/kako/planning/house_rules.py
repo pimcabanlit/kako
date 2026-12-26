@@ -7,14 +7,18 @@ from, in the question to the household, and next to a plan that breaks it. Pure.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 
 from kako.agents.present import day, money
+from kako.engine import Override
 from kako.engine.dates import add_months
-from kako.engine.house_rules import ATTRIBUTES, HouseRule, RuleKind
+from kako.engine.house_rules import ATTRIBUTES, HouseRule, RuleKind, broken, hold
+from kako.engine.path import Stopped, Walk, told
 from kako.engine.tried import Price, Trial
+from kako.facts.model import EntityRow, FactRow
+from kako.facts.snapshot import Snapshot
 
 KIND_OF: dict[str, RuleKind] = {attribute: kind for kind, attribute in ATTRIBUTES.items()}
 
@@ -61,6 +65,45 @@ class Priced:
 
     rows: tuple[PriceRow, ...]
     words: str
+
+
+@dataclass(frozen=True)
+class BrokenBy:
+    """The household's rules one plan breaks and need not, and the nearest month that keeps them."""
+
+    rules: tuple[tuple[FactRow, str], ...]  # each rule's fact, and the rule in words
+    nearest: dict[uuid.UUID, int]  # what each open thing gets then
+
+
+def rules_held(snapshot: Snapshot) -> dict[HouseRule, FactRow]:
+    """The house rules in force on the snapshot's date."""
+    return {
+        HouseRule(KIND_OF[f.attribute], f.value_money, f.entity_id): f
+        for f in snapshot.facts
+        if f.attribute in KIND_OF and f.value_money is not None
+    }
+
+
+def broken_by(
+    snapshot: Snapshot, entities: Sequence[EntityRow], overrides: Sequence[Override]
+) -> BrokenBy | None:
+    """What an ordinary month of these allocations breaks (H-2), or None: it keeps every rule, there
+    is none, or a fact is missing and nothing can be told."""
+    held = rules_held(snapshot)
+    if not held:
+        return None
+    try:
+        month = Walk(snapshot, told(snapshot, entities), overrides).month()
+    except Stopped:
+        return None
+    found = broken(held, month)
+    if not found:
+        return None
+    names = {e.id: e.name for e in entities}
+    in_words = sorted(
+        ((held[r], rule_words(r, names, debts=month.debts)) for r in found), key=lambda f: f[1]
+    )
+    return BrokenBy(tuple(in_words), dict(hold(held, month).put))
 
 
 def _done(on: date, trial: Trial) -> str:

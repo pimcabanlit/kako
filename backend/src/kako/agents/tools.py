@@ -616,7 +616,7 @@ def read_tools(state: TurnState, path: str = ORCHESTRATOR) -> list[Tool]:
         refs = _strings(arguments, "refs")
         facts: list[FactRow] = []
         for ref in refs or [""]:
-            if "/" in ref or ref.startswith(("preference.", "constraint.", "household.")):
+            if "/" in ref or ref.startswith(("preference.", "constraint.", "household.", "rule.")):
                 facts.append(state.fact(ref))
             elif ref:
                 entity = state.entity(ref, KIND_ORDER)
@@ -693,6 +693,7 @@ def what_if_tool(state: TurnState, path: str = ORCHESTRATOR, *, changes: bool = 
     prefix = prefix_of(path)
 
     async def run_what_if(arguments: dict[str, Any]) -> ToolResult:
+        from kako.agents.house_rules import rule_note
         from kako.agents.scenarios import describe, overrides, read_changes, read_new
 
         changed: tuple[Change, ...] = ()
@@ -741,6 +742,8 @@ def what_if_tool(state: TurnState, path: str = ORCHESTRATOR, *, changes: bool = 
                 else "Over-allocated: these allocations add up to more than the surplus "
                 "(or the surplus has no value)."
             )
+        if (note := rule_note(state, result, path)) is not None:
+            lines.append(note)
         lines.append(f"Figures that change (cite as figure:{result.ref}:<ref>; before → after):")
         base = {f.ref: f for f in state.run.figures}
         for f in _changed(state, result.run):

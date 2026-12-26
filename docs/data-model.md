@@ -1,4 +1,4 @@
-# Kako data model v0.40
+# Kako data model v0.41
 
 The data contract for Kako: every table the backend keeps in Postgres, what Kako keeps in Meko and how
 the two link, the calculations the engine makes, the rules that guard them, and a worked example.
@@ -115,6 +115,7 @@ change. v0.39 (Dec 26) is "Changing an option" (Phase 5d, task 3; migration 0015
 option's amounts and the household's version is kept beside Kako's (`decision_option.changed_from`), and a
 no keeps its reason (`proposal.rejected_because`). v0.40 (Dec 26) is a rule from a change (H-6 to H-8; Phase
 5d, task 4): how one is proposed, checked, doubted and shared, and `dream_run.counts.changes`. No schema change.
+v0.41 (Dec 26) holds every option an agent offers to the rules (H-9; Phase 5d, task 5). No schema change.
 
 How the tables are used at run time is in [architecture.md](architecture.md); the order of work is in
 [build-plan.md](build-plan.md).
@@ -1298,6 +1299,7 @@ model writes a rule or its amount.
 | `H-6` | **Proposed.** After a session, dreaming reads each changed plan once, the oldest first and at most 5 a run (`dreaming/rule_store.py`). A rule the words ask for becomes one pending `rule.*` fact from the household's date. Its evidence is all they said about the change (`decision`) and where the amount comes from (`worked_out`, `change:<decision id>`, written by code). It takes the place of a rule of the same shape about the same thing: one still waiting expires, one in force is replaced from the day after it started at the earliest. "Only this time" and "can't tell" propose nothing |
 | `H-7` | **Checked by code, twice.** The store works the change out again on the plan's own snapshot, when the rule is proposed and when it is approved, and refuses any `rule.*` fact that doesn't name exactly one change, or that H-3 doesn't list for it. So neither a model nor a caller of the API can write a rule the household's change doesn't show |
 | `H-8` | **Doubted.** When the household changes a later plan in a way that breaks a rule it keeps, and doesn't say it was only for that time, Kako asks once whether the rule still holds (a `retract_fact` proposal with their words). A no keeps the rule |
+| `H-9` | **Held against advice.** An option breaks a rule when an ordinary month of its amounts does (H-2). It is shown with the rule named, and with the words of that message that set it aside, if any; those have to be in the message, word for word. The split code offers instead is the one that moves the least money (H-4) (`agents/house_rules.py`; [architecture.md](architecture.md), "House rules in a session") |
 
 A household with no rule is walked exactly as before: none of its figures moves.
 

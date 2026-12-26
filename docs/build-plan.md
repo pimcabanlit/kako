@@ -740,6 +740,9 @@ Each task is one PR or two.
    `test_rule_dreaming.py`, from the change through both yeses to Meko, with every forged rule refused.
 5. **Advice keeps the rule (Dec 30).** Done when: a plan that breaks one goes back to the model once, and
    what the household says today comes first, with the rule it sets aside named. Old recordings still replay.
+   Built Dec 26: `agents/house_rules.py`, its prompt, and the rule on the option's card, on the session and
+   plan screens and while an option is changed (docs/data-model.md, H-9; docs/architecture.md, "House rules
+   in a session"). Tests: `test_agents_house_rules.py`, and through the API in `test_rules_in_session.py`.
 6. **The full test (Dec 31).** Done when: twelve made-up families decide four plans each, three ways: nothing
    known, their past changes as text, and the approved rules checked by code. The score is how many plans
    they still had to correct. The families and the pass marks are written before the first run, and the first

@@ -3,7 +3,8 @@
 Kako's prompts are Markdown files in `kako/agents/prompts/`: the shared rules (`common`), one per
 role (`orchestrator`, the four specialists, the single-agent baseline `single`), `bills` (added to
 the role that answers when a turn can compare ways to pay), `every_plan` (the same, when a goal
-waits and a turn can try every plan) and dreaming's (its
+waits and a turn can try every plan), `house_rules` (the same, when the household keeps one) and
+dreaming's (its
 extraction, and the habit finder and checker), with the adviser of dreaming's next-choice test
 (`next_choice`) and the reader of a plan the household changed (`change_reader`). The repo is their
 record: a change to one is a reviewed PR, and a recording replays only against the text it was made
@@ -35,6 +36,7 @@ PromptName = Literal[
     "single",
     "bills",
     "every_plan",
+    "house_rules",
     "dreaming",
     "habit_finder",
     "habit_checker",
