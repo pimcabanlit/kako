@@ -75,13 +75,16 @@ class BrokenBy:
     nearest: dict[uuid.UUID, int]  # what each open thing gets then
 
 
+def rule_of(fact: FactRow) -> HouseRule | None:
+    """The rule a fact says, or None for any other fact."""
+    if fact.attribute not in KIND_OF or fact.value_money is None:
+        return None
+    return HouseRule(KIND_OF[fact.attribute], fact.value_money, fact.entity_id)
+
+
 def rules_held(snapshot: Snapshot) -> dict[HouseRule, FactRow]:
     """The house rules in force on the snapshot's date."""
-    return {
-        HouseRule(KIND_OF[f.attribute], f.value_money, f.entity_id): f
-        for f in snapshot.facts
-        if f.attribute in KIND_OF and f.value_money is not None
-    }
+    return {rule: f for f in snapshot.facts if (rule := rule_of(f)) is not None}
 
 
 def broken_by(

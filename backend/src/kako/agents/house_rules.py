@@ -16,7 +16,7 @@ A household with no rule is asked, told and checked exactly as before, so its re
 from __future__ import annotations
 
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 from typing import Any, Final
 
@@ -25,7 +25,8 @@ from kako.agents.present import money
 from kako.agents.proposing import _words
 from kako.agents.tools import ORCHESTRATOR, TurnState, WhatIf, object_schema
 from kako.engine import Override
-from kako.planning.house_rules import BrokenBy, broken_by, rules_held
+from kako.facts.model import FactRow
+from kako.planning.house_rules import BrokenBy, broken_by, rule_of, rule_words, rules_held
 
 KEEPS: Final = "rule"  # the prefix of the splits code moved to keep the rules: rule-W1
 SENT_BACK: Final = f"{ORCHESTRATOR}/rules"  # in `TurnState.regenerated`
@@ -93,8 +94,13 @@ def _split(allocations: Sequence[Allocation]) -> str:
     return "; ".join(f"{a.entity_ref} {money(a.centavos)}" for a in allocations)
 
 
-def _named(state: TurnState, found: BrokenBy) -> str:
-    return "; ".join(f"fact:{state.refs.fact(f)} ({words})" for f, words in found.rules)
+def _named(state: TurnState, facts: Iterable[FactRow]) -> str:
+    """The rules in a note code writes: things by their refs, never by the household's words."""
+    return "; ".join(
+        f"fact:{state.refs.fact(f)} ({rule_words(rule, state.refs.by_id)})"
+        for f in facts
+        if (rule := rule_of(f)) is not None
+    )
 
 
 def rule_note(state: TurnState, what_if: WhatIf, path: str = ORCHESTRATOR) -> str | None:
@@ -102,7 +108,8 @@ def rule_note(state: TurnState, what_if: WhatIf, path: str = ORCHESTRATOR) -> st
     found = breaks(state, what_if)
     if found is None:
         return None
-    line = f"{what_if.ref} breaks the household's house rule: {_named(state, found)}."
+    named = _named(state, (f for f, _ in found.rules))
+    line = f"{what_if.ref} breaks the household's house rule: {named}."
     kept = nearest(state, what_if, found) if path == ORCHESTRATOR else None
     if kept is not None:
         return (
@@ -149,15 +156,15 @@ def unkept(state: TurnState, options: Sequence[Option]) -> str | None:
     """Why the answer goes back: each option that breaks a rule nobody set aside, or None."""
     lines = []
     for o in options:
-        rules = [b for b in o.breaks if b.said is None]
-        if not rules:
-            continue
+        rules = {b.ref for b in o.breaks if b.said is None}
         what_if = state.what_ifs[o.what_if]
-        found = breaks(state, what_if)
-        kept = nearest(state, what_if, found) if found is not None else None
+        found = breaks(state, what_if) if rules else None
+        if found is None:
+            continue
+        kept = nearest(state, what_if, found)
+        broke = [f for f, _ in found.rules if state.refs.fact(f) in rules]
         lines.append(
-            f"option {o.label!r} breaks "
-            + "; ".join(f"fact:{b.ref} ({b.words})" for b in rules)
+            f"option {o.label!r} breaks {_named(state, broke)}"
             + (f". {kept.ref} keeps every rule: {_split(kept.allocations)} a month" if kept else "")
         )
     if not lines:
