@@ -32,7 +32,7 @@ from kako.engine.house_rules import HouseRule, Split
 from kako.engine.path import Stopped, Walk, told
 from kako.facts.model import EntityRow
 from kako.facts.snapshot import Snapshot
-from kako.planning.house_rules import KIND_OF
+from kako.planning.house_rules import KIND_OF, rules_held
 
 DECISION = cast(Table, Decision.__table__)
 OPTION = cast(Table, DecisionOption.__table__)
@@ -154,7 +154,12 @@ async def read_changed_plan(
         entities=found.entities,
         proposed=proposed,
         change=Change(
-            row.question, choice.words, {e.id: e.name for e in found.entities}, kako, own
+            row.question,
+            choice.words,
+            {e.id: e.name for e in found.entities},
+            kako,
+            own,
+            tuple(rules_held(found.snapshot)),
         ),
     )
 

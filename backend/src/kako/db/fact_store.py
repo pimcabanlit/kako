@@ -24,7 +24,7 @@ from sqlalchemy import Table, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.db.models import Decision, Entity, Fact, Household, LifeEvent, Proposal
-from kako.facts.attributes import Attribute, attribute, slot_of
+from kako.facts.attributes import RULE_PREFIX, Attribute, attribute, slot_of
 from kako.facts.model import EntityRow, FactRow, FactValue, SourceKind
 from kako.facts.proposals import (
     RECORD_KINDS,
@@ -410,7 +410,9 @@ async def retract_fact(
 
     Only an `active` fact can be retracted; a fact already replaced keeps its place in the
     history (retract its replacement first). If the fact had replaced an earlier one, that one is
-    opened again in the same transaction: it was true all along.
+    opened again in the same transaction: it was true all along. A house rule is the exception: it
+    is taken back because it no longer holds, so the amounts it had before go with it, the latest
+    first.
     """
     if not reason.strip():
         raise FactStoreError("a retraction needs a reason")
@@ -443,7 +445,31 @@ async def retract_fact(
                 raise FactStoreError(
                     f"fact {fact.replaces}, which {fact_id} replaced, doesn't name it back (V-04)"
                 )
+            if fact.attribute.startswith(RULE_PREFIX):
+                await _end_rule(conn, fact.replaces, reason, retracted_at)
         return await _get_fact(conn, fact.id)
+
+
+async def _end_rule(
+    conn: AsyncConnection, fact_id: uuid.UUID, reason: str, retracted_at: datetime
+) -> None:
+    """Take back the amounts a house rule had before the one that was just retracted. Each was just
+    opened again, as every chain is."""
+    earlier: uuid.UUID | None = fact_id
+    while earlier is not None:
+        fact = await _get_fact(conn, earlier)
+        await conn.execute(
+            update(FACT)
+            .where(FACT.c.id == fact.id)
+            .values(status="retracted", retracted_at=retracted_at, retraction_reason=reason)
+        )
+        if fact.replaces is not None:
+            await conn.execute(
+                update(FACT)
+                .where(FACT.c.id == fact.replaces, FACT.c.replaced_by == fact.id)
+                .values(status="active", valid_to=None, replaced_by=None)
+            )
+        earlier = fact.replaces
 
 
 async def validate_household(conn: AsyncConnection, household_id: uuid.UUID) -> list[Violation]:

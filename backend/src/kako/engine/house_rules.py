@@ -202,11 +202,15 @@ def candidates(
     proposed: Split,
     changed: Split,
     said: Collection[int] = (),
+    held: Collection[HouseRule] = (),
 ) -> tuple[HouseRule, ...]:
     """H-3: the rules a change could stand for. Kako's split breaks each one and the family's keeps
     it. Its amount is one they said (`said`), one in their own split, or what the emergency fund is
     filled to; never one anybody worked out. A plan they agreed to before rules nothing out: what
-    they want from now on is what they say now."""
+    they want from now on is what they say now.
+
+    `held` are the rules they kept until then. When their split breaks one, a looser amount for it
+    is listed too, though Kako's split keeps that one as well."""
     amounts = {a for a in said if a > 0}
     found: list[HouseRule] = []
     full: set[int] = set()
@@ -220,10 +224,13 @@ def candidates(
         got = changed.into(e)
         found += [HouseRule("at_least", a, e) for a in sorted(amounts | {got}) if a > 0]
         found += [HouseRule("at_most", a, e) for a in sorted(amounts | {got})]
+    loosened = {(h.kind, h.entity_id) for h in broken(held, changed)}
     return tuple(
         r
         for r in found
-        if not keeps(r, proposed) and keeps(r, changed) and not _asks_too_much(r, changed)
+        if (not keeps(r, proposed) or (r.kind, r.entity_id) in loosened)
+        and keeps(r, changed)
+        and not _asks_too_much(r, changed)
     )
 
 

@@ -122,6 +122,21 @@ async def _waiting(
     return [(i, int(p["value"])) for i, p in rows if p.get("entity_id") == about]
 
 
+async def _doubts(
+    conn: AsyncConnection, household_id: uuid.UUID, fact_id: uuid.UUID, status: str = "pending"
+) -> list[uuid.UUID]:
+    """The questions whether this rule still holds: the open ones, or those that ended so."""
+    rows = await conn.execute(
+        select(PROPOSAL.c.id).where(
+            PROPOSAL.c.household_id == household_id,
+            PROPOSAL.c.status == status,
+            PROPOSAL.c.kind == "retract_fact",
+            PROPOSAL.c.payload["fact_id"].astext == str(fact_id),
+        )
+    )
+    return list(rows.scalars())
+
+
 async def _in_force(
     conn: AsyncConnection, household_id: uuid.UUID, rule: HouseRule
 ) -> FactRow | None:
@@ -164,8 +179,12 @@ async def propose_rule(
     kind = "new_fact" if held is None else "replace_fact"
     try:
         async with conn.begin_nested():
-            if waiting:
-                await expire(conn, [i for i, _ in waiting], at=now)
+            # An older question about the same rule is what this one asks better.
+            stale = [i for i, _ in waiting]
+            if held is not None:
+                stale += await _doubts(conn, household_id, held.id)
+            if stale:
+                await expire(conn, stale, at=now)
             done = await propose(
                 conn,
                 household_id=household_id,
@@ -209,7 +228,7 @@ async def doubt_rules(
 ) -> list[ChangeOutcome]:
     """A pending retraction for each rule kept since before this change that the change breaks,
     asked once. A change that was only for that time doubts nothing, and one that asks for another
-    amount already asks about the rule it would replace."""
+    amount, or an earlier one still waiting, already asks about the rule it would replace."""
     if heard.answer == THIS_TIME:
         return []
     rows = await conn.execute(
@@ -228,7 +247,15 @@ async def doubt_rules(
         new = heard.rule
         if new is not None and (new.kind, new.entity_id) == (rule.kind, rule.entity_id):
             continue
+        if await _waiting(conn, household_id, rule):
+            continue  # another amount for it waits for a yes: that question comes first
+        if await _doubts(conn, household_id, held[rule], "rejected"):
+            continue  # asked, and they said it holds
         words = rule_words(rule, names, debts=plan.change.changed.debts)
+        target = f"fact/{held[rule]}"
+        if await _doubts(conn, household_id, held[rule], "expired"):
+            # A new amount closed the question, and this rule still holds: they said no to it.
+            target += f"/{plan.decision_id}"
         try:
             async with conn.begin_nested():
                 done = await propose(
@@ -240,9 +267,7 @@ async def doubt_rules(
                         f"You changed plan v{plan.plan_version} in a way that breaks this rule. "
                         "Does it still hold?"
                     ),
-                    idempotency_key=idempotency_key(
-                        "rule-doubted", "retract_fact", f"fact/{held[rule]}"
-                    ),
+                    idempotency_key=idempotency_key("rule-doubted", "retract_fact", target),
                     evidence=[
                         Evidence(
                             "decision", str(plan.decision_id), plan.change.words, plan.decided_by

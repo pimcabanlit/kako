@@ -147,6 +147,27 @@ def test_a_change_lists_every_rule_it_could_stand_for() -> None:
     assert all(not keeps(r, kako) and keeps(r, family) for r in found)
 
 
+def test_a_rule_they_keep_can_be_loosened() -> None:
+    """Kako's split keeps the old amount, so it keeps the looser one too: it is listed because the
+    family's own split breaks the rule they had."""
+    floor, less = HouseRule("at_least", 8_000, FUND), HouseRule("at_least", 3_000, FUND)
+    kako, family = split(card=12_000, fund=8_000), split(card=17_000, fund=3_000)
+    assert less not in candidates(kako, family, said=[3_000])
+    found = candidates(kako, family, said=[3_000], held=[floor])
+    assert less in found
+    assert floor not in found
+    assert set(found) - set(candidates(kako, family, said=[3_000])) == {less}
+
+    ceiling, more = HouseRule("at_most", 5_000, CARD), HouseRule("at_most", 9_000, CARD)
+    kako, family = split(card=5_000, fund=15_000), split(card=9_000, fund=11_000)
+    assert more in candidates(kako, family, said=[9_000], held=[ceiling])
+    slack, smaller = HouseRule("keep_free", 6_000), HouseRule("keep_free", 4_000)
+    kako, family = split(card=14_000), split(card=16_000)
+    assert smaller in candidates(kako, family, said=[4_000], held=[slack])
+    # A rule their split still keeps isn't loosened, whatever amount they mention.
+    assert candidates(kako, kako, said=[4_000], held=[slack]) == ()
+
+
 def test_a_change_that_moves_nothing_is_no_rule() -> None:
     same = split(card=15_000, fund=5_000)
     assert candidates(same, same, said=[5_000, 15_000]) == ()

@@ -155,7 +155,8 @@ def _changes(
     out = {}
     for key, rows in groups.items():
         new = sorted((f for f in rows if f.id in now), key=lambda f: (f.attribute, f.valid_from))
-        gone = {f.slot: f for f in rows if f.id in was}  # taken back: a mistake
+        # Taken back: a mistake. Of a house rule that ended, the amount it had last.
+        gone = {f.slot: f for f in sorted(rows, key=lambda f: f.valid_from) if f.id in was}
         # A corrected number stands beside the mistake; any other beside the one it replaced.
         changes = [Change(gone.pop(f.slot, None) or was.get(f.replaces), f) for f in new]
         changes += [Change(f, None) for _, f in sorted(gone.items())]

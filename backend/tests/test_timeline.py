@@ -6,6 +6,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import replace
 from datetime import UTC, date, datetime
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -22,6 +23,7 @@ from kako.planning.timeline import (
     state_of,
     things_of,
 )
+from tests.support.facts import fact
 from tests.support.villanueva import DEC_1, Villanueva, build
 
 MANILA = ZoneInfo("Asia/Manila")
@@ -218,6 +220,19 @@ def test_a_correction_shows_what_was_wrong_and_what_is_back(house: Villanueva) -
     assert [(c.label, c.before, c.after) for c in fixed.changes] == [
         ("corrected", "₱68,000.00", "₱52,000.00")
     ]
+
+
+def test_a_house_rule_that_ended_is_one_event_and_brings_nothing_back(house: Villanueva) -> None:
+    at = datetime(2026, 12, 3, 3, tzinfo=UTC)
+    gone: dict[str, Any] = {"status": "retracted", "retracted_at": at, "retraction_reason": "over"}
+    first = fact(None, "rule.keep_free", 6_000_00, "2026-12-01", **gone)
+    last = fact(None, "rule.keep_free", 4_000_00, "2026-12-02", replaces=first.id, **gone)
+    events = events_of(
+        as_of=date(2026, 12, 3), zone=MANILA, entities=house.entities,
+        facts=[*house.facts, first, last], sources={},
+    )  # fmt: skip
+    [ended] = [e for e in events if e.kind == "correction"]
+    assert [(c.before, c.after) for c in ended.changes] == [("₱4,000.00", None)]
 
 
 def test_what_to_revisit_now(house: Villanueva) -> None:

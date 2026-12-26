@@ -1622,5 +1622,5 @@ it led to.
   takes the place of the first one, which was made on the old prompt and is in the repo's history.
 - **The one wrong question** (g04) comes from the gap found above. The family lowered its savings from ₱8,000 to
   ₱3,000 "each month"; code couldn't offer "at least ₱3,000", so the model picked the nearest, "never more than
-  ₱3,000". A person would say no to it. Letting code offer a loosened amount is the next fix worth making.
+  ₱3,000". A person would say no to it. Code offers a loosened amount since (H-3); this test isn't run again for it.
 - **Spent so far:** US$15.87 of the US$18 approved.
