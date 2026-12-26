@@ -1573,3 +1573,27 @@ it led to.
 - **What it doesn't say:** how the app itself would do. Kako's brief carries both the approved rules and the
   household's words behind its decisions; this test gave the adviser one or the other. Whether both
   together beat the text alone is not measured. It needs twelve new families, since these have been read.
+
+### 29. Learning from being corrected: the rules and the words together
+
+- **Why:** entry 28 gave its adviser the family's words or their rules, and the app gives its agents both. It
+  also showed one mistake of the reader: savings up to an amount, which ends one day, read as "can't tell".
+- **The fix, before the run:** the reader's prompt now says that a rule that ends once something is reached is
+  from now on too. The old prompt is kept as `change_reader_first`, only so entry 28 still replays.
+- **The families** (`data/dreaming/families-2.toml`, written before any run on them): twelve others. Each has
+  already changed three plans, 14 of those 36 only for that time, and decides three more months. Two ways:
+  every changed plan as text, or that and the approved rules with code holding the split to them. The adviser's
+  prompt is entry 28's, unchanged. The same hand wrote the families, the prompts and the code.
+- **How it is scored:** as in entry 28, 36 plans each way. The pass marks, set before the run: both together
+  corrected no more often than the text alone, and at most 2 questions about a rule nobody wanted. A tie is a
+  pass and is said as a tie: it would mean the rules cost nothing here, not that they help.
+- **Found while writing them:** when a family loosens an amount (a ceiling of ₱5,000 becomes ₱9,000), Kako's own
+  split already keeps the new one, so H-3 can't offer it. The app only asks whether the old rule still holds. Three
+  families do this (g02, g04, g10), so for them the first month rests on the words alone.
+- **Prediction (written before the run):** a pass, narrowly. Corrected: about 7 of 36 with the text and 5 with
+  both. The likeliest misses either way are wishes said late or never (g03 month 3, g08 month 3, g12 month 2)
+  and a floor on a debt nobody had stated (g02, g10, the first month). One wrong question. About 120 calls and US$1.10,
+  with a limit of US$1.80.
+- **Entry 27's trial runs again on the new prompt**, only to see that nothing it read right is lost: those
+  twelve have been read, so it proves nothing new. Predicted: 8 of 8 and 0 of 4 again, US$0.19.
+- **Decided before running:** the first recording is kept and shown, whatever it says.

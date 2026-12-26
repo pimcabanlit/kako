@@ -233,9 +233,12 @@ def _family(raw: Mapping[str, Any], test: FamilyTest) -> Family:
     )  # fmt: skip
     expects = tuple(None if b["expect"] == THIS_TIME else r.rule(b["expect"]) for b in rows)
     kept = tuple(Kept(r.rule(k), k.get("from", 0), k.get("until")) for k in raw["keeps"])
-    for n, (change, expect) in enumerate(zip(changes, expects, strict=True), start=1 - test.before):
-        if expect is not None and expect not in change.rules:
-            raise FamilySetError(f"{r.id}: code doesn't list the rule change {n} asks for")
+    for n, (row, change, expect) in enumerate(
+        zip(rows, changes, expects, strict=True), start=1 - test.before
+    ):
+        unlisted = row["expect"] != THIS_TIME and bool(row["expect"].get("unlisted"))
+        if expect is not None and (expect in change.rules) is unlisted:
+            raise FamilySetError(f"{r.id}: what code lists for change {n} isn't what the set says")
         if [k.rule for k in kept if k.since == n] != ([expect] if expect is not None else []):
             raise FamilySetError(f"{r.id}: at first it keeps what its words ask for (change {n})")
     months = tuple(
@@ -506,7 +509,7 @@ class Ask:
     """What Kako asked the family after a change: a rule from now on, or whether one still holds."""
 
     family: str
-    after: int  # the month whose change it read; 0: the first
+    after: int  # the month whose change it read; 0 and less: before the first
     kind: Literal["rule", "doubt", "none"]
     said: str
     yes: bool = False

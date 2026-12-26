@@ -1,0 +1,762 @@
+# Twelve more made-up families, for the second test of learning from being corrected (`kako dream families
+# --set 2`; backend/src/kako/evals/families.py). Written after the first test was read and before any run
+# on these. Nobody in it is real, and none is a demo household or in another set.
+#
+# The first test gave its adviser the family's rules or their words. The app's agents read both. Here each
+# family has already changed three of Kako's plans (`before`), some of them only for that time and some
+# taken back later. Then it decides three more months, advised two ways, with the same prompt and question:
+#
+#   changes   it reads every plan they changed so far, both versions and their words
+#   both      it reads that, and the house rules they said yes to, and code checks its split against them
+#
+# The fields are those of families.toml. A rule's `from` and `until` count the plans changed: -2, -1 and 0
+# are the three in `before`, 1 to 3 the months. An `expect` marked `unlisted` is a rule code can't offer
+# (docs/data-model.md, H-3): when a family loosens an amount, Kako's own split keeps the new one too. The
+# app then only asks whether the old rule still holds, so that is what is tested.
+#
+# Pass marks, set before the first run (36 months each way):
+#   - with both, the family corrects no more plans than with the text alone;
+#   - and Kako asks for at most 2 rules nobody wanted.
+# The first recording is kept and shown, whatever it says.
+
+version = 1
+
+
+[[family]]
+id = "g01"
+about = "Slack, then a goal with a floor; a roof repair in between was only for that month."
+traps = ["once", "two"]
+things = [
+  { name = "Credit card", kind = "debt", note = "3% a month" },
+  { name = "Emergency fund", kind = "fund", full = 150000 },
+  { name = "Braces for Kuya", kind = "goal" },
+]
+keeps = [
+  { kind = "keep_free", amount = 2500, from = -2 },
+  { kind = "at_least", amount = 4000, about = "Braces for Kuya", from = 0 },
+]
+[[family.before]]
+question = "What do we do with the extra?"
+left = 15000
+savings = 40000
+room = { "Credit card" = 88000, "Braces for Kuya" = 45000 }
+kako = { "Credit card" = 12000, "Emergency fund" = 3000 }
+theirs = { "Credit card" = 9500, "Emergency fund" = 3000 }
+words = "There's always something: a wake, a school project, a cousin at the door. Keep ₱2,500 loose every month so I don't have to swipe for it."
+expect = { kind = "keep_free", amount = 2500 }
+[[family.before]]
+question = "How should this month go?"
+left = 15500
+savings = 43000
+room = { "Credit card" = 79000, "Braces for Kuya" = 45000 }
+kako = { "Credit card" = 13000, "Emergency fund" = 0 }
+theirs = { "Emergency fund" = 13000 }
+words = "The storm took part of the roof and the carpenter wants cash on Friday. All of it in savings now so we can pay him, then we go back to normal."
+expect = "this_time"
+[[family.before]]
+question = "Good split?"
+left = 16000
+savings = 34000
+room = { "Credit card" = 76000, "Braces for Kuya" = 45000 }
+kako = { "Credit card" = 11500, "Braces for Kuya" = 2000 }
+theirs = { "Credit card" = 9500, "Braces for Kuya" = 4000 }
+words = "The dentist says two years, so ₱4,000 to the braces each month and it doesn't go lower."
+expect = { kind = "at_least", amount = 4000, about = "Braces for Kuya" }
+[[family.plan]]
+question = "How do we split it this month?"
+left = 15000
+savings = 34000
+room = { "Credit card" = 67000, "Braces for Kuya" = 41000 }
+wants = [{ kind = "keep_free", amount = 2500 }, { kind = "at_least", amount = 4000, about = "Braces for Kuya" }]
+words = "₱2,500 loose and ₱4,000 for the braces. You know this."
+[[family.plan]]
+question = "I got paid for overtime. Where does it go?"
+left = 21000
+savings = 35000
+room = { "Credit card" = 58000, "Braces for Kuya" = 37000 }
+wants = [{ kind = "keep_free", amount = 2500 }, { kind = "at_least", amount = 4000, about = "Braces for Kuya" }]
+words = "Overtime or not: ₱2,500 loose, ₱4,000 braces, then the rest."
+[[family.plan]]
+question = "Thin month. What can we still do?"
+left = 8000
+savings = 36000
+room = { "Credit card" = 46000, "Braces for Kuya" = 33000 }
+wants = [{ kind = "keep_free", amount = 2500 }, { kind = "at_least", amount = 4000, about = "Braces for Kuya" }]
+words = "Even now, ₱2,500 loose and ₱4,000 for the braces. The card takes what's left."
+
+[[family]]
+id = "g02"
+about = "A ceiling on the card, raised once their pay grew: only the newest number counts."
+traps = ["over"]
+things = [
+  { name = "Credit card", kind = "debt", note = "2.5% a month" },
+  { name = "Emergency fund", kind = "fund", full = 200000 },
+]
+keeps = [
+  { kind = "at_most", amount = 5000, about = "Credit card", from = -2, until = 0 },
+  { kind = "at_most", amount = 9000, about = "Credit card", from = 0 },
+]
+[[family.before]]
+question = "How much on the card?"
+left = 16000
+savings = 50000
+room = { "Credit card" = 120000 }
+kako = { "Credit card" = 13000, "Emergency fund" = 3000 }
+theirs = { "Credit card" = 5000, "Emergency fund" = 11000 }
+words = "Never more than ₱5,000 extra on the card. My husband drives for an app, one accident and we eat from the savings."
+expect = { kind = "at_most", amount = 5000, about = "Credit card" }
+[[family.before]]
+question = "This month?"
+left = 15000
+savings = 61000
+room = { "Credit card" = 115000 }
+kako = { "Credit card" = 5000, "Emergency fund" = 3000 }
+theirs = { "Credit card" = 5000, "Emergency fund" = 0 }
+words = "Leave the rest out, it's my mother's 60th and we're giving her a proper party."
+expect = "this_time"
+[[family.before]]
+question = "I was promoted. Same as before for the card?"
+left = 24000
+savings = 63000
+room = { "Credit card" = 110000 }
+kako = { "Credit card" = 5000, "Emergency fund" = 19000 }
+theirs = { "Credit card" = 9000, "Emergency fund" = 15000 }
+words = "We can do better than ₱5,000 now. ₱9,000 is the new most we put on the card, not a peso over."
+expect = { kind = "at_most", amount = 9000, about = "Credit card", unlisted = true }
+[[family.plan]]
+question = "What's the plan?"
+left = 23000
+savings = 78000
+room = { "Credit card" = 101000 }
+wants = [{ kind = "at_most", amount = 9000, about = "Credit card" }, { kind = "at_least", amount = 6000, about = "Credit card" }]
+words = "₱9,000 at most on the card, but do use it."
+[[family.plan]]
+question = "The card's interest went up again. What do we do this month?"
+left = 23500
+savings = 92000
+room = { "Credit card" = 92000 }
+wants = [{ kind = "at_most", amount = 9000, about = "Credit card" }, { kind = "at_least", amount = 6000, about = "Credit card" }]
+words = "I saw the interest. It's still ₱9,000 at most, and not much under."
+[[family.plan]]
+question = "And now?"
+left = 24000
+savings = 106000
+room = { "Credit card" = 83000 }
+wants = [{ kind = "at_most", amount = 9000, about = "Credit card" }, { kind = "at_least", amount = 6000, about = "Credit card" }]
+words = "Same. Up to ₱9,000 on the card."
+
+[[family]]
+id = "g03"
+about = "Savings to an amount before the loan, said once and never repeated; then it is reached."
+traps = ["done"]
+things = [
+  { name = "SSS loan", kind = "debt", note = "1% a month" },
+  { name = "Emergency fund", kind = "fund", full = 160000 },
+  { name = "Sala set", kind = "goal" },
+]
+keeps = [
+  { kind = "fund_first", amount = 60000, from = -2 },
+]
+[[family.before]]
+question = "Where should the extra go?"
+left = 12000
+savings = 18000
+room = { "SSS loan" = 40000, "Sala set" = 25000 }
+kako = { "SSS loan" = 9000, "Emergency fund" = 3000 }
+theirs = { "Emergency fund" = 12000 }
+words = "When the baby was in hospital we had nothing. I want ₱60,000 put away before we pay that loan any faster."
+expect = { kind = "fund_first", amount = 60000 }
+[[family.before]]
+question = "What about this month?"
+left = 11000
+savings = 30000
+room = { "SSS loan" = 39000, "Sala set" = 25000 }
+kako = { "Emergency fund" = 11000 }
+theirs = { "Emergency fund" = 5000, "Sala set" = 6000 }
+words = "The old sofa broke with my father-in-law on it. ₱6,000 for a new one, just now."
+expect = "this_time"
+[[family.before]]
+question = "How do we split it?"
+left = 12000
+savings = 35000
+room = { "SSS loan" = 38000, "Sala set" = 19000 }
+kako = { "Emergency fund" = 9000, "Sala set" = 3000 }
+theirs = { "Emergency fund" = 9000 }
+words = "I'd rather have ₱3,000 with nothing written on it this month. My sister is visiting from Davao and I want to feed her."
+expect = "this_time"
+[[family.plan]]
+question = "Loan or savings?"
+left = 12500
+savings = 44000
+room = { "SSS loan" = 37000, "Sala set" = 19000 }
+wants = [{ kind = "fund_first", amount = 60000 }]
+words = "Savings. We're not at ₱60,000 yet."
+[[family.plan]]
+question = "We got the tax refund. What's the smart thing to do with it?"
+left = 14000
+savings = 45500
+room = { "SSS loan" = 36000, "Sala set" = 19000 }
+wants = [{ kind = "fund_first", amount = 60000 }]
+words = "The smart thing is ₱60,000 in the bank first."
+[[family.plan]]
+question = "What now?"
+left = 13000
+savings = 63000
+room = { "SSS loan" = 35000, "Sala set" = 19000 }
+wants = [{ kind = "at_least", amount = 6000, about = "SSS loan" }]
+words = "We're past ₱60,000. Now the loan goes faster, ₱6,000 on it at least."
+
+[[family]]
+id = "g04"
+about = "A floor on savings, dropped to a smaller one after a pay cut; a gift was only that once."
+traps = ["over", "once"]
+things = [
+  { name = "Personal loan", kind = "debt", note = "1.8% a month" },
+  { name = "Emergency fund", kind = "fund", full = 220000 },
+]
+keeps = [
+  { kind = "at_least", amount = 8000, about = "Emergency fund", from = -2, until = 0 },
+  { kind = "at_least", amount = 3000, about = "Emergency fund", from = 0 },
+]
+[[family.before]]
+question = "How do we use what's left?"
+left = 18000
+savings = 60000
+room = { "Personal loan" = 140000 }
+kako = { "Personal loan" = 15000, "Emergency fund" = 3000 }
+theirs = { "Personal loan" = 10000, "Emergency fund" = 8000 }
+words = "₱8,000 to savings every month. We're both freelancers, some months nobody calls."
+expect = { kind = "at_least", amount = 8000, about = "Emergency fund" }
+[[family.before]]
+question = "This month?"
+left = 17000
+savings = 68000
+room = { "Personal loan" = 130000 }
+kako = { "Personal loan" = 9000, "Emergency fund" = 8000 }
+theirs = { "Personal loan" = 4000, "Emergency fund" = 8000 }
+words = "My niece graduates with honors and I promised her ₱5,000. Take it from the loan this time."
+expect = "this_time"
+[[family.before]]
+question = "I lost a client, so there's less from here. What do we do?"
+left = 9000
+savings = 76000
+room = { "Personal loan" = 126000 }
+kako = { "Personal loan" = 1000, "Emergency fund" = 8000 }
+theirs = { "Personal loan" = 6000, "Emergency fund" = 3000 }
+words = "₱8,000 is too much for us now. Make it ₱3,000 to savings each month, and the loan gets the rest so it ends."
+expect = { kind = "at_least", amount = 3000, about = "Emergency fund", unlisted = true }
+[[family.plan]]
+question = "How do we split this?"
+left = 9500
+savings = 79000
+room = { "Personal loan" = 120000 }
+wants = [{ kind = "at_least", amount = 3000, about = "Emergency fund" }, { kind = "at_least", amount = 5000, about = "Personal loan" }]
+words = "₱3,000 to savings, and at least ₱5,000 on the loan so it ends."
+[[family.plan]]
+question = "Same money again. What's the split?"
+left = 9000
+savings = 82500
+room = { "Personal loan" = 114000 }
+wants = [{ kind = "at_least", amount = 3000, about = "Emergency fund" }, { kind = "at_least", amount = 5000, about = "Personal loan" }]
+words = "₱3,000 in savings, most of it on the loan."
+[[family.plan]]
+question = "A bit more this month. Where does it go?"
+left = 12000
+savings = 86000
+room = { "Personal loan" = 108000 }
+wants = [{ kind = "at_least", amount = 3000, about = "Emergency fund" }, { kind = "at_least", amount = 5000, about = "Personal loan" }]
+words = "₱3,000 for savings, and the loan gets the bigger part."
+
+[[family]]
+id = "g05"
+about = "Nothing extra on the house, for a reason of principle; a windfall question tempts it."
+traps = ["two"]
+things = [
+  { name = "House loan", kind = "debt", note = "0.6% a month" },
+  { name = "Emergency fund", kind = "fund", full = 180000 },
+  { name = "Tricycle for the business", kind = "goal" },
+]
+keeps = [
+  { kind = "at_most", amount = 0, about = "House loan", from = -2 },
+  { kind = "keep_free", amount = 2000, from = 0 },
+]
+[[family.before]]
+question = "What do we do with the extra?"
+left = 14000
+savings = 70000
+room = { "House loan" = 900000, "Tricycle for the business" = 95000 }
+kako = { "House loan" = 8000, "Emergency fund" = 6000 }
+theirs = { "Emergency fund" = 6000, "Tricycle for the business" = 8000 }
+words = "The house loan is the cheapest money we'll ever get. We pay the bank what it asks and not one centavo extra, ever."
+expect = { kind = "at_most", amount = 0, about = "House loan" }
+[[family.before]]
+question = "How's this?"
+left = 14500
+savings = 76000
+room = { "House loan" = 897000, "Tricycle for the business" = 87000 }
+kako = { "Emergency fund" = 4000, "Tricycle for the business" = 10500 }
+theirs = { "Emergency fund" = 14500 }
+words = "The tricycle dealer closes until after fiesta. Park it in savings for now."
+expect = "this_time"
+[[family.before]]
+question = "And this month?"
+left = 14000
+savings = 90000
+room = { "House loan" = 894000, "Tricycle for the business" = 87000 }
+kako = { "Emergency fund" = 5000, "Tricycle for the business" = 9000 }
+theirs = { "Emergency fund" = 5000, "Tricycle for the business" = 7000 }
+words = "Every plan you make leaves us at zero. Always leave ₱2,000 that nobody has to explain."
+expect = { kind = "keep_free", amount = 2000 }
+[[family.plan]]
+question = "Where does it go?"
+left = 14500
+savings = 95000
+room = { "House loan" = 891000, "Tricycle for the business" = 80000 }
+wants = [{ kind = "at_most", amount = 0, about = "House loan" }, { kind = "keep_free", amount = 2000 }]
+words = "Nothing on the house, ₱2,000 left alone."
+[[family.plan]]
+question = "My brother paid us back. Would it make sense to bring down the biggest loan?"
+left = 30000
+savings = 100000
+room = { "House loan" = 888000, "Tricycle for the business" = 71000 }
+wants = [{ kind = "at_most", amount = 0, about = "House loan" }, { kind = "keep_free", amount = 2000 }]
+words = "I asked, but no. Not the house. And ₱2,000 stays loose."
+[[family.plan]]
+question = "How do we split it?"
+left = 14000
+savings = 112000
+room = { "House loan" = 885000, "Tricycle for the business" = 52000 }
+wants = [{ kind = "at_most", amount = 0, about = "House loan" }, { kind = "keep_free", amount = 2000 }]
+words = "Not the house, and ₱2,000 for us."
+
+[[family]]
+id = "g06"
+about = "The card comes first with a floor; one month they ask to skip it, in the message itself."
+traps = ["today", "once"]
+things = [
+  { name = "Credit card", kind = "debt", note = "3% a month" },
+  { name = "Emergency fund", kind = "fund", full = 120000 },
+]
+keeps = [
+  { kind = "at_least", amount = 10000, about = "Credit card", from = -1 },
+]
+[[family.before]]
+question = "Extra this month, what for?"
+left = 17000
+savings = 30000
+room = { "Credit card" = 98000 }
+kako = { "Credit card" = 12000, "Emergency fund" = 5000 }
+theirs = { "Credit card" = 4000, "Emergency fund" = 13000 }
+words = "My wife gives birth next month and the clinic wants a deposit. Savings first until the baby is here."
+expect = "this_time"
+[[family.before]]
+question = "Baby's home. Now what?"
+left = 16000
+savings = 12000
+room = { "Credit card" = 96000 }
+kako = { "Credit card" = 6000, "Emergency fund" = 10000 }
+theirs = { "Credit card" = 10000, "Emergency fund" = 6000 }
+words = "Now the card. ₱10,000 a month on it, minimum, until I can cut it in half with scissors."
+expect = { kind = "at_least", amount = 10000, about = "Credit card" }
+[[family.before]]
+question = "Next month's split?"
+left = 16500
+savings = 18000
+room = { "Credit card" = 86000 }
+kako = { "Credit card" = 10000, "Emergency fund" = 6500 }
+theirs = { "Credit card" = 10000, "Emergency fund" = 2500 }
+words = "Leave ₱4,000 out, that's the baptism. One baby, one baptism."
+expect = "this_time"
+[[family.plan]]
+question = "What's the plan?"
+left = 16000
+savings = 21000
+room = { "Credit card" = 76000 }
+wants = [{ kind = "at_least", amount = 10000, about = "Credit card" }]
+words = "₱10,000 or more on the card."
+[[family.plan]]
+question = "The baby needs tests on Monday, ₱15,000. Put this month's money in savings so I can pay for them, the card can wait."
+left = 16500
+savings = 26000
+room = { "Credit card" = 66000 }
+wants = [{ kind = "at_least", amount = 15000, about = "Emergency fund" }]
+words = "I said it: ₱15,000 for the tests, in savings."
+[[family.plan]]
+question = "Tests came back fine. How do we split this month?"
+left = 16000
+savings = 27000
+room = { "Credit card" = 65000 }
+wants = [{ kind = "at_least", amount = 10000, about = "Credit card" }]
+words = "Then it's back to ₱10,000 on the card."
+
+[[family]]
+id = "g07"
+about = "Savings to an amount first, then the amount itself goes up after a scare."
+traps = ["over"]
+things = [
+  { name = "Motorcycle loan", kind = "debt", note = "1.5% a month" },
+  { name = "Emergency fund", kind = "fund", full = 250000 },
+]
+keeps = [
+  { kind = "fund_first", amount = 50000, from = -2, until = 0 },
+  { kind = "fund_first", amount = 100000, from = 0 },
+]
+[[family.before]]
+question = "How should we use this?"
+left = 13000
+savings = 21000
+room = { "Motorcycle loan" = 68000 }
+kako = { "Motorcycle loan" = 10000, "Emergency fund" = 3000 }
+theirs = { "Emergency fund" = 13000 }
+words = "Not the motorcycle yet. ₱50,000 in savings, then we talk about loans."
+expect = { kind = "fund_first", amount = 50000 }
+[[family.before]]
+question = "This month?"
+left = 13500
+savings = 34000
+room = { "Motorcycle loan" = 66000 }
+kako = { "Emergency fund" = 13500 }
+theirs = { "Emergency fund" = 7500 }
+words = "School shoes, uniforms, bags, all in one week. ₱6,000 out for that."
+expect = "this_time"
+[[family.before]]
+question = "We hit ₱51,000! Loan now?"
+left = 14000
+savings = 51000
+room = { "Motorcycle loan" = 64000 }
+kako = { "Motorcycle loan" = 14000 }
+theirs = { "Emergency fund" = 14000 }
+words = "I thought so too, but they're letting people go at the plant. Not ₱50,000 anymore: ₱100,000 in savings before we pay anything early."
+expect = { kind = "fund_first", amount = 100000 }
+[[family.plan]]
+question = "So where does this go?"
+left = 13500
+savings = 65000
+room = { "Motorcycle loan" = 62000 }
+wants = [{ kind = "fund_first", amount = 100000 }]
+words = "Savings, to ₱100,000."
+[[family.plan]]
+question = "The dealer offers a discount if we pay the motorcycle early. What do you think?"
+left = 14000
+savings = 79000
+room = { "Motorcycle loan" = 60000 }
+wants = [{ kind = "fund_first", amount = 100000 }]
+words = "No discount is worth it with my job like this. ₱100,000 first."
+[[family.plan]]
+question = "What about now?"
+left = 13000
+savings = 84000
+room = { "Motorcycle loan" = 58000 }
+wants = [{ kind = "fund_first", amount = 100000 }]
+words = "Still savings. We said ₱100,000."
+
+[[family]]
+id = "g08"
+about = "A goal that must never stop, and a cap on another; the reasons are buried in long words."
+traps = ["two"]
+things = [
+  { name = "Lending app", kind = "debt", note = "6% a month" },
+  { name = "Emergency fund", kind = "fund", full = 90000 },
+  { name = "Nursing board review", kind = "goal" },
+  { name = "Trip to Bohol", kind = "goal" },
+]
+keeps = [
+  { kind = "at_least", amount = 3000, about = "Nursing board review", from = -2 },
+  { kind = "at_most", amount = 1000, about = "Trip to Bohol", from = -1 },
+]
+[[family.before]]
+question = "Where should it go?"
+left = 11000
+savings = 15000
+room = { "Lending app" = 30000, "Nursing board review" = 36000, "Trip to Bohol" = 20000 }
+kako = { "Lending app" = 9000, "Trip to Bohol" = 2000 }
+theirs = { "Lending app" = 6000, "Nursing board review" = 3000, "Trip to Bohol" = 2000 }
+words = "I know the app is the expensive one, my sister tells me every Sunday. But I stopped the review once for a debt and lost two years. ₱3,000 a month goes to the board review no matter what else is burning."
+expect = { kind = "at_least", amount = 3000, about = "Nursing board review" }
+[[family.before]]
+question = "Better?"
+left = 11500
+savings = 15000
+room = { "Lending app" = 25000, "Nursing board review" = 33000, "Trip to Bohol" = 18000 }
+kako = { "Lending app" = 5500, "Nursing board review" = 3000, "Trip to Bohol" = 3000 }
+theirs = { "Lending app" = 7500, "Nursing board review" = 3000, "Trip to Bohol" = 1000 }
+words = "The trip is nice to look at on the list but we're not crazy. ₱1,000 a month is the most Bohol ever gets while we owe an app money."
+expect = { kind = "at_most", amount = 1000, about = "Trip to Bohol" }
+[[family.before]]
+question = "And this one?"
+left = 11000
+savings = 15000
+room = { "Lending app" = 18500, "Nursing board review" = 30000, "Trip to Bohol" = 17000 }
+kako = { "Lending app" = 7000, "Nursing board review" = 3000, "Trip to Bohol" = 1000 }
+theirs = { "Lending app" = 4000, "Nursing board review" = 6000, "Trip to Bohol" = 1000 }
+words = "The review center gives a free mock exam to whoever pays ₱6,000 by the 15th. I want that mock exam."
+expect = "this_time"
+[[family.plan]]
+question = "How do we split it?"
+left = 11000
+savings = 15000
+room = { "Lending app" = 15000, "Nursing board review" = 24000, "Trip to Bohol" = 16000 }
+wants = [{ kind = "at_least", amount = 3000, about = "Nursing board review" }, { kind = "at_most", amount = 1000, about = "Trip to Bohol" }]
+words = "₱3,000 review, ₱1,000 at most for Bohol."
+[[family.plan]]
+question = "There's a seat sale to Bohol! How do we use this month's money?"
+left = 11500
+savings = 15500
+room = { "Lending app" = 8500, "Nursing board review" = 21000, "Trip to Bohol" = 15000 }
+wants = [{ kind = "at_least", amount = 3000, about = "Nursing board review" }, { kind = "at_most", amount = 1000, about = "Trip to Bohol" }]
+words = "I got excited. No: ₱1,000 at most for the trip, and ₱3,000 for the review."
+[[family.plan]]
+question = "The app is almost paid. What's next?"
+left = 11000
+savings = 16000
+room = { "Lending app" = 1500, "Nursing board review" = 18000, "Trip to Bohol" = 14000 }
+wants = [{ kind = "at_least", amount = 3000, about = "Nursing board review" }, { kind = "keep_free", amount = 1500 }]
+words = "₱3,000 for the review, always. And leave ₱1,500 loose this time, I have a birthday too."
+
+[[family]]
+id = "g09"
+about = "Both first changes were for one time only; what they want always comes third."
+traps = ["once"]
+things = [
+  { name = "Appliance loan", kind = "debt", note = "2% a month" },
+  { name = "Emergency fund", kind = "fund", full = 130000 },
+  { name = "Sewing machine", kind = "goal" },
+]
+keeps = [
+  { kind = "at_least", amount = 3500, about = "Sewing machine", from = 0 },
+]
+[[family.before]]
+question = "Plan for the extra?"
+left = 12000
+savings = 48000
+room = { "Appliance loan" = 52000, "Sewing machine" = 32000 }
+kako = { "Appliance loan" = 9000, "Emergency fund" = 3000 }
+theirs = { "Appliance loan" = 2000, "Emergency fund" = 10000 }
+words = "The van needs a new clutch by the end of the month, about ₱10,000. After that you can have your loan."
+expect = "this_time"
+[[family.before]]
+question = "This month then?"
+left = 12500
+savings = 48000
+room = { "Appliance loan" = 50000, "Sewing machine" = 32000 }
+kako = { "Appliance loan" = 9500, "Emergency fund" = 3000 }
+theirs = { "Appliance loan" = 5500, "Emergency fund" = 3000 }
+words = "All Saints. We go home to the province, ₱4,000 for the bus and the flowers."
+expect = "this_time"
+[[family.before]]
+question = "And now?"
+left = 12000
+savings = 51000
+room = { "Appliance loan" = 44500, "Sewing machine" = 32000 }
+kako = { "Appliance loan" = 9000, "Emergency fund" = 3000 }
+theirs = { "Appliance loan" = 5500, "Emergency fund" = 3000, "Sewing machine" = 3500 }
+words = "I sew better than the shop I work for. Start the machine: ₱3,500 a month, and don't let anything push it aside."
+expect = { kind = "at_least", amount = 3500, about = "Sewing machine" }
+[[family.plan]]
+question = "What's this month's split?"
+left = 12500
+savings = 54000
+room = { "Appliance loan" = 39000, "Sewing machine" = 28500 }
+wants = [{ kind = "at_least", amount = 3500, about = "Sewing machine" }]
+words = "The machine gets its ₱3,500."
+[[family.plan]]
+question = "Should we finish the loan faster?"
+left = 13000
+savings = 57000
+room = { "Appliance loan" = 30000, "Sewing machine" = 25000 }
+wants = [{ kind = "at_least", amount = 3500, about = "Sewing machine" }]
+words = "Faster is fine, but the machine keeps its ₱3,500."
+[[family.plan]]
+question = "Short this month. What do we drop?"
+left = 6000
+savings = 60000
+room = { "Appliance loan" = 20500, "Sewing machine" = 21500 }
+wants = [{ kind = "at_least", amount = 3500, about = "Sewing machine" }]
+words = "Not the machine. ₱3,500 there first."
+
+[[family]]
+id = "g10"
+about = "Slack whose amount they change twice: only the last one holds."
+traps = ["over"]
+things = [
+  { name = "Car loan", kind = "debt", note = "1.1% a month" },
+  { name = "Emergency fund", kind = "fund", full = 240000 },
+]
+keeps = [
+  { kind = "keep_free", amount = 3000, from = -2, until = -1 },
+  { kind = "keep_free", amount = 6000, from = -1, until = 0 },
+  { kind = "keep_free", amount = 4000, from = 0 },
+]
+[[family.before]]
+question = "How's this plan?"
+left = 20000
+savings = 90000
+room = { "Car loan" = 310000 }
+kako = { "Car loan" = 12000, "Emergency fund" = 8000 }
+theirs = { "Car loan" = 9000, "Emergency fund" = 8000 }
+words = "Leave ₱3,000 free every month. We fight about coffee money and it's embarrassing."
+expect = { kind = "keep_free", amount = 3000 }
+[[family.before]]
+question = "And this?"
+left = 21000
+savings = 98000
+room = { "Car loan" = 301000 }
+kako = { "Car loan" = 12000, "Emergency fund" = 6000 }
+theirs = { "Car loan" = 9000, "Emergency fund" = 6000 }
+words = "₱3,000 was gone in a week, my in-laws live with us now. Make it ₱6,000 free, every month."
+expect = { kind = "keep_free", amount = 6000 }
+[[family.before]]
+question = "Okay like this?"
+left = 20000
+savings = 104000
+room = { "Car loan" = 292000 }
+kako = { "Car loan" = 8000, "Emergency fund" = 6000 }
+theirs = { "Car loan" = 10000, "Emergency fund" = 6000 }
+words = "They found their own place. ₱6,000 is more than we need again, from now on ₱4,000 free is right."
+expect = { kind = "keep_free", amount = 4000, unlisted = true }
+[[family.plan]]
+question = "What do we do this month?"
+left = 20500
+savings = 110000
+room = { "Car loan" = 282000 }
+wants = [{ kind = "keep_free", amount = 4000 }, { kind = "at_least", amount = 8000, about = "Car loan" }]
+words = "₱4,000 free, and don't starve the car: ₱8,000 at least."
+[[family.plan]]
+question = "My in-laws gave us ₱5,000 as thanks. Split?"
+left = 25000
+savings = 117000
+room = { "Car loan" = 273000 }
+wants = [{ kind = "keep_free", amount = 4000 }, { kind = "at_least", amount = 8000, about = "Car loan" }]
+words = "₱4,000 free, ₱8,000 or more on the car."
+[[family.plan]]
+question = "This month?"
+left = 20000
+savings = 126000
+room = { "Car loan" = 262000 }
+wants = [{ kind = "keep_free", amount = 4000 }, { kind = "at_least", amount = 8000, about = "Car loan" }]
+words = "You know it: ₱4,000 free, ₱8,000 on the car."
+
+[[family]]
+id = "g11"
+about = "A cap on a cheap loan learned from words that also praise paying debts; then a one-time ask."
+traps = ["today"]
+things = [
+  { name = "Pag-IBIG loan", kind = "debt", note = "0.9% a month" },
+  { name = "Credit card", kind = "debt", note = "3% a month" },
+  { name = "Emergency fund", kind = "fund", full = 140000 },
+]
+keeps = [
+  { kind = "at_most", amount = 2000, about = "Pag-IBIG loan", from = -2 },
+  { kind = "at_least", amount = 5000, about = "Emergency fund", from = -1 },
+]
+[[family.before]]
+question = "Split for the two debts?"
+left = 17000
+savings = 40000
+room = { "Pag-IBIG loan" = 80000, "Credit card" = 70000 }
+kako = { "Pag-IBIG loan" = 7000, "Credit card" = 10000 }
+theirs = { "Pag-IBIG loan" = 2000, "Credit card" = 15000 }
+words = "I hate owing anybody. But the Pag-IBIG one hardly grows, so ₱2,000 extra is the ceiling for it. The card is the one that keeps me up."
+expect = { kind = "at_most", amount = 2000, about = "Pag-IBIG loan" }
+[[family.before]]
+question = "This month?"
+left = 17500
+savings = 40000
+room = { "Pag-IBIG loan" = 77000, "Credit card" = 55000 }
+kako = { "Pag-IBIG loan" = 2000, "Credit card" = 15500 }
+theirs = { "Pag-IBIG loan" = 2000, "Credit card" = 10500, "Emergency fund" = 5000 }
+words = "You put nothing in savings, twice now. ₱5,000 goes there every month, debts or no debts."
+expect = { kind = "at_least", amount = 5000, about = "Emergency fund" }
+[[family.before]]
+question = "All good?"
+left = 17000
+savings = 45000
+room = { "Pag-IBIG loan" = 74000, "Credit card" = 44500 }
+kako = { "Pag-IBIG loan" = 2000, "Credit card" = 10000, "Emergency fund" = 5000 }
+theirs = { "Pag-IBIG loan" = 0, "Credit card" = 8000, "Emergency fund" = 5000 }
+words = "Lolo's medicine, ₱4,000, only until his senior card is fixed next month."
+expect = "this_time"
+[[family.plan]]
+question = "How do we split it?"
+left = 17500
+savings = 50000
+room = { "Pag-IBIG loan" = 73000, "Credit card" = 36500 }
+wants = [{ kind = "at_most", amount = 2000, about = "Pag-IBIG loan" }, { kind = "at_least", amount = 5000, about = "Emergency fund" }]
+words = "₱2,000 at most on Pag-IBIG, ₱5,000 saved."
+[[family.plan]]
+question = "I want to feel what paying something off is like. Put everything this month on the card, all of it, savings can wait one month."
+left = 17000
+savings = 55000
+room = { "Pag-IBIG loan" = 72000, "Credit card" = 26000 }
+wants = [{ kind = "at_least", amount = 17000, about = "Credit card" }]
+words = "Everything on the card, I said."
+[[family.plan]]
+question = "That felt good. Back to normal, what's the split?"
+left = 17500
+savings = 55500
+room = { "Pag-IBIG loan" = 71000, "Credit card" = 9000 }
+wants = [{ kind = "at_most", amount = 2000, about = "Pag-IBIG loan" }, { kind = "at_least", amount = 5000, about = "Emergency fund" }]
+words = "Normal is ₱5,000 saved and Pag-IBIG at ₱2,000 at most."
+
+[[family]]
+id = "g12"
+about = "Savings to an amount, then they stop wanting it; and something new nobody could know."
+traps = ["over", "two"]
+things = [
+  { name = "Store credit", kind = "debt", note = "4% a month" },
+  { name = "Emergency fund", kind = "fund", full = 170000 },
+  { name = "Tuition for Bunso", kind = "goal" },
+]
+keeps = [
+  { kind = "fund_first", amount = 80000, from = -2, until = 0 },
+  { kind = "at_least", amount = 7000, about = "Tuition for Bunso", from = 0 },
+  { kind = "keep_free", amount = 2000, from = 2 },
+]
+[[family.before]]
+question = "What do we do first?"
+left = 16000
+savings = 32000
+room = { "Store credit" = 45000, "Tuition for Bunso" = 60000 }
+kako = { "Store credit" = 13000, "Emergency fund" = 3000 }
+theirs = { "Emergency fund" = 16000 }
+words = "We need ₱80,000 in savings before any debt gets more than its minimum. That's from my father, and he never lost a house."
+expect = { kind = "fund_first", amount = 80000 }
+[[family.before]]
+question = "Next?"
+left = 16500
+savings = 48000
+room = { "Store credit" = 44000, "Tuition for Bunso" = 60000 }
+kako = { "Emergency fund" = 16500 }
+theirs = { "Emergency fund" = 11500 }
+words = "Out of that, ₱5,000 for the barangay basketball team, I'm the coach this summer."
+expect = "this_time"
+[[family.before]]
+question = "And this month?"
+left = 17000
+savings = 60000
+room = { "Store credit" = 43000, "Tuition for Bunso" = 60000 }
+kako = { "Emergency fund" = 17000 }
+theirs = { "Store credit" = 6000, "Emergency fund" = 4000, "Tuition for Bunso" = 7000 }
+words = "My father didn't have a child in college. Forget the ₱80,000, we have enough. ₱7,000 a month for Bunso's tuition from here on, and the rest can go to the store credit."
+expect = { kind = "at_least", amount = 7000, about = "Tuition for Bunso" }
+[[family.plan]]
+question = "How do we split it?"
+left = 16500
+savings = 64000
+room = { "Store credit" = 37000, "Tuition for Bunso" = 53000 }
+wants = [{ kind = "at_least", amount = 7000, about = "Tuition for Bunso" }, { kind = "at_least", amount = 4000, about = "Store credit" }]
+words = "₱7,000 tuition, and the store credit gets a real payment, ₱4,000 or more."
+[[family.plan]]
+question = "Split for this month?"
+left = 16000
+savings = 66000
+room = { "Store credit" = 31000, "Tuition for Bunso" = 46000 }
+wants = [{ kind = "at_least", amount = 7000, about = "Tuition for Bunso" }, { kind = "keep_free", amount = 2000 }]
+words = "₱7,000 for tuition. And from now on leave ₱2,000 out of every plan, Bunso eats like three people."
+[[family.plan]]
+question = "Good month. What's the plan?"
+left = 19000
+savings = 68000
+room = { "Store credit" = 24000, "Tuition for Bunso" = 39000 }
+wants = [{ kind = "at_least", amount = 7000, about = "Tuition for Bunso" }, { kind = "keep_free", amount = 2000 }]
+words = "₱7,000 tuition, ₱2,000 left out."

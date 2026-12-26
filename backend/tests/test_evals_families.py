@@ -29,6 +29,7 @@ from kako.evals.families import (
     FAMILIES,
     MONTHS,
     RESULTS,
+    SECOND,
     TRAPS,
     WAYS,
     Family,
@@ -45,7 +46,8 @@ from tests.conftest import MakeSettings
 from tests.support.models import calls
 
 FOUND = read_families()
-BY_ID = {f.id: f for f in FOUND}
+MORE = read_families(test=SECOND)
+BY_ID = {f.id: f for f in (*FOUND, *MORE)}
 AT = datetime(2026, 12, 26, tzinfo=UTC)
 AMOUNT = re.compile(r"(t\d): [^,]+, .*?₱([\d,]+)\.00")
 
@@ -78,13 +80,13 @@ class Stubborn:
             "amounts": [{"thing": ref, "pesos": pesos} for ref, pesos in plan.items()],
             "why": "The debt first.",
         }
-        if ":rules/" in key:
+        if ":rules/" in key or ":both/" in key:
             arguments["sets_aside"] = []
         return calls(("submit_plan", arguments))
 
     def _read(self, family: Family, key: str, request: ChatRequest) -> dict[str, str]:
         after = int(key.split(":c")[1].split("/")[0])
-        words = family.first.words if after == 0 else family.months[after - 1].words
+        words = family.before[after - 1].words if after <= 0 else family.months[after - 1].words
         if self.careless:
             return {"answer": "r1", "quote": words}
         listed = re.findall(r"^- (r\d+): (.*)$", request.messages[0].content or "", re.M)
@@ -96,7 +98,8 @@ class Stubborn:
                     and rule.replace("until it is full, at", "until it holds") == said
                 ):
                     return {"answer": ref, "quote": words}
-        once = after == 0 or "this month" in words
+        once = family.expects[after - 1] is None if after <= 0 else "this month" in words
+        once = once or (family in FOUND and after == 0)
         return {"answer": THIS_TIME if once else CANT_TELL, "quote": words}
 
 
@@ -137,6 +140,60 @@ def test_the_rules_leave_only_what_was_never_said(make_settings: MakeSettings) -
     assert report.passed, render_families(report)
     assert report.wrong_asks == 0
     json.dumps(report.as_json())
+
+
+def _second(make_settings: MakeSettings, model: Stubborn) -> FamilyReport:
+    manager = ModelManager(make_settings(), model, MemoryLlmLog())
+    return asyncio.run(run_families(manager, MORE, mode="replay", at=AT, test=SECOND))
+
+
+def test_the_second_set_is_whole_and_new() -> None:
+    assert len(MORE) == COUNT
+    assert all((len(f.before), len(f.months)) == (3, 3) for f in MORE)
+    assert {t for f in MORE for t in f.traps} == set(TRAPS)
+    assert sum(e is None for f in MORE for e in f.expects) >= 12
+    assert not {f.first.words for f in MORE} & {f.first.words for f in FOUND}
+
+
+def test_the_second_test_sets_the_words_beside_the_words_and_the_rules(
+    make_settings: MakeSettings, tmp_path: Path
+) -> None:
+    model = Stubborn()
+    report = _second(make_settings, model)
+    text, both = report.tally("changes"), report.tally("both")
+    assert text.plans == both.plans == COUNT * 3
+    assert both.corrected < text.corrected
+    assert report.passed, render_families(report)
+    # This model doesn't see that a month asked for by itself was only that month.
+    assert {(a.family, a.after, a.kind) for a in report.asks if a.wrong} == {
+        ("g06", 2, "doubt"),
+        ("g11", 2, "doubt"),
+    }
+    # The words are read either way, and only one way reads the rules too.
+    words = MORE[0].before[0].words
+    texts = {
+        way: model.requests[f"families-2:g01:m1:{way}/advise/1"].messages[0].content or ""
+        for way in SECOND.ways
+    }
+    assert all(words in text for text in texts.values())
+    assert "House rules" in texts["both"]
+    assert "House rules" not in texts["changes"]
+    path = tmp_path / "families-2-results.json"
+    path.write_text(json.dumps(report.as_json()), encoding="utf-8")
+    run = read_family_run(path, SECOND)
+    assert run is not None
+    assert run.passed
+    with pytest.raises(ResultsError, match="ways are"):
+        read_family_run(path)
+
+
+def test_a_loosened_amount_takes_the_old_rule_away(make_settings: MakeSettings) -> None:
+    """Code can't offer the looser rule (H-3), so the old one is only doubted, and goes."""
+    report = _second(make_settings, Stubborn())
+    for family in ("g02", "g10"):
+        first = next(r for r in report.results if (r.family.id, r.month) == (family, 1)
+                     and r.way == "both")  # fmt: skip
+        assert first.known_rules == ()
 
 
 def test_each_way_reads_only_its_own(make_settings: MakeSettings) -> None:
