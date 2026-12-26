@@ -7,7 +7,7 @@
 # question alone).
 # It spends: log a prediction in docs/tuning-log.md first. Changing this file on the recording branch
 # starts a run.
-# Run 17, Dec 26: the rules and the words together, on twelve other families (entry 29), which stops by
+# Run 18, Dec 26: the rules and the words together, on twelve other families (entry 29), which stops by
 # itself at US$1.30, today's room under the daily limit. US$14.63 of the US$18 Pim approved was spent
-# before it.
+# before it. Run 17 was the same one, stopped before it asked Claude anything.
 families-2
