@@ -29,13 +29,13 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Final, Literal, get_args
+from typing import Any, Final, Literal
 
 from kako.agents.chat import ModelError, ToolSpec, estimate_text_tokens
 from kako.agents.house_rules import said_in
 from kako.agents.model_manager import ModelManager, SpendRefused
 from kako.agents.present import money
-from kako.agents.prompt_registry import SystemPrompt, load_prompt
+from kako.agents.prompt_registry import PromptName, SystemPrompt, load_prompt
 from kako.agents.quoting import data, plain
 from kako.agents.tool_loop import Tool, ToolInputError, ToolResult, run_agent
 from kako.agents.tools import object_schema
@@ -47,14 +47,16 @@ from kako.evals.results import ResultsError, count_of, load_json, number_of, tex
 from kako.health import safe_error
 from kako.planning.house_rules import rule_words
 
-FAMILIES: Final = Path(__file__).resolve().parents[4] / "data" / "dreaming" / "families.toml"
-RESULTS: Final = FAMILIES.parent / "families-results.json"
-Way = Literal["nothing", "changes", "rules"]
-WAYS: Final[tuple[Way, ...]] = get_args(Way)
+DATA: Final = Path(__file__).resolve().parents[4] / "data" / "dreaming"
+FAMILIES: Final = DATA / "families.toml"
+RESULTS: Final = DATA / "families-results.json"
+Way = Literal["nothing", "changes", "rules", "both"]
+WAYS: Final[tuple[Way, ...]] = ("nothing", "changes", "rules")  # the first test's
 WAY_WORDS: Final[dict[Way, str]] = {
     "nothing": "nothing about the family",
     "changes": "the plans they changed, as text",
     "rules": "the rules they said yes to, checked by code",
+    "both": "those rules and the plans they changed, as the app's agents do",
 }
 COUNT: Final = 12
 MONTHS: Final = 4
@@ -69,9 +71,45 @@ class FamilySetError(Exception):
 
 
 @dataclass(frozen=True)
+class FamilyTest:
+    """One test: its families, the ways it sets side by side, and the reader it ran with."""
+
+    name: str
+    ways: tuple[Way, ...]
+    before: int  # plans each family has already changed
+    months: int
+    reader: PromptName
+    marks: str
+
+    @property
+    def families(self) -> Path:
+        return DATA / f"{self.name}.toml"
+
+    @property
+    def results(self) -> Path:
+        return DATA / f"{self.name}-results.json"
+
+    def met(self, corrected: Mapping[Way, int]) -> bool:
+        if "both" in self.ways:
+            return corrected["both"] <= corrected["changes"]
+        rules = corrected["rules"]
+        return rules * 2 <= corrected["nothing"] and rules <= corrected["changes"]
+
+
+FIRST: Final = FamilyTest(
+    "families", WAYS, 1, MONTHS, "change_reader_first",
+    "at most half of what knowing nothing has, no more than the text has",
+)  # fmt: skip
+SECOND: Final = FamilyTest(
+    "families-2", ("changes", "both"), 3, 3, "change_reader", "no more than the text has"
+)
+TESTS: Final[dict[str, FamilyTest]] = {"1": FIRST, "2": SECOND}
+
+
+@dataclass(frozen=True)
 class Kept:
-    """A rule the family says yes to, from one month until another (0: when they first changed a
-    plan; month n: once month n is decided)."""
+    """A rule the family says yes to, from one month until another (0: the last plan changed before
+    the first month, -1 the one before it; month n: once month n is decided)."""
 
     rule: HouseRule
     since: int = 0
@@ -96,10 +134,18 @@ class Family:
     traps: tuple[str, ...]
     names: Mapping[uuid.UUID, str]
     notes: Mapping[uuid.UUID, str]  # what a debt costs, as the model reads it
-    first: Change
-    expect: HouseRule | None  # what the first change asks for; None: only for that time
+    before: tuple[Change, ...]  # the plans they had already changed, oldest first
+    expects: tuple[HouseRule | None, ...]  # what each asks for; None: only for that time
     keeps: tuple[Kept, ...]
     months: tuple[Month, ...]
+
+    @property
+    def first(self) -> Change:
+        return self.before[0]
+
+    @property
+    def expect(self) -> HouseRule | None:
+        return self.expects[0]
 
     def says_yes(self, rule: HouseRule, month: int) -> bool:
         return any(k.rule == rule and k.at(month) for k in self.keeps)
@@ -172,27 +218,33 @@ def _extremes(empty: Split) -> list[Split]:
     ]
 
 
-def _family(raw: Mapping[str, Any]) -> Family:
+def _family(raw: Mapping[str, Any], test: FamilyTest) -> Family:
     r = _Reader(raw)
     names = {e: n for n, e in r.ids.items()}
-    first = raw["first"]
-    change = Change(
-        str(first["question"]), str(first["words"]), names,
-        r.split(first, first["kako"]), r.split(first, first["theirs"]),
+    rows = raw["before"] if test.before > 1 else [raw["first"]]
+    if len(rows) != test.before:
+        raise FamilySetError(f"{r.id}: {test.before} plans changed before the first month")
+    changes = tuple(
+        Change(
+            str(b["question"]), str(b["words"]), names,
+            r.split(b, b["kako"]), r.split(b, b["theirs"]),
+        )
+        for b in rows
     )  # fmt: skip
-    expect = None if first["expect"] == THIS_TIME else r.rule(first["expect"])
+    expects = tuple(None if b["expect"] == THIS_TIME else r.rule(b["expect"]) for b in rows)
     kept = tuple(Kept(r.rule(k), k.get("from", 0), k.get("until")) for k in raw["keeps"])
-    if expect is not None and expect not in change.rules:
-        raise FamilySetError(f"{r.id}: code doesn't list the rule the first change asks for")
-    if [k.rule for k in kept if k.at(0)] != ([expect] if expect is not None else []):
-        raise FamilySetError(f"{r.id}: at first it keeps what its first words ask for")
+    for n, (change, expect) in enumerate(zip(changes, expects, strict=True), start=1 - test.before):
+        if expect is not None and expect not in change.rules:
+            raise FamilySetError(f"{r.id}: code doesn't list the rule change {n} asks for")
+        if [k.rule for k in kept if k.since == n] != ([expect] if expect is not None else []):
+            raise FamilySetError(f"{r.id}: at first it keeps what its words ask for (change {n})")
     months = tuple(
         Month(str(p["question"]), r.split(p), tuple(map(r.rule, p["wants"])), str(p["words"]))
         for p in raw["plan"]
     )
     traps = tuple(raw["traps"])
-    if len(months) != MONTHS or not set(traps) <= set(TRAPS):
-        raise FamilySetError(f"{r.id}: {MONTHS} months, and traps among {', '.join(TRAPS)}")
+    if len(months) != test.months or not set(traps) <= set(TRAPS):
+        raise FamilySetError(f"{r.id}: {test.months} months, and traps among {', '.join(TRAPS)}")
     for n, m in enumerate(months, start=1):
         for tried in _extremes(m.split):
             theirs = hold(m.wants, tried)
@@ -200,11 +252,12 @@ def _family(raw: Mapping[str, Any]) -> Family:
                 raise FamilySetError(f"{r.id} month {n}: no plan keeps all they want")
         if all(all(keeps(w, tried) for w in m.wants) for tried in _extremes(m.split)):
             raise FamilySetError(f"{r.id} month {n}: any plan would do")
-    return Family(r.id, str(raw["about"]), traps, names, r.notes, change, expect, kept, months)
+    return Family(r.id, str(raw["about"]), traps, names, r.notes, changes, expects, kept, months)
 
 
-def read_families(path: Path = FAMILIES) -> tuple[Family, ...]:
+def read_families(path: Path | None = None, test: FamilyTest = FIRST) -> tuple[Family, ...]:
     """The families, checked: an error names the family and what is wrong."""
+    path = path or test.families
     try:
         raw = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
@@ -214,7 +267,7 @@ def read_families(path: Path = FAMILIES) -> tuple[Family, ...]:
     families = []
     for item in raw["family"]:
         try:
-            families.append(_family(item))
+            families.append(_family(item, test))
         except (KeyError, TypeError, ValueError) as exc:
             raise FamilySetError(f"{item.get('id')}: {type(exc).__name__} {exc}") from None
     if len({f.id for f in families}) != len(families):
@@ -375,8 +428,11 @@ def known(way: Way, family: Family, changes: Sequence[Change], rules: Sequence[H
     """What one way knows about the family that month."""
     if way == "changes":
         return _changes_known(changes)
+    kept = _rules_known(family, rules, family.first.changed.debts) if rules else ""
+    if way == "both":
+        return "\n\n".join(filter(None, (kept, _changes_known(changes))))
     if way == "rules" and rules:
-        return _rules_known(family, rules, family.first.changed.debts)
+        return kept
     return NOTHING_KNOWN
 
 
@@ -465,8 +521,8 @@ class Ask:
 class _Learner:
     """The rules one family has said yes to so far, with rules read as dreaming reads them."""
 
-    def __init__(self, manager: ModelManager, family: Family) -> None:
-        self.manager, self.family = manager, family
+    def __init__(self, manager: ModelManager, family: Family, test: FamilyTest) -> None:
+        self.manager, self.family, self.test = manager, family, test
         self.rules: list[HouseRule] = []
         self.asks: list[Ask] = []
         self.model_calls = 0
@@ -476,9 +532,9 @@ class _Learner:
 
     async def learn(self, change: Change, after: int) -> None:
         family = self.family
-        turn = self.manager.turn(f"families:{family.id}:c{after}")
+        turn = self.manager.turn(f"{self.test.name}:{family.id}:c{after}")
         try:
-            heard, calls = await read_change(self.manager, turn, change)
+            heard, calls = await read_change(self.manager, turn, change, reader=self.test.reader)
         except SpendRefused:
             raise
         except ModelError as exc:
@@ -508,21 +564,27 @@ class _Learner:
 
 
 async def _decide(
-    manager: ModelManager, family: Family, way: Way, done: Callable[[MonthResult], None]
+    manager: ModelManager,
+    family: Family,
+    way: Way,
+    test: FamilyTest,
+    done: Callable[[MonthResult], None],
 ) -> tuple[list[Ask], int]:
-    """The family's four months one way, each going on from the corrections before it."""
-    changes = [family.first]
-    learner = _Learner(manager, family)
+    """The family's months one way, each going on from the corrections before it."""
+    changes = list(family.before)
+    learner = _Learner(manager, family, test)
+    learns = way in ("rules", "both")
     calls = 0
-    if way == "rules":
-        await learner.learn(family.first, 0)
+    if learns:
+        for n, change in enumerate(changes, start=1 - len(changes)):
+            await learner.learn(change, n)
     for n, month in enumerate(family.months, start=1):
         rules = tuple(learner.rules)
         about = known(way, family, changes, rules)
         result = MonthResult(family, n, way, estimate_text_tokens(about), rules)
         try:
             advice, more = await _advise(
-                manager, f"families:{family.id}:m{n}:{way}", family, month, about, rules
+                manager, f"{test.name}:{family.id}:m{n}:{way}", family, month, about, rules
             )
         except SpendRefused:
             raise
@@ -539,7 +601,7 @@ async def _decide(
             theirs = hold(month.wants, advice.split)
             change = Change(month.question, month.words, family.names, advice.split, theirs)
             changes.append(change)
-            if way == "rules":
+            if learns:
                 await learner.learn(change, n)
     return learner.asks, calls + learner.model_calls
 
@@ -565,13 +627,17 @@ class FamilyReport:
     asks: tuple[Ask, ...]
     model_calls: int = 0
     cost_usd: Decimal = Decimal(0)
+    test: FamilyTest = FIRST
 
     def tally(self, way: Way) -> Tally:
         mine = [r for r in self.results if r.way == way]
         return Tally(
             len(mine),
             sum(r.corrected for r in mine),
-            tuple(sum(r.corrected for r in mine if r.month == n) for n in range(1, MONTHS + 1)),
+            tuple(
+                sum(r.corrected for r in mine if r.month == n)
+                for n in range(1, self.test.months + 1)
+            ),
             round(sum(r.read_tokens for r in mine) / len(mine)) if mine else 0,
         )
 
@@ -586,16 +652,14 @@ class FamilyReport:
 
     @property
     def whole(self) -> bool:
-        return all(self.tally(w).plans == COUNT * MONTHS for w in WAYS)
+        return all(self.tally(w).plans == COUNT * self.test.months for w in self.test.ways)
 
     @property
     def passed(self) -> bool:
-        nothing, changes, rules = (self.tally(w).corrected for w in WAYS)
         return (
             self.whole
             and not self.failed
-            and rules * 2 <= nothing
-            and rules <= changes
+            and self.test.met({w: self.tally(w).corrected for w in self.test.ways})
             and self.wrong_asks <= MOST_WRONG_ASKS
         )
 
@@ -605,7 +669,7 @@ class FamilyReport:
             "at": self.at.isoformat(),
             "passed": self.passed,
             "families": len({r.family.id for r in self.results}),
-            "ways": {way: vars(self.tally(way)) for way in WAYS},
+            "ways": {way: vars(self.tally(way)) for way in self.test.ways},
             "rules_asked": sum(a.kind == "rule" for a in self.asks),
             "wrong_asks": self.wrong_asks,
             "model_calls": self.model_calls,
@@ -617,7 +681,7 @@ class FamilyReport:
 
 def render_families(report: FamilyReport) -> str:
     lines = [f"Learning from being corrected ({report.mode})."]
-    for way in WAYS:
+    for way in report.test.ways:
         t = report.tally(way)
         lines.append(
             f"Knowing {WAY_WORDS[way]}: {t.corrected} of {t.plans} plans corrected "
@@ -630,8 +694,8 @@ def render_families(report: FamilyReport) -> str:
     )
     if report.whole:
         lines.append(
-            f"{'PASS' if report.passed else 'FAIL'} (needs at most half of what knowing nothing "
-            f"has, no more than the text has, and at most {MOST_WRONG_ASKS} wrong questions)."
+            f"{'PASS' if report.passed else 'FAIL'} (needs {report.test.marks}, "
+            f"and at most {MOST_WRONG_ASKS} wrong questions)."
         )
     else:
         lines.append(f"Not scored for a pass: that needs all {COUNT} families.")
@@ -657,6 +721,7 @@ async def run_families(
     *,
     mode: str,
     at: datetime,
+    test: FamilyTest = FIRST,
     progress: Callable[[MonthResult], None] | None = None,
 ) -> FamilyReport:
     """Every family, every way, once: a family's three ways side by side, since none reads another,
@@ -672,20 +737,21 @@ async def run_families(
             if progress is not None:
                 progress(result)
 
-        asked, calls = await _decide(manager, family, way, done)
+        asked, calls = await _decide(manager, family, way, test, done)
         return kept, asked, calls
 
     decided: list[tuple[list[MonthResult], list[Ask], int]] = []
     for family in families:
         for found in await asyncio.gather(
-            *(one(family, way) for way in WAYS), return_exceptions=True
+            *(one(family, way) for way in test.ways), return_exceptions=True
         ):
             if isinstance(found, BaseException):
                 raise found
             decided.append(found)
     results = tuple(r for kept, _, _ in decided for r in kept)
     asks = tuple(a for _, asked, _ in decided for a in asked)
-    return FamilyReport(mode, at, results, asks, sum(calls for _, _, calls in decided))
+    calls = sum(calls for _, _, calls in decided)
+    return FamilyReport(mode, at, results, asks, calls, test=test)
 
 
 @dataclass(frozen=True)
@@ -702,16 +768,17 @@ class FamilyRun:
     cost_usd: Decimal
 
 
-def read_family_run(path: Path = RESULTS) -> FamilyRun | None:
+def read_family_run(path: Path | None = None, test: FamilyTest = FIRST) -> FamilyRun | None:
     """The saved test; None when it hasn't been run."""
+    path = path or test.results
     raw = load_json(path)
     if raw is None:
         return None
     where, ways = path.name, raw.get("ways")
-    if not isinstance(ways, dict) or set(ways) != set(WAYS):
-        raise ResultsError(f"{where}: ways are {', '.join(WAYS)}")
+    if not isinstance(ways, dict) or set(ways) != set(test.ways):
+        raise ResultsError(f"{where}: ways are {', '.join(test.ways)}")
     read: dict[Way, Tally] = {}
-    for way in WAYS:
+    for way in test.ways:
         t, here = ways[way], f"{where} ({way})"
         months = t.get("by_month") if isinstance(t, dict) else None
         if not isinstance(months, list) or not all(type(n) is int for n in months):

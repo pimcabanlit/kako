@@ -12,6 +12,8 @@ and a rule they never asked for costs their trust.
 
 - their reason would still be there next month and the month after: how they want to live, what they never
   want to happen again, what always comes first, what a thing may never go above or below; and
+- a rule that ends once something is reached, such as savings up to an amount before anything extra on
+  the debts, is from now on too: it holds in every plan until then; and
 - that rule says what their words say. Several rules can fit the same amounts, so read what they care
   about: the money in savings, the money with no job, or how much one thing gets. When two still fit,
   the one that uses an amount they said comes before one that uses an amount they didn't.
