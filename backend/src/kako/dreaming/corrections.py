@@ -23,6 +23,7 @@ from kako.planning.house_rules import rule_words
 THIS_TIME: Final = "this_time"
 CANT_TELL: Final = "cant_tell"
 MAX_WORDS: Final = 600  # the most of their words a prompt holds
+MIN_QUOTE: Final = 10  # characters: a word or two is in anybody's words, and shows nothing
 SMALLEST: Final = 100  # pesos: a smaller number in their words is a day or a count, not an amount
 YEARS: Final = range(1990, 2101)
 
@@ -90,6 +91,8 @@ def parse_heard(raw: Mapping[str, Any], words: str, rules: Sequence[HouseRule]) 
     if not quote.strip() or _same(quote) not in _same(words):
         raise ChangeError("quote must be copied exactly from what they said")
     quote = " ".join(quote.split())
+    if len(quote) < MIN_QUOTE:
+        raise ChangeError("quote must be the part of their words that shows it, not a word of it")
     if answer == THIS_TIME:
         return Heard(THIS_TIME, quote=quote)
     refs = {f"r{n}": r for n, r in enumerate(rules, start=1)}
@@ -101,6 +104,7 @@ def parse_heard(raw: Mapping[str, Any], words: str, rules: Sequence[HouseRule]) 
 __all__ = [
     "CANT_TELL",
     "MAX_WORDS",
+    "MIN_QUOTE",
     "THIS_TIME",
     "Change",
     "ChangeError",

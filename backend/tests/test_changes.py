@@ -79,6 +79,7 @@ def test_an_answer_needs_words_they_said() -> None:
     for raw in (
         {"answer": "r1", "quote": "always keep some savings"},
         {"answer": THIS_TIME, "quote": ""},
+        {"answer": "r1", "quote": "the"},
         {"answer": f"r{len(rules) + 1}", "quote": words},
         {"answer": "r0", "quote": words},
         {"answer": 1, "quote": words},

@@ -10,10 +10,14 @@ from datetime import datetime
 
 import pytest
 
+from kako.agents.proposing import ATTRIBUTES as PROPOSED
+from kako.agents.scenarios import CHANGEABLE
 from kako.demo.files import FAMILY_DIR, read_demo
-from kako.engine.house_rules import HouseRule, Split, broken, candidates, hold, keeps
+from kako.dreaming.classify import NOT_STATED
+from kako.engine.house_rules import ATTRIBUTES, HouseRule, Split, broken, candidates, hold, keeps
 from kako.engine.path import walk
 from kako.engine.tried import price_rule
+from kako.facts.attributes import CATALOG
 from kako.facts.snapshot import take_snapshot
 from tests.support.facts import HOUSEHOLD, fact
 from tests.support.villanueva import build
@@ -261,3 +265,12 @@ def test_what_savings_first_costs_the_family_abroad(first: int, interest: int, s
     assert len(price.bad) == 26
     assert (today.month, today.interest, len(today.short)) == (13, 10_250_78, 14)
     assert (kept.month, kept.interest, len(kept.short)) == (13, interest, short)
+
+
+def test_no_agent_can_state_a_rule() -> None:
+    """One comes from a change the household made and a person's yes, never from a tool."""
+    for key in ATTRIBUTES.values():
+        assert key in CATALOG
+        assert key not in PROPOSED
+        assert key in NOT_STATED
+        assert key not in CHANGEABLE
