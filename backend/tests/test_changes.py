@@ -11,8 +11,9 @@ from typing import Any
 
 import pytest
 
-from kako.agents.model_manager import ModelManager, _claude_tool
+from kako.agents.model_manager import ModelManager, _claude_tool, chat_backend
 from kako.agents.spend import MemoryLlmLog
+from kako.demo.sessions import RECORDED_DIR
 from kako.dreaming.corrections import (
     CANT_TELL,
     THIS_TIME,
@@ -24,6 +25,7 @@ from kako.dreaming.corrections import (
 from kako.dreaming.read_change import _reading_tool, read_change, render_change
 from kako.evals.changes import (
     CHANGES,
+    RESULTS,
     ChangeCase,
     ChangeSetError,
     read_change_set,
@@ -190,3 +192,19 @@ def test_a_broken_set_says_where(tmp_path: Path, old: str, new: str, why: str) -
     broken.write_text(text.replace(old, new, 1), encoding="utf-8")
     with pytest.raises(ChangeSetError, match=why):
         read_change_set(broken)
+
+
+def test_the_saved_result_is_what_its_recording_gives(make_settings: MakeSettings) -> None:
+    """The trial on Claude, replayed with the requests Kako sends today: a prompt or a rule's
+    sentence that changed since would be refused here."""
+    settings = make_settings(
+        model_mode="replay", recorded_responses=RECORDED_DIR / "changes.json", replay_strict=True
+    )
+    manager = ModelManager(settings, chat_backend(settings), MemoryLlmLog())
+    saved = json.loads(RESULTS.read_text(encoding="utf-8"))
+    report = asyncio.run(
+        run_changes(manager, CASES, runs=3, mode="replay", at=datetime.fromisoformat(saved["at"]))
+    )
+    assert report.as_json()["results"] == saved["results"]
+    assert report.as_json()["runs"] == saved["runs"]
+    assert report.passed == saved["passed"]

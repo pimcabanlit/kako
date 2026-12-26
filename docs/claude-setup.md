@@ -106,5 +106,7 @@ agent's call, so a model or account that refuses them fails here first. Exit 1 o
   with specialists, with the single agent, and without the habit. Then Session 4 again, the
   conversation set (97.6%) and the open-question set (100%), so every set is now recorded on what Kako
   sends today. Details: [tuning-log.md](tuning-log.md) entries 22 to 25.
-- Dec 23: the three-way lesson test, for US$1.80 (entry 26). In all, US$12.95 of the approved US$15 is
+- Dec 23: the three-way lesson test, for US$1.80 (entry 26). In all, US$12.95 of the approved US$15 was
   spent.
+- Dec 26: the trial of reading why a family changed a plan, for US$0.19 (entry 27). In all, US$13.14 of the
+  US$18 now approved is spent.

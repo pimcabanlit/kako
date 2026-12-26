@@ -1510,3 +1510,10 @@ it led to.
   about US$0.45, with a limit of US$0.80.
 - **Decided before running:** the first recording is kept and shown, whatever it says. The prompt isn't
   changed and tried again on the same twelve.
+- **Result (Dec 26, first recording, kept):** a pass. 8 of 8 and 0 of 4 in each of the 3 runs; k04 and k12 were
+  read right every time. 36 model calls, 52,113 tokens in and 4,635 out, **US$0.1868**: less than half of
+  what was predicted, because the answers are short.
+- **What it says and doesn't:** the step is worth building on. With no miss, the trial can't say where it
+  breaks: the reasons were each in one or two plain sentences, and most said the amount. The full test needs
+  harder words: reasons that are mixed, an amount said for something else, and a family that changes its mind.
+- **Spent so far:** US$13.14 of the US$18 approved.

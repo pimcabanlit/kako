@@ -726,6 +726,8 @@ Each task is one PR or two.
 2. **A small trial on Claude (Dec 27).** Twelve made-up changes: eight ask for a rule, four were only for
    that time. Done when: in each of 3 runs the right rule is read on at least 7 of the 8, and a rule on at
    most 1 of the 4. If it fails, Kako asks "From now on, or just this time?" and the rest stays the same.
+   Passed Dec 26: 24 of 24 rules and none false in 12 tries, for US$0.19 (tuning-log.md, entry 27). Code:
+   `dreaming/corrections.py`, `dreaming/read_change.py` and `kako dream changes`.
 3. **"Change it" on an option (Dec 28).** Done when: a person changes an option's amounts and says why, the
    engine shows the result, both versions are kept, and a no keeps its reason.
 4. **Dreaming suggests the rule (Dec 29).** Done when: after such a change, the Noticed screen shows the rule
