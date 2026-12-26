@@ -55,6 +55,11 @@ class SourceOut(BaseModel):
     shown: str
 
 
+class BrokenRuleOut(BaseModel):
+    words: str
+    said: str | None  # the household's words that set it aside; null: the option just breaks it
+
+
 class OptionOut(BaseModel):
     label: str
     summary: str
@@ -64,6 +69,7 @@ class OptionOut(BaseModel):
     sources: list[SourceOut]
     specialists: list[str]
     recommendation_ids: list[uuid.UUID]
+    breaks: list[BrokenRuleOut] = []  # house rules it doesn't keep (`agents.house_rules`)
 
 
 class ResolutionOut(BaseModel):
@@ -461,6 +467,7 @@ def turn_shown(asked: Asked, settings: Settings) -> TurnOut:
             sources=[_source_out(c) for c in o.citations],
             specialists=list(o.specialists),
             recommendation_ids=list(recs.get(o.label, ())),
+            breaks=[BrokenRuleOut(words=b.words, said=b.said) for b in o.breaks],
         )
         for o in answer.options
     ]

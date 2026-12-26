@@ -407,7 +407,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   through `planning/bill.py`, a shared lesson held for a yes; docs/architecture.md, "A bill in a session"; offered,
   with `prompts/bills.md`, only where `bills_apply`), `every_plan.py` (`try_every_plan`: every plan tried,
   what the agent may cite of it, its own splits beside them; docs/architecture.md, "Every plan in a session";
-  offered, with `prompts/every_plan.md`, only where `plans_apply`) and `lookups.py` (`get_history`, `get_figures_on` and
+  offered, with `prompts/every_plan.md`, only where `plans_apply`), `house_rules.py` (every split and option held to the household's house rules, the
+  nearest split that keeps them, and the words that set one aside; docs/architecture.md, "House rules in a session";
+  its prompt only where `rules_apply`) and `lookups.py` (`get_history`, `get_figures_on` and
   `read_document`, read-only, from what Kako knew at the turn; documents from `KAKO_DOCUMENTS_DIR` or
   the demo household's files),
   `specialists.py` (the four specialists and `submit_proposal`), `orchestrator.py` (`answer_turn`:
@@ -617,6 +619,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   what one costs the family abroad, and `tests/integration/test_rule_dreaming.py` a changed plan becoming a rule through both yeses, forged rules refused
   and a rule they broke asked about, and `test_changes.py` reading why a plan was changed (what the model sees,
   its answer checked, the trial's set and scoring);
+  `test_agents_house_rules.py` the rules in a turn (the brief, a split that breaks one, an answer sent back once,
+  set aside only by words of the message, nothing new without a rule) and `tests/integration/test_rules_in_session.py`
+  the same through the API, on the answer, the plan screen and an option being changed;
   `test_looks.py` what moved the date, worked by hand (a look for each day told, a balance beside the plan's,
   each change left out on its own, a mistake taken back, what more a month it would take), `test_family.py`
   the same on the family abroad, and `tests/integration/test_goal_date_api.py` the date screen through the
@@ -797,7 +802,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `every-plan-view.tsx` (its second view, `?view=plans`: today's plan beside the best of the rest, each month that
   could go wrong, all of them on one chart), `chart-width.ts` and `section.tsx` (what both views share),
   `bill-ways.tsx` (the table of ways, on the bill screen and under an answer), `plans-tried.tsx` (the plans an
-  answer had to choose from, under it),
+  answer had to choose from, under it), `broken-rules.tsx` (the house rules an option doesn't keep, on its card),
   `bill-view.tsx` (each way to pay a bill, the one chosen, what the family learned there) and `lessons-view.tsx`
   (each lesson and what can happen to it; docs/architecture.md, "The bill screen"), `month-line.tsx` (one line of
   months several answers share), `form-field.tsx` and `terms-fields.tsx` (labelled boxes, the four numbers of terms),

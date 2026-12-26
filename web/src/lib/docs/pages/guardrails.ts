@@ -24,6 +24,16 @@ export const GUARDRAILS: DocPage = {
       ],
     },
     {
+      id: "rules",
+      title: "House rules kept",
+      blocks: [
+        {
+          kind: "p",
+          text: "A house rule an adult approved holds for every plan. Code checks each split an agent tries and each option it offers, and names the nearest split that keeps the rule. An answer that breaks one is sent back once. What the household says today comes first: an option may set a rule aside when it quotes their words for it, and its card shows both.",
+        },
+      ],
+    },
+    {
       id: "overwrite",
       title: "Nothing overwritten",
       blocks: [

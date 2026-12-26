@@ -19,6 +19,7 @@ from kako.agents.answers import TurnAnswer
 from kako.agents.bills import bill_tool, bills_apply
 from kako.agents.calculator import calculate_tool
 from kako.agents.every_plan import every_plan_tool, plans_apply
+from kako.agents.house_rules import rules_apply
 from kako.agents.lookups import document_tool, figures_on_tool, history_tool
 from kako.agents.model_manager import ModelManager
 from kako.agents.numbers import check_texts
@@ -57,7 +58,11 @@ async def answer_alone(manager: ModelManager, turn: TurnContext, state: TurnStat
     asked = AskedSpecialists()  # never anyone: the options name no specialist
     reconciler = Reconciler(state, lambda: [])  # no proposals, so never a conflict
     bills, plans = bills_apply(state), plans_apply(state)
-    also: tuple[tuple[PromptName, bool], ...] = (("bills", bills), ("every_plan", plans))
+    also: tuple[tuple[PromptName, bool], ...] = (
+        ("bills", bills),
+        ("every_plan", plans),
+        ("house_rules", rules_apply(state)),
+    )
     tools = [
         *read_tools(state, PATH),
         decisions_tool(state),

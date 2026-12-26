@@ -112,6 +112,15 @@ class SpecialistProposal:
 
 
 @dataclass(frozen=True)
+class BrokenRule:
+    """A house rule an option breaks (`agents.house_rules`)."""
+
+    ref: str  # its fact ref
+    words: str  # the rule as code writes it
+    said: str | None  # this turn's words that set it aside; None: nobody did
+
+
+@dataclass(frozen=True)
 class Option:
     label: str  # "A: all extra on the card"
     summary: str
@@ -119,6 +128,7 @@ class Option:
     allocations: tuple[Allocation, ...]  # the what-if's allocations
     citations: tuple[Citation, ...]
     specialists: tuple[Specialist, ...]
+    breaks: tuple[BrokenRule, ...] = ()
 
 
 @dataclass(frozen=True)

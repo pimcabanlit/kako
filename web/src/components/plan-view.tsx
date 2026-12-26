@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useId, useState } from "react";
 
 import { AcceptOption } from "@/components/accept-option";
+import { BrokenRules } from "@/components/broken-rules";
 import type { Loaded } from "@/components/app-shell";
 import { BeforeAfter, ComparePanels, type MonthsOpen, useCompare, useMonthsOpen } from "@/components/compare-view";
 import { Disclaimer } from "@/components/composer";
@@ -396,6 +397,7 @@ function OptionPanel({
         </div>
       </header>
       <p className="text-[14px] text-fg/90">{option.summary}</p>
+      <BrokenRules rules={option.breaks} />
       {option.allocations.length > 0 && (
         <table className="num w-full text-[14px]">
           <caption className="small-title pb-1.5 text-left">Each month</caption>

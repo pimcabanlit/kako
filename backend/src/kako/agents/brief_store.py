@@ -65,6 +65,7 @@ from kako.engine import Run, compute
 from kako.facts.model import FactRow
 from kako.facts.snapshot import known, take_snapshot, window_end
 from kako.meko.adapter import Context, Meko
+from kako.planning.house_rules import KIND_OF
 
 HOUSEHOLD = cast(Table, Household.__table__)
 PERSON = cast(Table, Person.__table__)
@@ -616,7 +617,7 @@ async def gather_brief(
     preferences = {
         f.id: f.proposal_id
         for f in snap.facts
-        if is_preference(f.attribute) and f.proposal_id is not None
+        if (is_preference(f.attribute) or f.attribute in KIND_OF) and f.proposal_id is not None
     }
     dreamed = {f.id for f in snap.facts if f.source_kind == "dreaming"}
     title = None
