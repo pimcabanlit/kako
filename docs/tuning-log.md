@@ -1573,3 +1573,54 @@ it led to.
 - **What it doesn't say:** how the app itself would do. Kako's brief carries both the approved rules and the
   household's words behind its decisions; this test gave the adviser one or the other. Whether both
   together beat the text alone is not measured. It needs twelve new families, since these have been read.
+
+### 29. Learning from being corrected: the rules and the words together
+
+- **Why:** entry 28 gave its adviser the family's words or their rules, and the app gives its agents both. It
+  also showed one mistake of the reader: savings up to an amount, which ends one day, read as "can't tell".
+- **The fix, before the run:** the reader's prompt now says that a rule that ends once something is reached is
+  from now on too. The old prompt is kept as `change_reader_first`, only so entry 28 still replays.
+- **The families** (`data/dreaming/families-2.toml`, written before any run on them): twelve others. Each has
+  already changed three plans, 14 of those 36 only for that time, and decides three more months. Two ways:
+  every changed plan as text, or that and the approved rules with code holding the split to them. The adviser's
+  prompt is entry 28's, unchanged. The same hand wrote the families, the prompts and the code.
+- **How it is scored:** as in entry 28, 36 plans each way. The pass marks, set before the run: both together
+  corrected no more often than the text alone, and at most 2 questions about a rule nobody wanted. A tie is a
+  pass and is said as a tie: it would mean the rules cost nothing here, not that they help.
+- **Found while writing them:** when a family loosens an amount (a ceiling of ₱5,000 becomes ₱9,000), Kako's own
+  split already keeps the new one, so H-3 can't offer it. The app only asks whether the old rule still holds. Three
+  families do this (g02, g04, g10), so for them the first month rests on the words alone.
+- **Prediction (written before the run):** a pass, narrowly. Corrected: about 7 of 36 with the text and 5 with
+  both. The likeliest misses either way are wishes said late or never (g03 month 3, g08 month 3, g12 month 2)
+  and a floor on a debt nobody had stated (g02, g10, the first month). One wrong question. About 120 calls and US$1.10,
+  with a limit of US$1.30, what is left under the day's US$3.00.
+- **Entry 27's trial runs again on the new prompt**, only to see that nothing it read right is lost: those
+  twelve have been read, so it proves nothing new. Predicted: 8 of 8 and 0 of 4 again, US$0.19.
+- **Decided before running:** the first recording is kept and shown, whatever it says.
+- **The run (Record run 51941666080, US$1.05): one call short.** The last of its 72 plans (g12, month 3, with the
+  text) was refused, because a call holds back the most it could cost and only US$0.1251 was left. The 109 replies
+  are kept as they came, and that one call is asked by itself with `--missing`. (Run 51941595426 was stopped
+  before it asked anything: a line added to the reader's prompt read as one more condition.)
+- **What it already says:** corrected, 2 of 36 with both and 2 of 35 with the text. Both ways miss the same two
+  plans (g08 month 3 and g12 month 2), wishes nobody had said yet. The reader's fix held: all four rules about savings up to an
+  amount were read right.
+- **Prediction for the refused call:** not corrected, since the family's last words ask for ₱2,000 free in every
+  plan. So 2 against 2: a tie.
+- **Result (Dec 26, first recordings, kept; Record runs 51941666080 and 51942244876, US$1.06):** a tie, which meets
+  the marks. Corrected: 2 of 36 with the words alone and 2 of 36 with the words and the rules, the same two plans
+  (g08 month 3 and g12 month 2). Kako asked 25 questions, 21 of them rules; one was a rule nobody wanted. The
+  prediction was wrong on the size: 7 against 5 was expected. The floors on a debt nobody had stated (g02,
+  g10) were met without being told.
+- **What it says:** the rules cost no extra corrections here, and this doesn't show that they make the advice
+  better. Three changed plans in plain words are enough for a strong model, so the set was too easy to tell the
+  two apart. Code never had to send one of the 36 plans back, so its check wasn't tried either.
+  It is not tried again on harder families: that would be looking for a set that gives the answer we want.
+  What a rule still adds is not in the score. Code checks it on every plan, a person said yes to it, and it
+  stays when a family's history no longer fits in what is read.
+- **The reader's fix:** the four rules about savings up to an amount were all read right (g03, g07 twice, g12).
+  Entry 27's trial on the new prompt: 8 of 8 and 0 of 4 in each of 3 runs, as before, US$0.18. Its recording
+  takes the place of the first one, which was made on the old prompt and is in the repo's history.
+- **The one wrong question** (g04) comes from the gap found above. The family lowered its savings from ₱8,000 to
+  ₱3,000 "each month"; code couldn't offer "at least ₱3,000", so the model picked the nearest, "never more than
+  ₱3,000". A person would say no to it. Letting code offer a loosened amount is the next fix worth making.
+- **Spent so far:** US$15.87 of the US$18 approved.

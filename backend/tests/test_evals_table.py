@@ -136,7 +136,15 @@ def test_something_as_good_as_kako_needs_a_note(
 
 def test_every_row_something_else_matches_has_a_note(rows: dict[str, table.Measure]) -> None:
     level = {m.id for m in rows.values() if m.level}
-    assert level == {"families", "next-choices", "habit-effect", "habit-choice", "months", "plans"}
+    assert level == {
+        "families",
+        "families-2",
+        "next-choices",
+        "habit-effect",
+        "habit-choice",
+        "months",
+        "plans",
+    }
     assert all(rows[row].notes for row in level)
 
 

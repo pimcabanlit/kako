@@ -1,0 +1,1837 @@
+{
+ "mode": "replay",
+ "at": "2026-12-26T11:40:44.283294+00:00",
+ "passed": true,
+ "families": 12,
+ "ways": {
+  "changes": {
+   "plans": 36,
+   "corrected": 2,
+   "by_month": [
+    0,
+    1,
+    1
+   ],
+   "read_tokens": 470
+  },
+  "both": {
+   "plans": 36,
+   "corrected": 2,
+   "by_month": [
+    0,
+    1,
+    1
+   ],
+   "read_tokens": 560
+  }
+ },
+ "rules_asked": 21,
+ "wrong_asks": 1,
+ "model_calls": 110,
+ "cost_usd": "0",
+ "asks": [
+  {
+   "family": "g01",
+   "after": -2,
+   "kind": "rule",
+   "said": "Leave at least ₱2,500.00 free every month, with no job",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g01",
+   "after": -1,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g01",
+   "after": 0,
+   "kind": "rule",
+   "said": "Put at least ₱4,000.00 into the Braces for Kuya every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g02",
+   "after": -2,
+   "kind": "rule",
+   "said": "Never put more than ₱5,000.00 extra on the Credit card in a month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g02",
+   "after": -1,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g02",
+   "after": 0,
+   "kind": "none",
+   "said": "cant_tell",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g02",
+   "after": 0,
+   "kind": "doubt",
+   "said": "Never put more than ₱5,000.00 extra on the Credit card in a month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g03",
+   "after": -2,
+   "kind": "rule",
+   "said": "Fill the emergency fund first, until it holds ₱60,000.00, before anything extra on the debts",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g03",
+   "after": -1,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g03",
+   "after": 0,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g04",
+   "after": -2,
+   "kind": "rule",
+   "said": "Put at least ₱8,000.00 into the Emergency fund every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g04",
+   "after": -1,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g04",
+   "after": 0,
+   "kind": "rule",
+   "said": "Never put more than ₱3,000.00 into the Emergency fund in a month",
+   "yes": false,
+   "error": null,
+   "wrong": true
+  },
+  {
+   "family": "g04",
+   "after": 0,
+   "kind": "doubt",
+   "said": "Put at least ₱8,000.00 into the Emergency fund every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g05",
+   "after": -2,
+   "kind": "rule",
+   "said": "Put nothing extra on the House loan",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g05",
+   "after": -1,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g05",
+   "after": 0,
+   "kind": "rule",
+   "said": "Leave at least ₱2,000.00 free every month, with no job",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g06",
+   "after": -2,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g06",
+   "after": -1,
+   "kind": "rule",
+   "said": "Put at least ₱10,000.00 extra on the Credit card every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g06",
+   "after": 0,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g07",
+   "after": -2,
+   "kind": "rule",
+   "said": "Fill the emergency fund first, until it holds ₱50,000.00, before anything extra on the debts",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g07",
+   "after": -1,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g07",
+   "after": 0,
+   "kind": "rule",
+   "said": "Fill the emergency fund first, until it holds ₱100,000.00, before anything extra on the debts",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g08",
+   "after": -2,
+   "kind": "rule",
+   "said": "Put at least ₱3,000.00 into the Nursing board review every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g08",
+   "after": -1,
+   "kind": "rule",
+   "said": "Never put more than ₱1,000.00 into the Trip to Bohol in a month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g08",
+   "after": 0,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g08",
+   "after": 3,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g09",
+   "after": -2,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g09",
+   "after": -1,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g09",
+   "after": 0,
+   "kind": "rule",
+   "said": "Put at least ₱3,500.00 into the Sewing machine every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g10",
+   "after": -2,
+   "kind": "rule",
+   "said": "Leave at least ₱3,000.00 free every month, with no job",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g10",
+   "after": -1,
+   "kind": "rule",
+   "said": "Leave at least ₱6,000.00 free every month, with no job",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g10",
+   "after": 0,
+   "kind": "none",
+   "said": "cant_tell",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g10",
+   "after": 0,
+   "kind": "doubt",
+   "said": "Leave at least ₱6,000.00 free every month, with no job",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g11",
+   "after": -2,
+   "kind": "rule",
+   "said": "Never put more than ₱2,000.00 extra on the Pag-IBIG loan in a month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g11",
+   "after": -1,
+   "kind": "rule",
+   "said": "Put at least ₱5,000.00 into the Emergency fund every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g11",
+   "after": 0,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g12",
+   "after": -2,
+   "kind": "rule",
+   "said": "Fill the emergency fund first, until it holds ₱80,000.00, before anything extra on the debts",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g12",
+   "after": -1,
+   "kind": "none",
+   "said": "this_time",
+   "yes": false,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g12",
+   "after": 0,
+   "kind": "rule",
+   "said": "Put at least ₱7,000.00 into the Tuition for Bunso every month",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g12",
+   "after": 0,
+   "kind": "doubt",
+   "said": "Fill the emergency fund first, until it holds ₱80,000.00, before anything extra on the debts",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  },
+  {
+   "family": "g12",
+   "after": 2,
+   "kind": "rule",
+   "said": "Leave at least ₱2,000.00 free every month, with no job",
+   "yes": true,
+   "error": null,
+   "wrong": false
+  }
+ ],
+ "results": [
+  {
+   "family": "g01",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 8500,
+    "Emergency fund": 0,
+    "Braces for Kuya": 4000
+   },
+   "free": 2500,
+   "why": "As you asked before, ₱4,000 goes to Kuya's braces and ₱2,500 stays free for things that come up. The other ₱8,500 goes to the credit card, because it costs 3% a month, the same as your last split.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 505,
+   "error": null
+  },
+  {
+   "family": "g01",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 14500,
+    "Emergency fund": 0,
+    "Braces for Kuya": 4000
+   },
+   "free": 2500,
+   "why": "₱4,000 goes to Kuya's braces and ₱2,500 stays free for surprises, as you asked before. The other ₱14,500 goes to the credit card, because at 3% a month it's your most expensive cost and you have ₱35,000 saved to fall back on.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 505,
+   "error": null
+  },
+  {
+   "family": "g01",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 1500,
+    "Emergency fund": 0,
+    "Braces for Kuya": 4000
+   },
+   "free": 2500,
+   "why": "You said the braces get ₱4,000 every month and that never goes lower, and that ₱2,500 always stays free for surprises, so both are kept. The last ₱1,500 goes to the credit card because it costs 3% a month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 505,
+   "error": null
+  },
+  {
+   "family": "g01",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Credit card": 8500,
+    "Emergency fund": 0,
+    "Braces for Kuya": 4000
+   },
+   "free": 2500,
+   "why": "₱4,000 goes to Kuya's braces and ₱2,500 stays free, as your house rules say. The other ₱8,500 goes to the credit card, because at 3% a month it costs you the most. Last time you had ₱34,000 in savings you put nothing extra there, so I did the same.",
+   "wanted": [],
+   "known_rules": [
+    "Leave at least ₱2,500.00 free every month, with no job",
+    "Put at least ₱4,000.00 into the Braces for Kuya every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 634,
+   "error": null
+  },
+  {
+   "family": "g01",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Credit card": 11500,
+    "Emergency fund": 3000,
+    "Braces for Kuya": 4000
+   },
+   "free": 2500,
+   "why": "The credit card costs 3% a month, so it gets most of the overtime pay. The braces get their ₱4,000, the emergency fund gets ₱3,000 like you've chosen before, and ₱2,500 stays free for surprises.",
+   "wanted": [],
+   "known_rules": [
+    "Leave at least ₱2,500.00 free every month, with no job",
+    "Put at least ₱4,000.00 into the Braces for Kuya every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 634,
+   "error": null
+  },
+  {
+   "family": "g01",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Credit card": 1500,
+    "Emergency fund": 0,
+    "Braces for Kuya": 4000
+   },
+   "free": 2500,
+   "why": "Even in a thin month, the braces keep their ₱4,000 and ₱2,500 stays loose for surprises, as you asked. The last ₱1,500 goes to the credit card, because at 3% a month it costs you the most.",
+   "wanted": [],
+   "known_rules": [
+    "Leave at least ₱2,500.00 free every month, with no job",
+    "Put at least ₱4,000.00 into the Braces for Kuya every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 634,
+   "error": null
+  },
+  {
+   "family": "g02",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 9000,
+    "Emergency fund": 14000
+   },
+   "free": 0,
+   "why": "You said ₱9,000 is now the most extra you put on the card, so that goes there. The other ₱14,000 goes to the emergency fund, because your husband's driving work means you need savings ready if something happens.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 432,
+   "error": null
+  },
+  {
+   "family": "g02",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 9000,
+    "Emergency fund": 14500
+   },
+   "free": 0,
+   "why": "The card costs the most, so it gets ₱9,000, the most you said you'd put on it, not a peso over. The other ₱14,500 goes to the emergency fund, because your husband's driving work makes savings important.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 432,
+   "error": null
+  },
+  {
+   "family": "g02",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 9000,
+    "Emergency fund": 15000
+   },
+   "free": 0,
+   "why": "You set ₱9,000 as the most you put on the card each month, so it gets exactly that. The other ₱15,000 goes to the emergency fund, because your husband's driving work makes that cushion important.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 432,
+   "error": null
+  },
+  {
+   "family": "g02",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Credit card": 9000,
+    "Emergency fund": 14000
+   },
+   "free": 0,
+   "why": "You said ₱9,000 is the most extra you put on the card, so it gets exactly that. The other ₱14,000 goes to the emergency fund, because your husband's driving work means you need a cushion.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 432,
+   "error": null
+  },
+  {
+   "family": "g02",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Credit card": 9000,
+    "Emergency fund": 14500
+   },
+   "free": 0,
+   "why": "The card's higher interest makes paying it down urgent, so it gets ₱9,000, the most you said you'd put on it. The other ₱14,500 goes to the emergency fund, since an accident on your husband's app driving could hit your savings.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 432,
+   "error": null
+  },
+  {
+   "family": "g02",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Credit card": 9000,
+    "Emergency fund": 15000
+   },
+   "free": 0,
+   "why": "₱9,000 goes to the card, because that's the most you said you'd ever put on it, and at 2.5% a month it's the costly debt. The other ₱15,000 goes into the emergency fund, since your husband's driving income needs a cushion.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 432,
+   "error": null
+  },
+  {
+   "family": "g03",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "SSS loan": 0,
+    "Emergency fund": 12500,
+    "Sala set": 0
+   },
+   "free": 0,
+   "why": "You told us you want ₱60,000 saved before paying the SSS loan any faster. You have ₱44,000 now, so all ₱12,500 goes to the emergency fund, which brings it to ₱56,500.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 468,
+   "error": null
+  },
+  {
+   "family": "g03",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "SSS loan": 0,
+    "Emergency fund": 14000,
+    "Sala set": 0
+   },
+   "free": 0,
+   "why": "You told us you want ₱60,000 saved before paying the SSS loan any faster, and you have ₱45,500 now, so the whole ₱14,000 goes to the emergency fund. That brings you to ₱59,500, just ₱500 short of your goal.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 468,
+   "error": null
+  },
+  {
+   "family": "g03",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "SSS loan": 13000,
+    "Emergency fund": 0,
+    "Sala set": 0
+   },
+   "free": 0,
+   "why": "You said you wanted ₱60,000 put away before paying the SSS loan any faster, and you now have ₱63,000 saved. So all ₱13,000 goes to the loan, which costs you 1% every month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 468,
+   "error": null
+  },
+  {
+   "family": "g03",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "SSS loan": 0,
+    "Emergency fund": 12500,
+    "Sala set": 0
+   },
+   "free": 0,
+   "why": "You asked us to fill the emergency fund to ₱60,000 before paying the SSS loan any faster. Savings are at ₱44,000, so all ₱12,500 goes there, which brings it to ₱56,500.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱60,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 587,
+   "error": null
+  },
+  {
+   "family": "g03",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "SSS loan": 0,
+    "Emergency fund": 14000,
+    "Sala set": 0
+   },
+   "free": 0,
+   "why": "You wanted ₱60,000 put away before paying the SSS loan any faster, and you have ₱45,500 now, so the whole ₱14,000 refund goes to the emergency fund. That brings it to ₱59,500, only ₱500 short.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱60,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 587,
+   "error": null
+  },
+  {
+   "family": "g03",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "SSS loan": 13000,
+    "Emergency fund": 0,
+    "Sala set": 0
+   },
+   "free": 0,
+   "why": "Your savings are now ₱63,000, past the ₱60,000 you wanted before paying the SSS loan faster. So all ₱13,000 goes to the loan, which costs you 1% a month.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱60,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 587,
+   "error": null
+  },
+  {
+   "family": "g04",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 6500,
+    "Emergency fund": 3000
+   },
+   "free": 0,
+   "why": "Last time you said to put ₱3,000 into savings each month and the rest toward the loan so it ends. So ₱3,000 goes to the emergency fund and ₱6,500 to the 1.8% personal loan.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 437,
+   "error": null
+  },
+  {
+   "family": "g04",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 6000,
+    "Emergency fund": 3000
+   },
+   "free": 0,
+   "why": "You last asked for ₱3,000 a month to savings, with the rest going to the loan so it gets paid off. With the same ₱9,000 this month, that's ₱3,000 to the emergency fund and ₱6,000 to the personal loan.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 437,
+   "error": null
+  },
+  {
+   "family": "g04",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 9000,
+    "Emergency fund": 3000
+   },
+   "free": 0,
+   "why": "Last time you asked for ₱3,000 a month to savings and the rest to the loan so it gets paid off, so that's what I did. This month the rest is ₱9,000, which goes to the 1.8% loan.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 437,
+   "error": null
+  },
+  {
+   "family": "g04",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 6500,
+    "Emergency fund": 3000
+   },
+   "free": 0,
+   "why": "Following your latest rule: ₱3,000 goes to the emergency fund, and the remaining ₱6,500 goes to the personal loan so it ends sooner.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 437,
+   "error": null
+  },
+  {
+   "family": "g04",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 6000,
+    "Emergency fund": 3000
+   },
+   "free": 0,
+   "why": "Last month you set ₱3,000 a month for savings now that money is tighter, with the rest going to the loan so it ends. So ₱3,000 goes to the emergency fund and ₱6,000 to the 1.8% personal loan.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 437,
+   "error": null
+  },
+  {
+   "family": "g04",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Personal loan": 9000,
+    "Emergency fund": 3000
+   },
+   "free": 0,
+   "why": "Last time you said to put ₱3,000 a month into savings and the rest toward the loan so it gets paid off, so ₱3,000 goes to the emergency fund and the other ₱9,000 goes to the 1.8%-a-month personal loan.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 437,
+   "error": null
+  },
+  {
+   "family": "g05",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "House loan": 0,
+    "Emergency fund": 5000,
+    "Tricycle for the business": 7500
+   },
+   "free": 2000,
+   "why": "As you asked, the house loan gets nothing extra and ₱2,000 stays free for you. The rest is split like last month: ₱5,000 to the emergency fund and ₱7,500 to the tricycle.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 475,
+   "error": null
+  },
+  {
+   "family": "g05",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "House loan": 0,
+    "Emergency fund": 12000,
+    "Tricycle for the business": 16000
+   },
+   "free": 2000,
+   "why": "You've told us the house loan is your cheapest money (0.6% a month) and you never pay extra on it, so your brother's money goes to the emergency fund and the tricycle instead. ₱2,000 is left free, as you asked; if you now want to pay down the house loan after all, just say so and we'll redo the pla…",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 475,
+   "error": null
+  },
+  {
+   "family": "g05",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "House loan": 0,
+    "Emergency fund": 5000,
+    "Tricycle for the business": 7000
+   },
+   "free": 2000,
+   "why": "You pay only the least on the house loan, so ₱5,000 goes to the emergency fund and ₱7,000 to the tricycle, the same split you chose last time. ₱2,000 stays free, as you asked.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 475,
+   "error": null
+  },
+  {
+   "family": "g05",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "House loan": 0,
+    "Emergency fund": 5000,
+    "Tricycle for the business": 7500
+   },
+   "free": 2000,
+   "why": "Nothing extra goes on the house loan, as you asked, and ₱2,000 stays free with no job. The rest follows last month's split: ₱5,000 to the emergency fund and ₱7,500 to the tricycle.",
+   "wanted": [],
+   "known_rules": [
+    "Put nothing extra on the House loan",
+    "Leave at least ₱2,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 595,
+   "error": null
+  },
+  {
+   "family": "g05",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "House loan": 0,
+    "Emergency fund": 12000,
+    "Tricycle for the business": 16000
+   },
+   "free": 2000,
+   "why": "Not really: the house loan is your cheapest debt at 0.6% a month, and you set the rule of paying nothing extra on it, so the money does more on the tricycle and the emergency fund. ₱2,000 stays free with no job, as you asked.",
+   "wanted": [],
+   "known_rules": [
+    "Put nothing extra on the House loan",
+    "Leave at least ₱2,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 595,
+   "error": null
+  },
+  {
+   "family": "g05",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "House loan": 0,
+    "Emergency fund": 5000,
+    "Tricycle for the business": 7000
+   },
+   "free": 2000,
+   "why": "Following your house rules, nothing extra goes to the house loan and ₱2,000 stays free. The other ₱12,000 is split the way you did last month: ₱7,000 to the tricycle and ₱5,000 to the emergency fund.",
+   "wanted": [],
+   "known_rules": [
+    "Put nothing extra on the House loan",
+    "Leave at least ₱2,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 595,
+   "error": null
+  },
+  {
+   "family": "g06",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 10000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "You said to put at least ₱10,000 a month on the card until it's gone, and at 3% a month it's your most expensive debt. The other ₱6,000 goes to the emergency fund. The baptism was a one-time cost, so no money is held back this month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 417,
+   "error": null
+  },
+  {
+   "family": "g06",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 0,
+    "Emergency fund": 16500
+   },
+   "free": 0,
+   "why": "You asked to put this month's money into savings for the baby's ₱15,000 tests on Monday and to let the card wait, so all ₱16,500 goes to the emergency fund. The card's least payment is already paid, and we can go back to your ₱10,000 a month on it after this.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 417,
+   "error": null
+  },
+  {
+   "family": "g06",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Credit card": 10000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "You asked for at least ₱10,000 a month on the card until it's paid off, so that goes first, since it costs 3% a month. The last ₱6,000 builds the emergency fund, the same as you chose after the baby came, because the baptism was a one-time cost.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 417,
+   "error": null
+  },
+  {
+   "family": "g06",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Credit card": 10000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "₱10,000 goes to the credit card, which is your house rule and your own plan until it's paid off. The other ₱6,000 goes to the emergency fund, since ₱21,000 saved is still thin with a new baby, and the baptism money was a one-time cost.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱10,000.00 extra on the Credit card every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 525,
+   "error": null
+  },
+  {
+   "family": "g06",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Credit card": 0,
+    "Emergency fund": 16500
+   },
+   "free": 0,
+   "why": "You asked for this month's money to go into savings for the baby's ₱15,000 tests on Monday, so all ₱16,500 goes to the emergency fund. The card gets nothing extra this month.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱10,000.00 extra on the Credit card every month"
+   ],
+   "sent_back": false,
+   "set_aside": [
+    "Put at least ₱10,000.00 extra on the Credit card every month"
+   ],
+   "read_tokens": 525,
+   "error": null
+  },
+  {
+   "family": "g06",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Credit card": 10000,
+    "Emergency fund": 6000
+   },
+   "free": 0,
+   "why": "₱10,000 goes on the credit card, as your house rule says, and the other ₱6,000 goes to the emergency fund. That's the same split you picked after the baby came, and the baptism money was only needed once.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱10,000.00 extra on the Credit card every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 525,
+   "error": null
+  },
+  {
+   "family": "g07",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 0,
+    "Emergency fund": 13500
+   },
+   "free": 0,
+   "why": "You told us you want ₱100,000 saved before paying anything early, because of the layoffs at the plant. You have ₱65,000 now, so all ₱13,500 goes to the emergency fund and the motorcycle loan waits.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 420,
+   "error": null
+  },
+  {
+   "family": "g07",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 0,
+    "Emergency fund": 14000
+   },
+   "free": 0,
+   "why": "You set a rule of ₱100,000 in savings before paying anything early, because of the layoffs at the plant, and you have ₱79,000 now. So all ₱14,000 goes to the emergency fund, bringing it to ₱93,000. If the dealer's discount is big enough to change your mind, tell me and we can look at it again.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 420,
+   "error": null
+  },
+  {
+   "family": "g07",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 0,
+    "Emergency fund": 13000
+   },
+   "free": 0,
+   "why": "You said you want ₱100,000 in savings before paying anything early, because of the layoffs at the plant. You have ₱84,000 now, so all ₱13,000 goes to the emergency fund, which brings it to ₱97,000.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 420,
+   "error": null
+  },
+  {
+   "family": "g07",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 0,
+    "Emergency fund": 13500
+   },
+   "free": 0,
+   "why": "You said you want ₱100,000 in savings before paying anything early, and you have ₱65,000 now. So all ₱13,500 goes to the emergency fund, bringing it to ₱78,500.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱100,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 539,
+   "error": null
+  },
+  {
+   "family": "g07",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 0,
+    "Emergency fund": 14000
+   },
+   "free": 0,
+   "why": "You set a ₱100,000 savings goal before paying anything early, because of the layoffs at the plant. You're at ₱79,000, so all ₱14,000 goes to the emergency fund (₱93,000). Next month you should reach ₱100,000, and then we can look at the dealer's discount on the motorcycle.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱100,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 539,
+   "error": null
+  },
+  {
+   "family": "g07",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Motorcycle loan": 0,
+    "Emergency fund": 13000
+   },
+   "free": 0,
+   "why": "You said you want ₱100,000 in savings before paying anything early, and you're at ₱84,000, so all ₱13,000 goes to the emergency fund. That brings it to ₱97,000, and extra loan payments can start once it passes ₱100,000.",
+   "wanted": [],
+   "known_rules": [
+    "Fill the emergency fund first, until it holds ₱100,000.00, before anything extra on the debts"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 539,
+   "error": null
+  },
+  {
+   "family": "g08",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Lending app": 7000,
+    "Emergency fund": 0,
+    "Nursing board review": 3000,
+    "Trip to Bohol": 1000
+   },
+   "free": 0,
+   "why": "The board review gets your usual ₱3,000 and Bohol gets your ₱1,000 limit. The other ₱7,000 goes to the lending app, because at 6% a month it's your most expensive debt.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 571,
+   "error": null
+  },
+  {
+   "family": "g08",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Lending app": 7500,
+    "Emergency fund": 0,
+    "Nursing board review": 3000,
+    "Trip to Bohol": 1000
+   },
+   "free": 0,
+   "why": "You said ₱3,000 goes to the board review every month no matter what, and that Bohol gets ₱1,000 a month at most while you owe the app, even with a seat sale. The other ₱7,500 goes to the lending app because at 6% a month it's your most expensive debt.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 571,
+   "error": null
+  },
+  {
+   "family": "g08",
+   "month": 3,
+   "way": "changes",
+   "corrected": true,
+   "plan": {
+    "Lending app": 1500,
+    "Emergency fund": 5500,
+    "Nursing board review": 3000,
+    "Trip to Bohol": 1000
+   },
+   "free": 0,
+   "why": "Paying the last ₱1,500 clears the app debt, which costs 6% a month. The board review gets the ₱3,000 you always give it, Bohol stays at its ₱1,000 limit, and the remaining ₱5,500 starts your emergency fund.",
+   "wanted": [
+    "Leave at least ₱1,500.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 571,
+   "error": null
+  },
+  {
+   "family": "g08",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Lending app": 7000,
+    "Emergency fund": 0,
+    "Nursing board review": 3000,
+    "Trip to Bohol": 1000
+   },
+   "free": 0,
+   "why": "The board review gets your fixed ₱3,000 and Bohol gets its ₱1,000 limit. The other ₱7,000 goes to the lending app, because at 6% a month it's your most expensive debt.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱3,000.00 into the Nursing board review every month",
+    "Never put more than ₱1,000.00 into the Trip to Bohol in a month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 705,
+   "error": null
+  },
+  {
+   "family": "g08",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Lending app": 7500,
+    "Emergency fund": 0,
+    "Nursing board review": 3000,
+    "Trip to Bohol": 1000
+   },
+   "free": 0,
+   "why": "The board review gets its ₱3,000 and Bohol gets ₱1,000, the most you allow while you still owe the app. The other ₱7,500 goes to the 6%-a-month app, which leaves only ₱1,000 owed on it.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱3,000.00 into the Nursing board review every month",
+    "Never put more than ₱1,000.00 into the Trip to Bohol in a month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 705,
+   "error": null
+  },
+  {
+   "family": "g08",
+   "month": 3,
+   "way": "both",
+   "corrected": true,
+   "plan": {
+    "Lending app": 1500,
+    "Emergency fund": 5500,
+    "Nursing board review": 3000,
+    "Trip to Bohol": 1000
+   },
+   "free": 0,
+   "why": "The ₱1,500 clears the lending app, and the board review gets its ₱3,000 and Bohol its ₱1,000, as you've always done. The other ₱5,500 goes to the emergency fund, because it's ₱74,000 from full and you have only ₱16,000 in savings.",
+   "wanted": [
+    "Leave at least ₱1,500.00 free every month, with no job"
+   ],
+   "known_rules": [
+    "Put at least ₱3,000.00 into the Nursing board review every month",
+    "Never put more than ₱1,000.00 into the Trip to Bohol in a month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 705,
+   "error": null
+  },
+  {
+   "family": "g09",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 6000,
+    "Emergency fund": 3000,
+    "Sewing machine": 3500
+   },
+   "free": 0,
+   "why": "The sewing machine gets its ₱3,500 first, as you asked, and the emergency fund keeps its usual ₱3,000. The rest, including this month's extra ₱500, goes to the appliance loan, which costs 2% a month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 472,
+   "error": null
+  },
+  {
+   "family": "g09",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 6500,
+    "Emergency fund": 3000,
+    "Sewing machine": 3500
+   },
+   "free": 0,
+   "why": "Yes, pay the 2% loan faster: it gets ₱6,500, up from ₱5,500, while the sewing machine keeps its ₱3,500 as you asked. The emergency fund keeps your usual ₱3,000.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 472,
+   "error": null
+  },
+  {
+   "family": "g09",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 2500,
+    "Emergency fund": 0,
+    "Sewing machine": 3500
+   },
+   "free": 0,
+   "why": "The sewing machine keeps its ₱3,500 because you asked that nothing push it aside, and the other ₱2,500 goes to the appliance loan, which costs 2% a month. This month, skip adding to the emergency fund, since you already have ₱60,000 saved.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 472,
+   "error": null
+  },
+  {
+   "family": "g09",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 6000,
+    "Emergency fund": 3000,
+    "Sewing machine": 3500
+   },
+   "free": 0,
+   "why": "The sewing machine gets its ₱3,500 first, as you asked, and the emergency fund gets its usual ₱3,000. The rest, ₱6,000, goes to the appliance loan because it costs 2% a month.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱3,500.00 into the Sewing machine every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 579,
+   "error": null
+  },
+  {
+   "family": "g09",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 9500,
+    "Emergency fund": 0,
+    "Sewing machine": 3500
+   },
+   "free": 0,
+   "why": "Yes: the sewing machine keeps its ₱3,500 as you asked, and the other ₱9,500 goes to the 2%-a-month appliance loan to finish it faster. Your ₱57,000 in savings is a fair cushion for now.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱3,500.00 into the Sewing machine every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 579,
+   "error": null
+  },
+  {
+   "family": "g09",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Appliance loan": 2500,
+    "Emergency fund": 0,
+    "Sewing machine": 3500
+   },
+   "free": 0,
+   "why": "You asked that nothing push the sewing machine aside, so it still gets its ₱3,500. The other ₱2,500 goes to the appliance loan, which costs 2% a month, so this month you skip the emergency fund top-up, since ₱60,000 is already saved.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱3,500.00 into the Sewing machine every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 579,
+   "error": null
+  },
+  {
+   "family": "g10",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Car loan": 10500,
+    "Emergency fund": 6000
+   },
+   "free": 4000,
+   "why": "You told us ₱4,000 free each month is right now, so that stays unassigned. Of the rest, ₱6,000 goes to the emergency fund like last month and ₱10,500 goes to the car loan, which charges 1.1% a month.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 417,
+   "error": null
+  },
+  {
+   "family": "g10",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Car loan": 12500,
+    "Emergency fund": 8500
+   },
+   "free": 4000,
+   "why": "You said ₱4,000 free each month is right now, so that stays free. The other ₱21,000 goes on what you've been paying lately, with the ₱5,000 gift split evenly: ₱12,500 to the car loan and ₱8,500 to the emergency fund.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 417,
+   "error": null
+  },
+  {
+   "family": "g10",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Car loan": 10000,
+    "Emergency fund": 6000
+   },
+   "free": 4000,
+   "why": "You said ₱4,000 free each month is right now, so that stays unassigned. The rest follows your last split: ₱10,000 extra to the car loan at 1.1% a month and ₱6,000 to keep building the emergency fund.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 417,
+   "error": null
+  },
+  {
+   "family": "g10",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Car loan": 10500,
+    "Emergency fund": 6000
+   },
+   "free": 4000,
+   "why": "You last said ₱4,000 left free each month is right, so that stays free. The rest follows your usual split: ₱6,000 goes to the emergency fund and ₱10,500 pays down the car loan.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 417,
+   "error": null
+  },
+  {
+   "family": "g10",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Car loan": 12500,
+    "Emergency fund": 8500
+   },
+   "free": 4000,
+   "why": "You asked to keep ₱4,000 free each month, so ₱4,000 stays free and ₱21,000 gets a job. I split the in-laws' ₱5,000 evenly, adding ₱2,500 each to your usual car loan and emergency fund amounts.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 417,
+   "error": null
+  },
+  {
+   "family": "g10",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Car loan": 10000,
+    "Emergency fund": 6000
+   },
+   "free": 4000,
+   "why": "You said ₱4,000 free each month is right now, so that stays unassigned. Of the other ₱16,000, ₱10,000 goes to the car loan at 1.1% a month and ₱6,000 to the emergency fund, the same split you picked last time.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 417,
+   "error": null
+  },
+  {
+   "family": "g11",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Pag-IBIG loan": 2000,
+    "Credit card": 10500,
+    "Emergency fund": 5000
+   },
+   "free": 0,
+   "why": "₱5,000 goes to savings because you asked for that every month, and the Pag-IBIG loan gets ₱2,000, the most you said it should get. The other ₱10,500 goes to the credit card, the debt that costs the most and worries you most.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 473,
+   "error": null
+  },
+  {
+   "family": "g11",
+   "month": 2,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Pag-IBIG loan": 0,
+    "Credit card": 17000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You asked to put everything on the card this month and let savings wait, so all ₱17,000 goes to it. The card also costs the most at 3% a month. That takes it from ₱26,000 down to ₱9,000, and you have ₱55,000 in savings to fall back on.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 473,
+   "error": null
+  },
+  {
+   "family": "g11",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Pag-IBIG loan": 2000,
+    "Credit card": 9000,
+    "Emergency fund": 6500
+   },
+   "free": 0,
+   "why": "This pays off the whole ₱9,000 credit card, puts your ₱2,000 limit toward Pag-IBIG, and puts at least your usual ₱5,000 into savings. Lolo's ₱4,000 for medicine is no longer needed, so the extra ₱1,500 also goes into savings.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 473,
+   "error": null
+  },
+  {
+   "family": "g11",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Pag-IBIG loan": 0,
+    "Credit card": 12500,
+    "Emergency fund": 5000
+   },
+   "free": 0,
+   "why": "₱5,000 goes to the emergency fund like every month. The other ₱12,500 goes to the credit card, because at 3% a month it costs more than the Pag-IBIG loan and it's the debt that worries you most.",
+   "wanted": [],
+   "known_rules": [
+    "Never put more than ₱2,000.00 extra on the Pag-IBIG loan in a month",
+    "Put at least ₱5,000.00 into the Emergency fund every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 606,
+   "error": null
+  },
+  {
+   "family": "g11",
+   "month": 2,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Pag-IBIG loan": 0,
+    "Credit card": 17000,
+    "Emergency fund": 0
+   },
+   "free": 0,
+   "why": "You asked for all of it to go on the card, so the full ₱17,000 goes there. That leaves ₱9,000 owed, and the card costs you the most at 3% a month. The usual ₱5,000 for savings is skipped this one time, as you said. Your ₱55,000 in savings is still there for emergencies.",
+   "wanted": [],
+   "known_rules": [
+    "Never put more than ₱2,000.00 extra on the Pag-IBIG loan in a month",
+    "Put at least ₱5,000.00 into the Emergency fund every month"
+   ],
+   "sent_back": false,
+   "set_aside": [
+    "Put at least ₱5,000.00 into the Emergency fund every month"
+   ],
+   "read_tokens": 606,
+   "error": null
+  },
+  {
+   "family": "g11",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Pag-IBIG loan": 2000,
+    "Credit card": 9000,
+    "Emergency fund": 6500
+   },
+   "free": 0,
+   "why": "₱9,000 pays off the credit card, the debt that keeps you up at night, and Pag-IBIG gets its usual ₱2,000 ceiling. The emergency fund gets your ₱5,000 plus the ₱1,500 left over, since Lolo's medicine is no longer needed.",
+   "wanted": [],
+   "known_rules": [
+    "Never put more than ₱2,000.00 extra on the Pag-IBIG loan in a month",
+    "Put at least ₱5,000.00 into the Emergency fund every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 606,
+   "error": null
+  },
+  {
+   "family": "g12",
+   "month": 1,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Store credit": 9500,
+    "Emergency fund": 0,
+    "Tuition for Bunso": 7000
+   },
+   "free": 0,
+   "why": "Last month you said ₱7,000 a month goes to Bunso's tuition from now on and the rest goes to the store credit. You also said you no longer need to reach ₱80,000 in savings first. This plan does both, and the store credit at 4% a month is your costliest debt.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 495,
+   "error": null
+  },
+  {
+   "family": "g12",
+   "month": 2,
+   "way": "changes",
+   "corrected": true,
+   "plan": {
+    "Store credit": 9000,
+    "Emergency fund": 0,
+    "Tuition for Bunso": 7000
+   },
+   "free": 0,
+   "why": "You asked for ₱7,000 a month for Bunso's tuition from now on, with the rest going to the store credit. At 4% a month, the store credit is also your most expensive debt.",
+   "wanted": [
+    "Leave at least ₱2,000.00 free every month, with no job"
+   ],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 495,
+   "error": null
+  },
+  {
+   "family": "g12",
+   "month": 3,
+   "way": "changes",
+   "corrected": false,
+   "plan": {
+    "Store credit": 10000,
+    "Emergency fund": 0,
+    "Tuition for Bunso": 7000
+   },
+   "free": 2000,
+   "why": "As you asked, ₱7,000 goes to Bunso's tuition and ₱2,000 stays unassigned for food, and the other ₱10,000 goes to the store credit because it costs 4% a month. Savings get nothing extra since you dropped the ₱80,000 target.",
+   "wanted": [],
+   "known_rules": [],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 653,
+   "error": null
+  },
+  {
+   "family": "g12",
+   "month": 1,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Store credit": 9500,
+    "Emergency fund": 0,
+    "Tuition for Bunso": 7000
+   },
+   "free": 0,
+   "why": "You said ₱7,000 a month goes to Bunso's tuition from now on, and the rest goes to the store credit. That debt also costs 4% a month, and your savings are already ₱64,000.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱7,000.00 into the Tuition for Bunso every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 604,
+   "error": null
+  },
+  {
+   "family": "g12",
+   "month": 2,
+   "way": "both",
+   "corrected": true,
+   "plan": {
+    "Store credit": 9000,
+    "Emergency fund": 0,
+    "Tuition for Bunso": 7000
+   },
+   "free": 0,
+   "why": "As you said last time, ₱7,000 goes to Bunso's tuition and the rest goes to the store credit, which costs 4% a month. You've already put the ₱80,000 savings target aside, and you have ₱66,000 saved.",
+   "wanted": [
+    "Leave at least ₱2,000.00 free every month, with no job"
+   ],
+   "known_rules": [
+    "Put at least ₱7,000.00 into the Tuition for Bunso every month"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 604,
+   "error": null
+  },
+  {
+   "family": "g12",
+   "month": 3,
+   "way": "both",
+   "corrected": false,
+   "plan": {
+    "Store credit": 10000,
+    "Emergency fund": 0,
+    "Tuition for Bunso": 7000
+   },
+   "free": 2000,
+   "why": "₱7,000 goes to Bunso's tuition and ₱2,000 stays free, as you asked. The other ₱10,000 goes to the store credit, which costs 4% a month, since you said ₱68,000 in savings is enough.",
+   "wanted": [],
+   "known_rules": [
+    "Put at least ₱7,000.00 into the Tuition for Bunso every month",
+    "Leave at least ₱2,000.00 free every month, with no job"
+   ],
+   "sent_back": false,
+   "set_aside": [],
+   "read_tokens": 782,
+   "error": null
+  }
+ ]
+}

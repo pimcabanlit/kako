@@ -91,6 +91,10 @@ jobs:
               # Goes on with the committed recording: only what it has no reply to is asked.
               families-missing) name=families; keep=yes; cap=1.00
                 record="dream families --missing --max-usd 1.00" ;;
+              # The second test: twelve other families, the rules and the words together.
+              families-2) record="dream families --set 2 --max-usd 1.30"; cap=1.30 ;;
+              families-2-missing) name=families-2; keep=yes; cap=0.20
+                record="dream families --set 2 --missing --max-usd 0.20" ;;
               test-set-specialists) first="demo run"; cap=1.60
                 record="test-set --architecture specialists" ;;
               test-set-single) first="demo run"; cap=1.50; record="test-set --architecture single" ;;
@@ -104,7 +108,7 @@ jobs:
             esac
             case "$only" in
               '') ;;
-              [cfoqlt][0-9]*) record="$record --only $only" ;;
+              [cfgoqlt][0-9]*) record="$record --only $only" ;;
               *) echo "Unknown questions in record.txt: $only"; exit 1 ;;
             esac
             export KAKO_DAILY_SPEND_CAP_USD=$cap

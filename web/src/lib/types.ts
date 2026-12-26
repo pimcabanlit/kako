@@ -645,7 +645,7 @@ export type HabitTests = {
 
 /** One way of advising the made-up families, and the plans they still had to correct. */
 export type FamilyWay = {
-  way: "nothing" | "changes" | "rules";
+  way: "nothing" | "changes" | "rules" | "both";
   plans: number;
   corrected: number;
   corrected_pct: string;
@@ -690,6 +690,7 @@ export type Metrics = {
   test_set: { specialists: TestSetRun | null; single: TestSetRun | null; error: string | null };
   habits: HabitTests;
   families: FamiliesTest;
+  families_again: FamiliesTest;
   preference: {
     measured: boolean;
     preference: string | null;

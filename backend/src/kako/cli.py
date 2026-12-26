@@ -434,6 +434,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     dream_family_set.add_argument("--only", help="family ids, such as f01,f09")
     dream_family_set.add_argument(
+        "--set",
+        choices=("1", "2"),
+        default="1",
+        help="2: the second test, twelve other families with three changed plans behind them, "
+        "advised from their words or from their words and their rules",
+    )
+    dream_family_set.add_argument(
         "--max-usd",
         type=Decimal,
         help="stop before this run's model calls pass this many US dollars, as for `habits`",
@@ -710,7 +717,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.dream_command == "families":
             return asyncio.run(
                 dream_families(
-                    args.only, max_usd=args.max_usd, save=args.save, missing=args.missing
+                    args.only,
+                    max_usd=args.max_usd,
+                    save=args.save,
+                    missing=args.missing,
+                    which=args.set,
                 )
             )
         if args.dream_command == "changes":

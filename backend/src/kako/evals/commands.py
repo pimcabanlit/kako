@@ -318,7 +318,12 @@ async def dream_changes(only: str | None, *, runs: int, max_usd: Decimal | None,
 
 
 async def dream_families(
-    only: str | None, *, max_usd: Decimal | None, save: bool, missing: bool = False
+    only: str | None,
+    *,
+    max_usd: Decimal | None,
+    save: bool,
+    missing: bool = False,
+    which: str = "1",
 ) -> int:
     from dataclasses import replace
 
@@ -328,7 +333,7 @@ async def dream_families(
     from kako.db.engine import make_engine
     from kako.db.llm_log import DbLlmLog
     from kako.evals.families import (
-        RESULTS,
+        TESTS,
         FamilySetError,
         MonthResult,
         read_families,
@@ -336,7 +341,8 @@ async def dream_families(
         run_families,
     )
 
-    settings = settings_for_set("families.json", max_usd)
+    test = TESTS[which]
+    settings = settings_for_set(f"{test.name}.json", max_usd)
     if settings is None:
         return 1
     if save and only:
@@ -347,7 +353,7 @@ async def dream_families(
         print("--missing goes on with a recording: KAKO_MODEL_MODE=record.", file=sys.stderr)
         return 1
     try:
-        cases = read_families()
+        cases = read_families(test=test)
     except FamilySetError as exc:
         print(f"The families can't be read: {exc}", file=sys.stderr)
         return 1
@@ -380,6 +386,7 @@ async def dream_families(
             cases,
             mode=mode,
             at=started,
+            test=test,
             progress=progress,
         )
         report = replace(report, cost_usd=await log.spent_since(started))
@@ -395,10 +402,10 @@ async def dream_families(
             await engine.dispose()
     print(render_families(report))
     if save:
-        RESULTS.write_text(
+        test.results.write_text(
             json.dumps(report.as_json(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
         )
-        print(f"Saved {RESULTS}")
+        print(f"Saved {test.results}")
     if mode == "record":  # it was recorded: whether it met its marks is for whoever reads it
         return 1 if report.failed else 0
     return 0 if report.passed else 1

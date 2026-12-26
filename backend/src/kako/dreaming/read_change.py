@@ -13,7 +13,7 @@ from typing import Any
 from kako.agents.chat import ToolSpec
 from kako.agents.model_manager import ModelManager
 from kako.agents.present import money
-from kako.agents.prompt_registry import SystemPrompt, load_prompt
+from kako.agents.prompt_registry import PromptName, SystemPrompt, load_prompt
 from kako.agents.quoting import data, plain
 from kako.agents.tool_loop import Tool, ToolInputError, ToolResult, run_agent
 from kako.agents.tools import object_schema
@@ -89,14 +89,18 @@ def _reading_tool(change: Change, rules: Sequence[HouseRule]) -> Tool:
 
 
 async def read_change(
-    manager: ModelManager, turn: TurnContext, change: Change
+    manager: ModelManager,
+    turn: TurnContext,
+    change: Change,
+    *,
+    reader: PromptName = "change_reader",
 ) -> tuple[Heard | None, int]:
     """What the words ask for, and the model calls it took; None when nothing usable was handed in.
     A change that could stand for no rule asks no model."""
     rules = change.rules
     if not rules:
         return Heard(CANT_TELL), 0
-    prompt = load_prompt("change_reader")
+    prompt = load_prompt(reader)
     run = await run_agent(
         manager,
         turn,

@@ -1046,8 +1046,10 @@ them. Six parts, top to bottom:
 - **Do families correct Kako less?** The full test of learning from being corrected
   (`data/dreaming/families.toml`, `kako dream families`): twelve made-up families decide four more months each,
   advised knowing nothing, reading every plan they changed and why, or keeping the rules they said yes to.
-  Columns show how many had to correct the plan in each month, all three on one scale, with the pass marks
-  met or missed.
+  Columns show how many had to correct the plan in each month, a full one being all twelve, with the pass marks
+  met or missed. A second panel is the second test (`families-2.toml`, `--set 2`): twelve others, each with
+  three changed plans behind them, advised from those alone or with the approved rules as well, as the
+  app's agents are.
 - **What Kako learned, measured:** the demo habit's effect in the test set (the four questions
   whose answer should cite it, scored with the preference and without it, and again leaving out the
   check that names it, question by question), dreaming's labelled set and its runs, and Context
@@ -1259,8 +1261,8 @@ memories and documents are wrapped as data, never as instructions.
 ### Prompt versions
 
 The prompts (`common`, `orchestrator`, `budget`, `debt`, `savings`, `goals`, `single`, `bills`,
-`every_plan`, `dreaming`, `habit_finder`, `habit_checker`, `next_choice` and `change_reader`) load through
-one module, `agents/prompt_registry.py`, which gives each its version: where it came from (`repo`) and the SHA-256 of its text as loaded. A system message is a `SystemPrompt`, its
+`every_plan`, `dreaming`, `habit_finder`, `habit_checker`, `next_choice`, `change_reader`, `plan_adviser`,
+and `change_reader_first`, the reader as it was when the full test first ran) load through one module, `agents/prompt_registry.py`, which gives each its version: where it came from (`repo`) and the SHA-256 of its text as loaded. A system message is a `SystemPrompt`, its
 text and the versions it was built from (the shared rules, the role and, where they apply, the rules for a
 bill). The versions travel with the
 request but are never sent and stay out of its digest (the text already is), so every model call logs

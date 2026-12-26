@@ -10,6 +10,7 @@ import {
   outcomeWords,
   pct,
   pointsBetween,
+  togetherWords,
   usd4,
   whole,
 } from "./metrics.ts";
@@ -50,6 +51,21 @@ test("the full test is said with its own counts, or not at all", () => {
       "When it read their own words instead, they corrected 6.",
   );
   assert.equal(correctedWords([]), null);
+});
+
+test("the words and the rules together are said beside the words alone, a tie as a tie", () => {
+  const way = (name: "changes" | "both", corrected: number) => ({
+    way: name,
+    plans: 36,
+    corrected,
+    corrected_pct: "0",
+    by_month: [corrected],
+    read_tokens: 0,
+  });
+  const said = "The families corrected 4 of 36 plans when Kako had both their words and their rules";
+  assert.equal(togetherWords([way("changes", 7), way("both", 4)]), `${said}, and 7 with their words alone.`);
+  assert.equal(togetherWords([way("changes", 4), way("both", 4)]), `${said}, the same as with their words alone.`);
+  assert.equal(togetherWords([]), null);
 });
 
 test("a meter's fill stays between 0 and 100", () => {

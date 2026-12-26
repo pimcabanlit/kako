@@ -21,6 +21,7 @@ export const WAY_WORDS: Record<FamilyWay["way"], string> = {
   nothing: "Knowing nothing about the family",
   changes: "Reading every plan they changed, and why",
   rules: "Keeping the rules they said yes to",
+  both: "Reading why, and keeping their rules",
 };
 
 /** What the full test says in one line: the rules, knowing nothing, and the text, better or worse. */
@@ -31,6 +32,16 @@ export function correctedWords(ways: FamilyWay[]): string | null {
   if (!rules || !nothing || !text) return null;
   const said = `corrected ${rules.corrected} of ${rules.plans} plans when Kako kept their rules, and ${nothing.corrected} when it knew nothing about them.`;
   return `The families ${said} When it read their own words instead, they corrected ${text.corrected}.`;
+}
+
+/** What the second test says in one line: the words and the rules together, beside the words alone. */
+export function togetherWords(ways: FamilyWay[]): string | null {
+  const both = ways.find((w) => w.way === "both");
+  const text = ways.find((w) => w.way === "changes");
+  if (!both || !text) return null;
+  const first = `The families corrected ${both.corrected} of ${both.plans} plans when Kako had both their words and their rules`;
+  if (both.corrected === text.corrected) return `${first}, the same as with their words alone.`;
+  return `${first}, and ${text.corrected} with their words alone.`;
 }
 
 /** What Session 4 says about the habit's effect: on the recommendation, or only on what it weighs. */

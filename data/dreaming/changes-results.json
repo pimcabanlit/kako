@@ -1,6 +1,6 @@
 {
  "mode": "replay",
- "at": "2026-12-26T09:41:50.050547+00:00",
+ "at": "2026-12-26T11:40:36.387881+00:00",
  "passed": true,
  "runs": [
   {
@@ -32,7 +32,7 @@
    "right": true,
    "answer": "rule",
    "rule": "Fill the emergency fund first, until it holds ₱60,000.00, before anything extra on the debts",
-   "quote": "We want ₱60,000 in the bank before we send the card anything extra. When Dad was in the hospital last year we had to borrow at 10% and we're not doing that again.",
+   "quote": "We want ₱60,000 in the bank before we send the card anything extra.",
    "error": null
   },
   {
@@ -152,7 +152,7 @@
    "right": true,
    "answer": "rule",
    "rule": "Fill the emergency fund first, until it holds ₱60,000.00, before anything extra on the debts",
-   "quote": "We want ₱60,000 in the bank before we send the card anything extra. When Dad was in the hospital last year we had to borrow at 10% and we're not doing that again.",
+   "quote": "We want ₱60,000 in the bank before we send the card anything extra.",
    "error": null
   },
   {
@@ -272,7 +272,7 @@
    "right": true,
    "answer": "rule",
    "rule": "Fill the emergency fund first, until it holds ₱60,000.00, before anything extra on the debts",
-   "quote": "We want ₱60,000 in the bank before we send the card anything extra. When Dad was in the hospital last year we had to borrow at 10% and we're not doing that again.",
+   "quote": "We want ₱60,000 in the bank before we send the card anything extra.",
    "error": null
   },
   {
@@ -342,7 +342,7 @@
    "right": true,
    "answer": "rule",
    "rule": "Put nothing extra on the Housing loan",
-   "quote": "Don't send extra to the housing loan. It's the cheapest money we'll ever borrow, so there's no point paying it early.",
+   "quote": "It's the cheapest money we'll ever borrow, so there's no point paying it early.",
    "error": null
   },
   {
