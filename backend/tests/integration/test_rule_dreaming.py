@@ -20,18 +20,21 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from kako.agents.chat import ModelError
 from kako.db.accept_store import accept_option
-from kako.db.changes_read import change_ref
+from kako.db.changes_read import change_ref, read_changed_plan
 from kako.db.fact_store import snapshot, validate_household
 from kako.db.metrics_read import read_dreams
 from kako.db.proposal_store import WORKED_OUT, Evidence, ProposalError, approve, propose
+from kako.dreaming.corrections import Heard
 from kako.dreaming.job import DreamReport, end_session, run_dream
+from kako.dreaming.rule_store import propose_rule
+from kako.engine.house_rules import HouseRule
 from kako.facts.proposals import fact_payload
 from kako.meko.fake import FakeMeko
 from kako.upkeep.sync import keep_up
 from tests.conftest import MakeSettings
 from tests.integration.test_accept_option import KEEP, A, Offered, _another_plan, _offered
 from tests.support.habits import again
-from tests.support.models import ScriptedBackend, calls
+from tests.support.models import ScriptedBackend, calls, says
 
 pytestmark = pytest.mark.integration
 
@@ -138,6 +141,7 @@ async def test_a_change_becomes_a_rule_with_two_yeses(
             if p["payload"].get("fact_id") == str(fact.id)
         ]
         assert share["kind"] == "promote"
+        assert share["shown"].startswith(f"Share the house rule “{RULE}” with every agent")
         once = {"proposal_ids": [share["id"]], "person_id": str(offered.people["Jun"])}
         early = await offered.api.post("/api/v1/proposals/approve", json=once)
         assert early.status_code == 409  # the second yes says it can't be undone
@@ -252,6 +256,104 @@ async def test_only_a_rule_the_change_could_stand_for_is_ever_written(
         assert done.written[0].table == "fact"
 
 
+async def _changed_again(offered: Offered, card: int, fund: int, words: str) -> uuid.UUID:
+    """The day after, a later plan with the same options, changed by Jun: its decision."""
+    async with offered.engine.begin() as conn:
+        await conn.execute(text("UPDATE household SET as_of_date = '2026-12-02'"))
+    known_at = datetime.now(UTC)
+    plan = await _another_plan(offered, known_at=known_at)
+    ids = await _things(offered)
+    async with offered.engine.begin() as conn:  # that plan's run saw what the household holds now
+        on = await conn.scalar(
+            text(
+                "SELECT r.as_of_date FROM calc_run r JOIN plan p ON p.calc_run_id = r.id "
+                "WHERE p.id = :p"
+            ),
+            {"p": plan},
+        )
+        seen = await snapshot(conn, offered.household, on, known_at)
+        await conn.execute(
+            text(
+                "UPDATE calc_run SET snapshot_hash = :hash "
+                "WHERE id = (SELECT calc_run_id FROM plan WHERE id = :p)"
+            ),
+            {"hash": seen.hash, "p": plan},
+        )
+    async with offered.engine.begin() as conn:
+        done = await accept_option(
+            conn,
+            household_id=offered.household,
+            plan_id=plan,
+            option=A,
+            person_id=offered.people["Jun"],
+            words=words,
+            now=datetime.now(UTC),
+            changed={ids["Credit card"]: card * 100, ids["Emergency fund"]: fund * 100},
+        )
+    return done.accepted.decision_id
+
+
+async def test_a_new_amount_takes_the_place_of_the_rule_they_keep(
+    migrated: AsyncEngine, make_settings: MakeSettings
+) -> None:
+    async with _offered(migrated, make_settings) as offered:
+        first = await _changed(offered, "15,050", "10,000", KEEP)
+        report, _ = await _dream(offered, make_settings, _reads("r2", "from now on"))
+        assert report.changes is not None
+        [rule] = [o.proposal_id for o in report.changes.outcomes if o.proposal_id]
+        async with migrated.begin() as conn:
+            await approve(conn, [rule], person_id=offered.people["Mara"])
+        second = await _changed_again(offered, 21_050, 4_000, "₱4,000 a month is enough for it.")
+
+        fund = (await _things(offered))["Emergency fund"]
+        async with migrated.begin() as conn:
+            now = datetime.now(UTC)
+            plan = await read_changed_plan(conn, offered.household, first)
+            same = Heard("rule", HouseRule("at_least", 10_000_00, fund), "from now on")
+            again = await propose_rule(conn, offered.household, plan, same, "", on=DEC_1, now=now)
+            assert (again.status, again.reason) == ("already", "the household keeps it")
+
+            # Read on the day the first rule started: the new one starts the day after, so that
+            # a yes can write it.
+            plan = await read_changed_plan(conn, offered.household, second)
+            less = Heard("rule", HouseRule("at_least", 4_000_00, fund), "₱4,000 a month")
+            done = await propose_rule(conn, offered.household, plan, less, "", on=DEC_1, now=now)
+            assert done.status == "proposed", done.reason
+            assert done.proposal_id is not None
+            await approve(conn, [done.proposal_id], person_id=offered.people["Jun"])
+        rows = await offered.rows(
+            "SELECT value_money, status, valid_from FROM fact WHERE attribute = 'rule.at_least' "
+            "ORDER BY valid_from"
+        )
+        assert [tuple(r) for r in rows] == [
+            (10_000_00, "replaced", DEC_1),
+            (4_000_00, "active", date(2026, 12, 2)),
+        ]
+
+
+async def test_a_change_nobody_can_read_never_hides_a_newer_one(
+    migrated: AsyncEngine, make_settings: MakeSettings
+) -> None:
+    async with _offered(migrated, make_settings) as offered:
+        first = await _changed(offered, "15,050", "10,000", KEEP)
+        second = await _changed_again(offered, 21_050, 4_000, "The card worries us this month.")
+        neither = again("unrelated", "unrelated", key="habits:2026-11-20")  # their habit
+        script = {**_reads("this_time", "this month"), **neither}
+        # Both plans come from the same turn here, so the first asked for gets no answer at all.
+        key = "change:s4:t2/change/1"
+        script[key] = [says("I can't tell."), script[key]]
+        script["change:s4:t2/change/2"] = says("I can't tell.")
+        report, _ = await _dream(offered, make_settings, script)
+        assert report.changes is not None
+        assert (report.changes.read, bool(report.changes.error)) == ((second,), True)
+        assert [(o.decision_id, o.status) for o in report.changes.outcomes] == [
+            (second, "this_time")
+        ]
+        later, _ = await _dream(offered, make_settings, _reads("r2", "from now on"), "Session 3")
+        assert later.changes is not None
+        assert later.changes.read == (first,)
+
+
 async def test_breaking_their_own_rule_asks_once_whether_it_still_holds(
     migrated: AsyncEngine, make_settings: MakeSettings
 ) -> None:
@@ -262,40 +364,9 @@ async def test_breaking_their_own_rule_asks_once_whether_it_still_holds(
         [rule] = [o.proposal_id for o in report.changes.outcomes if o.proposal_id]
         async with migrated.begin() as conn:
             await approve(conn, [rule], person_id=offered.people["Mara"])
-            await conn.execute(text("UPDATE household SET as_of_date = '2026-12-02'"))
 
         # The next plan offers all of it on the card; they put ₱4,000 in the fund, under their rule.
-        known_at = datetime.now(UTC)
-        plan = await _another_plan(offered, known_at=known_at)
-        async with migrated.begin() as conn:  # that plan's run saw what the household holds now
-            on = await conn.scalar(
-                text(
-                    "SELECT r.as_of_date FROM calc_run r JOIN plan p ON p.calc_run_id = r.id "
-                    "WHERE p.id = :p"
-                ),
-                {"p": plan},
-            )
-            seen = await snapshot(conn, offered.household, on, known_at)
-            await conn.execute(
-                text(
-                    "UPDATE calc_run SET snapshot_hash = :hash "
-                    "WHERE id = (SELECT calc_run_id FROM plan WHERE id = :p)"
-                ),
-                {"hash": seen.hash, "p": plan},
-            )
-        ids = await _things(offered)
-        typed = {ids["Credit card"]: 21_050_00, ids["Emergency fund"]: 4_000_00}
-        async with migrated.begin() as conn:
-            await accept_option(
-                conn,
-                household_id=offered.household,
-                plan_id=plan,
-                option=A,
-                person_id=offered.people["Jun"],
-                words="The card is what worries us now.",
-                now=datetime.now(UTC),
-                changed=typed,
-            )
+        await _changed_again(offered, 21_050, 4_000, "The card is what worries us now.")
         neither = again("unrelated", "unrelated", key="habits:2026-10-18")  # their habit
         script = {**_reads("cant_tell"), **neither}
         later, _ = await _dream(offered, make_settings, script, "Session 3")

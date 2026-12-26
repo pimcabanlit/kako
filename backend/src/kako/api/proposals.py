@@ -241,9 +241,11 @@ def describe(view: ProposalView, entities: Sequence[EntityRow], facts: Sequence[
                 )
             if target == "fact":
                 fact = by_id.get(row_id)
+                kept = fact and _rule(fact.attribute, fact.value_money, fact.entity_id, entities)
                 what = f"{fact.attribute} = {fact_value(fact)}" if fact else "a preference"
+                what = f"house rule “{kept}”" if kept else f"preference {what}"
                 return (
-                    f"Share the preference {what} with every agent in Meko's collective memory "
+                    f"Share the {what} with every agent in Meko's collective memory "
                     "(can't be undone)"
                 )
             return (

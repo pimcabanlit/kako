@@ -21,7 +21,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Final, cast
 
 from sqlalchemy import Table, select
@@ -35,7 +35,7 @@ from kako.db.changes_read import (
     changed_plans,
     read_changed_plan,
 )
-from kako.db.fact_store import load_entities, snapshot
+from kako.db.fact_store import load_entities, load_facts
 from kako.db.models import DreamRun, Fact, Proposal, Session
 from kako.db.proposal_store import WORKED_OUT, Evidence, ProposalError, expire, propose
 from kako.dreaming.corrections import THIS_TIME, Heard
@@ -43,6 +43,7 @@ from kako.engine.house_rules import ATTRIBUTES, HouseRule, broken
 from kako.engine.inputs import Inputs
 from kako.engine.path import waiting_goal
 from kako.engine.tried import NothingToTry, price_rule
+from kako.facts.model import FactRow
 from kako.facts.proposals import PayloadError, fact_payload, idempotency_key, retract_payload
 from kako.planning.house_rules import KIND_OF, Priced, priced, rule_words
 
@@ -121,6 +122,21 @@ async def _waiting(
     return [(i, int(p["value"])) for i, p in rows if p.get("entity_id") == about]
 
 
+async def _in_force(
+    conn: AsyncConnection, household_id: uuid.UUID, rule: HouseRule
+) -> FactRow | None:
+    """The rule of this kind about the same thing the household keeps, even one that starts later:
+    the one a new amount replaces."""
+    kept = [
+        f
+        for f in await load_facts(conn, household_id)
+        if (f.entity_id, f.attribute) == (rule.entity_id, ATTRIBUTES[rule.kind])
+        and f.status == "active"
+        and f.valid_to is None
+    ]
+    return kept[0] if kept else None
+
+
 async def propose_rule(
     conn: AsyncConnection,
     household_id: uuid.UUID,
@@ -137,7 +153,9 @@ async def propose_rule(
     if rule is None:
         return ChangeOutcome(plan.decision_id, heard.answer, reason=heard.quote)
     words, attribute = plan.change.in_words(rule), ATTRIBUTES[rule.kind]
-    held = (await snapshot(conn, household_id, on, now)).get(rule.entity_id, attribute)
+    held = await _in_force(conn, household_id, rule)
+    if held is not None:  # a new amount starts after the one it replaces did
+        on = max(on, held.valid_from + timedelta(days=1))
     if held is not None and held.value_money == rule.amount:
         return ChangeOutcome(plan.decision_id, "already", words, "the household keeps it")
     waiting = await _waiting(conn, household_id, rule)

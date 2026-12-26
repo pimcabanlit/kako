@@ -679,8 +679,9 @@ async def look_at_changes(
             break
         model_calls += calls
         if heard is None:
+            # The next run reads it again; a change that keeps failing never hides the newer ones.
             error = "the reader handed in nothing for a changed plan"
-            break
+            continue
         price = await price_of(plan, heard.rule) if heard.rule is not None else ""
         on = max(session.on, plan.starts)
         async with engine.begin() as conn:
