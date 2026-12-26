@@ -123,13 +123,13 @@ async def _waiting(
 
 
 async def _doubts(
-    conn: AsyncConnection, household_id: uuid.UUID, fact_id: uuid.UUID
+    conn: AsyncConnection, household_id: uuid.UUID, fact_id: uuid.UUID, status: str = "pending"
 ) -> list[uuid.UUID]:
-    """The open questions whether this rule still holds."""
+    """The questions whether this rule still holds: the open ones, or those that ended so."""
     rows = await conn.execute(
         select(PROPOSAL.c.id).where(
             PROPOSAL.c.household_id == household_id,
-            PROPOSAL.c.status == "pending",
+            PROPOSAL.c.status == status,
             PROPOSAL.c.kind == "retract_fact",
             PROPOSAL.c.payload["fact_id"].astext == str(fact_id),
         )
@@ -249,7 +249,13 @@ async def doubt_rules(
             continue
         if await _waiting(conn, household_id, rule):
             continue  # another amount for it waits for a yes: that question comes first
+        if await _doubts(conn, household_id, held[rule], "rejected"):
+            continue  # asked, and they said it holds
         words = rule_words(rule, names, debts=plan.change.changed.debts)
+        target = f"fact/{held[rule]}"
+        if await _doubts(conn, household_id, held[rule], "expired"):
+            # A new amount closed the question, and this rule still holds: they said no to it.
+            target += f"/{plan.decision_id}"
         try:
             async with conn.begin_nested():
                 done = await propose(
@@ -261,9 +267,7 @@ async def doubt_rules(
                         f"You changed plan v{plan.plan_version} in a way that breaks this rule. "
                         "Does it still hold?"
                     ),
-                    idempotency_key=idempotency_key(
-                        "rule-doubted", "retract_fact", f"fact/{held[rule]}"
-                    ),
+                    idempotency_key=idempotency_key("rule-doubted", "retract_fact", target),
                     evidence=[
                         Evidence(
                             "decision", str(plan.decision_id), plan.change.words, plan.decided_by

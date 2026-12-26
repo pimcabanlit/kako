@@ -23,7 +23,7 @@ from kako.db.accept_store import accept_option
 from kako.db.changes_read import change_ref, read_changed_plan
 from kako.db.fact_store import snapshot, validate_household
 from kako.db.metrics_read import read_dreams
-from kako.db.proposal_store import WORKED_OUT, Evidence, ProposalError, approve, propose
+from kako.db.proposal_store import WORKED_OUT, Evidence, ProposalError, approve, propose, reject
 from kako.dreaming.corrections import Heard
 from kako.dreaming.job import DreamReport, end_session, run_dream
 from kako.dreaming.rule_store import BROKE_IT, doubt_rules, propose_rule
@@ -386,11 +386,20 @@ async def test_one_question_at_a_time_about_a_rule(
             assert (new.status, new.proposal_id is None) == ("proposed", False)
             assert await doubt_rules(conn, offered.household, plan, unclear, on=on, now=now) == []
             assert new.proposal_id is not None
-            await approve(conn, [new.proposal_id], person_id=offered.people["Jun"])
+            await reject(conn, [new.proposal_id], person_id=offered.people["Jun"])
         states = await offered.rows(
             "SELECT status FROM proposal WHERE id = :p", p=doubt.proposal_id
         )
         assert [tuple(r) for r in states] == [("expired",)]
+
+        # They said no to the new amount, so the question can come back, until it is answered.
+        async with migrated.begin() as conn:
+            now = datetime.now(UTC)
+            [later] = await doubt_rules(conn, offered.household, plan, unclear, on=on, now=now)
+            assert (later.status, later.proposal_id is None) == ("doubted", False)
+            assert later.proposal_id is not None
+            await reject(conn, [later.proposal_id], person_id=offered.people["Jun"])
+            assert await doubt_rules(conn, offered.household, plan, unclear, on=on, now=now) == []
 
 
 async def test_a_change_nobody_can_read_never_hides_a_newer_one(

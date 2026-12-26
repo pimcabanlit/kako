@@ -239,11 +239,19 @@ def _fact_events(
                 by=sources.get(rows[0].id, Source("")).approved_by,
             )
         )
+    # A house rule that ended took the amounts before it along: one event, and none of them is back.
+    along = {
+        old.id
+        for f in facts
+        if f.retracted_at is not None
+        and (old := by_id.get(f.replaces) if f.replaces else None) is not None
+        and old.retracted_at == f.retracted_at
+    }
     for fact in facts:
-        if fact.status != "retracted" or fact.retracted_at is None:
+        if fact.status != "retracted" or fact.retracted_at is None or fact.id in along:
             continue
         on = fact.retracted_at.astimezone(zone).date()
-        back = by_id.get(fact.replaces) if fact.replaces else None
+        back = by_id.get(fact.replaces) if fact.replaces and fact.replaces not in along else None
         title = fact_title(fact, _entity(fact, by_entity))
         events.append(
             Event(

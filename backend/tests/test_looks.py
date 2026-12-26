@@ -225,6 +225,22 @@ def test_a_mistake_taken_back_is_a_change_too() -> None:
     assert line.detail.endswith("₱20,000.00, taken back")
 
 
+def test_a_house_rule_that_ended_is_the_one_they_had_last() -> None:
+    f = told(_waiting())
+    first = fact(None, "rule.keep_free", 9_000_00, "2026-12-01", recorded_at=at("2026-12-01"))
+    closed, last = replaced(first, 2_000_00, "2026-12-02", "2026-12-02")
+    f.facts += [closed, last]
+    over = {"status": "retracted", "retracted_at": at("2027-01-01"), "retraction_reason": "over"}
+    f.facts = [
+        replace(x, replaced_by=None, valid_to=None, **over) if x.id in (first.id, last.id) else x  # type: ignore[arg-type]
+        for x in f.facts
+    ]
+    causes = looks(f, JAN_1)[-1].causes
+    [change] = [c for cause in causes for c in cause.changes if c.was and "rule" in c.was.attribute]
+    assert change.was is not None
+    assert (change.was.value_money, change.now) == (2_000_00, None)
+
+
 def test_a_real_month_changes_nothing_by_itself() -> None:
     f = told(_waiting())
     f.facts.append(
