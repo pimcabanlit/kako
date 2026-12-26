@@ -38,6 +38,7 @@ from kako.db.metrics_read import (
     read_turns,
 )
 from kako.db.models import Household
+from kako.evals.families import WAYS, Way, read_family_run
 from kako.evals.habits import read_habit_run
 from kako.evals.next_choices import ARMS, Arm, read_next_run
 from kako.evals.preference import EffectSide, PreferenceEffect, read_preference_effect
@@ -212,6 +213,29 @@ class HabitsOut(BaseModel):
     session: SessionHabitOut
 
 
+class FamilyWayOut(BaseModel):
+    way: Way
+    plans: int
+    corrected: int
+    corrected_pct: str
+    by_month: list[int]  # corrected in each family's first month, second, …
+    read_tokens: int
+
+
+class FamiliesOut(BaseModel):
+    """The full test of learning from being corrected: the plans families still correct."""
+
+    measured: bool
+    run_at: datetime | None = None
+    mode: str | None = None
+    passed: bool | None = None
+    families: int | None = None
+    ways: list[FamilyWayOut] = []
+    rules_asked: int | None = None
+    wrong_asks: int | None = None
+    error: str | None = None
+
+
 class DreamingOut(BaseModel):
     runs_done: int
     runs_failed: int
@@ -266,6 +290,7 @@ class MetricsOut(BaseModel):
     turns: list[TurnGroupOut]
     test_set: TestSetsOut
     habits: HabitsOut
+    families: FamiliesOut
     preference: PreferenceOut
     dreaming: DreamingOut
     gaps: GapsOut
@@ -438,6 +463,32 @@ def _next_choices() -> NextChoicesOut:
     )
 
 
+def _families() -> FamiliesOut:
+    try:
+        run = read_family_run()
+    except ResultsError as exc:
+        return FamiliesOut(measured=False, error=str(exc))
+    if run is None:
+        return FamiliesOut(measured=False)
+    return FamiliesOut(
+        measured=True,
+        run_at=run.at,
+        mode=run.mode,
+        passed=run.passed,
+        families=run.families,
+        ways=[
+            FamilyWayOut(
+                way=way,
+                corrected_pct=_pct(Decimal(t.corrected) / t.plans if t.plans else Decimal(0)),
+                **vars(t),
+            )
+            for way, t in ((way, run.ways[way]) for way in WAYS)
+        ],
+        rules_asked=run.rules_asked,
+        wrong_asks=run.wrong_asks,
+    )
+
+
 def _session_habit() -> SessionHabitOut:
     try:
         found = read_session_habit()
@@ -555,6 +606,7 @@ async def read_metrics(request: Request, household_id: uuid.UUID | None = None) 
         habits=HabitsOut(
             finding=_habit_finding(), next_choices=_next_choices(), session=_session_habit()
         ),
+        families=_families(),
         preference=_preference(_messages()),
         dreaming=_dreaming(stored.dreams),
         gaps=_gaps(stored.gaps),

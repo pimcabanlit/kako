@@ -366,6 +366,7 @@ async def test_the_metrics_from_stored_rows(
         "choices": (60, 60),
         "habit": (60, 60),
     }
+    assert found["families"]["error"] is None  # data/dreaming/families-results.json, once it is run
     session = found["habits"]["session"]
     assert (session["measured"], session["session"], session["differs"]) == (
         True,
