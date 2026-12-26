@@ -1545,3 +1545,16 @@ it led to.
   and that they take fewer words to read. About 200 model calls and US$1.40, with a limit of US$2.00.
 - **Decided before running:** the first recording is kept and shown, whatever it says. Neither the families
   nor the prompt is changed and tried again on the same twelve.
+- **The first run (Record run 51938799887, US$1.36): stopped short by its own spending limit.** Three families
+  ran at the same time, nine calls at once, and each call holds back the most it could cost. So the limit of
+  US$2.00 refused 14 of the 144 plans and one reading, with US$0.64 still unspent, and the scorer counted a
+  refused plan as a corrected one. That is a fault in how the run was made, not in the model. All 151 replies it did get are kept as they came. Only the refused calls are asked, once, with
+  `kako dream families --missing`: f09 months 2 to 4 with the text, f10 months 3 and 4 and f12 all four
+  knowing nothing, and f11 with the rules. A refused call now stops the test instead of counting.
+- **What the first run already says, before those calls:** the rules way misses its second pass mark. Leaving
+  the refused plans out, the family corrected 9 of 44 plans with the rules and 5 of 45 with the text. At best
+  that ends 9 against 5. Four of the 9 are one mistake: f01 three times and f12 once said they wanted savings up to an
+  amount before the debt, code listed exactly that rule, and the model answered "can't tell".
+- **Prediction for the refused calls:** f11 corrects one plan with the rules (month 2, the raise nobody could
+  know about) or none; f09 none with the text; f10 and f12 at least 5 of 6 knowing nothing. So about 10, 5 and
+  38 of 48: a fail.

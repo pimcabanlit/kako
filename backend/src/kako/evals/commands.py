@@ -13,6 +13,7 @@ from collections.abc import AsyncIterator, Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
 from functools import partial
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final
 
 from kako.settings import Settings, get_settings
@@ -20,6 +21,9 @@ from kako.settings import Settings, get_settings
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncEngine
 
+    from kako.agents.chat import ChatReply
+    from kako.agents.journal import AskedCall
+    from kako.agents.spend import LlmCallRecord, LlmLog
     from kako.evals.lesson_test import FamilyFor, KeptFinds, Result, Shared
 
 # Meko calls a recording may make: 23 documents, their status until each is searchable, and the
@@ -47,6 +51,31 @@ def settings_for_set(recording_name: str, max_usd: Decimal | None) -> Settings |
         print("KAKO_DATABASE_URL is not set: give this run a limit, --max-usd.", file=sys.stderr)
         return None
     return settings
+
+
+class KeptReplies:
+    """What a recording that stopped halfway already holds, as a journal: a request it has the reply
+    to isn't sent, or paid for, again. Every call that is made is logged as always."""
+
+    def __init__(self, path: Path, log: LlmLog) -> None:
+        from kako.agents.recorded import read_recording
+
+        self._log = log
+        self._kept = {
+            (c.key, c.request_sha256): c.reply for c in read_recording(path).values()
+        }  # fmt: skip
+
+    def finished(self, key: str, request_sha256: str) -> ChatReply | None:
+        return self._kept.get((key, request_sha256))
+
+    async def asked(self, call: AskedCall) -> None:
+        del call
+
+    async def settled(
+        self, call: AskedCall, record: LlmCallRecord, reply: ChatReply | None
+    ) -> None:
+        del call, reply  # the recording keeps the reply
+        await self._log.write(record)
 
 
 def add_parser(commands: Any) -> None:
@@ -288,11 +317,13 @@ async def dream_changes(only: str | None, *, runs: int, max_usd: Decimal | None,
     return 0 if report.passed else 1
 
 
-async def dream_families(only: str | None, *, max_usd: Decimal | None, save: bool) -> int:
+async def dream_families(
+    only: str | None, *, max_usd: Decimal | None, save: bool, missing: bool = False
+) -> int:
     from dataclasses import replace
 
     from kako.agents.chat import ModelError
-    from kako.agents.model_manager import ModelManager, chat_backend
+    from kako.agents.model_manager import ModelManager, SpendRefused, chat_backend
     from kako.agents.spend import MemoryLlmLog
     from kako.db.engine import make_engine
     from kako.db.llm_log import DbLlmLog
@@ -310,6 +341,10 @@ async def dream_families(only: str | None, *, max_usd: Decimal | None, save: boo
         return 1
     if save and only:
         print("--save writes every family: leave out --only.", file=sys.stderr)
+        return 1
+    recording = settings.recorded_responses
+    if missing and (settings.model_mode != "record" or recording is None):
+        print("--missing goes on with a recording: KAKO_MODEL_MODE=record.", file=sys.stderr)
         return 1
     try:
         cases = read_families()
@@ -339,14 +374,22 @@ async def dream_families(only: str | None, *, max_usd: Decimal | None, save: boo
     engine = make_engine(url) if url is not None else None
     try:
         log = DbLlmLog(engine) if engine is not None else MemoryLlmLog()
+        kept = KeptReplies(recording, log) if missing and recording is not None else None
         report = await run_families(
-            ModelManager(settings, backend, log),
+            ModelManager(settings, backend, log, journal=kept),
             cases,
             mode=mode,
             at=started,
             progress=progress,
         )
         report = replace(report, cost_usd=await log.spent_since(started))
+    except SpendRefused as exc:
+        print(f"Stopped at the spending cap, with no score: {exc}", file=sys.stderr)
+        print("What was answered is kept: --missing asks only for the rest.", file=sys.stderr)
+        return 1
+    except ModelError as exc:
+        print(f"The recording can't be read: {exc}", file=sys.stderr)
+        return 1
     finally:
         if engine is not None:
             await engine.dispose()

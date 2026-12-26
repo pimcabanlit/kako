@@ -443,6 +443,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="write the report to data/dreaming/families-results.json (every family only)",
     )
+    dream_family_set.add_argument(
+        "--missing",
+        action="store_true",
+        help="with KAKO_MODEL_MODE=record: go on with a recording that stopped halfway, asking the "
+        "models only what it has no reply to",
+    )
 
     proposals = commands.add_parser(
         "proposals", help="what waits for the household's yes or no, and their decision"
@@ -702,7 +708,11 @@ def main(argv: list[str] | None = None) -> int:
                 _dream_next(args.only, runs=args.runs, max_usd=args.max_usd, save=args.save)
             )
         if args.dream_command == "families":
-            return asyncio.run(dream_families(args.only, max_usd=args.max_usd, save=args.save))
+            return asyncio.run(
+                dream_families(
+                    args.only, max_usd=args.max_usd, save=args.save, missing=args.missing
+                )
+            )
         if args.dream_command == "changes":
             return asyncio.run(
                 dream_changes(args.only, runs=args.runs, max_usd=args.max_usd, save=args.save)

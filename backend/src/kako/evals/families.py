@@ -33,7 +33,7 @@ from typing import Any, Final, Literal, get_args
 
 from kako.agents.chat import ModelError, ToolSpec, estimate_text_tokens
 from kako.agents.house_rules import said_in
-from kako.agents.model_manager import ModelManager
+from kako.agents.model_manager import ModelManager, SpendRefused
 from kako.agents.present import money
 from kako.agents.prompt_registry import SystemPrompt, load_prompt
 from kako.agents.quoting import data, plain
@@ -59,7 +59,6 @@ WAY_WORDS: Final[dict[Way, str]] = {
 COUNT: Final = 12
 MONTHS: Final = 4
 MOST_WRONG_ASKS: Final = 2
-AT_ONCE: Final = 3  # families decided at the same time
 TRAPS: Final = ("today", "once", "over", "done", "two")
 SPACE: Final = uuid.UUID("0c4b7a52-3f0e-4f0b-9a55-2f1f6f0c9e31")  # ids that are the same every time
 NOTHING_KNOWN: Final = "Nothing is known about this household."
@@ -478,6 +477,8 @@ class _Learner:
         turn = self.manager.turn(f"families:{family.id}:c{after}")
         try:
             heard, calls = await read_change(self.manager, turn, change)
+        except SpendRefused:
+            raise
         except ModelError as exc:
             self.asks.append(Ask(family.id, after, "none", "", error=safe_error(exc)))
             return
@@ -521,6 +522,8 @@ async def _decide(
             advice, more = await _advise(
                 manager, f"families:{family.id}:m{n}:{way}", family, month, about, rules
             )
+        except SpendRefused:
+            raise
         except ModelError as exc:
             done(replace(result, error=safe_error(exc)))
             continue
@@ -651,9 +654,9 @@ async def run_families(
     progress: Callable[[MonthResult], None] | None = None,
 ) -> FamilyReport:
     """Every family, every way, once: a family's three ways side by side, since none reads another,
-    and `AT_ONCE` families at a time. A call that fails says why and counts as a plan the family had
-    to make itself; the test goes on."""
-    room = asyncio.Semaphore(AT_ONCE)
+    and one family after another, since each call holds back the most it could cost. A call that
+    fails says why and counts as a plan the family had to make itself. One the spending cap refuses
+    says nothing about the model: it stops the test, once what was already asked has answered."""
 
     async def one(family: Family, way: Way) -> tuple[list[MonthResult], list[Ask], int]:
         kept: list[MonthResult] = []
@@ -666,11 +669,14 @@ async def run_families(
         asked, calls = await _decide(manager, family, way, done)
         return kept, asked, calls
 
-    async def every_way(family: Family) -> list[tuple[list[MonthResult], list[Ask], int]]:
-        async with room:
-            return await asyncio.gather(*(one(family, way) for way in WAYS))
-
-    decided = [d for ways in await asyncio.gather(*map(every_way, families)) for d in ways]
+    decided: list[tuple[list[MonthResult], list[Ask], int]] = []
+    for family in families:
+        for found in await asyncio.gather(
+            *(one(family, way) for way in WAYS), return_exceptions=True
+        ):
+            if isinstance(found, BaseException):
+                raise found
+            decided.append(found)
     results = tuple(r for kept, _, _ in decided for r in kept)
     asks = tuple(a for _, asked, _ in decided for a in asked)
     return FamilyReport(mode, at, results, asks, sum(calls for _, _, calls in decided))

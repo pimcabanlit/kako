@@ -9,6 +9,7 @@ import json
 import re
 from dataclasses import replace
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -16,10 +17,12 @@ import pytest
 
 from kako.agents.chat import ChatReply, ChatRequest
 from kako.agents.house_rules import said_in
-from kako.agents.model_manager import ModelManager
+from kako.agents.model_manager import ModelManager, SpendRefused
+from kako.agents.recorded import RecordingBackend, read_recording
 from kako.agents.spend import MemoryLlmLog
 from kako.dreaming.corrections import CANT_TELL, THIS_TIME
 from kako.engine.house_rules import HouseRule, hold
+from kako.evals.commands import KeptReplies
 from kako.evals.families import (
     COUNT,
     FAMILIES,
@@ -203,6 +206,40 @@ def test_a_rule_is_set_aside_by_this_months_words(make_settings: MakeSettings) -
     assert m2.advice is not None
     assert (m2.corrected, m2.advice.sent_back) == (False, False)
     assert m2.advice.set_aside == (BY_ID["f05"].keeps[0].rule,)
+
+
+def test_the_spending_cap_stops_the_test_and_what_is_kept_is_never_paid_for_twice(
+    tmp_path: Path, make_settings: MakeSettings
+) -> None:
+    """A refused call says nothing about the model, so it is never counted as a corrected plan."""
+    path, model = tmp_path / "families.json", Stubborn()
+    families = [BY_ID["f02"], BY_ID["f03"]]
+
+    class Purse(MemoryLlmLog):
+        def __init__(self, calls: int) -> None:
+            super().__init__()
+            self.calls = calls  # it can pay for so many
+
+        async def spent_since(self, since: datetime) -> Decimal:
+            return Decimal(0 if len(self.records) < self.calls else 1_000)
+
+    def attempt(calls: int) -> FamilyReport:
+        log = Purse(calls)
+        kept = KeptReplies(path, log) if path.exists() else None
+        manager = ModelManager(make_settings(), RecordingBackend(model, path), log, journal=kept)
+        report = asyncio.run(run_families(manager, families, mode="record", at=AT))
+        assert len(log.records) == len(model.requests)  # each call made is logged
+        return report
+
+    with pytest.raises(SpendRefused):
+        attempt(10)
+    first = set(read_recording(path))
+    assert len(first) == 10
+    model.requests.clear()
+    report = attempt(1_000)
+    assert first.isdisjoint(model.requests)
+    assert set(read_recording(path)) == first | set(model.requests)
+    assert report.results == _run(make_settings, Stubborn(), "f02", "f03").results
 
 
 def test_words_that_ask_for_the_move_are_whole_words_of_the_message() -> None:
