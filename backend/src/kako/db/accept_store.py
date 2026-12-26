@@ -12,6 +12,11 @@ other change (V-08), code proposes and approves in their name:
   plan accepted and the one before it replaced, and revises each earlier choice whose amounts it
   changes; one whose amounts still stand stays in force.
 
+The household may also change an option first (`changed`: the amounts they typed;
+docs/data-model.md, "Changing an option"). Its own version is then the choice, beside every option
+as Kako proposed it: its amounts are kept as a scenario with the engine's run, and it names the
+option it changed. A version that asks for more than a month has is refused.
+
 No model is asked and no number is made up: the amounts are the option's own, as shown on its card
 (quoted as evidence, V-09), and which side of a preference each option takes is read from them
 (`decisions.sides`). An option is accepted only while the household's facts are still those the plan
@@ -26,18 +31,20 @@ import uuid
 from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Any, Final, cast
 
 from sqlalchemy import Table, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from kako.agents.present import day, money
+from kako.db.calc_store import save_run
 from kako.db.fact_store import load_entities, load_facts
 from kako.db.models import (
     CalcRun,
     Decision,
     DecisionOption,
+    Entity,
     Household,
     Person,
     Plan,
@@ -53,6 +60,9 @@ from kako.db.models import RecommendationSource as SourceModel
 from kako.db.proposal_store import Evidence, ProposalError, approve, propose
 from kako.decisions.assumptions import assumptions
 from kako.decisions.sides import Monthly, side_tags
+from kako.engine import EngineInputError, Override, compute
+from kako.engine.figures import Run
+from kako.engine.inputs import Inputs
 from kako.engine.path import GOES_ON, LEFTOVER
 from kako.facts.model import EntityRow, FactRow, FactValue
 from kako.facts.proposals import (
@@ -66,6 +76,7 @@ from kako.facts.proposals import (
     idempotency_key,
 )
 from kako.facts.snapshot import Snapshot, take_snapshot
+from kako.planning.changed import ChangeRefused, label_of, settle, things, too_much
 from kako.planning.tried import GOES_ON as GOES_ON_WORDS
 
 PLAN = cast(Table, Plan.__table__)
@@ -78,6 +89,7 @@ OVERRIDE = cast(Table, ScenarioOverride.__table__)
 SESSION = cast(Table, Session.__table__)
 SESSION_TURN = cast(Table, SessionTurn.__table__)
 HOUSEHOLD = cast(Table, Household.__table__)
+ENTITY = cast(Table, Entity.__table__)
 PERSON = cast(Table, Person.__table__)
 PROPOSAL = cast(Table, Proposal.__table__)
 DECISION = cast(Table, Decision.__table__)
@@ -97,6 +109,16 @@ class NoSuchPlan(AcceptError):
 
 
 @dataclass(frozen=True)
+class AmountShown:
+    """What the household's own version puts into one thing each month."""
+
+    entity_id: uuid.UUID
+    name: str
+    centavos: int
+    shown: str
+
+
+@dataclass(frozen=True)
 class AcceptedOption:
     """The choice behind an accepted (or since replaced) plan."""
 
@@ -106,6 +128,8 @@ class AcceptedOption:
     by: str | None  # who accepted it
     on: date  # the household's date it starts
     goes_on: bool  # they also said that what a month leaves over goes on
+    changed_from: str | None = None  # the option they changed; None: accepted as proposed
+    amounts: tuple[AmountShown, ...] = ()  # their own version's; empty: the option's
 
 
 @dataclass(frozen=True)
@@ -127,6 +151,8 @@ async def accepted_options(
             DECISION.c.reasoning,
             PERSON.c.display_name,
             DECISION.c.valid_from,
+            OPTION.c.changed_from,
+            OPTION.c.calc_run_id,
         )
         .select_from(DECISION)
         .join(PROPOSAL, PROPOSAL.c.id == DECISION.c.proposal_id)
@@ -138,7 +164,8 @@ async def accepted_options(
         )
     )
     rows = found.all()
-    keys = {plan_id: _key(uuid.UUID(plan_id), None, LEFTOVER, on) for plan_id, *_, on in rows}
+    keys = {r.plan_id: _key(uuid.UUID(r.plan_id), None, LEFTOVER, r.valid_from) for r in rows}
+    own = await _own_amounts(conn, [r.calc_run_id for r in rows if r.changed_from is not None])
     ticked = set(
         (
             await conn.execute(
@@ -152,10 +179,37 @@ async def accepted_options(
     )
     return {
         uuid.UUID(plan_id): AcceptedOption(
-            decision_id, label, words, by, on, goes_on=keys[plan_id] in ticked
+            decision_id,
+            label,
+            words,
+            by,
+            on,
+            goes_on=keys[plan_id] in ticked,
+            changed_from=changed_from,
+            amounts=own.get(run_id, ()) if changed_from is not None else (),
         )
-        for plan_id, decision_id, label, words, by, on in rows
+        for plan_id, decision_id, label, words, by, on, changed_from, run_id in rows
     }
+
+
+async def _own_amounts(
+    conn: AsyncConnection, runs: list[uuid.UUID]
+) -> dict[uuid.UUID, tuple[AmountShown, ...]]:
+    """The amounts of each option the household changed, from the scenario its run worked out."""
+    if not runs:
+        return {}
+    found: dict[uuid.UUID, tuple[AmountShown, ...]] = {}
+    for run_id, entity_id, name, value in await conn.execute(
+        select(CALC_RUN.c.id, ENTITY.c.id, ENTITY.c.name, OVERRIDE.c.value_money)
+        .select_from(CALC_RUN)
+        .join(OVERRIDE, OVERRIDE.c.scenario_id == CALC_RUN.c.scenario_id)
+        .join(ENTITY, ENTITY.c.id == OVERRIDE.c.entity_id)
+        .where(CALC_RUN.c.id.in_(runs), OVERRIDE.c.attribute == ALLOCATION)
+        .order_by(ENTITY.c.name)
+    ):
+        shown = AmountShown(entity_id, name, int(value), money(int(value)))
+        found[run_id] = (*found.get(run_id, ()), shown)
+    return found
 
 
 def _key(plan_id: uuid.UUID, entity_id: uuid.UUID | None, attribute: str, on: date) -> str:
@@ -241,7 +295,11 @@ async def _revised(
                 "be accepted from the day after"
             )
         options, _ = await _options(conn, plan_id)
-        chosen = options[choice.option]
+        chosen = (
+            {a.entity_id: a.centavos for a in choice.amounts}
+            if choice.changed_from is not None
+            else options[choice.option]
+        )
         put = {e: v for e, v in chosen.items() if v} or chosen
         if any(after.get(e, 0) != v for e, v in put.items()):
             undone.append(choice.decision_id)
@@ -302,6 +360,66 @@ def _refused() -> Iterator[None]:
         raise AcceptError(str(exc)) from exc
 
 
+@dataclass(frozen=True)
+class Version:
+    """An option as the household changed it, worked out by the engine and not kept yet."""
+
+    label: str
+    amounts: dict[uuid.UUID, int]
+    run: Run
+
+
+def own_version(
+    snapshot: Snapshot,
+    entities: Iterable[EntityRow],
+    options: Mapping[str, Mapping[uuid.UUID, int]],
+    option: str,
+    typed: Mapping[uuid.UUID, int],
+) -> Version:
+    """The household's version of an option, on the facts its plan was worked out from. Raises
+    ChangeRefused when it changes nothing, names something no plan pays into, or asks for more than
+    a month has."""
+    entities = list(entities)
+    among = things(Inputs(snapshot, entities), options[option])
+    amounts = settle(option, options, typed, among)
+    overrides = [Override(uuid.uuid4(), e, ALLOCATION, v, snapshot.on) for e, v in amounts.items()]
+    try:
+        run = compute(snapshot, entities, overrides)
+    except EngineInputError as exc:
+        raise ChangeRefused(f"the engine can't work these amounts out: {exc}") from None
+    why_not = too_much(run)
+    if why_not is not None:
+        raise ChangeRefused(why_not)
+    return Version(label_of(option, options[option], amounts, among), amounts, run)
+
+
+async def _keep_version(
+    conn: AsyncConnection, household_id: uuid.UUID, version: Version, on: date
+) -> uuid.UUID:
+    """The version as a scenario with its amounts and its run, like any other what-if."""
+    scenario_id = uuid.uuid4()
+    await conn.execute(
+        SCENARIO.insert().values(
+            id=scenario_id, household_id=household_id, name=version.label, base_as_of=on
+        )
+    )
+    await conn.execute(
+        OVERRIDE.insert(),
+        [
+            {
+                "id": uuid.uuid4(),
+                "scenario_id": scenario_id,
+                "entity_id": e,
+                "attribute": ALLOCATION,
+                "valid_from": on,
+                "value_money": v,
+            }
+            for e, v in version.amounts.items()
+        ],
+    )
+    return await save_run(conn, version.run, created_at=datetime.now(UTC), scenario_id=scenario_id)
+
+
 async def accept_option(
     conn: AsyncConnection,
     *,
@@ -312,9 +430,11 @@ async def accept_option(
     words: str,
     now: datetime,
     leftover: bool = False,
+    changed: Mapping[uuid.UUID, int] | None = None,
 ) -> Accepted:
     """Keep the option of the plan as the household's decision, in the caller's transaction, and
-    with `leftover` that what a month leaves over goes on (T-6). The same option accepted again
+    with `leftover` that what a month leaves over goes on (T-6). With `changed`, the household's own
+    version of it: the amounts they typed in place of the option's. The same choice made again
     changes nothing and says so."""
     words = " ".join(words.split())
     if not words or len(words) > MAX_WORDS:
@@ -345,9 +465,22 @@ async def accept_option(
     options, seed = await _options(conn, plan_id)
     if option not in options:
         raise NoSuchPlan(f"plan v{plan.version} has no option {option!r}")
+    facts = await load_facts(conn, household_id)
+    entities = {e.id: e for e in await load_entities(conn, household_id)}
+    then = take_snapshot(household_id, facts, plan.as_of_date, plan.known_at)
+    version: Version | None = None
+    if changed is not None:
+        try:
+            version = own_version(then, entities.values(), options, option, changed)
+        except ChangeRefused as exc:
+            raise AcceptError(str(exc)) from None
+    proposed, option = option, option if version is None else version.label
     if plan.status != "proposed":
         before = (await accepted_options(conn, household_id)).get(plan_id)
-        if before is not None and before.option == option:
+        same = before is not None and before.option == option
+        if version is not None and before is not None:
+            same = same and version.amounts == {a.entity_id: a.centavos for a in before.amounts}
+        if before is not None and same:
             if leftover and not (
                 before.goes_on or await _goes_on(conn, household_id, max(today, before.on), now)
             ):
@@ -360,15 +493,14 @@ async def accept_option(
         raise AcceptError(f"plan v{plan.version} was already accepted{chosen}")
 
     on = max(today, plan.as_of_date)  # a replan is dated by the change it plans for
-    facts = await load_facts(conn, household_id)
     snapshot = take_snapshot(household_id, facts, on, now)
-    then = take_snapshot(household_id, facts, plan.as_of_date, plan.known_at)
     if _worked_out_from(snapshot) != _worked_out_from(then):
         raise AcceptError(
             f"the household's facts have changed since plan v{plan.version} was worked out, so its "
             "figures are out of date: ask Kako to plan again"
         )
-    entities = {e.id: e for e in await load_entities(conn, household_id)}
+    if version is not None:
+        options = {**options, option: version.amounts}
     kinds = {e.id: e.kind for e in entities.values()}
     current = {f.entity_id: f for f in snapshot.facts if f.attribute == ALLOCATION and f.entity_id}
     amounts = options[option]
@@ -386,7 +518,7 @@ async def accept_option(
     if ticked:
         changes.append(_Change(None, LEFTOVER, GOES_ON, rest, GOES_ON_WORDS))
     card = f"{option}: {_shown(amounts, entities)}{f'; {GOES_ON_WORDS}' if ticked else ''}"
-    shown = Evidence("turn", turn, card)
+    shown = Evidence("turn", turn, card)  # what the card showed: code's words, so nobody's
     made = [
         await _propose_change(conn, household_id, plan_id, option, c, on, (shown, said), now)
         for c in changes
@@ -398,6 +530,9 @@ async def accept_option(
             )
         )
     ).scalar_one_or_none()
+    runs = {label: await _option_run(conn, plan_id, label, a) for label, a in options.items()}
+    if version is not None:
+        runs[option] = await _keep_version(conn, household_id, version, plan.as_of_date)
     tags = side_tags({label: _monthly(a, already, kinds) for label, a in options.items()})
     write = DecisionWrite(
         id=uuid.uuid4(),
@@ -411,11 +546,12 @@ async def accept_option(
                 OptionWrite(
                     uuid.uuid4(),
                     label,
-                    await _option_run(conn, plan_id, label, a),
+                    runs[label],
                     None if label == option else words,
                     tags[label],
+                    proposed if version is not None and label == option else None,
                 )
-                for label, a in options.items()
+                for label in options
             ]
         ),
         # What it says of a month's end is the choice itself, like its amounts.

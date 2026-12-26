@@ -4,7 +4,8 @@ Session 4 offers two options. Jun accepts one through the API and says why. The 
 decision in his words, with both options, the run behind each and the side each takes; the plan's
 amounts become the option's from the plan's date; the plan is accepted. Again changes nothing; a
 child, another option, an unknown one and a plan worked out from older facts are refused, and a
-refusal leaves nothing behind.
+refusal leaves nothing behind. They can also change an option first: the engine shows their version,
+and accepting it keeps both.
 """
 
 from __future__ import annotations
@@ -398,3 +399,111 @@ async def test_what_cannot_be_accepted_writes_nothing(
         ).status_code == 404
         assert await offered.rows(COUNTS) == before
         assert (await offered.api.get("/api/v1/plans")).json()[0]["status"] == "proposed"
+
+
+KEEP = "We want ₱10,000 put away each month before the card, from now on."
+
+
+async def test_they_change_an_option_and_both_versions_are_kept(
+    migrated: AsyncEngine, make_settings: MakeSettings
+) -> None:
+    async with _offered(migrated, make_settings) as offered:
+        path = f"/api/v1/plans/{offered.plan}/change"
+        before = await offered.rows(COUNTS)
+
+        # What option A can put money into, before anything is typed.
+        look = (await offered.api.post(path, json={"option": A})).json()
+        assert (look["label"], look["refused"], look["compared"]) == (None, None, None)
+        things = {t["name"]: t for t in look["things"]}
+        assert (things["Credit card"]["proposed"], things["Credit card"]["today"]) == (
+            "25,050", "4,000",
+        )  # fmt: skip
+        assert things["Emergency fund"]["proposed"] == "0"
+        card, fund = (things[n]["entity_id"] for n in ("Credit card", "Emergency fund"))
+
+        # More than a month has: said, with how much. Not an amount: said too.
+        over = (await offered.api.post(path, json={"option": A, "amounts": {fund: "100"}})).json()
+        assert over["refused"] == (
+            "that is ₱100.00 a month more than the household has left to plan"
+        )
+        typo = (await offered.api.post(path, json={"option": A, "amounts": {fund: "ten"}})).json()
+        assert "in pesos, such as 4,000" in typo["refused"]
+
+        # Their version, beside the option and today's plan.
+        typed = {card: "15,050", fund: "10,000"}
+        body = {"option": A, "amounts": typed}
+        shown = (await offered.api.post(path, json=body)).json()
+        label = f"{A}, but ₱15,050.00 to Credit card and ₱10,000.00 to Emergency fund"
+        assert (shown["label"], shown["refused"]) == (label, None)
+        compared = shown["compared"]
+        assert [o["label"] for o in compared["options"]] == [A, label]
+        paid = next(r for r in compared["rows"] if r["label"] == "Credit card paid off")
+        assert paid["options"][0]["value"] != paid["options"][1]["value"]
+        assert await offered.rows(COUNTS) == before  # a look writes nothing
+
+        # A child can't, and a change that doesn't fit isn't kept.
+        child = await offered.accept(A, "Lia", KEEP, changed=typed)
+        assert child.status_code == 409
+        wrong = await offered.accept(A, "Mara", KEEP, changed={fund: "100"})
+        assert (wrong.status_code, "more than the household has" in wrong.json()["detail"]) == (
+            409, True,
+        )  # fmt: skip
+        same = await offered.accept(A, "Mara", KEEP, changed={})
+        assert "nothing is changed yet" in same.json()["detail"]
+        assert await offered.rows(COUNTS) == before
+        assert await offered.rows("SELECT 1 FROM scenario WHERE name = :n", n=label) == []
+
+        done = await offered.accept(A, "Mara", KEEP, changed=typed)
+        assert done.status_code == 200, done.text
+        accepted = done.json()["accepted"]
+        assert (accepted["option"], accepted["changed_from"], accepted["words"]) == (label, A, KEEP)
+        assert [(a["name"], a["shown"]) for a in accepted["amounts"]] == [
+            ("Credit card", "₱15,050.00"),
+            ("Emergency fund", "₱10,000.00"),
+        ]
+        assert (await offered.api.get("/api/v1/plans")).json()[0]["accepted"] == accepted
+
+        # Both are kept: the option as Kako proposed it, turned down in their words, and theirs,
+        # with the run that worked it out.
+        options = await offered.rows(
+            "SELECT o.label, o.rejected_reason, o.changed_from, s.name FROM decision_option o "
+            "JOIN calc_run r ON r.id = o.calc_run_id JOIN scenario s ON s.id = r.scenario_id "
+            "WHERE o.decision_id = :d ORDER BY o.label",
+            d=accepted["decision_id"],
+        )
+        assert [(x, why, was) for x, why, was, _ in options] == [
+            (A, KEEP, None), (label, None, A), (B, KEEP, None),
+        ]  # fmt: skip
+        assert options[1][3] == label
+        now = await offered.rows(
+            "SELECT e.name, f.value_money FROM fact f JOIN entity e ON e.id = f.entity_id "
+            "WHERE f.attribute = 'plan.allocation' AND f.valid_to IS NULL ORDER BY e.name"
+        )
+        assert [tuple(r) for r in now] == [
+            ("Credit card", 1_505_000),
+            ("Emergency fund", 1_000_000),
+        ]
+        async with migrated.connect() as conn:
+            assert await validate_household(conn, offered.household) == []
+
+        # The same change again changes nothing; other amounts, or the option itself, are refused.
+        counts = await offered.rows(COUNTS)
+        again = await offered.accept(A, "Jun", "Again", changed=typed)
+        assert (again.status_code, again.json()["already"]) == (200, True)
+        for more in ({"changed": {card: "20,000"}}, {}):
+            late = await offered.accept(A, "Jun", "No, this", **more)
+            assert (late.status_code, "already accepted" in late.json()["detail"]) == (409, True)
+        assert await offered.rows(COUNTS) == counts
+
+        # The next day's plan sees what theirs put in place, and takes its place.
+        async with migrated.begin() as conn:
+            await conn.execute(text("UPDATE household SET as_of_date = '2026-12-02'"))
+        later = await _another_plan(offered, known_at=datetime.now(UTC))
+        async with migrated.begin() as conn:
+            await _accept(conn, offered, later)
+        ((status,),) = await offered.rows(
+            "SELECT status FROM decision WHERE id = :d", d=accepted["decision_id"]
+        )
+        assert status == "revised"
+        missing = {"option": "C: neither"}
+        assert (await offered.api.post(path, json=missing)).status_code == 404

@@ -446,6 +446,8 @@ def main(argv: list[str] | None = None) -> int:
         decide.add_argument("ids", nargs="+", type=uuid.UUID, help="the proposals' ids")
         decide.add_argument("--by", required=True, help="the adult who decides, by name")
         decide.add_argument("--household", type=uuid.UUID, help="needed when there are several")
+        if action == "reject":
+            decide.add_argument("--because", help="why not, in their words (kept with the no)")
         if action == "approve":
             decide.add_argument(
                 "--no-meko",
@@ -536,6 +538,7 @@ def main(argv: list[str] | None = None) -> int:
                 household_id=args.household,
                 use_meko=not getattr(args, "no_meko", True),
                 confirm_promotion=getattr(args, "confirm_promotion", False),
+                because=getattr(args, "because", None),
             )
         )
     if args.command == "meko":
@@ -1124,6 +1127,7 @@ async def _decide(
     household_id: uuid.UUID | None,
     use_meko: bool = False,
     confirm_promotion: bool = False,
+    because: str | None = None,
 ) -> int:
     from kako.api.proposals import people
     from kako.db.moment import write_moment
@@ -1149,7 +1153,7 @@ async def _decide(
                     conn, ids, person_id=person, confirm_promotion=confirm_promotion
                 )
             else:
-                decided = await reject(conn, ids, person_id=person)
+                decided = await reject(conn, ids, person_id=person, because=because)
             await conn.commit()
         except ProposalError as exc:
             await conn.rollback()

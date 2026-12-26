@@ -202,13 +202,13 @@ uv run pytest                             # unit tests; integration tests skip u
 KAKO_TEST_DATABASE_URL=postgresql://<user>:<password>@127.0.0.1:5432/kako_test \
 KAKO_TEST_MEKO_URL=http://127.0.0.1:7777/mcp uv run pytest   # also against local Postgres and local Meko (never Meko Cloud)
 uv run kako migrate                       # Alembic upgrade to the latest schema (KAKO_DATABASE_URL)
-uv run kako api                           # /api/v1 on 127.0.0.1:8000 (loopback only: no sign-in yet); /api/v1/health, /api/v1/sessions (turns, trace), /api/v1/plans (each with its why, /accept: an adult takes an option and says why, /compare: its options beside today's plan, and /tried: beside every plan code can try), /api/v1/timeline, /api/v1/decisions, /api/v1/metrics (and /metrics/meko), /api/v1/money, /api/v1/date, /api/v1/every-plan, /api/v1/bill (and /choose), /api/v1/lessons, docs at /api/v1/docs
+uv run kako api                           # /api/v1 on 127.0.0.1:8000 (loopback only: no sign-in yet); /api/v1/health, /api/v1/sessions (turns, trace), /api/v1/plans (each with its why, /accept: an adult takes an option, or their own version of it, and says why, /change: an option with their amounts worked out, nothing kept, /compare: its options beside today's plan, and /tried: beside every plan code can try), /api/v1/timeline, /api/v1/decisions, /api/v1/metrics (and /metrics/meko), /api/v1/money, /api/v1/date, /api/v1/every-plan, /api/v1/bill (and /choose), /api/v1/lessons, docs at /api/v1/docs
 uv run kako check-models                  # the provider's settings, sign-in (Claude: KAKO_ANTHROPIC_API_KEY; Foundry: Entra ID), one tiny call per model; exit 1 on a FAIL
 uv run kako demo load --through 2026-12-01T12:00+08:00   # the demo household: its seed, then each approved change up to then
 uv run kako demo load --data ../data/homecoming/family --through 2026-12-03T20:00+08:00   # the family with a mother abroad and its six real months, in a database of its own (the app reads one household); set KAKO_DOCUMENTS_DIR to the same folder before asking about them
 uv run kako validate                      # V-01 to V-08, V-16, V-18 and V-19 over the household's facts; exit 1 on any (--household)
 uv run kako proposals list                # what waits for the household (--status pending|approved|rejected|expired|all, --household)
-uv run kako proposals approve <id>… --by Mara   # approve together and write what each names, offer what is now ready to share, then Meko upkeep (--no-meko; --confirm-promotion: a promotion's second yes); again changes nothing (reject: the same)
+uv run kako proposals approve <id>… --by Mara   # approve together and write what each names, offer what is now ready to share, then Meko upkeep (--no-meko; --confirm-promotion: a promotion's second yes); again changes nothing (reject: the same, --because "…": why not, kept with the no)
 uv run kako figures --on 2026-09-15 --known-at 2026-09-15T18:00Z   # the engine's figures then (--household, --save)
 uv run kako path                          # the household month by month at its plan, to the month a goal that waits is reached (--on, --known-at, --household, --months N; --facts 14: every fact month 14 read)
 uv run kako bill 70000 --offer "Lending app" 0% 6 6% 15% --offer "Hospital note" 30% 6 0% 0%   # one bill paid in different ways: what each costs and the day a goal that waits is reached (an offer: share now, payments, flat rate a month, share the lender keeps; --at "San Roque Hospital" --bill-kind hospital: also the terms a kept lesson says the place takes; --on, --known-at, --household)
@@ -296,7 +296,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   or life event without its approved proposal, and keep decisions, options and assumptions as recorded;
   `0010_no_overlap_and_attempts.py` the constraint that refuses two values at once, V-02, and a dreaming
   run's attempts; `0011_path_flags.py` the two flags of a goal that waits; `0013_lessons.py` the lessons, append-only, with the triggers that
-  keep a lesson's events in its own household; `0014_turn_run.py` a turn while Kako works on it and its journal); `db/hold.py` one worker at a time on a named piece of work, on a Postgres lock that
+  keep a lesson's events in its own household; `0014_turn_run.py` a turn while Kako works on it and its journal; `0015_changed_options.py` the option a household changed, and why a proposal was turned down); `db/hold.py` one worker at a time on a named piece of work, on a Postgres lock that
   goes when the worker dies (`hold`, `held`);
   `db/proposal_store.py` proposals and approvals: `propose` (pending, with evidence, V-09, once per
   idempotency key), `approve` (one or several in one transaction, each exactly its payload, once; again
@@ -336,7 +336,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   (read a household at it, as `known_at`) and `write_moment` (date a write with it), both under the household's
   lock. `db/calc_store.py` stores a run with the facts it read and its
   figures, and reads it back; `db/accept_store.py` accepts one option of a plan (`accept_option`: its `plan.allocation` facts and the
-  decision in the household's words, one transaction, refused once the facts have changed);
+  decision in the household's words, one transaction, refused once the facts have changed; `own_version`: the option
+  with their own amounts, both kept);
   `db/plan_store.py` keeps a turn's what-ifs (a scenario, its overrides,
   its run, and the `agent_step` rows that ran it then name it; the tools write nothing) and the plan
   it proposes (recommendations per option with their sources, reconciliation), in one transaction; `demo/` the demo household (`files.py` reads and checks
@@ -356,7 +357,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   each time it moved and why, the road there); `planning/months.py` the real months in words (`kako months`); `planning/tried.py`
   every plan tried in words (`kako every-plan`), and a plan's options beside them (`offers`); `planning/ways.py` the ways to pay a bill in words, and terms read as typed (`kako bill`); `planning/bill.py` the bill screen (each
   way beside the others, what the engine says against one not chosen); `planning/lessons.py` lessons in
-  words (`kako lessons`); `planning/compare.py`
+  words (`kako lessons`); `planning/changed.py` an option the household changed (what it can put money into, amounts as typed,
+  what is refused, what their version is called; docs/data-model.md, "Changing an option"); `planning/compare.py`
   a plan's options beside today's plan in words (`comparison`: the rows with each change, what each
   option puts in each month, the closings of each debt's months and the fund's climb). `metrics/turns.py` works out each turn's figures (model time as the turn ran it, average and
   worst case) and how they are written. `facts/`, `engine/`, `planning/` and `metrics/` use no database,
@@ -539,9 +541,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   previous version or, for a first plan, the household's last decision as known then (its run
   recomputed), with the decisions to revisit; `db/compare_read.py` reads a plan's options beside
   today's plan (the turn's snapshot taken again, its hash checked, each option's allocations as
-  overrides: `read_options`, which `tried_read.py` uses too; `NotComparable` when the snapshot differs);
+  overrides: `read_options`, which `tried_read.py` uses too, and `read_changed`, an option beside their version; `NotComparable` when the snapshot differs);
   `api/plans.py` is `/api/v1/plans`, `/api/v1/plans/{id}/compare` and `/api/v1/plans/{id}/tried`, and
-  `POST /api/v1/plans/{id}/accept`. `db/provenance.py`
+  `POST /api/v1/plans/{id}/change` and `/accept`. `db/provenance.py`
   says where each fact came from and who approved it, for both screens. `db/history_read.py` reads
   the timeline (`read_timeline`: every fact in every status, life events, decisions, plans, sessions)
   and the decisions (`read_decisions`: every option, the household's words, the facts each rests
@@ -608,6 +610,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `test_tried.py` every plan tried: a plain plan and a bad month worked by hand, the search held to each plan
   walked alone, the picks, and what the docs say of the two households; `test_tried_options.py` the options beside
   them, as said and with one sentence added, by hand, on made-up households and on the demo's, and M-7;
+  `test_changed.py` an option the household changed (what it can put money into, amounts as typed, each refusal, its name);
   `test_house_rules.py` the house rules by hand, on splits drawn at random, on made-up households' paths and
   what one costs the family abroad, and `test_changes.py` reading why a plan was changed (what the model sees,
   its answer checked, the trial's set and scoring);
@@ -639,7 +642,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   choices accepted, all in force, the habit found; a choice no option offers refused), and
   `tests/integration/test_accept_option.py` an option
   accepted through the API (the facts, the decision, the plan before it replaced, twice the same), with the box
-  for what a month leaves over ticked (`plan.leftover`), and every refusal;
+  for what a month leaves over ticked (`plan.leftover`), changed first (both versions kept), and every refusal;
   `test_demo_files.py` the demo files and each mistake they can hold (the three decisions of
   Sessions 1 to 3 among them); `test_family.py` the family with a mother abroad (`data/homecoming/family/`): its
   months added up, its books balanced to the centavo, each mistake in a month's file, and the three dates its
@@ -770,7 +773,8 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `session-view.tsx` (the conversation, polled only while a turn runs, here or anywhere else), `turn.tsx`
   (a message and Kako's answer: options, replan, resolution; and a turn that stopped, with "Finish this
   answer"), `approval-card.tsx` (a turn's changes, approved or
-  rejected inline by an adult), `accept-option.tsx` ("Accept this option", its "Why this one?" and the box for what a month leaves over, on the session and plan screens),
+  rejected inline by an adult), `accept-option.tsx` ("Accept this option", its "Why this one?" and the box for what a month leaves over, on the session and plan screens), `change-option.tsx` ("Change it": the option's amounts as boxes, their version beside
+  Kako's as they type, why), `why-not.tsx` (a no, with why when they say),
   `working.tsx` ("Show the working": the agents' steps, live while a
   turn runs), `plan-view.tsx` (the plan screen: what changed, each option's why down to the facts,
   the number check, the turn's Meko calls; docs/architecture.md, "The plan screen"),
@@ -810,7 +814,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   each book's cover and picture, the pattern across the shelf, the bookmarks, the facts by kind),
   `metrics.ts` (the metrics screen's words and formats), `money.ts` (the money screen's views, signed
   amounts, months and the donut's arcs), `goal-date.ts` (the date screen's words, its line of months and its
-  chart), `every-plan.ts` (from when a plan holds, the chart of every plan), `bill.ts` (the bill form as typed, a way in words, where a lesson stands), `compare.ts` (a change's chip, an option's card rows), `options-tried.ts` (the options' rows beside every plan tried, and whether accepting one is worth the question), `accept.ts` (whether an option can be accepted, or was), `turns.ts` (whether a turn whose request ended with no answer was kept after all, or stopped, and what it goes on from),
+  chart), `every-plan.ts` (from when a plan holds, the chart of every plan), `bill.ts` (the bill form as typed, a way in words, where a lesson stands), `compare.ts` (a change's chip, an option's card rows), `options-tried.ts` (the options' rows beside every plan tried, and whether accepting one is worth the question), `accept.ts` (whether an option can be accepted, or was), `change.ts` (an option's amounts as typed, and the two versions side by side), `turns.ts` (whether a turn whose request ended with no answer was kept after all, or stopped, and what it goes on from),
   `noticed.ts` (what the Noticed screen shows, each in one plain line, and the words behind it),
   `text.ts` (a reply in paragraphs, lists and bold), `look.test.ts` (no code of its own: it reads the styles and the components for what
   docs/look-and-feel.md, "What Kako leaves out", marks), `words.ts`, `sidebar.ts` (open or collapsed) and `hosts.ts` (the loopback Host check,

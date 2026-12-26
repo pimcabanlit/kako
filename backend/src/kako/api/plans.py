@@ -16,10 +16,14 @@
 - `GET /api/v1/plans/{id}/tried` sets the same options beside every plan that fits in a sentence,
   each as it was said and with what a month leaves over going on (docs/data-model.md, "Every plan
   tried", T-6). 409 as above, or when there is nothing to try.
+- `POST /api/v1/plans/{id}/change` works out an option with the amounts the household typed in place
+  of Kako's: what it can put money into, the option and its version beside today's plan, or why it
+  can't be kept (`db.compare_read.read_changed`). A look: nothing is written.
 - `POST /api/v1/plans/{id}/accept` keeps the option an adult picked as the household's decision,
   with their reason in their own words, and writes its amounts (`db.accept_store`). Accepting the
   same option again changes nothing (`already`); 409 says why an option can't be accepted. With
-  `leftover`, the adult also says that what a month leaves over goes on (T-6). Then, as
+  `leftover`, the adult also says that what a month leaves over goes on (T-6); with `changed`, it is
+  their own version of the option, and the option Kako proposed is kept beside it. Then, as
   after any approval, what is ready to share is offered and Meko upkeep runs.
 
 The reads are read-only, and only the household's rows (`db.plan_read`). Every value is the engine's
@@ -34,22 +38,29 @@ from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from kako.agents.shown import LOCAL_PREFIX
 from kako.api.proposals import _json_only, _offer_promotions, _upkeep
 from kako.api.sessions import _household, _services
 from kako.db.accept_store import MAX_WORDS, AcceptError, NoSuchPlan, accept_option
-from kako.db.compare_read import NotComparable, read_compare
+from kako.db.compare_read import NotComparable, read_changed, read_compare
 from kako.db.moment import write_moment
 from kako.db.plan_read import list_plans, read_plan
 from kako.db.tried_read import NoPlans, read_options_tried
+from kako.planning.changed import ChangeRefused, as_typed, read_amount
 
 router = APIRouter(prefix="/api/v1/plans", tags=["plans"])
 
 
 class _Out(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
+
+class AmountShownOut(_Out):
+    entity_id: uuid.UUID
+    name: str
+    shown: str
 
 
 class AcceptedOptionOut(_Out):
@@ -59,6 +70,8 @@ class AcceptedOptionOut(_Out):
     by: str | None
     on: date
     goes_on: bool
+    changed_from: str | None  # the option they changed; null: accepted as proposed
+    amounts: list[AmountShownOut]  # their own version's, a month; empty: the option's
 
 
 class PlanSummaryOut(_Out):
@@ -296,6 +309,12 @@ async def read_one_plan(
 # --- Accepting an option --------------------------------------------------------------------------
 
 
+# The amounts a month the household typed in place of an option's, by what each goes to.
+Typed = Annotated[
+    dict[uuid.UUID, Annotated[str, StringConstraints(max_length=40)]], Field(max_length=50)
+]
+
+
 class AcceptIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -305,6 +324,7 @@ class AcceptIn(BaseModel):
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_WORDS)
     ]
     leftover: bool = False  # what a month leaves over goes on, too
+    changed: Typed | None = None  # their own version of the option
     household_id: uuid.UUID | None = None  # unset: the only household
 
 
@@ -325,6 +345,11 @@ async def accept_plan_option(
     async with services.engine.begin() as conn:
         now = await write_moment(conn, household)
         try:
+            changed = (
+                None
+                if body.changed is None
+                else {e: read_amount(v) for e, v in body.changed.items()}
+            )
             done = await accept_option(
                 conn,
                 household_id=household,
@@ -334,10 +359,11 @@ async def accept_plan_option(
                 words=body.words,
                 now=now,
                 leftover=body.leftover,
+                changed=changed,
             )
         except NoSuchPlan as exc:
             raise HTTPException(404, str(exc)) from None
-        except AcceptError as exc:
+        except (AcceptError, ChangeRefused) as exc:
             raise HTTPException(409, str(exc)) from None
     if not done.already:
         await _offer_promotions(services, household)
@@ -449,6 +475,62 @@ async def compare_plan(
     if found is None:
         raise HTTPException(404, "no such plan")
     return CompareOut.model_validate(found)
+
+
+# --- Changing an option ---------------------------------------------------------------------------
+
+
+class ChangeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    option: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    amounts: Typed = {}  # none: only what the option can put money into
+    household_id: uuid.UUID | None = None
+
+
+class ThingOut(BaseModel):
+    entity_id: uuid.UUID
+    name: str
+    kind: str  # debt, account, goal
+    proposed: str  # the option's amount a month, as a person types it: "4,000"
+    today: str  # today's plan's
+
+
+class ChangeOut(BaseModel):
+    things: list[ThingOut]
+    label: str | None  # what their version would be called; null while it can't be kept
+    refused: str | None  # why it can't be kept as typed
+    compared: CompareOut | None  # the option, then their version, beside today's plan
+
+
+@router.post("/{plan_id}/change", response_model=ChangeOut)
+async def change_option(plan_id: uuid.UUID, body: ChangeIn, request: Request) -> ChangeOut:
+    """An option with the household's amounts in place of Kako's, worked out and not kept."""
+    _json_only(request)
+    services = _services(request)
+    household, _ = await _household(services.engine, body.household_id)
+    async with services.engine.connect() as conn:
+        try:
+            found = await read_changed(conn, household, plan_id, body.option, body.amounts)
+        except NoSuchPlan as exc:
+            raise HTTPException(404, str(exc)) from None
+        except NotComparable as exc:
+            raise HTTPException(409, f"This option can't be changed: {exc}.") from None
+    return ChangeOut(
+        things=[
+            ThingOut(
+                entity_id=t.entity_id,
+                name=t.name,
+                kind=t.kind,
+                proposed=as_typed(t.proposed),
+                today=as_typed(t.today),
+            )
+            for t in found.things
+        ],
+        label=found.label,
+        refused=found.refused,
+        compared=None if found.compared is None else CompareOut.model_validate(found.compared),
+    )
 
 
 # --- Beside every plan tried ---------------------------------------------------------------------

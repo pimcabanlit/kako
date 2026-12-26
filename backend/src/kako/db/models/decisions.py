@@ -45,6 +45,8 @@ class DecisionOption(Base):
     __table_args__ = (
         # V-15: every tag is on the fixed list.
         CheckConstraint(f"tags <@ ARRAY[{_TAG_LIST}]::text[]", name="tags"),
+        # The amounts of an option the household changed are its run's.
+        CheckConstraint("changed_from IS NULL OR calc_run_id IS NOT NULL", name="changed"),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -55,6 +57,7 @@ class DecisionOption(Base):
     tags: Mapped[list[str]] = mapped_column(
         ARRAY(Text), server_default=text("'{}'::text[]"), default=list
     )
+    changed_from: Mapped[str | None] = mapped_column(Text)
 
 
 class DecisionAssumption(Base):

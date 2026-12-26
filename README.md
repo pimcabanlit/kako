@@ -64,7 +64,8 @@ build fails ([run_readme.py](.github/scripts/run_readme.py)). To start over:
 2. **Plan.** Open any figure to see its formula, the facts it read, and who said each one and when.
 3. **Plan, again: "Accept this option".** The story stops here, and the last choice is yours. Pick an
    option and say why. It becomes the family's decision, with your words on it, and the ones it replaces
-   are marked. This works with no model.
+   are marked. This works with no model. Or press "Change it", type your own amounts and see what they
+   do beside Kako's: both versions are kept, with your reason.
 4. **Timeline.** Every value the family ever told Kako, with the day it was true from, the day it
    stopped, and what replaced it.
 5. **Noticed.** What Kako picked up after a session, with the family's own words behind it. One thing

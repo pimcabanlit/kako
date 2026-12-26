@@ -5,6 +5,7 @@ import type {
   BillAsked,
   BillKind,
   BillScreen,
+  ChangeLook,
   CheckedLessons,
   Comparison,
   DatapackMetrics,
@@ -133,10 +134,25 @@ export const api = {
   /** The plan's options beside every plan that fits in a sentence. */
   optionsTried: (planId: string, signal?: AbortSignal) =>
     call<OptionsTried>(`/plans/${encodeURIComponent(planId)}/tried`, { signal }),
-  acceptOption: (planId: string, option: string, personId: string, words: string, leftover: boolean) =>
+  /** An option with the household's amounts in place of Kako's: a look, nothing is saved. */
+  changeOption: (planId: string, option: string, amounts: Record<string, string>, signal?: AbortSignal) =>
+    call<ChangeLook>(`/plans/${encodeURIComponent(planId)}/change`, {
+      method: "POST",
+      json: { option, amounts },
+      signal,
+    }),
+  /** With `changed`, their own version of the option: the amounts they typed. */
+  acceptOption: (
+    planId: string,
+    option: string,
+    personId: string,
+    words: string,
+    leftover: boolean,
+    changed?: Record<string, string>,
+  ) =>
     call<{ already: boolean }>(`/plans/${encodeURIComponent(planId)}/accept`, {
       method: "POST",
-      json: { option, person_id: personId, words, leftover },
+      json: { option, person_id: personId, words, leftover, ...(changed ? { changed } : {}) },
     }),
   timeline: (signal?: AbortSignal) => call<Timeline>("/timeline", { signal }),
   decisions: (signal?: AbortSignal) =>
@@ -206,6 +222,7 @@ export const api = {
     proposalIds: string[],
     personId: string,
     confirmPromotion = false, // the second yes sharing needs: it can't be undone
+    because = "", // why not, in their words, when they say
   ) =>
     call<{ id: string; status: string; already: boolean }[]>(
       `/proposals/${action}`,
@@ -215,6 +232,7 @@ export const api = {
           proposal_ids: proposalIds,
           person_id: personId,
           ...(confirmPromotion ? { confirm_promotion: true } : {}),
+          ...(action === "reject" && because ? { because } : {}),
         },
       },
     ),

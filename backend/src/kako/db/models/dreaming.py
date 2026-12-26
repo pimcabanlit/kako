@@ -42,6 +42,7 @@ class Proposal(Base):
             "(status IN ('rejected', 'expired') AND decided_at IS NOT NULL)",
             name="decided",
         ),
+        CheckConstraint("rejected_because IS NULL OR status = 'rejected'", name="because"),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -55,6 +56,7 @@ class Proposal(Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     idempotency_key: Mapped[str] = mapped_column(Text, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    rejected_because: Mapped[str | None] = mapped_column(Text)
 
 
 class ProposalEvidence(Base):

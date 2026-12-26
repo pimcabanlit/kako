@@ -100,6 +100,7 @@ EVIDENCE_KINDS: Final = (
 NOT_QUOTED: Final = frozenset({"extracted_memory", "learning"})
 MAX_QUOTE: Final = 4_000
 MAX_EVIDENCE: Final = 10
+MAX_BECAUSE: Final = 500  # why a proposal was turned down, in the household's words
 WORKED_OUT: Final = "worked_out"  # what code worked out from the facts named beside it
 MAX_BATCH: Final = 20
 PROMOTABLE: Final = ("preference.",)  # the facts shared as collective memory: durable preferences
@@ -728,6 +729,7 @@ async def _write_decision(conn: AsyncConnection, proposal: Any) -> Written:
                 "calc_run_id": o.calc_run_id,
                 "rejected_reason": o.rejected_reason,
                 "tags": list(o.tags),
+                "changed_from": o.changed_from,
             }
             for o in write.options
         ],
@@ -872,9 +874,14 @@ async def reject(
     *,
     person_id: uuid.UUID,
     decided_at: datetime | None = None,
+    because: str | None = None,
 ) -> list[Decided]:
-    """Reject pending proposals: nothing is written. Rejecting one already rejected changes
-    nothing; an approved one stays approved (a mistake is then retracted, never undone)."""
+    """Reject pending proposals: nothing is written but the no, with why in their words when they
+    say (`because`). Rejecting one already rejected changes nothing, its reason included; an
+    approved one stays approved (a mistake is then retracted, never undone)."""
+    because = " ".join((because or "").split()) or None
+    if because is not None and len(because) > MAX_BECAUSE:
+        raise ProposalError(f"say why in at most {MAX_BECAUSE} characters")
     if decided_at is not None and decided_at.tzinfo is None:
         raise ProposalError("decided_at must carry its time zone (UTC)")
     results: list[Decided] = []
@@ -893,7 +900,12 @@ async def reject(
             await conn.execute(
                 update(PROPOSAL)
                 .where(PROPOSAL.c.id == row["id"], PROPOSAL.c.status == "pending")
-                .values(status="rejected", decided_by_person_id=person_id, decided_at=decided_at)
+                .values(
+                    status="rejected",
+                    decided_by_person_id=person_id,
+                    decided_at=decided_at,
+                    rejected_because=because,
+                )
             )
             results.append(Decided(row["id"], row["kind"], "rejected", False))
     return results
@@ -938,6 +950,7 @@ class ProposalView:
     from_dreaming: bool
     evidence: tuple[EvidenceView, ...]
     written: tuple[Written, ...]
+    rejected_because: str | None = None  # why not, in the household's words, when they said
 
 
 async def list_proposals(
@@ -992,6 +1005,7 @@ async def list_proposals(
                 r["dream_run_id"] is not None,
                 tuple(evidence[r["id"]]),
                 written,
+                r["rejected_because"],
             )
         )
     return views
