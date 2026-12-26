@@ -1046,7 +1046,7 @@ them. Six parts, top to bottom:
 - **Do families correct Kako less?** The full test of learning from being corrected
   (`data/dreaming/families.toml`, `kako dream families`): twelve made-up families decide four more months each,
   advised knowing nothing, reading every plan they changed and why, or keeping the rules they said yes to.
-  Columns show how many had to correct the plan in each month, all three on one scale, with the pass marks
+  Columns show how many had to correct the plan in each month, a full one being all twelve, with the pass marks
   met or missed. A second panel is the second test (`families-2.toml`, `--set 2`): twelve others, each with
   three changed plans behind them, advised from those alone or with the approved rules as well, as the
   app's agents are.

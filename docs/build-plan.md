@@ -751,6 +751,9 @@ Each task is one PR or two.
    results.md and its columns on the metrics screen. Tests: `test_evals_families.py`. The result, kept: 38 of
    48 plans corrected knowing nothing, 10 with the rules, 6 with the text. The rules missed one pass mark:
    they had to do no worse than the text (tuning-log.md, entry 28).
+   A second test on twelve others, also Dec 26 (`families-2.toml`, `--set 2`), gave the words with the rules
+   and without: 2 of 36 corrected both ways, a tie (entry 29). The reader's mistake behind four of the ten
+   misses is fixed.
 
 Left out: a monthly check-in, and rules in free words that code can't check.
 

@@ -123,7 +123,17 @@ NOTES: Final[dict[str, tuple[str, tuple[str, ...]]]] = {
             "savings up to an amount before the debt, code listed that very rule, and the model "
             "couldn't tell. A correction that becomes no rule is then forgotten.",
             "The app's agents read both the rules and the words behind a family's decisions. This "
-            "test gave its adviser one or the other, so it doesn't say how the two do together.",
+            "test gave its adviser one or the other. The next one sets the two together.",
+        ),
+    ),
+    "families-2": (
+        "22046f4c",
+        (
+            "A tie: the rules cost nothing here, and nothing shows that they help the advice. With "
+            "three changed plans to read, the words alone were already enough. Both ways missed "
+            "the same two plans, each a wish the family hadn't said yet.",
+            "What a rule adds isn't in this score: code checks it every time, a person said yes to "
+            "it, and it still holds when there is more history than fits.",
         ),
     ),
     "lessons": (

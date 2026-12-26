@@ -373,6 +373,12 @@ async def test_the_metrics_from_stored_rows(
         "changes": (6, 48),
         "rules": (10, 48),
     }
+    again = found["families_again"]  # families-2-results.json: a tie, shown as one
+    assert (again["measured"], again["passed"], again["families"]) == (True, True, 12)
+    assert {w["way"]: (w["corrected"], w["plans"]) for w in again["ways"]} == {
+        "changes": (2, 36),
+        "both": (2, 36),
+    }
     session = found["habits"]["session"]
     assert (session["measured"], session["session"], session["differs"]) == (
         True,

@@ -27,14 +27,15 @@ from kako.evals.commands import KeptReplies
 from kako.evals.families import (
     COUNT,
     FAMILIES,
+    FIRST,
     MONTHS,
-    RESULTS,
     SECOND,
     TRAPS,
     WAYS,
     Family,
     FamilyReport,
     FamilySetError,
+    FamilyTest,
     read_families,
     read_family_run,
     render_families,
@@ -355,16 +356,23 @@ def test_the_saved_result_is_read_back(tmp_path: Path, make_settings: MakeSettin
         read_family_run(path)
 
 
-def test_the_saved_result_is_what_its_recording_gives(make_settings: MakeSettings) -> None:
+@pytest.mark.parametrize("test", [FIRST, SECOND], ids=lambda t: t.name)
+def test_the_saved_result_is_what_its_recording_gives(
+    make_settings: MakeSettings, test: FamilyTest
+) -> None:
     """The test on Claude, replayed with the requests Kako sends today: a prompt, a family or a
     rule's sentence that changed since would be refused here."""
     settings = make_settings(
-        model_mode="replay", recorded_responses=RECORDED_DIR / "families.json", replay_strict=True
+        model_mode="replay",
+        recorded_responses=RECORDED_DIR / f"{test.name}.json",
+        replay_strict=True,
     )
     manager = ModelManager(settings, chat_backend(settings), MemoryLlmLog())
-    saved = json.loads(RESULTS.read_text(encoding="utf-8"))
+    saved = json.loads(test.results.read_text(encoding="utf-8"))
     at = datetime.fromisoformat(saved["at"])
-    report = asyncio.run(run_families(manager, FOUND, mode="replay", at=at))
+    report = asyncio.run(
+        run_families(manager, read_families(test=test), mode="replay", at=at, test=test)
+    )
     assert not any(r.error for r in report.results)
     now = json.loads(json.dumps(report.as_json()))
     assert {k: v for k, v in now.items() if k != "cost_usd"} == {

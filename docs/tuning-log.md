@@ -1606,3 +1606,20 @@ it led to.
   amount were read right.
 - **Prediction for the refused call:** not corrected, since the family's last words ask for ₱2,000 free in every
   plan. So 2 against 2: a tie.
+- **Result (Dec 26, first recordings, kept; Record runs 51941666080 and 51942244876, US$1.06):** a tie, which meets
+  the marks. Corrected: 2 of 36 with the words alone and 2 of 36 with the words and the rules, the same two plans
+  (g08 month 3 and g12 month 2). Kako asked 25 questions, 21 of them rules; one was a rule nobody wanted. The
+  prediction was wrong on the size: 7 against 5 was expected. The floors on a debt nobody had stated (g02,
+  g10) were met without being told.
+- **What it says:** the rules cost nothing here, and this doesn't show that they make the advice better. Three
+  changed plans in plain words are enough for a strong model, so the set was too easy to tell the two apart.
+  It is not tried again on harder families: that would be looking for a set that gives the answer we want.
+  What a rule still adds is not in the score. Code checks it on every plan, a person said yes to it, and it
+  stays when a family's history no longer fits in what is read.
+- **The reader's fix:** the four rules about savings up to an amount were all read right (g03, g07 twice, g12).
+  Entry 27's trial on the new prompt: 8 of 8 and 0 of 4 in each of 3 runs, as before, US$0.18. Its recording
+  takes the place of the first one, which was made on the old prompt and is in the repo's history.
+- **The one wrong question** (g04) comes from the gap found above. The family lowered its savings from ₱8,000 to
+  ₱3,000 "each month"; code couldn't offer "at least ₱3,000", so the model picked the nearest, "never more than
+  ₱3,000". A person would say no to it. Letting code offer a loosened amount is the next fix worth making.
+- **Spent so far:** US$15.87 of the US$18 approved.

@@ -521,7 +521,7 @@ function CorrectedTest({
   said: string | null;
   command: string;
 }) {
-  const tallest = Math.max(1, ...f.ways.flatMap((w) => w.by_month));
+  const tallest = Math.max(1, f.families ?? 0); // a full column is every family, in both tests
   return (
     <div className="panel space-y-5">
       <h3 className="text-[15px] font-semibold">{title}</h3>
@@ -547,7 +547,7 @@ function CorrectedTest({
   );
 }
 
-/** The plans corrected in each month, one way of knowing the family. All ways share one scale. */
+/** The plans corrected in each month, one way of knowing the family. A full column is every family. */
 function Months({ way, tallest }: { way: FamilyWay; tallest: number }) {
   const kept = way.way === "rules" || way.way === "both";
   return (
