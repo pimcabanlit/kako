@@ -399,4 +399,6 @@ async def dream_families(
             json.dumps(report.as_json(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         print(f"Saved {RESULTS}")
+    if mode == "record":  # it was recorded: whether it met its marks is for whoever reads it
+        return 1 if report.failed else 0
     return 0 if report.passed else 1

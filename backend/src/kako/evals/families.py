@@ -268,6 +268,8 @@ def _plan_tool(family: Family, month: Month, rules: Sequence[HouseRule]) -> Tool
     def read_split(raw: Any) -> Split:
         put = dict.fromkeys(empty.room, 0)
         for item in raw if isinstance(raw, list) else ():
+            if not isinstance(item, dict):
+                raise ToolInputError("amounts: a list of a thing and its pesos")
             ref, pesos = item.get("thing"), item.get("pesos")
             if ref not in refs or type(pesos) is not int or pesos < 0:
                 raise ToolInputError(f"amounts: whole pesos for {', '.join(refs)}")
@@ -578,6 +580,11 @@ class FamilyReport:
         return sum(a.wrong for a in self.asks)
 
     @property
+    def failed(self) -> int:
+        """Calls that gave nothing to score."""
+        return sum(bool(r.error) for r in self.results) + sum(bool(a.error) for a in self.asks)
+
+    @property
     def whole(self) -> bool:
         return all(self.tally(w).plans == COUNT * MONTHS for w in WAYS)
 
@@ -586,8 +593,7 @@ class FamilyReport:
         nothing, changes, rules = (self.tally(w).corrected for w in WAYS)
         return (
             self.whole
-            and not any(r.error for r in self.results)
-            and not any(a.error for a in self.asks)
+            and not self.failed
             and rules * 2 <= nothing
             and rules <= changes
             and self.wrong_asks <= MOST_WRONG_ASKS
@@ -656,7 +662,7 @@ async def run_families(
     """Every family, every way, once: a family's three ways side by side, since none reads another,
     and one family after another, since each call holds back the most it could cost. A call that
     fails says why and counts as a plan the family had to make itself. One the spending cap refuses
-    says nothing about the model: it stops the test, once what was already asked has answered."""
+    says nothing about the model: it stops the test, once the family's other ways are through."""
 
     async def one(family: Family, way: Way) -> tuple[list[MonthResult], list[Ask], int]:
         kept: list[MonthResult] = []

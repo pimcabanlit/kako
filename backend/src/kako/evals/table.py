@@ -409,7 +409,7 @@ def _families() -> Measure:
         ),
         (
             *(
-                f"{r['family']}, month {r['month']}: corrected"
+                f"{r['family']}, month {r['month']}: {'no answer' if r['error'] else 'corrected'}"
                 for r in raw["results"] if r["way"] == "rules" and r["corrected"]
             ),
             *(

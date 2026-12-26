@@ -509,7 +509,8 @@ function Corrected({ metrics }: { metrics: Metrics }) {
             <p className="text-[13.5px] text-muted">
               Each column is how many of the {f.families} families corrected that month&rsquo;s plan. Kako suggested{" "}
               {plural(f.rules_asked ?? 0, "rule")} along the way, and asked {plural(f.wrong_asks ?? 0, "question")} nobody
-              needed. The pass marks, set before the run, were {f.passed ? "met" : "missed"}.
+              needed.{" "}
+              {f.passed ? "Every mark set before the run was met." : "Not every mark set before the run was met."}
             </p>
             <Ran mode={f.mode} at={f.run_at} />
           </>
