@@ -42,6 +42,7 @@ class Change:
     names: Mapping[uuid.UUID, str]
     proposed: Split
     changed: Split
+    held: tuple[HouseRule, ...] = ()  # the house rules they kept when Kako proposed it
 
     @property
     def full(self) -> int | None:
@@ -52,7 +53,7 @@ class Change:
 
     @property
     def rules(self) -> tuple[HouseRule, ...]:
-        return candidates(self.proposed, self.changed, said_amounts(self.words))
+        return candidates(self.proposed, self.changed, said_amounts(self.words), self.held)
 
     def in_words(self, rule: HouseRule) -> str:
         return rule_words(rule, self.names, debts=self.changed.debts, full=self.full)

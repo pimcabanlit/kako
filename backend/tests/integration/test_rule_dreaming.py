@@ -32,7 +32,7 @@ from kako.facts.proposals import fact_payload
 from kako.meko.fake import FakeMeko
 from kako.upkeep.sync import keep_up
 from tests.conftest import MakeSettings
-from tests.integration.test_accept_option import KEEP, A, Offered, _another_plan, _offered
+from tests.integration.test_accept_option import KEEP, A, B, Offered, _another_plan, _offered
 from tests.support.habits import again
 from tests.support.models import ScriptedBackend, calls, says
 
@@ -256,7 +256,9 @@ async def test_only_a_rule_the_change_could_stand_for_is_ever_written(
         assert done.written[0].table == "fact"
 
 
-async def _changed_again(offered: Offered, card: int, fund: int, words: str) -> uuid.UUID:
+async def _changed_again(
+    offered: Offered, card: int, fund: int, words: str, option: str = A
+) -> uuid.UUID:
     """The day after, a later plan with the same options, changed by Jun: its decision."""
     async with offered.engine.begin() as conn:
         await conn.execute(text("UPDATE household SET as_of_date = '2026-12-02'"))
@@ -284,7 +286,7 @@ async def _changed_again(offered: Offered, card: int, fund: int, words: str) -> 
             conn,
             household_id=offered.household,
             plan_id=plan,
-            option=A,
+            option=option,
             person_id=offered.people["Jun"],
             words=words,
             now=datetime.now(UTC),
@@ -293,8 +295,9 @@ async def _changed_again(offered: Offered, card: int, fund: int, words: str) -> 
     return done.accepted.decision_id
 
 
+@pytest.mark.parametrize("option", [A, B])  # B keeps their rule, and the looser one with it
 async def test_a_new_amount_takes_the_place_of_the_rule_they_keep(
-    migrated: AsyncEngine, make_settings: MakeSettings
+    migrated: AsyncEngine, make_settings: MakeSettings, option: str
 ) -> None:
     async with _offered(migrated, make_settings) as offered:
         first = await _changed(offered, "15,050", "10,000", KEEP)
@@ -303,7 +306,8 @@ async def test_a_new_amount_takes_the_place_of_the_rule_they_keep(
         [rule] = [o.proposal_id for o in report.changes.outcomes if o.proposal_id]
         async with migrated.begin() as conn:
             await approve(conn, [rule], person_id=offered.people["Mara"])
-        second = await _changed_again(offered, 21_050, 4_000, "₱4,000 a month is enough for it.")
+        words = "₱4,000 a month is enough for it."
+        second = await _changed_again(offered, 21_050, 4_000, words, option)
 
         fund = (await _things(offered))["Emergency fund"]
         async with migrated.begin() as conn:
@@ -316,6 +320,7 @@ async def test_a_new_amount_takes_the_place_of_the_rule_they_keep(
             # Read on the day the first rule started: the new one starts the day after, so that
             # a yes can write it.
             plan = await read_changed_plan(conn, offered.household, second)
+            assert plan.change.held == (HouseRule("at_least", 10_000_00, fund),)
             less = Heard("rule", HouseRule("at_least", 4_000_00, fund), "₱4,000 a month")
             done = await propose_rule(conn, offered.household, plan, less, "", on=DEC_1, now=now)
             assert done.status == "proposed", done.reason

@@ -11,8 +11,9 @@
 #
 # The fields are those of families.toml. A rule's `from` and `until` count the plans changed: -2, -1 and 0
 # are the three in `before`, 1 to 3 the months. An `expect` marked `unlisted` is a rule code can't offer
-# (docs/data-model.md, H-3): when a family loosens an amount, Kako's own split keeps the new one too. The
-# app then only asks whether the old rule still holds, so that is what is tested.
+# from the two splits alone: when a family loosens an amount, Kako's own split keeps the new one too. When
+# this test ran, the app then only asked whether the old rule still held, so that is what it measures. The
+# app lists the looser amount since (docs/data-model.md, H-3); the recording stays as it was.
 #
 # Pass marks, set before the first run (36 months each way):
 #   - with both, the family corrects no more plans than with the text alone;
