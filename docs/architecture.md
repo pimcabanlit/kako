@@ -1205,9 +1205,9 @@ memories and documents are wrapped as data, never as instructions.
 
 ### Prompt versions
 
-The eleven prompts (`common`, `orchestrator`, `budget`, `debt`, `savings`, `goals`, `single`, `bills`,
-`dreaming`, `habit_finder` and `habit_checker`) load through one module, `agents/prompt_registry.py`, which gives each its version: where
-it came from (`repo`) and the SHA-256 of its text as loaded. A system message is a `SystemPrompt`, its
+The prompts (`common`, `orchestrator`, `budget`, `debt`, `savings`, `goals`, `single`, `bills`,
+`every_plan`, `dreaming`, `habit_finder`, `habit_checker`, `next_choice` and `change_reader`) load through
+one module, `agents/prompt_registry.py`, which gives each its version: where it came from (`repo`) and the SHA-256 of its text as loaded. A system message is a `SystemPrompt`, its
 text and the versions it was built from (the shared rules, the role and, where they apply, the rules for a
 bill). The versions travel with the
 request but are never sent and stay out of its digest (the text already is), so every model call logs

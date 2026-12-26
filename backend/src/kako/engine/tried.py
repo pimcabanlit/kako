@@ -1,4 +1,5 @@
-"""Every plan tried (docs/data-model.md, "Every plan tried", T-1 to T-6).
+"""Every plan tried (docs/data-model.md, "Every plan tried", T-1 to T-6), and what
+keeping a house rule costs ("House rules", H-5).
 
 A model asked for a plan guesses a few. Code can try them all: every plan that can be said in one
 sentence ("keep ₱100,000 in the emergency fund first, then everything on the debts") is walked month
@@ -20,8 +21,20 @@ from typing import Final, NamedTuple
 
 from kako.engine.debts import Strategy
 from kako.engine.figures import Flag
+from kako.engine.house_rules import ATTRIBUTES, HouseRule
 from kako.engine.inputs import Inputs, Override
-from kako.engine.path import GOES_ON, LEFTOVER, BadMonth, Missing, Rule, Step, Stopped, Walk, told
+from kako.engine.path import (
+    GOES_ON,
+    LEFTOVER,
+    BadMonth,
+    Flows,
+    Missing,
+    Rule,
+    Step,
+    Stopped,
+    Walk,
+    told,
+)
 from kako.facts.model import EntityRow
 from kako.facts.snapshot import Snapshot
 
@@ -116,6 +129,16 @@ class Offer:
     def helps(self) -> bool:
         """Whether the sentence makes it better on every count (T-4)."""
         return self.goes_on is not None and self.goes_on.beats(self.said)
+
+
+@dataclass(frozen=True)
+class Price:
+    """One plan walked as it is, then held to a rule every month, through the same bad months."""
+
+    rule: HouseRule
+    without: Trial
+    kept: Trial
+    bad: tuple[BadMonth, ...]
 
 
 def _simple(t: Trial) -> tuple[int, int, bool]:
@@ -217,6 +240,19 @@ class _Trier:
         return Trial(name, rule, done, flag, walked.interest, walked.idle, tuple(short), latest)
 
 
+def _bad_months(facts: Flows, bill: int, without: int, last: int) -> tuple[BadMonth, ...]:
+    """T-2: a bill, or the largest pay stopping (the first by name), in each month to the last."""
+    bad = tuple(BadMonth(m, bill=bill) for m in range(1, last + 1) if bill)
+    pay = _largest_pay(facts)
+    if pay is not None and without:
+        bad += tuple(BadMonth(m, pay_id=pay, without=without) for m in range(1, last + 1))
+    return bad
+
+
+def _largest_pay(facts: Flows) -> uuid.UUID | None:
+    return max(facts.pays, key=lambda i: facts.pays[i][0], default=None)
+
+
 def try_plans(
     snapshot: Snapshot,
     entities: Sequence[EntityRow],
@@ -237,7 +273,6 @@ def try_plans(
     if not (any(first.owed.values()) or target or any(facts.targets.values())):
         raise NothingToTry
     bill = BILL_MONTHS * facts.essential if bill is None else bill
-    pay = max(facts.pays, key=lambda i: facts.pays[i][0], default=None)  # the first by name
 
     plans: list[tuple[str | None, Rule | None, Walk]] = [("today", None, t.start(None))]
     plans += [(name, None, t.start(None, values)) for name, values in others]
@@ -245,9 +280,7 @@ def try_plans(
     walked = [(name, rule, w, t.walk(w)) for name, rule, w in plans]
     ends = [x.done for *_, x in walked if x.done is not None]
     last = min([BAD_MONTHS, *ends])
-    bad = tuple(BadMonth(m, bill=bill) for m in range(1, last + 1) if bill)
-    if pay is not None and without:
-        bad += tuple(BadMonth(m, pay_id=pay, without=without) for m in range(1, last + 1))
+    bad = _bad_months(facts, bill, without, last)
     trials = [t.trial(done, w.flag, bad, name=name, rule=rule) for name, rule, w, done in walked]
 
     plain = tuple(x for x in trials if x.rule is not None)
@@ -266,7 +299,7 @@ def try_plans(
         owing=tuple(d for d in facts.order if first.owed[d] > 0),
         target=target or 0,
         bill=bill,
-        pay_id=pay,
+        pay_id=_largest_pay(facts),
         without=without,
         bad=bad,
         plain=plain,
@@ -302,13 +335,42 @@ def try_options(
     )
 
 
+def price_rule(
+    snapshot: Snapshot,
+    entities: Sequence[EntityRow],
+    rule: HouseRule,
+    plan: Sequence[Override] = (),
+    *,
+    bill: int | None = None,
+    without: int = WITHOUT,
+) -> Price:
+    """H-5: what keeping a rule changes. The `plan` (Kako's amounts, before the household changed
+    them; none: the plan in force) is walked as it is, then again held to the rule."""
+    t = _Trier(snapshot, told(snapshot, entities))
+    attribute = ATTRIBUTES[rule.kind]
+    rule_id = uuid.uuid5(snapshot.household_id, f"{attribute} {rule.entity_id} {rule.amount}")
+    says = Override(rule_id, rule.entity_id, attribute, rule.amount, snapshot.on)
+    walks = [t.start(None, plan), t.start(None, [*plan, says])]
+    try:
+        facts, _ = walks[0].first_day()
+    except Stopped as stop:
+        raise NothingToTry(stop.missing) from None
+    walked = [(w, t.walk(w)) for w in walks]
+    last = min([BAD_MONTHS, *(x.done for _, x in walked if x.done is not None)])
+    bad = _bad_months(facts, BILL_MONTHS * facts.essential if bill is None else bill, without, last)
+    as_is, kept = (t.trial(x, w.flag, bad, name="plan") for w, x in walked)
+    return Price(rule, as_is, kept, bad)
+
+
 __all__ = [
     "BAD_MONTHS",
     "WITHOUT",
     "NothingToTry",
     "Offer",
+    "Price",
     "Trial",
     "Tried",
+    "price_rule",
     "rules",
     "try_options",
     "try_plans",

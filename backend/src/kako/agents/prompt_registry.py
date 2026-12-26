@@ -5,9 +5,9 @@ role (`orchestrator`, the four specialists, the single-agent baseline `single`),
 the role that answers when a turn can compare ways to pay), `every_plan` (the same, when a goal
 waits and a turn can try every plan) and dreaming's (its
 extraction, and the habit finder and checker), with the adviser of dreaming's next-choice test
-(`next_choice`). The repo is their record: a change to one is a
-reviewed PR, and a recording replays only against the text it was made with
-(`chat.ChatRequest.digest`).
+(`next_choice`) and the reader of a plan the household changed (`change_reader`). The repo is their
+record: a change to one is a reviewed PR, and a recording replays only against the text it was made
+with (`chat.ChatRequest.digest`).
 
 Each prompt comes with a `PromptVersion`: its name, where it came from and the SHA-256 of its text
 as loaded (before code fills in `{glossary}`). Every model call logs the versions of the prompts in
@@ -39,6 +39,7 @@ PromptName = Literal[
     "habit_finder",
     "habit_checker",
     "next_choice",
+    "change_reader",
 ]
 PROMPT_NAMES: Final[tuple[PromptName, ...]] = get_args(PromptName)
 PromptSource = Literal["repo"]

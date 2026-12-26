@@ -24,6 +24,7 @@ PURE_MODULES = (
     "upkeep/plan.py",
     "upkeep/records.py",
     "dreaming/habits.py",
+    "dreaming/corrections.py",
     "gaps/questions.py",
     "lessons/model.py",
     "lessons/document.py",

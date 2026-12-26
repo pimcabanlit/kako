@@ -1,10 +1,11 @@
 # What the Record workflow (.github/workflows/record.yml) runs on Claude, in order, one name a line:
 # check (the key and one tiny call per model), a scripted recording (session-1 to session-4,
-# session-4-without-habit, learning), next-choices, or a test set (test-set-specialists,
-# test-set-single, test-set-specialists-without-preference, conversations-specialists,
-# open-questions-specialists, lesson-test; :q21 after one records that question alone).
+# session-4-without-habit, learning), next-choices, changes (why a family changed a plan), or a test
+# set (test-set-specialists, test-set-single, test-set-specialists-without-preference,
+# conversations-specialists, open-questions-specialists, lesson-test; :q21 after one records that
+# question alone).
 # It spends: log a prediction in docs/tuning-log.md first. Changing this file on the recording branch
 # starts a run.
-# Run 13: the three-way lesson test (entry 26), which stops by itself at US$2.50. About US$3.85 of the
-# plan's US$15 is left.
-lesson-test
+# Run 14, Dec 26: the trial of reading why a family changed a plan (entry 27), which stops by itself at
+# US$0.80. US$12.95 of the US$18 Pim approved was spent before it.
+changes

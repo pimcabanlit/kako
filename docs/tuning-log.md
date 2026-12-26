@@ -1488,3 +1488,25 @@ it led to.
   - The Meko side cost less, but the three sides ran one after the other and share a cached prompt, so this
     says nothing about price.
 - **Spent on the plan so far:** US$12.95 of the US$15 approved.
+
+### 27. Reading why a family changed a plan: the trial (Dec 26, 2026)
+
+- **Why:** the first step of learning from being corrected (build-plan.md, Phase 5d, task 2). A family
+  changes Kako's plan and says why. Code lists the rules that change could stand for; the model reads the
+  words and picks one, or says that it was only for this time, or that the words don't say. If it can't do
+  that, Kako asks "From now on, or just this time?" instead.
+- **The changes** (`data/dreaming/changes.toml`, written before the first run): twelve, all made up. Eight ask
+  for a rule, two of each kind; in two of them no amount is said. Four were only for that time, and each
+  looks like one of the kinds. The prompt (`prompts/change_reader.md`) was written before any run, and the
+  same hand wrote both.
+- **How it is scored:** in code, against the rule written down with each change. Another rule, `cant_tell` and
+  no answer all count as missed. Pass: in each of 3 runs, at least 7 of the 8 right and a rule on at most 1
+  of the 4.
+- **What it can't show:** how real families write. Twelve is few: it says whether to build on this, not how
+  often it will be right. The full test comes later, with other families.
+- **Prediction (written before the run):** a pass, with 8 of 8 in at least two runs. The likeliest miss is
+  k04, where "like this" is all that points to the amount. The likeliest false rule is k12, whose words are
+  strong ("absolutely not, no more than ₱5,000") and whose reason, a double charge, ends. 36 model calls,
+  about US$0.45, with a limit of US$0.80.
+- **Decided before running:** the first recording is kept and shown, whatever it says. The prompt isn't
+  changed and tried again on the same twelve.

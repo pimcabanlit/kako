@@ -246,6 +246,7 @@ uv run kako gaps list                     # the gaps, their questions and outcom
 uv run kako gaps answer <gap> <proposal>  # tie a gap to the proposal that answers it (one that writes a fact); `dismiss <gap> --by Jun` closes one
 uv run kako gaps verify                   # replay each answered search once its answer is approved and in Meko (selflearning_verify; also after each approval's upkeep) (--gap)
 uv run kako dream habits                  # the habit set: made-up households, half with a habit nobody labelled and half traps; the held-back half has the pass mark, replayed from data/recorded/habits.json (--split tune, --only, --runs, --save; KAKO_MODEL_MODE=record spends, with --max-usd when there is no database)
+uv run kako dream changes                 # the trial of reading why a family changed a plan: twelve made-up changes, a rule from now on or only this time, replayed from data/recorded/changes.json (--only, --runs, --max-usd, --save; KAKO_MODEL_MODE=record spends)
 uv run kako dream next                    # the next-choice test: two hidden later choices for each habit household, advised knowing nothing, its past choices, or only the habit found; replayed from data/recorded/next-choices.json (--only, --runs, --max-usd, --save)
 uv run kako dream eval                    # dreaming's labelled set, replayed from data/recorded/dreaming.json; exit 1 under 90% found or on any unquoted number (--only, --household, --save)
 ```
@@ -318,7 +319,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   facts it read; `looks.py` that date on every day the household told Kako something, what moved it, each
   thing tried on its own, and what more a month it would take, D-1 to D-5 (docs/data-model.md, "What
   moved the date"); `ways.py` one bill paid in different ways, what each costs and the path with it, W-1 to
-  W-3; `tried.py` every plan that fits in a sentence, walked as things stand and through every bad month
+  W-3; `house_rules.py` the limits a household puts on every plan, kept or broken, held to, and the ones a
+  change could stand for, H-1 to H-3, which `path.py` keeps every month (docs/data-model.md, "House rules");
+  `tried.py` what keeping one costs (H-5), and every plan that fits in a sentence, walked as things stand and through every bad month
   tried, beside today's, T-1 to T-5, and an option Kako proposed beside them (`try_options`, T-6; docs/data-model.md, "Every plan tried"); `months.py` a spend's or a pay's real months beside what the household told Kako, tested
   month by month on what it knew then, R-1 to R-5 (docs/data-model.md, "Real months against the plan");
   `figures.py` the figure and the run; `diff.py` F-DIFF-1, what changed between two runs and
@@ -472,6 +475,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `habits.py` (pure: habits nobody labelled, what the finder and the checker hand in, the finder's
   evidence checked and the checker's readings counted) and `seek.py` (those two model steps, prompts
   `prompts/habit_finder.md` and `prompts/habit_checker.md`),
+  `corrections.py` (pure: a plan the household changed, the rules it could stand for, the model's answer
+  checked) and `read_change.py` (that one model step, prompt `prompts/change_reader.md`; its trial is
+  `evals/changes.py` on `data/dreaming/changes.toml`),
   `job.py` (`end_session` queues a `dream_run`; `run_dream` reads the session's turns from its Meko
   conversation as the agent that wrote them and its extracted memories (`search_memories`),
   extracts, classifies and proposes in one transaction, and marks the run done or failed with why;
@@ -602,6 +608,9 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `test_tried.py` every plan tried: a plain plan and a bad month worked by hand, the search held to each plan
   walked alone, the picks, and what the docs say of the two households; `test_tried_options.py` the options beside
   them, as said and with one sentence added, by hand, on made-up households and on the demo's, and M-7;
+  `test_house_rules.py` the house rules by hand, on splits drawn at random, on made-up households' paths and
+  what one costs the family abroad, and `test_changes.py` reading why a plan was changed (what the model sees,
+  its answer checked, the trial's set and scoring);
   `test_looks.py` what moved the date, worked by hand (a look for each day told, a balance beside the plan's,
   each change left out on its own, a mistake taken back, what more a month it would take), `test_family.py`
   the same on the family abroad, and `tests/integration/test_goal_date_api.py` the date screen through the
