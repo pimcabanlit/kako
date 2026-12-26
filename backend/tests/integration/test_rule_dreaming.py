@@ -345,13 +345,14 @@ async def test_a_change_nobody_can_read_never_hides_a_newer_one(
         script["change:s4:t2/change/2"] = says("I can't tell.")
         report, _ = await _dream(offered, make_settings, script)
         assert report.changes is not None
-        assert (report.changes.read, bool(report.changes.error)) == ((second,), True)
+        assert (report.changes.read, report.changes.error) == ((first, second), None)
         assert [(o.decision_id, o.status) for o in report.changes.outcomes] == [
-            (second, "this_time")
+            (first, "unreadable"),
+            (second, "this_time"),
         ]
-        later, _ = await _dream(offered, make_settings, _reads("r2", "from now on"), "Session 3")
-        assert later.changes is not None
-        assert later.changes.read == (first,)
+        # It is never read after the newer one, whose words are the ones that count.
+        later, _ = await _dream(offered, make_settings, {}, "Session 3")
+        assert later.changes is None
 
 
 async def test_breaking_their_own_rule_asks_once_whether_it_still_holds(

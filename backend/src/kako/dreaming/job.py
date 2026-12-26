@@ -679,8 +679,12 @@ async def look_at_changes(
             break
         model_calls += calls
         if heard is None:
-            # The next run reads it again; a change that keeps failing never hides the newer ones.
-            error = "the reader handed in nothing for a changed plan"
+            # Asked twice and nothing usable. Finished with, so that it never hides a newer change,
+            # and is never read after one: the newest words are the ones that count.
+            read.append(decision_id)
+            outcomes.append(
+                ChangeOutcome(decision_id, "unreadable", reason="the reader handed in nothing")
+            )
             continue
         price = await price_of(plan, heard.rule) if heard.rule is not None else ""
         on = max(session.on, plan.starts)
