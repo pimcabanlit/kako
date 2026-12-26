@@ -87,6 +87,7 @@ jobs:
               session-4-without-habit) record="demo record session-4 --without-learning" ;;
               next-choices) record="dream next --max-usd 1.50"; cap=1.50 ;;
               changes) record="dream changes --max-usd 0.80"; cap=0.80 ;;
+              families) record="dream families --max-usd 2.00"; cap=2.00 ;;
               test-set-specialists) first="demo run"; cap=1.60
                 record="test-set --architecture specialists" ;;
               test-set-single) first="demo run"; cap=1.50; record="test-set --architecture single" ;;
@@ -100,7 +101,7 @@ jobs:
             esac
             case "$only" in
               '') ;;
-              [coqlt][0-9]*) record="$record --only $only" ;;
+              [cfoqlt][0-9]*) record="$record --only $only" ;;
               *) echo "Unknown questions in record.txt: $only"; exit 1 ;;
             esac
             export KAKO_DAILY_SPEND_CAP_USD=$cap

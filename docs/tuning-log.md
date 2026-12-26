@@ -1517,3 +1517,31 @@ it led to.
   breaks: the reasons were each in one or two plain sentences, and most said the amount. The full test needs
   harder words: reasons that are mixed, an amount said for something else, and a family that changes its mind.
 - **Spent so far:** US$13.14 of the US$18 approved.
+
+### 28. Learning from being corrected: the full test
+
+- **Why:** the last step of Phase 5d (build-plan.md, task 6). The trial (27) showed that the reasons can be
+  read. This asks whether a family then has to correct Kako less.
+- **The families** (`data/dreaming/families.toml`, written before the first run): twelve, all made up. Each
+  has changed one plan and said why, then decides four more months. Kako advises each month three ways, with
+  the same prompt: knowing nothing, reading every plan they changed so far with their words, or reading only
+  the rules they said yes to, with code holding its split to them. Harder than the trial on purpose: reasons
+  that are mixed, an amount that is about something else, two first changes that were only for that time, two
+  families that change their mind, two months where they ask for the opposite this once, two that add a wish
+  on the way, and a rule with nothing left to ask. The same hand wrote the families, the prompt and the code.
+- **How it is scored:** in code. What a family wants each month is written as limits. A plan that breaks one
+  is corrected with the least change that keeps them all, and each way goes on from its own corrections. 48
+  plans each way. The pass marks, set before the run: with rules, at most half as many corrected as when
+  knowing nothing; no more than when reading the text; at most 2 questions about a rule nobody wanted.
+- **What it can't show:** real families, or whole planning turns: it is one small adviser with one tool. One
+  run says little about small differences. Only the rules way has code checking it, which is the point of a
+  rule, and also why it isn't a test of the model alone.
+- **What easy planners get** (code, no model): everything on the first debt is corrected 36 times of 48,
+  seven parts in ten there 35 times, everything into savings 26 times.
+- **Prediction (written before the run):** a pass. Corrected: about 30 of 48 knowing nothing, 8 reading the
+  text, 5 with the rules. The likeliest misses with rules are months nobody could know (f04, f08 and f10,
+  the first month) and a changed mind (f11 month 2, f12 month 3). The text may do as well as the rules: a
+  strong model reads five short stories well. What the rules should then add is that nothing is forgotten
+  and that they take fewer words to read. About 200 model calls and US$1.40, with a limit of US$2.00.
+- **Decided before running:** the first recording is kept and shown, whatever it says. Neither the families
+  nor the prompt is changed and tried again on the same twelve.

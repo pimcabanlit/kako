@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 from kako.agents import turn_commands
 from kako.breaking import commands as break_commands
 from kako.evals import commands as eval_commands
-from kako.evals.commands import dream_changes, settings_for_set
+from kako.evals.commands import dream_changes, dream_families, settings_for_set
 from kako.facts.proposals import LESSON_BILLS
 from kako.lessons import commands as lesson_commands
 from kako.settings import Settings, get_settings
@@ -425,6 +425,24 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="write the report to data/dreaming/changes-results.json (every change only)",
     )
+    dream_family_set = dream_commands.add_parser(
+        "families",
+        help="the full test of learning from being corrected: twelve made-up families, four months "
+        "each, advised knowing nothing, their past changes or their approved rules, scored by the "
+        "plans they still correct. It replays data/recorded/families.json; only "
+        "KAKO_MODEL_MODE=record calls the models",
+    )
+    dream_family_set.add_argument("--only", help="family ids, such as f01,f09")
+    dream_family_set.add_argument(
+        "--max-usd",
+        type=Decimal,
+        help="stop before this run's model calls pass this many US dollars, as for `habits`",
+    )
+    dream_family_set.add_argument(
+        "--save",
+        action="store_true",
+        help="write the report to data/dreaming/families-results.json (every family only)",
+    )
 
     proposals = commands.add_parser(
         "proposals", help="what waits for the household's yes or no, and their decision"
@@ -683,6 +701,8 @@ def main(argv: list[str] | None = None) -> int:
             return asyncio.run(
                 _dream_next(args.only, runs=args.runs, max_usd=args.max_usd, save=args.save)
             )
+        if args.dream_command == "families":
+            return asyncio.run(dream_families(args.only, max_usd=args.max_usd, save=args.save))
         if args.dream_command == "changes":
             return asyncio.run(
                 dream_changes(args.only, runs=args.runs, max_usd=args.max_usd, save=args.save)

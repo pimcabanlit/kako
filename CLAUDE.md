@@ -247,6 +247,7 @@ uv run kako gaps answer <gap> <proposal>  # tie a gap to the proposal that answe
 uv run kako gaps verify                   # replay each answered search once its answer is approved and in Meko (selflearning_verify; also after each approval's upkeep) (--gap)
 uv run kako dream habits                  # the habit set: made-up households, half with a habit nobody labelled and half traps; the held-back half has the pass mark, replayed from data/recorded/habits.json (--split tune, --only, --runs, --save; KAKO_MODEL_MODE=record spends, with --max-usd when there is no database)
 uv run kako dream changes                 # the trial of reading why a family changed a plan: twelve made-up changes, a rule from now on or only this time, replayed from data/recorded/changes.json (--only, --runs, --max-usd, --save; KAKO_MODEL_MODE=record spends)
+uv run kako dream families                # the full test of learning from being corrected: twelve made-up families, four months each, advised knowing nothing, their changed plans as text, or their approved rules checked by code; the score is the plans they still correct, replayed from data/recorded/families.json (--only f01, --max-usd, --save; KAKO_MODEL_MODE=record spends)
 uv run kako dream next                    # the next-choice test: two hidden later choices for each habit household, advised knowing nothing, its past choices, or only the habit found; replayed from data/recorded/next-choices.json (--only, --runs, --max-usd, --save)
 uv run kako dream eval                    # dreaming's labelled set, replayed from data/recorded/dreaming.json; exit 1 under 90% found or on any unquoted number (--only, --household, --save)
 ```
@@ -481,7 +482,7 @@ and keeps each recording as an artifact to read and commit (docs/claude-setup.md
   `prompts/habit_finder.md` and `prompts/habit_checker.md`),
   `corrections.py` (pure: a plan the household changed, the rules it could stand for, the model's answer
   checked) and `read_change.py` (that one model step, prompt `prompts/change_reader.md`; its trial is
-  `evals/changes.py` on `data/dreaming/changes.toml`),
+  `evals/changes.py` on `data/dreaming/changes.toml`, and the full test of what a rule is worth `evals/families.py` on `data/dreaming/families.toml`),
   `job.py` (`end_session` queues a `dream_run`; `run_dream` reads the session's turns from its Meko
   conversation as the agent that wrote them and its extracted memories (`search_memories`),
   extracts, classifies and proposes in one transaction, and marks the run done or failed with why;

@@ -286,3 +286,74 @@ async def dream_changes(only: str | None, *, runs: int, max_usd: Decimal | None,
         )
         print(f"Saved {RESULTS}")
     return 0 if report.passed else 1
+
+
+async def dream_families(only: str | None, *, max_usd: Decimal | None, save: bool) -> int:
+    from dataclasses import replace
+
+    from kako.agents.chat import ModelError
+    from kako.agents.model_manager import ModelManager, chat_backend
+    from kako.agents.spend import MemoryLlmLog
+    from kako.db.engine import make_engine
+    from kako.db.llm_log import DbLlmLog
+    from kako.evals.families import (
+        RESULTS,
+        FamilySetError,
+        MonthResult,
+        read_families,
+        render_families,
+        run_families,
+    )
+
+    settings = settings_for_set("families.json", max_usd)
+    if settings is None:
+        return 1
+    if save and only:
+        print("--save writes every family: leave out --only.", file=sys.stderr)
+        return 1
+    try:
+        cases = read_families()
+    except FamilySetError as exc:
+        print(f"The families can't be read: {exc}", file=sys.stderr)
+        return 1
+    if only:
+        wanted = {c.strip() for c in only.split(",") if c.strip()}
+        unknown = wanted - {c.id for c in cases}
+        if unknown:
+            print(f"No such families: {', '.join(sorted(unknown))}", file=sys.stderr)
+            return 1
+        cases = tuple(c for c in cases if c.id in wanted)
+    try:
+        backend = chat_backend(settings)
+    except ModelError as exc:
+        print(f"No model to ask: {exc}", file=sys.stderr)
+        return 1
+
+    def progress(r: MonthResult) -> None:
+        said = "corrected" if r.corrected else "ok"
+        print(f"{r.family.id} month {r.month}, {r.way}: {said}", file=sys.stderr, flush=True)
+
+    started = datetime.now(UTC)
+    mode = settings.model_mode
+    url = settings.database_url if mode == "record" else None
+    engine = make_engine(url) if url is not None else None
+    try:
+        log = DbLlmLog(engine) if engine is not None else MemoryLlmLog()
+        report = await run_families(
+            ModelManager(settings, backend, log),
+            cases,
+            mode=mode,
+            at=started,
+            progress=progress,
+        )
+        report = replace(report, cost_usd=await log.spent_since(started))
+    finally:
+        if engine is not None:
+            await engine.dispose()
+    print(render_families(report))
+    if save:
+        RESULTS.write_text(
+            json.dumps(report.as_json(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        print(f"Saved {RESULTS}")
+    return 0 if report.passed else 1
